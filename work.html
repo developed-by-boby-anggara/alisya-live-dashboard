@@ -1060,6 +1060,7 @@
 
      const [activeTab, setActiveTab] = useState('agenda');
 const [showPortfolioPublic, setShowPortfolioPublic] = useState(false);
+const [showRateCardPublic, setShowRateCardPublic] = useState(false);
       const [selectedDate, setSelectedDate] = useState(realTodayStr);
       const prevRealTodayRef = useRef(realTodayStr);
 
@@ -1593,7 +1594,7 @@ const handleApplyBulkMonth = () => {
         enabled: true,
         leadMinutes: 30,
         targetPhone: '6285159440579',
-       targetPhone2: '6285159810102',
+        targetPhone2: '6285159810102',
         sendToSecondPhone: true,
         remindAllSessions: false
       });
@@ -1845,6 +1846,11 @@ const handleApplyBulkMonth = () => {
        }
      });
 
+     const refShowRc = firebaseDb.ref('alisya_show_ratecard');
+     refShowRc.on('value', snap => {
+       setShowRateCardPublic(!!snap.val());
+     });
+
      const refTravelCol = firebaseDb.ref('alisya_travel_color');
      refTravelCol.on('value', snap => {
        const val = snap.val();
@@ -1882,7 +1888,7 @@ const refRemCfg = firebaseDb.ref('alisya_departure_reminder_cfg');
           recordAccessLog('VISIT_PORTAL', 'Membuka halaman portal', true);
         }
 
-        return () => { refSch.off(); refBrands.off(); refNote.off(); refPortfolio.off(); refShowPf.off(); refTravelCol.off(); refRemCfg.off(); refRemLogs.off(); refLogs.off(); };
+        return () => { refSch.off(); refBrands.off(); refNote.off(); refPortfolio.off(); refShowPf.off(); refShowRc.off(); refTravelCol.off(); refRemCfg.off(); refRemLogs.off(); refLogs.off(); };
       }, [isAdmin]);
       const saveSchedulesToCloud = (newList) => {
         setSchedules(newList);
@@ -2046,7 +2052,15 @@ const togglePortfolioVisibility = () => {
      const nextVal = !showPortfolioPublic;
      setShowPortfolioPublic(nextVal);
      if (firebaseDb) firebaseDb.ref('alisya_show_portfolio').set(nextVal);
-     notify(nextVal ? '✨ Tab Portofolio & Rate Card DITAMPILKAN ke Partner!' : '🙈 Tab Portofolio & Rate Card DISEMBUNYIKAN sementara.');
+     notify(nextVal ? '✨ Tab Portofolio DITAMPILKAN ke Brand/Partner!' : '🙈 Tab Portofolio DISEMBUNYIKAN.');
+   };
+
+   const toggleRateCardVisibility = () => {
+     if (!isAdmin) { setPinInputModal(true); return; }
+     const nextVal = !showRateCardPublic;
+     setShowRateCardPublic(nextVal);
+     if (firebaseDb) firebaseDb.ref('alisya_show_ratecard').set(nextVal);
+     notify(nextVal ? '💳 Daftar Harga / Rate Card DITAMPILKAN di Portofolio!' : '🔒 Rate Card DISEMBUNYIKAN (Hanya tampil Portofolio & Profil).');
    };
       const handleBookFromPortfolio = (serviceName, priceLabel, collabType = 'Live Streaming Session') => {
         let chosenDate = selectedDate;
@@ -3010,7 +3024,7 @@ const togglePortfolioVisibility = () => {
           ? ''
           : (formatWaPhone(bookingData.clientPhone) || contactPolicy.phone);
 
-       if (!contactPolicy.skipPhone && (!phoneClean || phoneClean.length < 10 || phoneClean.length > 15)) {
+        if (!contactPolicy.skipPhone && (!phoneClean || phoneClean.length < 10 || phoneClean.length > 15)) {
           notify('⚠️ Nomor WhatsApp tidak valid! Masukkan nomor WA aktif minimal 10 digit (contoh: 081234567890).');
           return;
         }
@@ -3267,11 +3281,14 @@ const togglePortfolioVisibility = () => {
           notify(`🤖 Slot dibuka kembali! Mengirim alasan penolakan otomatis ke ${policy.pic || brandNameGuess}...`);
           const resBot = await sendViaBotWA(targetPhone, rejectMsg);
           setBotSending(false);
-         if (resBot.ok) {
+          if (resBot.ok) {
             notify(`✅ Pesan Penolakan + Alasan Otomatis Terkirim ke ${policy.pic || brandNameGuess}!`);
           } else {
             notify(`🔓 Slot dibuka! (Bot tidak terkirim karena nomor tujuan tidak valid/offline: ${resBot.reason})`);
           }
+        } else {
+          notify('🔓 Pengajuan ditolak & slot dibuka (Membuka WA manual karena nomor kosong).');
+          openManualWaFallback('', rejectMsg);
         }
       };
       const handleOpenEdit = (sch) => {
@@ -4163,7 +4180,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V7.1-PRO'),
+                  }, 'WORK MODE V7.2-PRO'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -4271,7 +4288,7 @@ const formatMinutesWrap = (mins) => {
 // NAVIGASI TAB + TOMBOL PANDUAN & BOOKING WA
         h('nav', { className: 'exec-nav no-scrollbar' },
           [
-           ...(showPortfolioPublic ? [{ id: 'portfolio', icon: '✨', label: lang === 'en' ? 'Portfolio & Rates' : 'Portofolio & Rate Card' }] : []),
+           ...(showPortfolioPublic ? [{ id: 'portfolio', icon: '✨', label: showRateCardPublic ? (lang === 'en' ? 'Portfolio & Rates' : 'Portofolio & Rate Card') : (lang === 'en' ? 'Portfolio' : 'Portofolio') }] : []),
             { id: 'agenda', icon: '📅', label: t.tabAgenda },
             { id: 'calendar', icon: '📊', label: t.tabSpreadsheet },
             { id: 'simulator', icon: '🔍', label: lang === 'en' ? 'Slot & Rest Checker' : 'Cek Slot & Istirahat' },
@@ -4307,7 +4324,13 @@ h('button', {
             className: `btn ${showPortfolioPublic ? 'btn-emerald' : 'btn-soft'}`,
             onClick: togglePortfolioVisibility,
             title: 'Tampilkan atau sembunyikan tab Portofolio untuk mode Partner/View'
-          }, showPortfolioPublic ? '🙈 Portofolio:Sembunyikan' : '👁️ Portofolio: Tampilkan'),
+          }, showPortfolioPublic ? '👁️ Portofolio: Tampil' : '🙈 Portofolio: Sembunyi'),
+          isAdmin && h('button', {
+            type: 'button',
+            className: `btn ${showRateCardPublic ? 'btn-emerald' : 'btn-soft'}`,
+            onClick: toggleRateCardVisibility,
+            title: 'Tampilkan atau sembunyikan bagian Daftar Tarif (Rate Card) di dalam Portofolio'
+          }, showRateCardPublic ? '💳 Rate Card: Tampil' : '🔒 Rate Card: Sembunyi'),
           isAdmin && h('button', { className: 'btn btn-gold', onClick: handleOpenBulkModal }, '⚡ Input 1 Bulan'),
           isAdmin && h('button', {
                 type: 'button',
@@ -4484,7 +4507,7 @@ h('button', {
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                       h('span', {
                         style: { background: '#FDE047', color: '#831843', fontSize: '10px', fontWeight: 900, padding: '3px 10px', borderRadius: '999px' }
-                      }, '✨ OFFICIAL PORTFOLIO & RATE CARD'),
+                      }, showRateCardPublic ? '✨ OFFICIAL PORTFOLIO & RATE CARD' : '✨ OFFICIAL CREATOR & HOST PORTFOLIO'),
                       h('span', {
                         style: { background: 'rgba(16, 185, 129, 0.25)', color: '#6EE7B7', border: '1px solid #34D399', fontSize: '10px', fontWeight: 900, padding: '3px 10px', borderRadius: '999px' }
                       }, broadcastMetrics.badge)
@@ -4518,6 +4541,12 @@ h('button', {
                   }, `📲 Chat Manager (${portfolioData.managerName})`),
                   isAdmin && h('button', {
                     type: 'button',
+                    className: `btn ${showRateCardPublic ? 'btn-emerald' : 'btn-soft'}`,
+                    style: { padding: '8px 14px', fontSize: '11.5px' },
+                    onClick: toggleRateCardVisibility
+                  }, showRateCardPublic ? '💳 Rate Card: Tampil (Klik Hide)' : '🔒 Rate Card: Tersembunyi (Klik Show)'),
+                  isAdmin && h('button', {
+                    type: 'button',
                     className: 'btn btn-gold',
                     style: { padding: '8px 14px', fontSize: '11.5px' },
                    onClick: () => {
@@ -4543,8 +4572,78 @@ h('button', {
               )
             ),
 
-            // 2. KATALOG SERVICES & RATES + MONTHLY PACKAGE (BISA LANGSUNG KLIK BOOKING)
-            h('div', { className: 'exec-card', style: { background: '#FFF0F6' } },
+            // 2A. KEUNGGULAN PROFESIONAL & LINGKUP KOLABORASI (SELALU TAMPIL UNTUK BRAND)
+            h('div', { className: 'exec-card', style: { background: '#FFFFFF' } },
+              h('div', { style: { marginBottom: '12px' } },
+                h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🌟 CORE EXPERTISE & COLLABORATION SCOPE'),
+                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, 'Spesialisasi Live Selling & Produksi Konten Brand')
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(3, 1fr)', gap: '12px' } },
+                [
+                  {
+                    icon: '🎙️',
+                    title: 'Interactive Live Selling Host',
+                    badge: 'TikTok & Shopee Live',
+                    desc: 'Membawakan sesi live dengan komunikasi persuasif, demonstrasi produk langsung, interaksi aktif dengan audiens, serta mendorong checkout real-time (On-Account Brand maupun Akun @chocoovora).'
+                  },
+                  {
+                    icon: '🎬',
+                    title: 'High-Converting Video Review',
+                    badge: 'Reels • TikTok • Affiliate',
+                    desc: 'Produksi konten video ulasan produk (With Face / No Face), storytelling yang relatable, visual estetik, serta soft-selling yang meningkatkan kepercayaan calon pembeli.'
+                  },
+                  {
+                    icon: '🤝',
+                    title: 'Multi-Category Brand Experience',
+                    badge: '50+ Brand Collaborations',
+                    desc: 'Berpengalaman menangani beragam kategori produk: Mom & Baby (Mom Uung, Moell), Beauty & Haircare (Scarlett, Implora, Hanasui, Giime), Fashion (CanaBasic), hingga Home & Auto Care (AquaPress, Korper Besonder).'
+                  }
+                ].map((cap, idx) => h('div', {
+                  key: idx,
+                  style: {
+                    background: '#FDF2F8', border: '1.5px solid #F9A8D4', borderRadius: '18px',
+                    padding: '15px', display: 'flex', flexDirection: 'column', gap: '6px'
+                  }
+                },
+                  h('div', { className: 'flex items-center justify-between gap-2' },
+                    h('span', { style: { fontSize: '22px' } }, cap.icon),
+                    h('span', { style: { fontSize: '9.5px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', border: '1px solid #F472B6' } }, cap.badge)
+                  ),
+                  h('div', { style: { fontSize: '14px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, cap.title),
+                  h('p', { style: { fontSize: '11.5px', color: '#701A46', lineHeight: 1.5, fontWeight: 600 } }, cap.desc)
+                ))
+              ),
+              !showRateCardPublic && h('div', {
+                style: {
+                  marginTop: '14px', background: 'linear-gradient(135deg, #FFF0F6 0%, #FCE7F3 100%)',
+                  border: '1.5px dashed #DB2777', borderRadius: '16px', padding: '12px 16px',
+                  display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px'
+                }
+              },
+                h('div', null,
+                  h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#831843' } }, '💼 Tertarik Kolaborasi atau Meminta Rate Card Lengkap?'),
+                  h('div', { style: { fontSize: '11px', color: '#701A46', fontWeight: 700, marginTop: '2px' } }, 'Hubungi Manager untuk penawaran paket sesuai kebutuhan kampanye brand Anda, atau cek ketersediaan jadwal langsung.')
+                ),
+                h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                  h('a', {
+                    href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(`Halo Kak ${portfolioData.managerName}, saya dari tim brand tertarik melihat profil ${portfolioData.displayName} (${portfolioData.igHandle}) dan ingin menanyakan detail kerjasama / rate card.`)}`,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'btn btn-emerald',
+                    style: { padding: '8px 14px', textDecoration: 'none' }
+                  }, `📲 Request Rate Card via Manager (${portfolioData.managerName})`),
+                  h('button', {
+                    type: 'button',
+                    className: 'btn btn-pink',
+                    style: { padding: '8px 14px' },
+                    onClick: () => setActiveTab('agenda')
+                  }, '📅 Cek Jadwal Kosong')
+                )
+              )
+            ),
+
+            // 2B. KATALOG SERVICES & RATES + MONTHLY PACKAGE (BISA DI-SHOW / HIDE OLEH ADMIN)
+            showRateCardPublic && h('div', { className: 'exec-card', style: { background: '#FFF0F6' } },
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '14px' } },
                 h('div', null,
                   h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase' } }, '💼 SERVICES, RATES & PACKAGES'),
@@ -5197,7 +5296,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         style: { padding: '8px 12px', fontSize: '11px', background: showTravelInMatrix ? undefined : '#FFFFFF' },
                         onClick: () => setShowTravelInMatrix(v => !v),
                         title: 'Tampilkan atau sembunyikan blok OTW di dalam tabel agar tidak menumpuk'
-                      }, showTravelInMatrix ? '🛵 OTW Tabel: Ringkas' : '🛵 OTW Tabel: Tampil')
+                      }, showTravelInMatrix ? '🛵 OTW Tabel: Tampil' : '🛵 OTW Tabel: Ringkas')
                     ),
 
                     // Tombol Aksi Rapi di Kanan Atas (Tidak Melebar Berlebihan)
@@ -6936,7 +7035,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   h('label', { style: { display: 'block', fontSize: '10.5px', fontWeight: 800, color: '#831843', marginBottom: '3px' } }, '📱 Penerima 2 (Manager / Alisya 2):'),
                   h('input', {
                     type: 'tel',
-                   placeholder: '6285159810102',
+                    placeholder: '6285159810102',
                     value: departureReminderCfg.targetPhone2 !== undefined ? departureReminderCfg.targetPhone2 : '6285159810102',
                     onChange: e => saveDepartureReminderCfg({ targetPhone2: e.target.value }),
                     style: { width: '100%' }
