@@ -1102,8 +1102,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
       // ✨ V6.1-PRO: DATA PORTOFOLIO & RATE CARD INTERAKTIF (TERHUBUNG FIREBASE CLOUD)
       const DEFAULT_PORTFOLIO_DATA = {
         displayName: 'Lisy',
-        roleTagline: 'Host Marketing • Content Creator • Live Selling Specialist',
-        bio: 'Host Live Streaming & Content Creator yang berpengalaman memandu sesi live selling interaktif serta produksi video review produk dengan konversi tinggi across berbagai kategori: Mom & Baby, Beauty & Skincare, Fashion & Daily Wear, Home Care & Kebersihan, hingga Otomotif & Lifestyle.',
+        roleTagline: 'Live Streaming Host & Content Creator',
+        bio: 'Berpengalaman membawakan sesi live selling yang interaktif dan bikin penonton betah check-out, sekaligus memproduksi video review produk yang natural. Terbiasa memegang berbagai kategori produk mulai dari Mom & Baby, Beauty & Haircare, Fashion, hingga Home & Auto Care.',
         photoUrl: 'img/lisy-profile.jpg',
         tiktokFollowers: '44,5K+',
         brandCount: '50+',
@@ -1159,7 +1159,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Mom & Baby Nutrition',
           roleBadge: '🎙️ LIVE HOST',
           isLiveHost: true,
-          desc: 'Brand nutrisi ibu menyusui & ASI booster (pelancar ASI herbal & susu menyusui). Bertugas sebagai Host Live Streaming reguler.'
+          isCreator: false,
+          desc: 'Produk nutrisi ibu menyusui & ASI booster (pelancar ASI herbal dan susu menyusui). Dipercaya sebagai host live streaming reguler untuk edukasi produk dan interaksi langsung dengan para ibu.'
         },
         {
           src: 'brand/moel-brand-10.jpg',
@@ -1168,16 +1169,18 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Mom & Baby Skincare',
           roleBadge: '🎙️ LIVE HOST',
           isLiveHost: true,
-          desc: 'Brand perawatan kulit bayi & anak berbahan lembut dan aman untuk kulit sensitif. Bertugas sebagai Host Live Streaming.'
+          isCreator: false,
+          desc: 'Rangkaian perawatan kulit bayi dan anak yang aman untuk kulit sensitif. Membawakan sesi live streaming dengan penjelasan manfaat produk yang mudah dipahami.'
         },
         {
           src: 'brand/aquapress-brand-11.jpg',
           name: 'AquaPress',
           cat: 'home_auto',
-          categoryLabel: 'Water Disinfection & Purifier',
+          categoryLabel: 'Home & Water Care',
           roleBadge: '🎙️ LIVE HOST',
           isLiveHost: true,
-          desc: 'Merek tablet disinfeksi dan penjernih air untuk sanitasi serta kejernihan air bersih. Bertugas sebagai Host Live Streaming.'
+          isCreator: false,
+          desc: 'Produk tablet disinfeksi dan penjernih air untuk kebutuhan kebersihan serta sanitasi air. Menjadi host live untuk demo pemakaian langsung dan sesi tanya jawab.'
         },
         {
           src: 'brand/canabasic-brand-8.jpeg',
@@ -1186,16 +1189,28 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Fashion & Daily Wear',
           roleBadge: '🎙️ LIVE HOST',
           isLiveHost: true,
-          desc: 'Brand fashion & pakaian harian modern (daily wear & basic outfits). Bertugas sebagai Host Live Streaming.'
+          isCreator: false,
+          desc: 'Brand fashion & pakaian harian modern (daily wear dan basic outfits). Membawakan sesi live try-on, rekomendasi mix & match, dan detail bahan.'
+        },
+        {
+          src: 'brand/doms-corner.jpg',
+          name: "Dom's Corner",
+          cat: 'fashion',
+          categoryLabel: 'Fashion & Apparel',
+          roleBadge: '🎙️ LIVE HOST & CREATOR',
+          isLiveHost: true,
+          isCreator: true,
+          desc: 'Brand produk fashion & outfit harian. Menangani sesi live streaming try-on sekaligus membuat video konten review dan inspirasi gaya berpakaian.'
         },
         {
           src: 'brand/korper-besonders.jpeg',
-          name: 'Korper Besonder',
+          name: 'Körper Besonders (Glodway)',
           cat: 'home_auto',
-          categoryLabel: 'Home Care & Automotive Cleaner',
-          roleBadge: '🎬 CONTENT CREATOR',
-          isLiveHost: false,
-          desc: 'Pembersih busa serbaguna (multi-purpose foam cleaner) untuk interior mobil (jok kain/kulit, dashboard, plafon) serta perabotan rumah tangga seperti sofa, sepatu, dan dinding.'
+          categoryLabel: 'Home & Auto Care • Fragrance',
+          roleBadge: '🎙️ LIVE HOST & CREATOR',
+          isLiveHost: true,
+          isCreator: true,
+          desc: 'Merek pembersih serbaguna (multi-purpose cleaner), perawatan interior mobil (jok, dashboard, plafon) & perabotan rumah tangga, serta pengharum/parfum. Aktif sebagai host live demo pembersihan sekaligus content creator.'
         },
         {
           src: 'brand/scarlet-brand1.jpeg',
@@ -1204,7 +1219,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Body Care & Skincare',
           roleBadge: '🎬 CONTENT CREATOR',
           isLiveHost: false,
-          desc: 'Brand perawatan tubuh & kulit (body lotion, shower scrub, dan skincare). Produksi konten video review & affiliate.'
+          isCreator: true,
+          desc: 'Produk perawatan tubuh & kulit (body lotion, shower scrub, dan skincare). Membuat konten video review jujur dan ulasan pemakaian.'
         },
         {
           src: 'brand/philia-brand2.jpeg',
@@ -1213,7 +1229,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Beauty & Personal Care',
           roleBadge: '🎬 CONTENT CREATOR',
           isLiveHost: false,
-          desc: 'Brand kecantikan dan perawatan diri harian. Produksi konten video kreatif & ulasan produk.'
+          isCreator: true,
+          desc: 'Produk kecantikan dan perawatan diri sehari-hari. Membuat video ulasan produk dengan pembawaan santai dan jelas.'
         },
         {
           src: 'brand/implora-brand-3.jpeg',
@@ -1222,7 +1239,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Cosmetics & Skincare',
           roleBadge: '🎬 CONTENT CREATOR',
           isLiveHost: false,
-          desc: 'Brand kosmetik dan skincare lokal populer (lip cream, serum, sunscreen). Konten review & tutorial pemakaian.'
+          isCreator: true,
+          desc: 'Kosmetik dan skincare lokal (lip cream, serum, sunscreen). Membuat konten swatch warna, tutorial, dan review hasil pemakaian.'
         },
         {
           src: 'brand/whitebalance-brand4.jpeg',
@@ -1231,7 +1249,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Skincare & Brightening',
           roleBadge: '🎬 CONTENT CREATOR',
           isLiveHost: false,
-          desc: 'Brand perawatan kulit wajah. Produksi konten video review produk.'
+          isCreator: true,
+          desc: 'Perawatan kulit wajah harian. Membuat video review tekstur dan cara pemakaian produk.'
         },
         {
           src: 'brand/hanasui-brand-6.jpeg',
@@ -1240,7 +1259,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Beauty & Cosmetics',
           roleBadge: '🎬 CONTENT CREATOR',
           isLiveHost: false,
-          desc: 'Brand kecantikan & kosmetik harian (serum, lip tint, makeup). Produksi konten video review & showcase produk.'
+          isCreator: true,
+          desc: 'Kosmetik dan perawatan kulit harian (serum, lip tint, makeup). Produksi video review dan showcase produk untuk kebutuhan kampanye.'
         },
         {
           src: 'brand/giime-brand-7.jpeg',
@@ -1249,7 +1269,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Hair Styling & Beauty Tools',
           roleBadge: '🎬 CONTENT CREATOR',
           isLiveHost: false,
-          desc: 'Brand alat styling rambut & kecantikan (catokan, hair dryer). Konten video review & demonstrasi hasil.'
+          isCreator: true,
+          desc: 'Alat styling rambut (catokan dan hair dryer). Membuat video demo langsung hasil styling sebelum dan sesudah pemakaian.'
         },
         {
           src: 'brand/brand-5.jpeg',
@@ -1258,7 +1279,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           categoryLabel: 'Fashion & Lifestyle',
           roleBadge: '🎬 CONTENT CREATOR',
           isLiveHost: false,
-          desc: 'Kolaborasi produksi konten video review produk fashion & lifestyle.'
+          isCreator: true,
+          desc: 'Kolaborasi pembuatan video review dan showcase produk fashion & lifestyle.'
         }
       ];
       const [zoomedBrandIdx, setZoomedBrandIdx] = useState(null);
@@ -4180,7 +4202,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V7.2-PRO'),
+                  }, 'WORK MODE V7.3-PRO'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -4575,28 +4597,28 @@ h('button', {
             // 2A. KEUNGGULAN PROFESIONAL & LINGKUP KOLABORASI (SELALU TAMPIL UNTUK BRAND)
             h('div', { className: 'exec-card', style: { background: '#FFFFFF' } },
               h('div', { style: { marginBottom: '12px' } },
-                h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🌟 CORE EXPERTISE & COLLABORATION SCOPE'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, 'Spesialisasi Live Selling & Produksi Konten Brand')
+                h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '✨ PENGALAMAN & FOKUS KERJA'),
+                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, 'Layanan Live Streaming & Pembuatan Konten')
               ),
               h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(3, 1fr)', gap: '12px' } },
                 [
                   {
                     icon: '🎙️',
-                    title: 'Interactive Live Selling Host',
+                    title: 'Host Live Streaming',
                     badge: 'TikTok & Shopee Live',
-                    desc: 'Membawakan sesi live dengan komunikasi persuasif, demonstrasi produk langsung, interaksi aktif dengan audiens, serta mendorong checkout real-time (On-Account Brand maupun Akun @chocoovora).'
+                    desc: 'Membawakan sesi live secara interaktif, menjawab pertanyaan penonton dengan cepat, demo produk langsung, dan mengarahkan audiens untuk segera check-out (bisa di akun resmi brand maupun akun @chocoovora).'
                   },
                   {
                     icon: '🎬',
-                    title: 'High-Converting Video Review',
-                    badge: 'Reels • TikTok • Affiliate',
-                    desc: 'Produksi konten video ulasan produk (With Face / No Face), storytelling yang relatable, visual estetik, serta soft-selling yang meningkatkan kepercayaan calon pembeli.'
+                    title: 'Konten Video & Review Produk',
+                    badge: 'TikTok • Reels • Affiliate',
+                    desc: 'Membuat video ulasan produk yang natural dan enak ditonton (tersedia opsi With Face maupun No Face), lengkap dengan detail keunggulan produk agar calon pembeli lebih yakin.'
                   },
                   {
                     icon: '🤝',
-                    title: 'Multi-Category Brand Experience',
-                    badge: '50+ Brand Collaborations',
-                    desc: 'Berpengalaman menangani beragam kategori produk: Mom & Baby (Mom Uung, Moell), Beauty & Haircare (Scarlett, Implora, Hanasui, Giime), Fashion (CanaBasic), hingga Home & Auto Care (AquaPress, Korper Besonder).'
+                    title: 'Terbiasa dengan Banyak Kategori',
+                    badge: '50+ Brand Partner',
+                    desc: "Sudah dipercaya puluhan brand dari berbagai kategori: Mom & Baby (Mom Uung, Moell), Beauty & Haircare (Scarlett, Implora, Hanasui, Giime), Fashion (CanaBasic, Dom's Corner), hingga Home & Auto Care (AquaPress, Körper Besonders)."
                   }
                 ].map((cap, idx) => h('div', {
                   key: idx,
@@ -4621,23 +4643,23 @@ h('button', {
                 }
               },
                 h('div', null,
-                  h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#831843' } }, '💼 Tertarik Kolaborasi atau Meminta Rate Card Lengkap?'),
-                  h('div', { style: { fontSize: '11px', color: '#701A46', fontWeight: 700, marginTop: '2px' } }, 'Hubungi Manager untuk penawaran paket sesuai kebutuhan kampanye brand Anda, atau cek ketersediaan jadwal langsung.')
+                  h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#831843' } }, '💼 Tertarik Kerja Sama atau Butuh Detail Rate Card?'),
+                  h('div', { style: { fontSize: '11px', color: '#701A46', fontWeight: 700, marginTop: '2px' } }, 'Silakan hubungi Manager untuk diskusi konsep kampanye & penawaran rate card, atau cek langsung jadwal yang masih kosong.')
                 ),
                 h('div', { className: 'flex items-center gap-2 flex-wrap' },
                   h('a', {
-                    href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(`Halo Kak ${portfolioData.managerName}, saya dari tim brand tertarik melihat profil ${portfolioData.displayName} (${portfolioData.igHandle}) dan ingin menanyakan detail kerjasama / rate card.`)}`,
+                    href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(`Halo Kak ${portfolioData.managerName}, saya dari tim brand tertarik melihat portofolio ${portfolioData.displayName} (${portfolioData.igHandle}) dan ingin menanyakan detail kerja sama / rate card.`)}`,
                     target: '_blank',
                     rel: 'noopener noreferrer',
                     className: 'btn btn-emerald',
                     style: { padding: '8px 14px', textDecoration: 'none' }
-                  }, `📲 Request Rate Card via Manager (${portfolioData.managerName})`),
+                  }, `📲 Tanya Rate Card via Manager (${portfolioData.managerName})`),
                   h('button', {
                     type: 'button',
                     className: 'btn btn-pink',
                     style: { padding: '8px 14px' },
                     onClick: () => setActiveTab('agenda')
-                  }, '📅 Cek Jadwal Kosong')
+                  }, '📅 Lihat Jadwal Kosong')
                 )
               )
             ),
@@ -4745,7 +4767,7 @@ h('button', {
               const shownLogos = indexedLogos.filter(item => {
                 if (portfolioBrandCat === 'ALL') return true;
                 if (portfolioBrandCat === 'LIVE_ONLY') return item.isLiveHost;
-                if (portfolioBrandCat === 'CONTENT_ONLY') return !item.isLiveHost;
+                if (portfolioBrandCat === 'CONTENT_ONLY') return item.isCreator !== undefined ? item.isCreator : !item.isLiveHost;
                 return item.cat === portfolioBrandCat;
               });
 
@@ -4786,10 +4808,10 @@ h('button', {
                         fontWeight: 900,
                         padding: '2px 6px',
                         borderRadius: '999px',
-                        background: brItem.isLiveHost ? '#D1FAE5' : '#FCE7F3',
-                        color: brItem.isLiveHost ? '#065F46' : '#9D174D'
+                        background: (brItem.isLiveHost && brItem.isCreator) ? '#FEF3C7' : brItem.isLiveHost ? '#D1FAE5' : '#FCE7F3',
+                        color: (brItem.isLiveHost && brItem.isCreator) ? '#92400E' : brItem.isLiveHost ? '#065F46' : '#9D174D'
                       }
-                    }, brItem.isLiveHost ? '🎙️ Live Host' : '🎬 Content')
+                    }, (brItem.isLiveHost && brItem.isCreator) ? '🎙️ Live & Konten' : brItem.isLiveHost ? '🎙️ Live Host' : '🎬 Content')
                   )),
                   h('div', {
                     className: 'pf-client-tile',
