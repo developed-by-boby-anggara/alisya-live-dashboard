@@ -1203,7 +1203,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           desc: 'Brand produk fashion & outfit harian. Menangani sesi live streaming try-on sekaligus membuat video konten review dan inspirasi gaya berpakaian.'
         },
         {
-          src: 'brand/korper-besonders.jpeg',
+          src: 'brand/brand-5.jpeg',
+          fallbackSrc: 'brand/korper-besonders.jpeg',
           name: 'Körper Besonders (Glodway)',
           cat: 'home_auto',
           categoryLabel: 'Home & Auto Care • Fragrance',
@@ -4192,7 +4193,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V7.4-PRO'),
+                  }, 'WORK MODE V7.5-PRO'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -4386,7 +4387,14 @@ h('button', {
                   src: bItem.src,
                   alt: bItem.name,
                   loading: 'lazy',
-                  onError: e => { e.currentTarget.parentElement.style.display = 'none'; }
+                  onError: e => {
+                    if (bItem.fallbackSrc && !e.currentTarget.dataset.triedFallback) {
+                      e.currentTarget.dataset.triedFallback = '1';
+                      e.currentTarget.src = bItem.fallbackSrc;
+                    } else {
+                      e.currentTarget.parentElement.style.display = 'none';
+                    }
+                  }
                 })
               ))
             ))
@@ -4789,7 +4797,14 @@ h('button', {
                       src: brItem.src,
                       alt: brItem.name,
                       loading: 'lazy',
-                      onError: e => { e.currentTarget.parentElement.style.display = 'none'; }
+                      onError: e => {
+                        if (brItem.fallbackSrc && !e.currentTarget.dataset.triedFallback) {
+                          e.currentTarget.dataset.triedFallback = '1';
+                          e.currentTarget.src = brItem.fallbackSrc;
+                        } else {
+                          e.currentTarget.parentElement.style.display = 'none';
+                        }
+                      }
                     }),
                     h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#4A0424', lineHeight: 1.15 } }, brItem.name),
                     h('span', {
@@ -7135,6 +7150,12 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 h('img', {
                   src: item.src,
                   alt: item.name,
+                  onError: e => {
+                    if (item.fallbackSrc && !e.currentTarget.dataset.triedFallback) {
+                      e.currentTarget.dataset.triedFallback = '1';
+                      e.currentTarget.src = item.fallbackSrc;
+                    }
+                  },
                   style: { maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: '14px' }
                 })
               ),
