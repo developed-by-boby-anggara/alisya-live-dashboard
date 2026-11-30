@@ -840,6 +840,64 @@
       .pf-client-grid { grid-template-columns: repeat(6, 1fr); gap: 14px; }
       .pf-client-tile img { width: 58px; height: 58px; }
     }
+
+    /* 🎬 V7.6-PRO: LIVE & VIDEO HIGHLIGHTS SHOWREEL GALLERY */
+    .pf-video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .pf-video-card {
+      background: #FFFFFF;
+      border: 2px solid #F9A8D4;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(157, 23, 77, 0.08);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .pf-video-card:hover {
+      transform: translateY(-3px);
+      border-color: #DB2777;
+      box-shadow: 0 12px 26px rgba(219, 39, 119, 0.2);
+    }
+    .pf-video-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 14;
+      background: linear-gradient(135deg, #500724 0%, #831843 100%);
+      overflow: hidden;
+    }
+    .pf-video-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .pf-video-card:hover .pf-video-thumb img {
+      transform: scale(1.04);
+    }
+    .pf-play-circle {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: rgba(219, 39, 119, 0.9);
+      border: 2.5px solid #FFFFFF;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    @media (min-width: 1024px) {
+      .pf-video-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    }
     </style>
 </head>
 <body>
@@ -1132,12 +1190,51 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           { name: '1 Month Full (15 Content + 80 Jam Live)', price: 'Rp 4 Juta', badge: '🔥 BEST VALUE', collabType: 'Event / Brand Campaign' },
           { name: '1 Month Growth (15 Content + 50 Jam Live)', price: 'Rp 3,3 Juta', badge: '⭐ FAVORIT BRAND', collabType: 'Event / Brand Campaign' },
           { name: '1 Monthly Content Only (30 Content)', price: 'Rp 1,2 Juta', badge: '🎬 KONTEN RUTIN', collabType: 'Take Video Affiliate (TikTok/Shopee)' }
+        ],
+        portfolioFolderUrl: 'https://drive.google.com/drive/u/0/folders/1F2iGYwK1vSIaCApTsZeKNlI3akZqioNO',
+        videoHighlights: [
+          {
+            driveId: '1lz_JIH0t3sF4OotTNz0QvWppwSOW5ZWW',
+            title: 'Live Try-On & Detail Outfit (BB 40–100 kg)',
+            category: 'Fashion & Apparel',
+            tag: '🎙️ LIVE HOST',
+            desc: 'Demo detail kancing, adjuster, cutting, dan rekomendasi ukuran langsung saat sesi live streaming.'
+          },
+          {
+            driveId: '1QrQFvOkvNqmONlWVAN7ZwxSs_zqNlDNO',
+            title: 'Promo Bundling & Skincare Bayi / Dewasa',
+            category: 'Mom & Baby • Beauty',
+            tag: '🎙️ LIVE HOST',
+            desc: 'Pembawaan interaktif menjelaskan paket bundling hemat, manfaat produk, serta dorongan check-out.'
+          },
+          {
+            driveId: '1wDdryVeXsFyXlBgaEELhHr3LseH8SDEM',
+            title: 'Edukasi Nutrisi Ibu Menyusui & Pompa ASI',
+            category: 'Mom & Baby Nutrition',
+            tag: '🎙️ LIVE HOST',
+            desc: 'Penjelasan komposisi produk, demo kompartemen cooler bag, dan interaksi hangat dengan para ibu.'
+          },
+          {
+            driveId: '1B_7NGyo6tjtEhAeBpIWIqDjjnt40xaS8',
+            title: 'Spill Produk, Voucher & Promo Flash Sale',
+            category: 'E-Commerce Live',
+            tag: '🎙️ LIVE HOST',
+            desc: 'Penguasaan etalase, penjelasan varian ukuran, dan ajakan klaim voucher secara energik.'
+          },
+          {
+            driveId: '1aumdrYYO-F1E_t__lBWgsA4Lv7X48_Xj',
+            title: 'Live Demo Teknis & Kalibrasi Produk Elektronik',
+            category: 'Gadget & Tech Demo',
+            tag: '🎙️ LIVE HOST',
+            desc: 'Menjelaskan spesifikasi teknis, garansi, hingga demo langsung cara pemakaian produk secara runtut.'
+          }
         ]
       };
       const [portfolioData, setPortfolioData] = useState(DEFAULT_PORTFOLIO_DATA);
       const [portfolioEditModal, setPortfolioEditModal] = useState(false);
       const [portfolioDraft, setPortfolioDraft] = useState(DEFAULT_PORTFOLIO_DATA);
       const [portfolioEditSection, setPortfolioEditSection] = useState('profile');
+      const [activeVideoHighlight, setActiveVideoHighlight] = useState(null);
 
       const [isAdmin, setIsAdmin] = useState(false);
       const adminPin = "101100";
@@ -4193,7 +4290,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V7.5-PRO'),
+                  }, 'WORK MODE V7.6-PRO'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -4749,6 +4846,76 @@ h('button', {
                 )
               )
             ),
+
+            // 2C. GALERI CUPLIKAN LIVE & VIDEO REVIEW (SHOWREEL GOOGLE DRIVE)
+            (() => {
+              const videos = (portfolioData.videoHighlights && portfolioData.videoHighlights.length > 0)
+                ? portfolioData.videoHighlights
+                : DEFAULT_PORTFOLIO_DATA.videoHighlights;
+              const folderLink = portfolioData.portfolioFolderUrl || DEFAULT_PORTFOLIO_DATA.portfolioFolderUrl;
+
+              return h('div', { className: 'exec-card', style: { background: '#FFFFFF' } },
+                h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '12px' } },
+                  h('div', null,
+                    h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🎬 LIVE & VIDEO SHOWREEL • KLIK UNTUK PUTAR'),
+                    h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, 'Cuplikan Sesi Live & Pembawaan Produk')
+                  ),
+                  folderLink && h('a', {
+                    href: folderLink,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'btn btn-soft',
+                    style: { padding: '7px 13px', fontSize: '11px', textDecoration: 'none' }
+                  }, '📂 Buka Folder Lengkap Google Drive ↗')
+                ),
+
+                h('div', { className: 'pf-video-grid' },
+                  videos.map((vid, vIdx) => {
+                    const thumbUrl = `https://drive.google.com/thumbnail?id=${vid.driveId}&sz=w600`;
+                    return h('div', {
+                      key: `${vid.driveId}_${vIdx}`,
+                      className: 'pf-video-card',
+                      onClick: () => setActiveVideoHighlight(vid)
+                    },
+                      h('div', { className: 'pf-video-thumb' },
+                        h('img', {
+                          src: thumbUrl,
+                          alt: vid.title,
+                          referrerPolicy: 'no-referrer',
+                          loading: 'lazy',
+                          onError: e => { e.currentTarget.style.display = 'none'; }
+                        }),
+                        h('div', {
+                          style: {
+                            position: 'absolute', inset: 0,
+                            background: 'linear-gradient(to top, rgba(74,4,36,0.78) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0.25) 100%)'
+                          }
+                        }),
+                        h('span', {
+                          style: {
+                            position: 'absolute', top: '8px', left: '8px',
+                            background: 'rgba(255,255,255,0.92)', color: '#831843',
+                            fontSize: '9px', fontWeight: 900, padding: '3px 8px', borderRadius: '999px'
+                          }
+                        }, vid.tag || '🎙️ LIVE HOST'),
+                        h('div', { className: 'pf-play-circle' }, '▶'),
+                        h('span', {
+                          style: {
+                            position: 'absolute', bottom: '8px', left: '8px', right: '8px',
+                            color: '#FDE047', fontSize: '9.5px', fontWeight: 800,
+                            textShadow: '0 1px 3px rgba(0,0,0,0.8)'
+                          }
+                        }, vid.category)
+                      ),
+                      h('div', { style: { padding: '10px 11px', display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 } },
+                        h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#4A0424', lineHeight: 1.3 } }, vid.title),
+                        h('p', { style: { fontSize: '10.5px', color: '#701A46', lineHeight: 1.4, fontWeight: 600 } }, vid.desc)
+                      )
+                    );
+                  })
+                )
+              );
+            })(),
 
         // 3. WALL OF CLIENTS — DENGAN FILTER KATEGORI & ZOOM DETAIL PRODUK/PERAN
             (() => {
@@ -6698,6 +6865,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             h('div', { className: 'flex flex-wrap gap-1-5' },
               [
                 { id: 'profile', label: '👤 Profil & Kontak' },
+                { id: 'videos', label: '🎥 Video Showreel' },
                 { id: 'social', label: '🎬 Tarif Konten' },
                 { id: 'live', label: '🎙️ Tarif Live' },
                 { id: 'packages', label: '👑 Paket Bulanan' }
@@ -6821,6 +6989,88 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 )
               )
             ),
+
+            // BAGIAN 1B: KELOLA VIDEO SHOWREEL GOOGLE DRIVE
+            portfolioEditSection === 'videos' && (() => {
+              const vids = portfolioDraft.videoHighlights || DEFAULT_PORTFOLIO_DATA.videoHighlights;
+              const extractDriveId = (raw) => {
+                const m = String(raw || '').trim().match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{20,})/);
+                return m ? m[1] : String(raw || '').trim();
+              };
+              const updateVid = (idx, field, val) => {
+                const cleanVal = field === 'driveId' ? extractDriveId(val) : val;
+                const next = vids.map((v, i) => i === idx ? { ...v, [field]: cleanVal } : v);
+                setPortfolioDraft({ ...portfolioDraft, videoHighlights: next });
+              };
+              const removeVid = (idx) => {
+                setPortfolioDraft({ ...portfolioDraft, videoHighlights: vids.filter((_, i) => i !== idx) });
+              };
+              const addVid = () => {
+                setPortfolioDraft({
+                  ...portfolioDraft,
+                  videoHighlights: [...vids, { driveId: '', title: 'Cuplikan Live Baru', category: 'Live Selling', tag: '🎙️ LIVE HOST', desc: 'Deskripsi singkat pembawaan produk.' }]
+                });
+              };
+              return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                h('div', null,
+                  h('label', { style: { display: 'block', fontSize: '10px', fontWeight: 800, color: '#831843', marginBottom: '3px' } }, 'Link Folder Google Drive Portofolio Utama'),
+                  h('input', {
+                    type: 'text',
+                    value: portfolioDraft.portfolioFolderUrl || '',
+                    onChange: e => setPortfolioDraft({ ...portfolioDraft, portfolioFolderUrl: e.target.value }),
+                    style: { width: '100%' }
+                  })
+                ),
+                vids.map((v, idx) => h('div', {
+                  key: idx,
+                  style: {
+                    background: '#FFFFFF', border: '1.5px solid #F9A8D4', borderRadius: '12px',
+                    padding: '8px', display: 'flex', flexDirection: 'column', gap: '6px'
+                  }
+                },
+                  h('div', { style: { display: 'grid', gridTemplateColumns: '1.4fr 1fr auto', gap: '6px', alignItems: 'center' } },
+                    h('input', {
+                      type: 'text',
+                      placeholder: 'Judul Cuplikan',
+                      value: v.title,
+                      onChange: e => updateVid(idx, 'title', e.target.value)
+                    }),
+                    h('input', {
+                      type: 'text',
+                      placeholder: 'Kategori',
+                      value: v.category,
+                      onChange: e => updateVid(idx, 'category', e.target.value)
+                    }),
+                    h('button', {
+                      type: 'button',
+                      className: 'btn btn-soft',
+                      style: { padding: '6px 9px', color: '#E11D48' },
+                      onClick: () => removeVid(idx)
+                    }, '🗑️')
+                  ),
+                  h('input', {
+                    type: 'text',
+                    placeholder: 'Tempel Link File Google Drive Video...',
+                    value: v.driveId,
+                    onChange: e => updateVid(idx, 'driveId', e.target.value),
+                    style: { width: '100%' }
+                  }),
+                  h('input', {
+                    type: 'text',
+                    placeholder: 'Deskripsi singkat video...',
+                    value: v.desc,
+                    onChange: e => updateVid(idx, 'desc', e.target.value),
+                    style: { width: '100%' }
+                  })
+                )),
+                h('button', {
+                  type: 'button',
+                  className: 'btn btn-soft',
+                  style: { width: '100%', padding: '8px' },
+                  onClick: addVid
+                }, '+ Tambah Video Google Drive Baru')
+              );
+            })(),
 
             // BAGIAN 2 & 3: DAFTAR TARIF KONTEN ATAU TARIF LIVE SELLING
             (portfolioEditSection === 'social' || portfolioEditSection === 'live') && (() => {
@@ -7110,6 +7360,61 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       h('div', { className: 'font-mono', style: { fontSize: '9.5px', color: '#059669' } }, `Terkirim H-${rh.leadMinutes}m • ${rh.sentAtWIB}`)
                     ))
                   )
+            )
+          )
+        ),
+
+        // 🎬 MODAL PEMUTAR VIDEO SHOWREEL GOOGLE DRIVE
+        activeVideoHighlight && h('div', {
+          className: 'modal-overlay',
+          style: { zIndex: 92, backdropFilter: 'blur(6px)' },
+          onClick: () => setActiveVideoHighlight(null)
+        },
+          h('div', {
+            className: 'modal-box brand-zoom-card',
+            style: { maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '10px', padding: '14px' },
+            onClick: e => e.stopPropagation()
+          },
+            h('div', { className: 'flex items-center justify-between gap-2' },
+              h('div', null,
+                h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#DB2777' } }, `${activeVideoHighlight.tag || '🎙️ LIVE HOST'} • ${activeVideoHighlight.category}`),
+                h('h4', { style: { fontSize: '14px', fontWeight: 900, color: '#4A0424', marginTop: '1px' } }, activeVideoHighlight.title)
+              ),
+              h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setActiveVideoHighlight(null) }, '✕ Tutup')
+            ),
+            h('div', {
+              style: {
+                width: '100%', aspectRatio: '9 / 15', maxHeight: '64vh',
+                borderRadius: '16px', overflow: 'hidden', background: '#0F172A',
+                border: '2px solid #F472B6'
+              }
+            },
+              h('iframe', {
+                src: `https://drive.google.com/file/d/${activeVideoHighlight.driveId}/preview`,
+                style: { width: '100%', height: '100%', border: 'none' },
+                allow: 'autoplay; fullscreen',
+                allowFullScreen: true
+              })
+            ),
+            h('p', { style: { fontSize: '11.5px', color: '#701A46', fontWeight: 600, lineHeight: 1.45 } }, activeVideoHighlight.desc),
+            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: '8px' } },
+              h('a', {
+                href: `https://drive.google.com/file/d/${activeVideoHighlight.driveId}/view`,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                className: 'btn btn-soft',
+                style: { textDecoration: 'none', padding: '8px' }
+              }, '↗ Buka di Google Drive'),
+              h('button', {
+                type: 'button',
+                className: 'btn btn-emerald',
+                style: { padding: '8px' },
+                onClick: () => {
+                  const vTitle = activeVideoHighlight.title;
+                  setActiveVideoHighlight(null);
+                  handleBookFromPortfolio(`Live / Konten (${vTitle})`, 'Sesuai Paket', 'Live Streaming Session');
+                }
+              }, '📲 Booking Jadwal Serupa')
             )
           )
         ),
