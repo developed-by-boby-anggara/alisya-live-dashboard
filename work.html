@@ -1543,7 +1543,7 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
         yellowCartAddFee: 10000,
         noYellowCartNote: 'Tanpa keranjang kuning: fokus branding / edukasi / ulasan tanpa tautan keranjang produk.',
         yellowCartNote: 'Dengan keranjang kuning: menyertakan tautan keranjang produk (yellow cart) untuk dorongan check-out langsung.',
-        samplePolicyNote: 'Minimal 1 sampel produk dikirim ke alamat talent (ongkir/sample ditanggung brand; sample gratis untuk konten review/live rutin).',
+        samplePolicyNote: 'Pengiriman sampel produk ke alamat kreator sesuai kebutuhan konten (min. 1 sampel; skema sample/ongkir mengikuti kesepakatan).',
         exclusiveSurchargePct: 30,
         exclusiveSummaryNote: 'Lock kategori produk sejenis selama periode kontrak agar tidak menerima brand kompetitor.',
         sparkAdsRates: [
@@ -4668,7 +4668,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V9.6-ELITE'),
+                  }, 'WORK MODE V9.7-ELITE'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -5394,10 +5394,10 @@ h('button', {
               }
 
               const sampleModeLabel = quizSampleMode === 'free_sample'
-                ? 'Sampel Gratis untuk Kreator (S&K)'
+                ? 'Sampel gratis untuk kebutuhan review & live'
                 : quizSampleMode === 'host_buy_reimburse'
-                  ? 'Kreator Beli / Reimburse Brand'
-                  : 'Sampel Dikirim ke Alamat Kreator';
+                  ? 'Pembelian / reimburse sesuai kesepakatan'
+                  : 'Pengiriman sampel ke alamat kreator';
 
               const recommendedMinSamples = quizDuration === 'monthly'
                 ? Math.max(quizSampleCount, 3)
@@ -5407,7 +5407,7 @@ h('button', {
               const pickedRec = {
                 title: recTitle,
                 price: formatRpExact(exactTotal),
-                reason: `${recReason} • ${yellowTagText} • Kebutuhan sampel: ${recommendedMinSamples} sampel (${sampleModeLabel}).`,
+                reason: `${recReason} • ${yellowTagText} • Sampel: ${recommendedMinSamples} pcs (${sampleModeLabel}).`,
                 yellowTagText,
                 recommendedMinSamples,
                 sampleModeLabel,
@@ -8580,18 +8580,23 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     padding: '9px 10px', display: 'flex', flexDirection: 'column', gap: '6px'
                   }
                 },
-                  h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#854D0E' } }, '🛒 Pengaturan Tambahan Keranjang Kuning & Ketentuan Sampel'),
-                  h('div', { style: { display: 'grid', gridTemplateColumns: '140px 1fr', gap: '6px', alignItems: 'center' } },
+                  h('div', { className: 'flex items-center justify-between flex-wrap gap-1' },
+                    h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#854D0E' } }, '🛒 Tarif Tambahan Keranjang Kuning'),
+                    h('span', { className: 'font-mono', style: { fontSize: '10px', fontWeight: 800, color: '#92400E' } },
+                      `+Rp ${(Number(portfolioDraft.yellowCartAddFee ?? 10000) || 0).toLocaleString('id-ID')} / postingan keranjang kuning`
+                    )
+                  ),
+                  h('div', { style: { display: 'grid', gridTemplateColumns: '150px 1fr', gap: '6px', alignItems: 'center' } },
                     h('input', {
                       type: 'number', min: '0', step: '1000',
-                      placeholder: 'Tarif Keranjang Kuning (Rp)',
+                      placeholder: 'Nominal (Rp)',
                       value: portfolioDraft.yellowCartAddFee ?? 10000,
                       onChange: e => setPortfolioDraft({ ...portfolioDraft, yellowCartAddFee: Number(e.target.value) || 0 }),
                       className: 'font-mono'
                     }),
                     h('input', {
                       type: 'text',
-                      placeholder: 'Catatan ketentuan sampel produk dari brand...',
+                      placeholder: 'Catatan singkat (opsional)...',
                       value: portfolioDraft.samplePolicyNote || '',
                       onChange: e => setPortfolioDraft({ ...portfolioDraft, samplePolicyNote: e.target.value })
                     })
@@ -8641,12 +8646,26 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       value: it.price,
                       onChange: e => updateRow(idx, 'price', e.target.value)
                     }),
-                    h('button', {
-                      type: 'button',
-                      className: 'btn btn-soft',
-                      style: { padding: '6px 9px', color: '#E11D48' },
-                      onClick: () => removeRow(idx)
-                    }, '🗑️')
+                    h('div', { className: 'flex items-center gap-1' },
+                      portfolioEditSection === 'social' && h('button', {
+                        type: 'button',
+                        className: 'btn',
+                        style: {
+                          padding: '6px 8px',
+                          background: it.yellowCart ? '#FEF08A' : '#F1F5F9',
+                          color: it.yellowCart ? '#854D0E' : '#475569',
+                          borderColor: it.yellowCart ? '#EAB308' : '#CBD5E1'
+                        },
+                        title: it.yellowCart ? 'Keranjang Kuning Aktif (Klik untuk Tanpa Keranjang)' : 'Tanpa Keranjang Kuning (Klik untuk Aktifkan Keranjang Kuning)',
+                        onClick: () => updateRow(idx, 'yellowCart', !it.yellowCart)
+                      }, it.yellowCart ? '🛒' : '🏷️'),
+                      h('button', {
+                        type: 'button',
+                        className: 'btn btn-soft',
+                        style: { padding: '6px 9px', color: '#E11D48' },
+                        onClick: () => removeRow(idx)
+                      }, '🗑️')
+                    )
                   ),
                   h('div', { style: { display: 'grid', gridTemplateColumns: portfolioEditSection === 'live' ? '1fr 1fr' : '1fr', gap: '6px' } },
                     h('select', {
