@@ -4659,7 +4659,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V8.2-ELITE'),
+                  }, 'WORK MODE V8.3-ELITE'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -5095,6 +5095,14 @@ h('button', {
               };
 
               const formatRpExact = (val) => `Rp ${(Number(val) || 0).toLocaleString('id-ID')}`;
+              const formatCompactK = (numVal) => {
+                if (!numVal || numVal <= 0) return '0';
+                if (numVal >= 1000000) {
+                  const jt = (numVal / 1000000).toFixed(1).replace(/\.0$/, '').replace('.', ',');
+                  return `Rp ${jt} Juta`;
+                }
+                return `${Math.round(numVal / 1000)}k`;
+              };
 
               const livePackages = portfolioData.monthlyPackages || [];
               const liveRates = portfolioData.liveSellingRates || [];
