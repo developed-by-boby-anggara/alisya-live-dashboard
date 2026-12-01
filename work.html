@@ -717,39 +717,79 @@
       .brand-logo-box { width: 58px; height: 58px; border-radius: 15px; padding: 5px; }
     }
 
-    /* ✨ V6.1-PRO: INTERACTIVE PORTFOLIO & RATE CARD (LISY / @CHOCOOVORA) */
+    /* ✨ V8.0-ELITE: LUXURY EDITORIAL PORTFOLIO & INTERACTIVE RATE CARD */
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(14px, -16px, 0) scale(1.06); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-16px, 12px, 0) scale(1.08); }
+    }
+    @keyframes livePulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
     .pf-hero {
-      background: linear-gradient(135deg, #500724 0%, #9D174D 52%, #BE185D 100%);
-      border: 2px solid #F9A8D4;
-      border-radius: 24px;
-      padding: 22px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(253, 224, 71, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.24) 0%, transparent 46%),
+        linear-gradient(135deg, #3B0722 0%, #831843 46%, #BE185D 100%);
+      border: 2px solid rgba(253, 224, 71, 0.55);
+      border-radius: 30px;
+      padding: 24px;
       color: #FFFFFF;
-      box-shadow: 0 14px 34px rgba(131, 24, 67, 0.28);
+      box-shadow: 0 22px 50px rgba(80, 7, 36, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
       position: relative;
       overflow: hidden;
     }
+    .pf-hero-orb-1 {
+      position: absolute;
+      top: -60px;
+      right: -40px;
+      width: 240px;
+      height: 240px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.42) 0%, transparent 70%);
+      pointer-events: none;
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+    .pf-hero-orb-2 {
+      position: absolute;
+      bottom: -70px;
+      left: 18%;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+      animation: floatReverse 9s ease-in-out infinite;
+    }
     .pf-avatar-ring {
-      width: 96px;
-      height: 96px;
-      border-radius: 26px;
-      background: linear-gradient(135deg, #FDE047, #F472B6);
-      padding: 3px;
+      width: 104px;
+      height: 104px;
+      border-radius: 30px;
+      background: conic-gradient(from var(--beam-angle), #FDE047, #F472B6, #38BDF8, #34D399, #FDE047);
+      animation: legendBeamSpin 4s linear infinite;
+      padding: 3.5px;
       flex-shrink: 0;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
     }
     .pf-avatar-inner {
       width: 100%;
       height: 100%;
-      border-radius: 23px;
-      background: #831843;
+      border-radius: 26px;
+      background: #500724;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 900;
       color: #FDE047;
     }
@@ -758,68 +798,139 @@
       height: 100%;
       object-fit: cover;
     }
+    .pf-live-beacon {
+      position: relative;
+      display: inline-flex;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #34D399;
+    }
+    .pf-live-beacon::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #34D399;
+      animation: livePulseRing 1.8s ease-out infinite;
+    }
+    .pf-glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FCE7F3;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
     .pf-stat-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 16px;
+      gap: 11px;
+      margin-top: 18px;
+      position: relative;
+      z-index: 1;
     }
     .pf-stat-box {
-      background: rgba(255, 255, 255, 0.13);
-      border: 1.5px solid rgba(249, 168, 212, 0.45);
-      border-radius: 16px;
-      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(253, 224, 71, 0.32);
+      border-radius: 20px;
+      padding: 13px 15px;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.22s ease, border-color 0.22s ease;
+    }
+    .pf-stat-box:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #FDE047;
+    }
+    .pf-cap-card {
+      background: linear-gradient(160deg, #FFFFFF 0%, #FFF5F9 100%);
+      border: 1.5px solid #F9A8D4;
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(157, 23, 77, 0.07);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .pf-cap-card:hover {
+      transform: translateY(-4px);
+      border-color: #DB2777;
+      box-shadow: 0 18px 36px rgba(219, 39, 119, 0.16);
+    }
+    .pf-cap-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #FCE7F3 0%, #FBCFE8 100%);
+      border: 1.5px solid #F472B6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.14);
     }
     .pf-rate-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 16px;
     }
     @keyframes rateGlowAura {
-      0%, 100% { box-shadow: 0 10px 28px rgba(219, 39, 119, 0.18), 0 0 0 2px rgba(244, 114, 182, 0.25); }
-      50% { box-shadow: 0 14px 36px rgba(236, 72, 153, 0.34), 0 0 0 5px rgba(253, 224, 71, 0.28); }
+      0%, 100% { box-shadow: 0 14px 36px rgba(219, 39, 119, 0.18), 0 0 0 2px rgba(244, 114, 182, 0.25); }
+      50% { box-shadow: 0 18px 44px rgba(236, 72, 153, 0.32), 0 0 0 5px rgba(253, 224, 71, 0.32); }
     }
     .pf-rate-showcase-shell {
       position: relative;
-      border-radius: 24px !important;
+      border-radius: 28px !important;
       border: 2.5px solid transparent !important;
       background:
-        linear-gradient(145deg, #FFF0F6 0%, #FCE7F3 100%) padding-box,
-        conic-gradient(from var(--beam-angle), #EC4899, #FDE047, #10B981, #A855F7, #EC4899) border-box !important;
-      animation: legendBeamSpin 5.5s linear infinite, rateGlowAura 3s ease-in-out infinite;
+        radial-gradient(circle at top right, rgba(253, 224, 71, 0.18), transparent 40%),
+        linear-gradient(155deg, #FFF5F9 0%, #FCE7F3 100%) padding-box,
+        conic-gradient(from var(--beam-angle), #EC4899, #FDE047, #10B981, #38BDF8, #EC4899) border-box !important;
+      animation: legendBeamSpin 6s linear infinite, rateGlowAura 3.2s ease-in-out infinite;
     }
     .pf-rate-card {
       position: relative;
       overflow: hidden;
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.96);
       border: 2px solid #F9A8D4;
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: 0 8px 22px rgba(157, 23, 77, 0.08);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 10px 28px rgba(157, 23, 77, 0.08);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
     }
     .pf-rate-card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       border-color: #EC4899;
-      box-shadow: 0 14px 30px rgba(219, 39, 119, 0.18);
+      box-shadow: 0 18px 36px rgba(219, 39, 119, 0.18);
     }
     .pf-rate-card.featured {
       border: 3px solid transparent !important;
       background:
-        linear-gradient(180deg, #FFF5F9 0%, #FFFFFF 100%) padding-box,
+        linear-gradient(180deg, #FFF7FB 0%, #FFFFFF 100%) padding-box,
         conic-gradient(from var(--beam-angle), #DB2777, #FACC15, #EC4899, #10B981, #DB2777) border-box !important;
-      animation: legendBeamSpin 3.2s linear infinite, rateGlowAura 2.4s ease-in-out infinite;
+      animation: legendBeamSpin 3.4s linear infinite, rateGlowAura 2.6s ease-in-out infinite;
     }
     .pf-rate-card.featured::after {
       content: '';
       position: absolute;
       inset: 0;
       background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.72) 50%, transparent 65%);
-      animation: legendShimmerSweep 3.8s ease-in-out infinite;
+      animation: legendShimmerSweep 4s ease-in-out infinite;
       pointer-events: none;
     }
     .pf-rate-row {
@@ -827,20 +938,22 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: 12px;
+      padding: 9px 11px;
+      border-radius: 14px;
       background: #FDF2F8;
       border: 1.5px solid #FBCFE8;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .pf-rate-row:hover {
-      background: #FCE7F3;
+      background: #FFFFFF;
       border-color: #EC4899;
-      transform: translateX(2px);
+      transform: translateX(3px);
+      box-shadow: 0 5px 14px rgba(219, 39, 119, 0.12);
     }
     .pf-rate-row.is-picked {
       background: #ECFDF5;
       border-color: #10B981;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.16);
     }
     .pf-qty-box {
       display: inline-flex;
@@ -848,13 +961,13 @@
       gap: 4px;
       background: #FFFFFF;
       border: 1.5px solid #F472B6;
-      border-radius: 10px;
-      padding: 2px 4px;
+      border-radius: 11px;
+      padding: 2px 5px;
     }
     .pf-qty-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
+      width: 23px;
+      height: 23px;
+      border-radius: 8px;
       background: #FCE7F3;
       color: #831843;
       font-weight: 900;
@@ -868,64 +981,65 @@
     .pf-client-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 11px;
     }
     .pf-client-tile {
-      background: #FFFFFF;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF7FB 100%);
       border: 1.5px solid #F9A8D4;
-      border-radius: 16px;
-      padding: 10px 8px;
+      border-radius: 18px;
+      padding: 12px 9px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 6px;
       text-align: center;
-      box-shadow: 0 3px 10px rgba(157, 23, 77, 0.06);
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      box-shadow: 0 4px 14px rgba(157, 23, 77, 0.06);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .pf-client-tile:hover {
-      transform: translateY(-2px);
+      transform: translateY(-4px) scale(1.02);
       border-color: #DB2777;
+      box-shadow: 0 12px 24px rgba(219, 39, 119, 0.16);
     }
     .pf-client-tile img {
-   width: 100%;
-   height: 100%;
-   max-height: 54px;
-   object-fit: contain;
-   border-radius: 10px;
- }
+      width: 100%;
+      height: 100%;
+      max-height: 54px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
     @media (min-width: 1024px) {
-      .pf-hero { padding: 28px 32px; }
-      .pf-avatar-ring { width: 118px; height: 118px; border-radius: 30px; }
-      .pf-avatar-inner { border-radius: 27px; font-size: 44px; }
-      .pf-stat-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .pf-hero { padding: 30px 36px; }
+      .pf-avatar-ring { width: 126px; height: 126px; border-radius: 34px; }
+      .pf-avatar-inner { border-radius: 30px; font-size: 46px; }
+      .pf-stat-grid { grid-template-columns: repeat(4, 1fr); gap: 15px; }
       .pf-rate-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
       .pf-client-grid { grid-template-columns: repeat(6, 1fr); gap: 14px; }
       .pf-client-tile img { width: 58px; height: 58px; }
     }
 
-    /* 🎬 V7.6-PRO: LIVE & VIDEO HIGHLIGHTS SHOWREEL GALLERY */
+    /* 🎬 LIVE & VIDEO HIGHLIGHTS SHOWREEL GALLERY */
     .pf-video-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 13px;
     }
     .pf-video-card {
       background: #FFFFFF;
       border: 2px solid #F9A8D4;
-      border-radius: 18px;
+      border-radius: 20px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(157, 23, 77, 0.08);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 8px 22px rgba(157, 23, 77, 0.09);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
     }
     .pf-video-card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-5px);
       border-color: #DB2777;
-      box-shadow: 0 12px 26px rgba(219, 39, 119, 0.2);
+      box-shadow: 0 16px 32px rgba(219, 39, 119, 0.24);
     }
     .pf-video-thumb {
       position: relative;
@@ -938,37 +1052,41 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.3s ease;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .pf-video-card:hover .pf-video-thumb img {
-      transform: scale(1.04);
+      transform: scale(1.07);
     }
     .pf-play-circle {
       position: absolute;
       inset: 0;
       margin: auto;
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 999px;
-      background: rgba(219, 39, 119, 0.9);
+      background: linear-gradient(135deg, #EC4899 0%, #BE185D 100%);
       border: 2.5px solid #FFFFFF;
       color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 18px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+      transition: transform 0.2s ease;
+    }
+    .pf-video-card:hover .pf-play-circle {
+      transform: scale(1.12);
     }
     @media (min-width: 1024px) {
-      .pf-video-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+      .pf-video-grid { grid-template-columns: repeat(5, 1fr); gap: 15px; }
     }
 
-    /* 🎯 V7.8-PRO: PLATFORM LOGO BADGES (INSTAGRAM, TIKTOK, SHOPEE) */
+    /* 🎯 PLATFORM LOGO BADGES (INSTAGRAM, TIKTOK, SHOPEE) */
     .pf-plat-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
+      padding: 2.5px 9px;
       border-radius: 999px;
       font-size: 9.5px;
       font-weight: 900;
@@ -1014,21 +1132,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 5px 9px;
-      border-radius: 10px;
+      padding: 6px 10px;
+      border-radius: 11px;
       font-size: 10.5px;
       font-weight: 900;
       margin-top: 2px;
     }
 
-    /* 🔥 V7.9-PRO: EXCLUSIVE VS NON-EXCLUSIVE & SPARK ADS BOOST CODE ADD-ONS */
+    /* 🔥 EXCLUSIVE VS NON-EXCLUSIVE & SPARK ADS BOOST CODE ADD-ONS */
     .pf-excl-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
       background: #FDF2F8;
       border: 1.5px solid #F9A8D4;
-      border-radius: 13px;
+      border-radius: 14px;
       padding: 4px;
     }
     .pf-excl-btn {
@@ -1049,41 +1167,57 @@
       background: #FFFFFF;
       color: #065F46;
       border-color: #10B981;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.16);
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.16);
     }
     .pf-excl-btn.active-excl {
       background: linear-gradient(135deg, #831843 0%, #BE185D 100%);
       color: #FFFFFF;
       border-color: #FDE047;
-      box-shadow: 0 3px 10px rgba(157, 23, 77, 0.28);
+      box-shadow: 0 4px 12px rgba(157, 23, 77, 0.28);
     }
     .pf-boost-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 9px;
     }
     @media (min-width: 1024px) {
-      .pf-boost-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .pf-boost-grid { grid-template-columns: repeat(4, 1fr); gap: 11px; }
     }
     .pf-boost-tile {
       background: #FFFFFF;
       border: 1.5px solid #F9A8D4;
-      border-radius: 14px;
-      padding: 10px 11px;
+      border-radius: 16px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      gap: 7px;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .pf-boost-tile:hover {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
       border-color: #DB2777;
-      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.14);
+      box-shadow: 0 8px 20px rgba(219, 39, 119, 0.15);
     }
     .pf-boost-tile.is-picked {
       background: #ECFDF5;
       border: 2px solid #10B981;
+    }
+    .pf-quiz-chip {
+      padding: 7px 11px;
+      border-radius: 11px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1.5px solid #F9A8D4;
+      background: #FFFFFF;
+      color: #831843;
+      transition: all 0.16s ease;
+    }
+    .pf-quiz-chip.active {
+      background: linear-gradient(135deg, #DB2777 0%, #9D174D 100%);
+      color: #FFFFFF;
+      border-color: #FDE047;
+      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.25);
     }
     </style>
 </head>
@@ -1376,7 +1510,7 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           { name: 'Shopee Live — @chocoovora (No Face)', price: '25k / jam', platform: 'shopee', accountType: 'creator', collabType: 'Live Streaming Session' }
         ],
         exclusiveSurchargePct: 30,
-        exclusiveSummaryNote: 'Lock kategori produk sejenis selama periode kontrak tidak menerima brand kompetitor.',
+        exclusiveSummaryNote: 'Lock kategori produk sejenis selama periode kontrak agar tidak menerima brand kompetitor.',
         sparkAdsRates: [
           { name: 'Kode Boost TikTok (Spark Ads) — 7 Hari', price: '50k / 7 hari', durationLabel: '7 Hari', desc: 'Otorisasi kode iklan resmi dari akun @chocoovora selama 7 hari.' },
           { name: 'Kode Boost TikTok (Spark Ads) — 30 Hari', price: '150k / 30 hari', durationLabel: '30 Hari', desc: 'Cocok untuk kampanye bulanan / payday sale & scaling iklan.' },
@@ -1435,6 +1569,10 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
       const [rateCardCart, setRateCardCart] = useState({});
       const [liveExclusivityMode, setLiveExclusivityMode] = useState('non-exclusive');
       const [pkgExclusivityMode, setPkgExclusivityMode] = useState('non-exclusive');
+      const [brandQuizOpen, setBrandQuizOpen] = useState(false);
+      const [quizGoal, setQuizGoal] = useState('gmv');       // 'gmv' | 'launch' | 'evergreen'
+      const [quizAccount, setQuizAccount] = useState('both'); // 'brand' | 'creator' | 'both'
+      const [quizDuration, setQuizDuration] = useState('monthly'); // 'trial' | 'monthly'
 
       const [isAdmin, setIsAdmin] = useState(false);
       const adminPin = "101100";
@@ -4490,7 +4628,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V7.11-PRO'),
+                  }, 'WORK MODE V8.1-ELITE'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -4790,12 +4928,14 @@ h('button', {
           ),
 
           // =================================================================
-          // ✨ V6.1-PRO: TAB PORTOFOLIO & RATE CARD INTERAKTIF (LISY / @CHOCOOVORA)
+          // ✨ V8.0-ELITE: TAB PORTOFOLIO & RATE CARD INTERAKTIF (LISY / @CHOCOOVORA)
           // =================================================================
-         showPortfolioPublic && activeTab === 'portfolio' && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '16px' } },
-            // 1. HERO CARD PROFIL LISY & ANGKA KREDIBILITAS
+         showPortfolioPublic && activeTab === 'portfolio' && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '18px' } },
+            // 1. HERO CARD PROFIL LISY & ANGKA KREDIBILITAS (GLASSMORPHISM + FLOATING AURORA)
             h('div', { className: 'pf-hero' },
-              h('div', { className: 'flex flex-wrap items-center justify-between gap-4' },
+              h('div', { className: 'pf-hero-orb-1' }),
+              h('div', { className: 'pf-hero-orb-2' }),
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-4', style: { position: 'relative', zIndex: 1 } },
                 h('div', { className: 'flex items-center gap-3', style: { flex: 1, minWidth: '260px' } },
                   h('div', { className: 'pf-avatar-ring' },
                    h('div', { className: 'pf-avatar-inner' },
@@ -4823,26 +4963,33 @@ h('button', {
                   h('div', { style: { flex: 1 } },
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                       h('span', {
-                        style: { background: '#FDE047', color: '#831843', fontSize: '10px', fontWeight: 900, padding: '3px 10px', borderRadius: '999px' }
-                      }, showRateCardPublic ? '✨ OFFICIAL PORTFOLIO & RATE CARD' : '✨ OFFICIAL CREATOR & HOST PORTFOLIO'),
+                        style: { background: '#FDE047', color: '#831843', fontSize: '10px', fontWeight: 900, padding: '3.5px 11px', borderRadius: '999px', boxShadow: '0 4px 12px rgba(253,224,71,0.35)' }
+                      }, showRateCardPublic ? '✨ OFFICIAL MEDIA KIT & RATE CARD' : '✨ OFFICIAL CREATOR & HOST PORTFOLIO'),
                       h('span', {
-                        style: { background: 'rgba(16, 185, 129, 0.25)', color: '#6EE7B7', border: '1px solid #34D399', fontSize: '10px', fontWeight: 900, padding: '3px 10px', borderRadius: '999px' }
-                      }, broadcastMetrics.badge)
+                        style: { background: 'rgba(16, 185, 129, 0.25)', color: '#6EE7B7', border: '1px solid #34D399', fontSize: '10px', fontWeight: 900, padding: '3.5px 11px', borderRadius: '999px', display: 'inline-flex', alignItems: 'center', gap: '6px' }
+                      }, h('span', { className: 'pf-live-beacon' }), broadcastMetrics.badge)
                     ),
-                    h('h2', { style: { fontSize: displayMode === 'mobile' ? '22px' : '30px', fontWeight: 900, marginTop: '6px', lineHeight: 1.15 } },
+                    h('h2', { style: { fontSize: displayMode === 'mobile' ? '23px' : '32px', fontWeight: 900, marginTop: '7px', lineHeight: 1.15, letterSpacing: '-0.02em' } },
                       `${portfolioData.displayName} — Live Host & Content Creator`
                     ),
-                    h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#FDE047', marginTop: '3px' } },
+                    h('div', { style: { fontSize: '12.5px', fontWeight: 800, color: '#FDE047', marginTop: '3px' } },
                       portfolioData.roleTagline
                     ),
-                    h('p', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '13px', color: '#FCE7F3', marginTop: '8px', lineHeight: 1.5, maxWidth: '760px' } },
+                    h('p', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '13px', color: '#FCE7F3', marginTop: '8px', lineHeight: 1.55, maxWidth: '760px' } },
                       portfolioData.bio
+                    ),
+                    // Baris Quick Social & Trust Chips
+                    h('div', { className: 'flex items-center gap-1-5 flex-wrap', style: { marginTop: '10px' } },
+                      h('span', { className: 'pf-glass-pill' }, `🎵 TikTok ${portfolioData.tiktokHandle}`),
+                      h('span', { className: 'pf-glass-pill' }, `📸 IG ${portfolioData.igHandle}`),
+                      h('span', { className: 'pf-glass-pill' }, '🛍️ Shopee Live Ready'),
+                      h('span', { className: 'pf-glass-pill' }, '⚡ Fast Respon Booking')
                     )
                   )
                 ),
 
                 // Tombol Aksi Cepat Klien & Admin Edit
-                h('div', { className: 'flex flex-col gap-2', style: { minWidth: displayMode === 'mobile' ? '100%' : '225px' } },
+                h('div', { className: 'flex flex-col gap-2', style: { minWidth: displayMode === 'mobile' ? '100%' : '235px' } },
                   h('button', {
                     type: 'button',
                     className: 'btn btn-emerald',
@@ -4865,6 +5012,12 @@ h('button', {
                       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }
                   }, '💳 Lihat Rate Card & Paket'),
+                  showRateCardPublic && h('button', {
+                    type: 'button',
+                    className: 'btn btn-header',
+                    style: { padding: '8px 14px', fontSize: '11.5px', borderColor: '#FDE047', color: '#FEF08A' },
+                    onClick: () => setBrandQuizOpen(v => !v)
+                  }, brandQuizOpen ? '✕ Tutup Asisten Paket' : '🪄 Bantu Pilihkan Paket Brand'),
                   isAdmin && h('button', {
                     type: 'button',
                     className: `btn ${showRateCardPublic ? 'btn-emerald' : 'btn-soft'}`,
@@ -4884,7 +5037,7 @@ h('button', {
                 )
               ),
 
-              // 4 Angka Pencapaian Utama (Gabungan Statistik Poster + Real-Time Web)
+              // 4 Angka Pencapaian Utama (Glassmorphism Cards)
               h('div', { className: 'pf-stat-grid' },
                 [
                   { icon: '📱', val: portfolioData.tiktokFollowers, lbl: `TikTok Selling (${portfolioData.tiktokHandle})` },
@@ -4898,13 +5051,241 @@ h('button', {
               )
             ),
 
-            // 2A. KEUNGGULAN PROFESIONAL & LINGKUP KOLABORASI (SELALU TAMPIL UNTUK BRAND)
-            h('div', { className: 'exec-card', style: { background: '#FFFFFF' } },
-              h('div', { style: { marginBottom: '12px' } },
-                h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '✨ PENGALAMAN & FOKUS KERJA'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, 'Layanan Live Streaming & Pembuatan Konten')
+            // 🪄 SMART CAMPAIGN RECOMMENDER FOR BRANDS (100% REAL-TIME LINKED TO LIVE RATE CARD)
+            showRateCardPublic && brandQuizOpen && (() => {
+              const parseNumLive = (priceStr) => {
+                const s = String(priceStr || '').toLowerCase().replace(/\s+/g, '');
+                const mJt = s.match(/([\d.,]+)(?:jt|juta)/);
+                if (mJt) return Math.round(parseFloat(mJt[1].replace(',', '.')) * 1000000);
+                const mK = s.match(/([\d.,]+)k/);
+                if (mK) return Math.round(parseFloat(mK[1].replace(',', '.')) * 1000);
+                const digits = s.replace(/\D/g, '');
+                return digits ? Number(digits) : 0;
+              };
+
+              const formatRpExact = (val) => `Rp ${(Number(val) || 0).toLocaleString('id-ID')}`;
+
+              const livePackages = portfolioData.monthlyPackages || [];
+              const liveRates = portfolioData.liveSellingRates || [];
+              const smRates = portfolioData.socialMediaRates || [];
+              const boostRates = (portfolioData.sparkAdsRates && portfolioData.sparkAdsRates.length > 0)
+                ? portfolioData.sparkAdsRates
+                : DEFAULT_PORTFOLIO_DATA.sparkAdsRates;
+              const liveExclPct = Number(portfolioData.exclusiveSurchargePct ?? 30) || 0;
+
+              // Ambil paket bulanan langsung dari data Rate Card yang aktif
+              const pkgFull = livePackages[0] || { name: 'Paket Bulanan Utama', price: 'Rp 0', collabType: 'Event / Brand Campaign' };
+              const pkgGrowth = livePackages[1] || pkgFull;
+              const pkgContentOnly = livePackages.find(p => /content\s*only|konten/i.test(p.name)) || livePackages[livePackages.length - 1] || pkgFull;
+
+              // Ambil tarif live satuan sesuai pilihan akun tayang (Akun Brand vs @chocoovora)
+              const liveBrandWithFace = liveRates.find(r => (r.accountType === 'brand' || /brand/i.test(r.name)) && !/no\s*face/i.test(r.name))
+                || liveRates[0]
+                || { name: 'TikTok Live — Akun Brand (With Face)', price: '50k / jam', collabType: 'Live Streaming Session' };
+              const liveCreatorWithFace = liveRates.find(r => (r.accountType === 'creator' || /chocoovora/i.test(r.name)) && !/no\s*face/i.test(r.name))
+                || liveRates[2]
+                || liveBrandWithFace;
+              const chosenLiveItem = quizAccount === 'creator' ? liveCreatorWithFace : liveBrandWithFace;
+
+              // Ambil tarif video review TikTok With Face langsung dari Rate Card
+              const ttVideoWithFace = smRates.find(r => /tiktok/i.test(r.name) && /with\s*face/i.test(r.name))
+                || smRates.find(r => /tiktok/i.test(r.name))
+                || smRates[0]
+                || { name: 'TikTok Video (With Face)', price: '45k / video', collabType: 'Take Video Affiliate (TikTok/Shopee)' };
+
+              // Ambil tarif Kode Boost TikTok (7 hari, 30 hari, 365 hari) langsung dari Rate Card
+              const boost7 = boostRates.find(b => /7\s*hari/i.test(`${b.durationLabel} ${b.name}`)) || boostRates[0];
+              const boost30 = boostRates.find(b => /30\s*hari/i.test(`${b.durationLabel} ${b.name}`)) || boostRates[1] || boost7;
+              const boost365 = boostRates.find(b => /365\s*hari|1\s*tahun/i.test(`${b.durationLabel} ${b.name}`)) || boostRates[boostRates.length - 1] || boost30;
+
+              let pickedRec = null;
+
+              if (quizGoal === 'evergreen') {
+                const uPkg = parseNumLive(pkgContentOnly.price);
+                const uBst = boost365 ? parseNumLive(boost365.price) : 0;
+                const items = [
+                  { key: 'rec_pkg_ct', name: `${pkgContentOnly.name} [Non-Exclusive]`, priceLabel: pkgContentOnly.price, unitPrice: uPkg, qty: 1, collabType: pkgContentOnly.collabType || 'Take Video Affiliate (TikTok/Shopee)' }
+                ];
+                if (boost365) {
+                  items.push({ key: 'rec_bst_365', name: boost365.name, priceLabel: boost365.price, unitPrice: uBst, qty: 1, collabType: 'Take Video Affiliate (TikTok/Shopee)' });
+                }
+                const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
+                pickedRec = {
+                  title: `${pkgContentOnly.name}${boost365 ? ` + ${boost365.name}` : ''}`,
+                  price: formatRpExact(exactTotal),
+                  reason: 'Harga dihitung langsung dari tarif paket konten bulanan & lisensi Kode Boost 365 hari di Rate Card aktif.',
+                  items
+                };
+              } else if (quizDuration === 'trial') {
+                const uLive = parseNumLive(chosenLiveItem.price);
+                const uVid = parseNumLive(ttVideoWithFace.price);
+                const uBst7 = boost7 ? parseNumLive(boost7.price) : 0;
+                const liveQty = quizAccount === 'both' ? 5 : 10;
+                const items = [];
+                if (quizAccount === 'both') {
+                  const uLiveCr = parseNumLive(liveCreatorWithFace.price);
+                  items.push({ key: 'rec_lv_br', name: `${liveBrandWithFace.name} [Non-Exclusive]`, priceLabel: liveBrandWithFace.price, unitPrice: uLive, qty: liveQty, collabType: 'Live Streaming Session' });
+                  items.push({ key: 'rec_lv_cr', name: `${liveCreatorWithFace.name} [Non-Exclusive]`, priceLabel: liveCreatorWithFace.price, unitPrice: uLiveCr, qty: liveQty, collabType: 'Live Streaming Session' });
+                } else {
+                  items.push({ key: 'rec_lv_10', name: `${chosenLiveItem.name} [Non-Exclusive]`, priceLabel: chosenLiveItem.price, unitPrice: uLive, qty: 10, collabType: 'Live Streaming Session' });
+                }
+                items.push({ key: 'rec_vid_3', name: ttVideoWithFace.name, priceLabel: ttVideoWithFace.price, unitPrice: uVid, qty: 3, collabType: ttVideoWithFace.collabType || 'Take Video Affiliate (TikTok/Shopee)' });
+                if (boost7) {
+                  items.push({ key: 'rec_bst_7', name: boost7.name, priceLabel: boost7.price, unitPrice: uBst7, qty: 1, collabType: 'Take Video Affiliate (TikTok/Shopee)' });
+                }
+                const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
+                pickedRec = {
+                  title: `Paket Uji Performa: 10 Jam Live (${quizAccount === 'creator' ? '@chocoovora' : quizAccount === 'brand' ? 'Akun Brand' : 'Mix Akun'}) + 3 Video${boost7 ? ` + ${boost7.durationLabel || '7 Hari'} Boost` : ''}`,
+                  price: formatRpExact(exactTotal),
+                  reason: 'Total pasti sesuai tarif per jam live, video review, dan kode boost yang tercantum di Rate Card saat ini.',
+                  items
+                };
+              } else if (quizGoal === 'launch') {
+                const uGr = parseNumLive(pkgGrowth.price);
+                const uBst30 = boost30 ? parseNumLive(boost30.price) : 0;
+                const items = [
+                  { key: 'rec_pkg_gr', name: `${pkgGrowth.name} [Non-Exclusive]`, priceLabel: pkgGrowth.price, unitPrice: uGr, qty: 1, collabType: pkgGrowth.collabType || 'Event / Brand Campaign' }
+                ];
+                if (boost30) {
+                  items.push({ key: 'rec_bst_30b', name: boost30.name, priceLabel: boost30.price, unitPrice: uBst30, qty: 1, collabType: 'Take Video Affiliate (TikTok/Shopee)' });
+                }
+                const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
+                pickedRec = {
+                  title: `${pkgGrowth.name}${boost30 ? ` + ${boost30.name}` : ''}`,
+                  price: formatRpExact(exactTotal),
+                  reason: 'Kombinasi paket bulanan & kode boost 30 hari dengan kalkulasi nominal pasti dari Rate Card aktif.',
+                  items
+                };
+              } else {
+                const baseFull = parseNumLive(pkgFull.price);
+                const exclFullUnit = liveExclPct > 0
+                  ? Math.round((baseFull * (1 + liveExclPct / 100)) / 50000) * 50000
+                  : baseFull;
+                const exclFullLabel = liveExclPct > 0 ? formatCompactK(exclFullUnit) : pkgFull.price;
+                const uBst30 = boost30 ? parseNumLive(boost30.price) : 0;
+                const items = [
+                  { key: 'rec_pkg_full', name: `${pkgFull.name} [Exclusive]`, priceLabel: exclFullLabel, unitPrice: exclFullUnit, qty: 1, collabType: pkgFull.collabType || 'Event / Brand Campaign' }
+                ];
+                if (boost30) {
+                  items.push({ key: 'rec_boost_30', name: boost30.name, priceLabel: boost30.price, unitPrice: uBst30, qty: 1, collabType: 'Take Video Affiliate (TikTok/Shopee)' });
+                }
+                const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
+                pickedRec = {
+                  title: `${pkgFull.name} [Exclusive]${boost30 ? ` + ${boost30.name}` : ''}`,
+                  price: formatRpExact(exactTotal),
+                  reason: `Dihitung otomatis dari tarif paket utama${liveExclPct > 0 ? ` (+${liveExclPct}% Exclusive)` : ''} ditambah Kode Boost 30 hari di Rate Card.`,
+                  items
+                };
+              }
+
+              const applyRecommendedToCart = () => {
+                const nextCart = {};
+                pickedRec.items.forEach(it => { nextCart[it.key] = it; });
+                setRateCardCart(nextCart);
+                if (quizGoal === 'gmv' && quizDuration === 'monthly') {
+                  setPkgExclusivityMode('exclusive');
+                } else {
+                  setPkgExclusivityMode('non-exclusive');
+                }
+                const el = document.getElementById('pf-ratecard-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                notify('🪄 Paket rekomendasi sesuai tarif terbaru masuk ke Kalkulator!');
+              };
+
+              return h('div', {
+                className: 'exec-card',
+                style: {
+                  background: 'linear-gradient(135deg, #FFFBEB 0%, #FDF2F8 100%)',
+                  border: '2px solid #F59E0B',
+                  boxShadow: '0 14px 32px rgba(245, 158, 11, 0.16)'
+                }
+              },
+                h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '12px' } },
+                  h('div', null,
+                    h('span', { style: { background: '#F59E0B', color: '#FFFFFF', fontSize: '9.5px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '🪄 SMART CAMPAIGN ADVISOR'),
+                    h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#4A0424', marginTop: '4px' } }, 'Simulasi Kebutuhan Kampanye Brand Anda')
+                  ),
+                  h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setBrandQuizOpen(false) }, 'Tutup ✕')
+                ),
+
+                h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(3, 1fr)', gap: '10px', marginBottom: '12px' } },
+                  h('div', null,
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '5px' } }, '1. Target Utama Brand:'),
+                    h('div', { className: 'flex flex-wrap gap-1' },
+                      [
+                        { id: 'gmv', label: '🔥 Kejar GMV & Check-Out' },
+                        { id: 'launch', label: '🚀 Launching Produk Baru' },
+                        { id: 'evergreen', label: '🎬 Stok Konten & Ads 1 Thn' }
+                      ].map(op => h('button', {
+                        key: op.id, type: 'button',
+                        className: `pf-quiz-chip ${quizGoal === op.id ? 'active' : ''}`,
+                        onClick: () => setQuizGoal(op.id)
+                      }, op.label))
+                    )
+                  ),
+                  h('div', null,
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '5px' } }, '2. Akun Tayang Utama:'),
+                    h('div', { className: 'flex flex-wrap gap-1' },
+                      [
+                        { id: 'both', label: '✨ Akun Brand + @chocoovora' },
+                        { id: 'brand', label: '🏢 Akun Resmi Brand' },
+                        { id: 'creator', label: '⭐ Akun @chocoovora' }
+                      ].map(op => h('button', {
+                        key: op.id, type: 'button',
+                        className: `pf-quiz-chip ${quizAccount === op.id ? 'active' : ''}`,
+                        onClick: () => setQuizAccount(op.id)
+                      }, op.label))
+                    )
+                  ),
+                  h('div', null,
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '5px' } }, '3. Skala Durasi Kerja Sama:'),
+                    h('div', { className: 'flex flex-wrap gap-1' },
+                      [
+                        { id: 'monthly', label: '👑 Kontrak Bulanan (Hemat)' },
+                        { id: 'trial', label: '⚡ Sesi Per Jam / Uji Coba' }
+                      ].map(op => h('button', {
+                        key: op.id, type: 'button',
+                        className: `pf-quiz-chip ${quizDuration === op.id ? 'active' : ''}`,
+                        onClick: () => setQuizDuration(op.id)
+                      }, op.label))
+                    )
+                  )
+                ),
+
+                h('div', {
+                  style: {
+                    background: '#FFFFFF', border: '1.5px solid #F472B6', borderRadius: '16px',
+                    padding: '13px 15px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px'
+                  }
+                },
+                  h('div', { style: { flex: 1, minWidth: '240px' } },
+                    h('div', { style: { fontSize: '10px', fontWeight: 900, color: '#059669' } }, '✅ REKOMENDASI TERBAIK UNTUK BRAND ANDA:'),
+                    h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, pickedRec.title),
+                    h('p', { style: { fontSize: '11.5px', color: '#701A46', marginTop: '3px', lineHeight: 1.45, fontWeight: 600 } }, pickedRec.reason)
+                  ),
+                  h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                    h('span', { className: 'font-mono', style: { fontSize: '14px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '6px 12px', borderRadius: '10px' } }, pickedRec.price),
+                    h('button', {
+                      type: 'button',
+                      className: 'btn btn-pink',
+                      style: { padding: '9px 14px', fontSize: '11.5px' },
+                      onClick: applyRecommendedToCart
+                    }, '🧮 Masukkan ke Kalkulator Paket')
+                  )
+                )
+              );
+            })(),
+
+            // 2A. KEUNGGULAN PROFESIONAL & LINGKUP KOLABORASI (ELEVATED EDITORIAL CARDS)
+            h('div', { className: 'exec-card', style: { background: '#FFFFFF', borderRadius: '26px' } },
+              h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '14px' } },
+                h('div', null,
+                  h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase', letterSpacing: '0.06em' } }, '✨ PENGALAMAN & FOKUS KERJA'),
+                  h('h3', { style: { fontSize: '18px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, 'Layanan Live Streaming & Pembuatan Konten')
+                ),
+                h('span', { style: { fontSize: '11px', fontWeight: 800, color: '#9D174D', background: '#FDF2F8', padding: '5px 12px', borderRadius: '999px', border: '1px solid #F9A8D4' } }, '🎯 Conversion-Focused Live & Content')
               ),
-              h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(3, 1fr)', gap: '12px' } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(3, 1fr)', gap: '14px' } },
                 [
                   {
                     icon: '🎙️',
@@ -4926,17 +5307,14 @@ h('button', {
                   }
                 ].map((cap, idx) => h('div', {
                   key: idx,
-                  style: {
-                    background: '#FDF2F8', border: '1.5px solid #F9A8D4', borderRadius: '18px',
-                    padding: '15px', display: 'flex', flexDirection: 'column', gap: '6px'
-                  }
+                  className: 'pf-cap-card'
                 },
                   h('div', { className: 'flex items-center justify-between gap-2' },
-                    h('span', { style: { fontSize: '22px' } }, cap.icon),
-                    h('span', { style: { fontSize: '9.5px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', border: '1px solid #F472B6' } }, cap.badge)
+                    h('div', { className: 'pf-cap-icon-box' }, cap.icon),
+                    h('span', { style: { fontSize: '9.5px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '4px 10px', borderRadius: '999px', border: '1px solid #F472B6' } }, cap.badge)
                   ),
-                  h('div', { style: { fontSize: '14px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, cap.title),
-                  h('p', { style: { fontSize: '11.5px', color: '#701A46', lineHeight: 1.5, fontWeight: 600 } }, cap.desc)
+                  h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424', marginTop: '4px' } }, cap.title),
+                  h('p', { style: { fontSize: '12px', color: '#701A46', lineHeight: 1.55, fontWeight: 600 } }, cap.desc)
                 ))
               ),
               !showRateCardPublic && h('div', {
