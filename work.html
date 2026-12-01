@@ -1513,7 +1513,7 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
       const DEFAULT_PORTFOLIO_DATA = {
         displayName: 'Lisy',
         roleTagline: 'Live Streaming Host & Content Creator',
-        bio: 'Berpengalaman membawakan sesi live selling yang interaktif dan bikin penonton betah check-out, sekaligus memproduksi video review produk yang natural. Terbiasa memegang berbagai kategori produk mulai dari Mom & Baby, Beauty & Haircare, Fashion, hingga Home & Auto Care.',
+        bio: 'Membawakan sesi live selling yang hidup dan komunikatif agar penonton nyaman berinteraksi hingga check-out, sekaligus memproduksi video ulasan produk yang terasa natural. Berpengalaman menangani berbagai kategori mulai dari Mom & Baby, Beauty & Haircare, Fashion, hingga Home & Auto Care.',
         photoUrl: 'img/lisy-profile.jpg',
         tiktokFollowers: '44,5K+',
         brandCount: '50+',
@@ -4660,7 +4660,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V9.0-ELITE'),
+                  }, 'WORK MODE V9.1-ELITE'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -5015,7 +5015,7 @@ h('button', {
                       h('span', { className: 'pf-glass-pill' }, `🎵 TikTok ${portfolioData.tiktokHandle}`),
                       h('span', { className: 'pf-glass-pill' }, `📸 IG ${portfolioData.igHandle}`),
                       h('span', { className: 'pf-glass-pill' }, '🛍️ Shopee Live Ready'),
-                      h('span', { className: 'pf-glass-pill' }, '⚡ Fast Respon Booking')
+                      h('span', { className: 'pf-glass-pill' }, '⚡ Respon Cepat & Terjadwal')
                     )
                   )
                 ),
@@ -5049,7 +5049,7 @@ h('button', {
                     className: 'btn btn-advisor-hero',
                     style: { padding: '10px 15px', fontSize: '12px' },
                     onClick: () => setBrandQuizOpen(v => !v)
-                  }, brandQuizOpen ? '✕ Tutup Asisten Paket' : '✨ Bantu Pilihkan Paket Brand'),
+                  }, brandQuizOpen ? '✕ Tutup Rekomendasi Paket' : '✨ Rekomendasi Paket Kolaborasi'),
                   isAdmin && h('button', {
                     type: 'button',
                     className: `btn ${showRateCardPublic ? 'btn-emerald' : 'btn-soft'}`,
@@ -5187,7 +5187,7 @@ h('button', {
                     qty: hoursPerAcc,
                     collabType: 'Live Streaming Session'
                   });
-                  recTitle = `Live (${hoursPerAcc * 2} Jam Dual-Akun: ${hoursPerAcc}j Brand + ${hoursPerAcc}j @chocoovora)${modeBadge}`;
+                  recTitle = `Sesi Live Selling (${hoursPerAcc * 2} Jam: ${hoursPerAcc} Jam Akun Brand + ${hoursPerAcc} Jam @chocoovora)${modeBadge}`;
                 } else {
                   const chosen = quizAccount === 'creator' ? liveCreatorPrimary : liveBrandPrimary;
                   const uChosen = quizAccount === 'creator' ? uCreator : uBrand;
@@ -5199,9 +5199,9 @@ h('button', {
                     qty: hoursPerAcc,
                     collabType: 'Live Streaming Session'
                   });
-                  recTitle = `Live (${hoursPerAcc} Jam Sesi di ${accHumanLabel})${modeBadge}`;
+                  recTitle = `Sesi Live Selling (${hoursPerAcc} Jam • ${accHumanLabel})${modeBadge}`;
                 }
-                recReason = `Fokus 100% sesi Live Selling tanpa biaya pembuatan konten. Tarif dihitung langsung dari rate per jam${isExclSelected ? ` (+${liveExclPct}% Exclusive)` : ''} di Rate Card.`;
+                recReason = `Fokus pada sesi live selling sesuai tarif per jam${isExclSelected ? ` (penyesuaian +${liveExclPct}% untuk eksklusivitas kategori)` : ''} pada rate card aktif.`;
 
               } else if (quizFocus === 'content_only') {
                 // =========================================================
@@ -5239,7 +5239,7 @@ h('button', {
                       collabType: 'Take Video Affiliate (TikTok/Shopee)'
                     });
                   }
-                  recTitle = `Konten Bulanan: ${pkgContentOnly.name}${quizAccount === 'both' ? ' + 5 IG Reels' : ''}${boost30 ? ' + Boost 30 Hari' : ''}${modeBadge}`;
+                  recTitle = `Produksi Konten Bulanan: ${pkgContentOnly.name}${quizAccount === 'both' ? ' + 5 IG Reels' : ''}${boost30 ? ' + Spark Ads 30 Hari' : ''}${modeBadge}`;
                 } else {
                   const qtyVid = quizAccount === 'both' ? 10 : 5;
                   const uVid = applyExclUnit(parseNumLive(ttVideoWithFace.price), 1000);
@@ -5262,9 +5262,9 @@ h('button', {
                       collabType: 'Take Video Affiliate (TikTok/Shopee)'
                     });
                   }
-                  recTitle = `Konten Satuan: ${qtyVid} Video Review (${accHumanLabel})${boost7 ? ' + Boost 7 Hari' : ''}${modeBadge}`;
+                  recTitle = `Produksi Konten (${qtyVid} Video Review • ${accHumanLabel})${boost7 ? ' + Spark Ads 7 Hari' : ''}${modeBadge}`;
                 }
-                recReason = 'Fokus produksi video review / affiliate siap upload & siap iklankan tanpa sesi live. Total mengikuti tarif konten di Rate Card aktif.';
+                recReason = 'Fokus pada pembuatan video ulasan produk yang siap tayang maupun diiklankan, dihitung langsung dari tarif konten aktif.';
 
               } else {
                 // =========================================================
@@ -5302,7 +5302,7 @@ h('button', {
                       collabType: 'Take Video Affiliate (TikTok/Shopee)'
                     });
                   }
-                  recTitle = `Paket Lengkap Bulanan: ${pkgFull.name}${quizAccount === 'both' ? ' + 20 Jam Live @chocoovora' : ''}${boost30 ? ' + Boost 30 Hari' : ''}${modeBadge}`;
+                  recTitle = `Paket Bulanan Terpadu: ${pkgFull.name}${quizAccount === 'both' ? ' + 20 Jam Live @chocoovora' : ''}${boost30 ? ' + Spark Ads 30 Hari' : ''}${modeBadge}`;
                 } else {
                   const uBr = applyExclUnit(parseNumLive(liveBrandPrimary.price), 1000);
                   const uCr = applyExclUnit(parseNumLive(liveCreatorPrimary.price), 1000);
@@ -5358,9 +5358,9 @@ h('button', {
                       collabType: 'Take Video Affiliate (TikTok/Shopee)'
                     });
                   }
-                  recTitle = `Paket Lengkap Uji Performa: ${quizAccount === 'both' ? '20 Jam Dual-Akun' : `10 Jam (${accHumanLabel})`} + 3 Video${boost7 ? ' + Boost 7 Hari' : ''}${modeBadge}`;
+                  recTitle = `Paket Uji Performa: ${quizAccount === 'both' ? '20 Jam (Akun Brand & @chocoovora)' : `10 Jam (${accHumanLabel})`} + 3 Video${boost7 ? ' + Spark Ads 7 Hari' : ''}${modeBadge}`;
                 }
-                recReason = 'Kombinasi paling optimal untuk mendorong check-out langsung saat Live sekaligus membangun aset ulasan video produk.';
+                recReason = 'Memadukan sesi live interaktif untuk mendorong transaksi langsung dengan video ulasan produk untuk menjaga jangkauan.';
               }
 
               const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
@@ -5379,7 +5379,7 @@ h('button', {
                 setPkgExclusivityMode(quizExcl);
                 const el = document.getElementById('pf-ratecard-section');
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                notify('✨ Paket pilihanmu sudah masuk ke Kalkulator & Rate Card!');
+                notify('✨ Rincian paket telah ditambahkan ke kalkulator kerja sama.');
               };
 
               return h('div', {
@@ -5392,8 +5392,8 @@ h('button', {
               },
                 h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '12px' } },
                   h('div', null,
-                    h('span', { style: { background: '#F59E0B', color: '#FFFFFF', fontSize: '9.5px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '✨ SMART CAMPAIGN ADVISOR • REAL-TIME RATE CARD'),
-                    h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#4A0424', marginTop: '4px' } }, 'Simulasi Kebutuhan Kampanye Brand Anda')
+                    h('span', { style: { background: '#DB2777', color: '#FFFFFF', fontSize: '9.5px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '✨ KALKULATOR REKOMENDASI • TARIF REAL-TIME'),
+                    h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#4A0424', marginTop: '4px' } }, 'Sesuaikan Rencana Kerja Sama Brand Anda')
                   ),
                   h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setBrandQuizOpen(false) }, 'Tutup ✕')
                 ),
@@ -5401,12 +5401,12 @@ h('button', {
                 h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(2, 1fr)', gap: '10px', marginBottom: '12px' } },
                   // 1. Fokus Layanan (Live Aja / Konten Aja / Paket Lengkap)
                   h('div', { style: { background: 'rgba(255,255,255,0.75)', padding: '9px 11px', borderRadius: '13px', border: '1px solid #FBCFE8' } },
-                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '1. Fokus Layanan yang Dibutuhkan:'),
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '1. Jenis Layanan:'),
                     h('div', { className: 'flex flex-wrap gap-1' },
                       [
-                        { id: 'live_only', label: '🎙️ Live (Live Selling)' },
-                        { id: 'content_only', label: '🎬 Konten (Video Review)' },
-                        { id: 'bundle', label: '🔥 Paket Lengkap (Live + Konten)' }
+                        { id: 'live_only', label: '🎙️ Khusus Live Selling' },
+                        { id: 'content_only', label: '🎬 Khusus Konten Video' },
+                        { id: 'bundle', label: '✨ Live & Konten Video' }
                       ].map(op => h('button', {
                         key: op.id, type: 'button',
                         className: `pf-quiz-chip ${quizFocus === op.id ? 'active' : ''}`,
@@ -5433,11 +5433,11 @@ h('button', {
 
                   // 3. Skala Durasi Kerja Sama
                   h('div', { style: { background: 'rgba(255,255,255,0.75)', padding: '9px 11px', borderRadius: '13px', border: '1px solid #FBCFE8' } },
-                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '3. Skala Durasi Kerja Sama:'),
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '3. Skema Kerja Sama:'),
                     h('div', { className: 'flex flex-wrap gap-1' },
                       [
-                        { id: 'trial', label: '⚡ Sesi Satuan / Uji Coba' },
-                        { id: 'monthly', label: '👑 Kontrak Bulanan (Hemat)' }
+                        { id: 'trial', label: '⚡ Sesi Per Jam / Uji Coba' },
+                        { id: 'monthly', label: '👑 Paket Bulanan' }
                       ].map(op => h('button', {
                         key: op.id, type: 'button',
                         className: `pf-quiz-chip ${quizDuration === op.id ? 'active' : ''}`,
@@ -5448,11 +5448,11 @@ h('button', {
 
                   // 4. Pilihan Kontrak Kategori (Non-Exclusive vs Exclusive)
                   h('div', { style: { background: 'rgba(255,255,255,0.75)', padding: '9px 11px', borderRadius: '13px', border: '1px solid #FBCFE8' } },
-                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '4. Lisensi Kategori Produk:'),
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '4. Eksklusivitas Kategori:'),
                     h('div', { className: 'flex flex-wrap gap-1' },
                       [
-                        { id: 'non-exclusive', label: '🤝 Non-Exclusive (Reguler)' },
-                        { id: 'exclusive', label: `👑 Exclusive (${liveExclPct > 0 ? `+${liveExclPct}% ` : ''}Lock Kategori)` }
+                        { id: 'non-exclusive', label: '🤝 Non-Exclusive' },
+                        { id: 'exclusive', label: `👑 Exclusive (${liveExclPct > 0 ? `+${liveExclPct}% ` : ''}Kunci Kategori)` }
                       ].map(op => h('button', {
                         key: op.id, type: 'button',
                         className: `pf-quiz-chip ${quizExcl === op.id ? 'active' : ''}`,
@@ -5469,7 +5469,7 @@ h('button', {
                   }
                 },
                   h('div', { style: { flex: 1, minWidth: '240px' } },
-                    h('div', { style: { fontSize: '10px', fontWeight: 900, color: '#059669' } }, '✅ REKOMENDASI TERBAIK SESUAI TARIF RATE CARD AKTIF:'),
+                    h('div', { style: { fontSize: '10px', fontWeight: 900, color: '#059669' } }, '✅ RINGKASAN OPSI & ESTIMASI TARIF TERKINI:'),
                     h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, pickedRec.title),
                     h('div', { className: 'flex flex-wrap gap-1', style: { marginTop: '6px' } },
                       pickedRec.items.map(it => h('span', {
@@ -5491,7 +5491,7 @@ h('button', {
                       className: 'btn btn-pink',
                       style: { padding: '9px 14px', fontSize: '11.5px' },
                       onClick: applyRecommendedToCart
-                    }, '🧮 Masukkan ke Kalkulator Paket')
+                    }, '🧮 Tambahkan ke Kalkulator')
                   )
                 )
               );
@@ -5879,7 +5879,7 @@ h('button', {
                           h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#FFFFFF', background: '#DB2777', padding: '3px 10px', borderRadius: '999px' } }, '👑 MONTHLY PACKAGES'),
                           h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#9D174D' } }, '⭐ HEMAT BULANAN')
                         ),
-                        h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424' } }, 'Paket Bundling Bulanan Brand'),
+                        h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424' } }, 'Paket Bulanan Brand'),
 
                         // Switcher Paket Non-Exclusive vs Paket Exclusive
                         h('div', { className: 'pf-excl-bar' },
