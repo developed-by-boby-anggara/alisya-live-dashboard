@@ -775,7 +775,22 @@
       grid-template-columns: 1fr;
       gap: 14px;
     }
+    @keyframes rateGlowAura {
+      0%, 100% { box-shadow: 0 10px 28px rgba(219, 39, 119, 0.18), 0 0 0 2px rgba(244, 114, 182, 0.25); }
+      50% { box-shadow: 0 14px 36px rgba(236, 72, 153, 0.34), 0 0 0 5px rgba(253, 224, 71, 0.28); }
+    }
+    .pf-rate-showcase-shell {
+      position: relative;
+      border-radius: 24px !important;
+      border: 2.5px solid transparent !important;
+      background:
+        linear-gradient(145deg, #FFF0F6 0%, #FCE7F3 100%) padding-box,
+        conic-gradient(from var(--beam-angle), #EC4899, #FDE047, #10B981, #A855F7, #EC4899) border-box !important;
+      animation: legendBeamSpin 5.5s linear infinite, rateGlowAura 3s ease-in-out infinite;
+    }
     .pf-rate-card {
+      position: relative;
+      overflow: hidden;
       background: #FFFFFF;
       border: 2px solid #F9A8D4;
       border-radius: 22px;
@@ -785,11 +800,27 @@
       justify-content: space-between;
       gap: 12px;
       box-shadow: 0 8px 22px rgba(157, 23, 77, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .pf-rate-card:hover {
+      transform: translateY(-3px);
+      border-color: #EC4899;
+      box-shadow: 0 14px 30px rgba(219, 39, 119, 0.18);
     }
     .pf-rate-card.featured {
-      background: linear-gradient(180deg, #FFF0F6 0%, #FFFFFF 100%);
-      border: 2.5px solid #DB2777;
-      box-shadow: 0 12px 28px rgba(219, 39, 119, 0.18);
+      border: 3px solid transparent !important;
+      background:
+        linear-gradient(180deg, #FFF5F9 0%, #FFFFFF 100%) padding-box,
+        conic-gradient(from var(--beam-angle), #DB2777, #FACC15, #EC4899, #10B981, #DB2777) border-box !important;
+      animation: legendBeamSpin 3.2s linear infinite, rateGlowAura 2.4s ease-in-out infinite;
+    }
+    .pf-rate-card.featured::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.72) 50%, transparent 65%);
+      animation: legendShimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
     }
     .pf-rate-row {
       display: flex;
@@ -799,8 +830,41 @@
       padding: 8px 10px;
       border-radius: 12px;
       background: #FDF2F8;
-      border: 1px solid #FBCFE8;
+      border: 1.5px solid #FBCFE8;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
+    .pf-rate-row:hover {
+      background: #FCE7F3;
+      border-color: #EC4899;
+      transform: translateX(2px);
+    }
+    .pf-rate-row.is-picked {
+      background: #ECFDF5;
+      border-color: #10B981;
+    }
+    .pf-qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FFFFFF;
+      border: 1.5px solid #F472B6;
+      border-radius: 10px;
+      padding: 2px 4px;
+    }
+    .pf-qty-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: #FCE7F3;
+      color: #831843;
+      font-weight: 900;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .pf-qty-btn:hover { background: #FBCFE8; }
     .pf-client-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -897,6 +961,64 @@
     }
     @media (min-width: 1024px) {
       .pf-video-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    }
+
+    /* 🎯 V7.8-PRO: PLATFORM LOGO BADGES (INSTAGRAM, TIKTOK, SHOPEE) */
+    .pf-plat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    .pf-plat-ig {
+      background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%);
+      color: #BE185D;
+      border: 1px solid #F472B6;
+    }
+    .pf-plat-tt {
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 1px solid #334155;
+    }
+    .pf-plat-sp {
+      background: #FFF7ED;
+      color: #EA580C;
+      border: 1px solid #FDBA74;
+    }
+    .pf-acc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 9px;
+      font-weight: 800;
+    }
+    .pf-acc-brand {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+    }
+    .pf-acc-creator {
+      background: #F5F3FF;
+      color: #6D28D9;
+      border: 1px solid #DDD6FE;
+    }
+    .pf-sub-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-size: 10.5px;
+      font-weight: 900;
+      margin-top: 2px;
     }
     </style>
 </head>
@@ -1163,7 +1285,7 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
         roleTagline: 'Live Streaming Host & Content Creator',
         bio: 'Berpengalaman membawakan sesi live selling yang interaktif dan bikin penonton betah check-out, sekaligus memproduksi video review produk yang natural. Terbiasa memegang berbagai kategori produk mulai dari Mom & Baby, Beauty & Haircare, Fashion, hingga Home & Auto Care.',
         photoUrl: 'img/lisy-profile.jpg',
-        tiktokFollowers: '40,5k+',
+        tiktokFollowers: '44,5K+',
         brandCount: '50+',
         experienceYears: '7+ Years',
         managerName: 'Zy',
@@ -1171,20 +1293,22 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
         igHandle: '@chocoovora',
         tiktokHandle: '@chocoovora',
         socialMediaRates: [
-          { name: 'Content IG Feed', price: '100k / post', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'IG Story', price: '20k / 24 jam', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'IG Reels', price: '100k / post', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'Content Video (No Face)', price: '35k / video', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'Content Video (With Face)', price: '45k / video', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'Review / Upsell Video', price: '50k / video', collabType: 'Take Video Affiliate (TikTok/Shopee)' }
+          { name: 'Instagram Feed Post', price: '50k / post', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
+          { name: 'Instagram Story (24 Jam)', price: '20k / story', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
+          { name: 'Instagram Reels', price: '150k / reels', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
+          { name: 'TikTok Video (No Face)', price: '30k / video', platform: 'tiktok', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
+          { name: 'TikTok Video (With Face)', price: '45k / video', platform: 'tiktok', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
+          { name: 'TikTok Review / Upsell Video', price: '40k / video', platform: 'tiktok', collabType: 'Take Video Affiliate (TikTok/Shopee)' }
         ],
         liveSellingRates: [
-          { name: 'Live Selling (No Face) @client acc', price: '100k / 3 jam', collabType: 'Live Streaming Session' },
-          { name: 'Live Selling (With Face) @client acc', price: '150k / 3 jam', collabType: 'Live Streaming Session' },
-          { name: 'Live Selling (No Face) @chocoovora', price: '150k / 3 jam', collabType: 'Live Streaming Session' },
-          { name: 'Live Selling (With Face) @chocoovora', price: '170k / 3 jam', collabType: 'Live Streaming Session' },
-          { name: 'Ala Carte Live (No Face)', price: '30k / jam', collabType: 'Live Streaming Session' },
-          { name: 'Ala Carte Live (With Face)', price: '40k / jam', collabType: 'Live Streaming Session' }
+          { name: 'TikTok Live — Akun Brand (With Face)', price: '50k / jam', platform: 'tiktok', accountType: 'brand', collabType: 'Live Streaming Session' },
+          { name: 'TikTok Live — Akun Brand (No Face)', price: '35k / jam', platform: 'tiktok', accountType: 'brand', collabType: 'Live Streaming Session' },
+          { name: 'TikTok Live — @chocoovora (With Face)', price: '40k / jam', platform: 'tiktok', accountType: 'creator', collabType: 'Live Streaming Session' },
+          { name: 'TikTok Live — @chocoovora (No Face)', price: '25k / jam', platform: 'tiktok', accountType: 'creator', collabType: 'Live Streaming Session' },
+          { name: 'Shopee Live — Akun Toko Brand (With Face)', price: '50k / jam', platform: 'shopee', accountType: 'brand', collabType: 'Live Streaming Session' },
+          { name: 'Shopee Live — Akun Toko Brand (No Face)', price: '35k / jam', platform: 'shopee', accountType: 'brand', collabType: 'Live Streaming Session' },
+          { name: 'Shopee Live — @chocoovora (With Face)', price: '40k / jam', platform: 'shopee', accountType: 'creator', collabType: 'Live Streaming Session' },
+          { name: 'Shopee Live — @chocoovora (No Face)', price: '25k / jam', platform: 'shopee', accountType: 'creator', collabType: 'Live Streaming Session' }
         ],
         monthlyPackages: [
           { name: '1 Month Full (15 Content + 80 Jam Live)', price: 'Rp 4 Juta', badge: '🔥 BEST VALUE', collabType: 'Event / Brand Campaign' },
@@ -1235,6 +1359,7 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
       const [portfolioDraft, setPortfolioDraft] = useState(DEFAULT_PORTFOLIO_DATA);
       const [portfolioEditSection, setPortfolioEditSection] = useState('profile');
       const [activeVideoHighlight, setActiveVideoHighlight] = useState(null);
+      const [rateCardCart, setRateCardCart] = useState({});
 
       const [isAdmin, setIsAdmin] = useState(false);
       const adminPin = "101100";
@@ -4290,7 +4415,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V7.6-PRO'),
+                  }, 'WORK MODE V7.8-PRO'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -4434,13 +4559,13 @@ h('button', {
             className: `btn ${showPortfolioPublic ? 'btn-emerald' : 'btn-soft'}`,
             onClick: togglePortfolioVisibility,
             title: 'Tampilkan atau sembunyikan tab Portofolio untuk mode Partner/View'
-          }, showPortfolioPublic ? '🙈 Portofolio: Sembunyi' : '👁️ Portofolio: Tampil'),
+          }, showPortfolioPublic ? '👁️ Portofolio: Tampil' : '🙈 Portofolio: Sembunyi'),
           isAdmin && h('button', {
             type: 'button',
             className: `btn ${showRateCardPublic ? 'btn-emerald' : 'btn-soft'}`,
             onClick: toggleRateCardVisibility,
             title: 'Tampilkan atau sembunyikan bagian Daftar Tarif (Rate Card) di dalam Portofolio'
-          }, showRateCardPublic ? '🔒 Rate Card: Sembunyi' : '💳 Rate Card: Tampil'),
+          }, showRateCardPublic ? '💳 Rate Card: Tampil' : '🔒 Rate Card: Sembunyi'),
           isAdmin && h('button', { className: 'btn btn-gold', onClick: handleOpenBulkModal }, '⚡ Input 1 Bulan'),
           isAdmin && h('button', {
                 type: 'button',
@@ -4656,6 +4781,15 @@ h('button', {
                     className: 'btn btn-header',
                     style: { padding: '9px 14px', fontSize: '12px', textDecoration: 'none' }
                   }, `📲 Chat Manager (${portfolioData.managerName})`),
+                  showRateCardPublic && h('button', {
+                    type: 'button',
+                    className: 'btn btn-gold',
+                    style: { padding: '9px 14px', fontSize: '12px' },
+                    onClick: () => {
+                      const el = document.getElementById('pf-ratecard-section');
+                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                  }, '💳 Lihat Rate Card & Paket'),
                   isAdmin && h('button', {
                     type: 'button',
                     className: `btn ${showRateCardPublic ? 'btn-emerald' : 'btn-soft'}`,
@@ -4759,93 +4893,308 @@ h('button', {
               )
             ),
 
-            // 2B. KATALOG SERVICES & RATES + MONTHLY PACKAGE (BISA DI-SHOW / HIDE OLEH ADMIN)
-            showRateCardPublic && h('div', { className: 'exec-card', style: { background: '#FFF0F6' } },
-              h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '14px' } },
-                h('div', null,
-                  h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase' } }, '💼 SERVICES, RATES & PACKAGES'),
-                  h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, 'Daftar Layanan & Paket Kolaborasi')
-                ),
-                h('span', { style: { fontSize: '11px', fontWeight: 800, color: '#831843', background: '#FCE7F3', padding: '5px 12px', borderRadius: '999px', border: '1px solid #F472B6' } },
-                  '⚡ Klik layanan mana saja untuk langsung kunci jadwal kosong'
-                )
-              ),
+            // 2B. KATALOG SERVICES & RATES + MONTHLY PACKAGE (DENGAN LOGO INSTAGRAM, TIKTOK & SHOPEE)
+            showRateCardPublic && (() => {
+              const renderPlatformLogo = (plat, size = 12) => {
+                if (plat === 'instagram') {
+                  return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: '#E1306C', strokeWidth: '2.3', strokeLinecap: 'round', strokeLinejoin: 'round', style: { flexShrink: 0 } },
+                    h('rect', { x: '2', y: '2', width: '20', height: '20', rx: '5', ry: '5' }),
+                    h('path', { d: 'M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z' }),
+                    h('line', { x1: '17.5', y1: '6.5', x2: '17.51', y2: '6.5' })
+                  );
+                }
+                if (plat === 'shopee') {
+                  return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: '#EE4D2D', style: { flexShrink: 0 } },
+                    h('path', { d: 'M16.5 6.5h-1.2a3.3 3.3 0 0 0-6.6 0H7.5A2.5 2.5 0 0 0 5 9v10a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 19V9a2.5 2.5 0 0 0-2.5-2.5zm-4.5-1.7c1 0 1.8.7 1.9 1.7h-3.8c.1-1 .9-1.7 1.9-1.7zm1.9 9.7c-.2 1.3-1.4 2.1-3 2.1-1.2 0-2.3-.5-2.8-1.2l1.1-1c.4.5 1 .8 1.7.8.7 0 1.2-.3 1.3-.8.1-.5-.3-.8-1.4-1.1-1.4-.4-2.3-1-2.1-2.3.2-1.2 1.3-2 2.8-2 1.1 0 2 .4 2.6 1l-1 1c-.4-.4-.9-.6-1.6-.6-.6 0-1.1.3-1.1.7-.1.5.3.7 1.4 1 1.5.4 2.3 1.1 2.1 2.4z' })
+                  );
+                }
+                // Default: TikTok
+                return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: '#25F4EE', style: { flexShrink: 0 } },
+                  h('path', { d: 'M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z' })
+                );
+              };
 
-              h('div', { className: 'pf-rate-grid' },
-                // Kolom 1: Social Media Content
-                h('div', { className: 'pf-rate-card' },
+              const detectPlatform = (item) => {
+                if (item.platform) return item.platform;
+                const n = String(item.name || '').toLowerCase();
+                if (n.includes('ig') || n.includes('instagram') || n.includes('reels') || n.includes('story') || n.includes('feed')) return 'instagram';
+                if (n.includes('shopee') || n.includes('shoope')) return 'shopee';
+                return 'tiktok';
+              };
+
+              const detectAccountType = (item) => {
+                if (item.accountType) return item.accountType;
+                const n = String(item.name || '').toLowerCase();
+                if (n.includes('chocoovora')) return 'creator';
+                return 'brand';
+              };
+
+              const renderPlatformPill = (plat) => {
+                if (plat === 'instagram') {
+                  return h('span', { className: 'pf-plat-pill pf-plat-ig' }, renderPlatformLogo('instagram', 11), 'Instagram');
+                }
+                if (plat === 'shopee') {
+                  return h('span', { className: 'pf-plat-pill pf-plat-sp' }, renderPlatformLogo('shopee', 11), 'Shopee Live');
+                }
+                return h('span', { className: 'pf-plat-pill pf-plat-tt' }, renderPlatformLogo('tiktok', 11), 'TikTok');
+              };
+
+              const parseRateNumber = (priceStr) => {
+                const s = String(priceStr || '').toLowerCase().replace(/\s+/g, '');
+                const mJt = s.match(/([\d.,]+)(?:jt|juta)/);
+                if (mJt) return Math.round(parseFloat(mJt[1].replace(',', '.')) * 1000000);
+                const mK = s.match(/([\d.,]+)k/);
+                if (mK) return Math.round(parseFloat(mK[1].replace(',', '.')) * 1000);
+                const digits = s.replace(/\D/g, '');
+                return digits ? Number(digits) : 0;
+              };
+
+              const updateCartQty = (key, delta, itemObj) => {
+                setRateCardCart(prev => {
+                  const curr = prev[key]?.qty || 0;
+                  const nextQty = Math.max(0, curr + delta);
+                  if (nextQty === 0) {
+                    const copy = { ...prev };
+                    delete copy[key];
+                    return copy;
+                  }
+                  return {
+                    ...prev,
+                    [key]: {
+                      name: itemObj.name,
+                      priceLabel: itemObj.price,
+                      unitPrice: parseRateNumber(itemObj.price),
+                      collabType: itemObj.collabType || 'Live Streaming Session',
+                      qty: nextQty
+                    }
+                  };
+                });
+              };
+
+              const smList = (portfolioData.socialMediaRates || []).map((it, idx) => ({ ...it, _idx: idx, _plat: detectPlatform(it) }));
+              const igContentList = smList.filter(it => it._plat === 'instagram');
+              const ttContentList = smList.filter(it => it._plat !== 'instagram');
+
+              const lvList = (portfolioData.liveSellingRates || []).map((it, idx) => ({
+                ...it,
+                _idx: idx,
+                _plat: detectPlatform(it),
+                _acc: detectAccountType(it)
+              }));
+              const brandAccLiveList = lvList.filter(it => it._acc === 'brand');
+              const creatorAccLiveList = lvList.filter(it => it._acc === 'creator');
+
+              const renderServiceRow = (rt, cartKey, accentColor) => {
+                const qty = rateCardCart[cartKey]?.qty || 0;
+                const plat = detectPlatform(rt);
+                const cleanLabel = String(rt.name || '')
+                  .replace(/^Instagram\s+/i, '')
+                  .replace(/^TikTok\s+Live\s*[—-]\s*/i, 'TikTok • ')
+                  .replace(/^Shopee\s+Live\s*[—-]\s*/i, 'Shopee • ')
+                  .replace(/^Live\s+Selling\s*/i, 'Live ');
+
+                return h('div', { key: cartKey, className: `pf-rate-row ${qty > 0 ? 'is-picked' : ''}` },
+                  h('div', { style: { flex: 1, minWidth: 0 } },
+                    h('div', { className: 'flex items-center gap-1-5 flex-wrap', style: { marginBottom: '2px' } },
+                      renderPlatformPill(plat),
+                      rt._acc && h('span', { className: `pf-acc-badge ${rt._acc === 'brand' ? 'pf-acc-brand' : 'pf-acc-creator'}` },
+                        rt._acc === 'brand' ? '🏢 Akun Brand' : '⭐ Akun @chocoovora'
+                      )
+                    ),
+                    h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#4A0424', marginTop: '2px' } }, cleanLabel),
+                    h('div', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 900, color: accentColor } }, rt.price)
+                  ),
+                  h('div', { className: 'flex items-center gap-1' },
+                    h('div', { className: 'pf-qty-box' },
+                      h('button', { type: 'button', className: 'pf-qty-btn', onClick: () => updateCartQty(cartKey, -1, rt), title: 'Kurangi' }, '−'),
+                      h('span', { className: 'font-mono', style: { fontSize: '11px', fontWeight: 900, minWidth: '16px', textAlign: 'center', color: qty > 0 ? '#059669' : '#831843' } }, qty),
+                      h('button', { type: 'button', className: 'pf-qty-btn', onClick: () => updateCartQty(cartKey, 1, rt), title: 'Tambah ke simulasi paket' }, '+')
+                    ),
+                    h('button', {
+                      type: 'button',
+                      className: 'btn btn-soft',
+                      style: { padding: '5px 8px', fontSize: '10.5px' },
+                      onClick: () => handleBookFromPortfolio(rt.name, rt.price, rt.collabType)
+                    }, '📲 Pilih')
+                  )
+                );
+              };
+
+              const cartEntries = Object.values(rateCardCart);
+              const totalCartItems = cartEntries.reduce((acc, it) => acc + it.qty, 0);
+              const totalCartPrice = cartEntries.reduce((acc, it) => acc + (it.unitPrice * it.qty), 0);
+              const cartSummaryText = cartEntries.map(it => `${it.qty}x ${it.name} (${it.priceLabel})`).join(', ');
+
+              return h('div', { id: 'pf-ratecard-section', className: 'exec-card pf-rate-showcase-shell' },
+                h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '14px' } },
                   h('div', null,
-                    h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '3px 9px', borderRadius: '999px' } }, '🎬 CONTENT CREATION'),
-                    h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424', marginTop: '6px', marginBottom: '10px' } }, 'Social Media & Video Affiliate'),
-                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: '7px' } },
-                      (portfolioData.socialMediaRates || []).map((rt, i) => h('div', { key: i, className: 'pf-rate-row' },
-                        h('div', null,
-                          h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#4A0424' } }, rt.name),
-                          h('div', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 900, color: '#DB2777' } }, rt.price)
-                        ),
-                        h('button', {
-                          type: 'button',
-                          className: 'btn btn-soft',
-                          style: { padding: '5px 9px', fontSize: '10.5px' },
-                          onClick: () => handleBookFromPortfolio(rt.name, rt.price, rt.collabType)
-                        }, '📲 Pilih')
-                      ))
-                    )
+                    h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                      h('span', { style: { background: '#DB2777', color: '#FFFFFF', fontSize: '9.5px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '✨ OFFICIAL RATE CARD'),
+                      renderPlatformPill('instagram'),
+                      renderPlatformPill('tiktok'),
+                      renderPlatformPill('shopee')
+                    ),
+                    h('h3', { style: { fontSize: '18px', fontWeight: 900, color: '#4A0424', marginTop: '4px' } }, 'Daftar Layanan & Paket Kolaborasi')
+                  ),
+                  h('span', { style: { fontSize: '11px', fontWeight: 800, color: '#831843', background: '#FFFFFF', padding: '6px 12px', borderRadius: '999px', border: '1.5px solid #F472B6', boxShadow: '0 2px 8px rgba(219,39,119,0.1)' } },
+                    '⚡ Pilih platform & atur jumlah (+) untuk estimasi otomatis'
                   )
                 ),
 
-                // Kolom 2: Live Selling & Ala Carte
-                h('div', { className: 'pf-rate-card' },
-                  h('div', null,
-                    h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#065F46', background: '#D1FAE5', padding: '3px 9px', borderRadius: '999px' } }, '🎙️ LIVE SELLING & ALA CARTE'),
-                    h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424', marginTop: '6px', marginBottom: '10px' } }, 'Sesi Live Streaming (3 Jam / Per Jam)'),
-                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: '7px' } },
-                      (portfolioData.liveSellingRates || []).map((rt, i) => h('div', { key: i, className: 'pf-rate-row' },
-                        h('div', null,
-                          h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#4A0424' } }, rt.name),
-                          h('div', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 900, color: '#059669' } }, rt.price)
-                        ),
-                        h('button', {
-                          type: 'button',
-                          className: 'btn btn-soft',
-                          style: { padding: '5px 9px', fontSize: '10.5px' },
-                          onClick: () => handleBookFromPortfolio(rt.name, rt.price, rt.collabType)
-                        }, '📲 Pilih')
-                      ))
-                    )
-                  )
-                ),
+                h('div', { className: 'pf-rate-grid' },
+                  // KOLOM 1: CONTENT CREATION (DIPISAH JELAS INSTAGRAM VS TIKTOK)
+                  h('div', { className: 'pf-rate-card' },
+                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                      h('div', { className: 'flex items-center justify-between gap-2' },
+                        h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '3px 9px', borderRadius: '999px' } }, '🎬 CONTENT CREATION'),
+                        h('span', { style: { fontSize: '10px', fontWeight: 800, color: '#DB2777' } }, 'IG & TikTok')
+                      ),
+                      h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424' } }, 'Produksi Konten & Video Review'),
 
-                // Kolom 3: Monthly Bundling Packages (Featured)
-                h('div', { className: 'pf-rate-card featured' },
-                  h('div', null,
-                    h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#FFFFFF', background: '#DB2777', padding: '3px 10px', borderRadius: '999px' } }, '👑 MONTHLY PACKAGES'),
-                    h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424', marginTop: '6px', marginBottom: '10px' } }, 'Paket Bundling Bulanan Brand'),
-                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: '9px' } },
-                      (portfolioData.monthlyPackages || []).map((pkg, i) => h('div', {
-                        key: i,
-                        style: {
-                          background: '#FFFFFF', border: '1.5px solid #F472B6', borderRadius: '14px',
-                          padding: '11px 12px', display: 'flex', flexDirection: 'column', gap: '6px'
-                        }
+                      // Sub-grup Instagram
+                      igContentList.length > 0 && h('div', {
+                        className: 'pf-sub-divider',
+                        style: { background: '#FDF2F8', border: '1px solid #F9A8D4', color: '#BE185D' }
                       },
-                        h('div', { className: 'flex items-center justify-between gap-2' },
-                          h('span', { style: { fontSize: '9.5px', fontWeight: 900, color: '#831843', background: '#FDE047', padding: '2px 8px', borderRadius: '999px' } }, pkg.badge),
-                          h('span', { className: 'font-mono', style: { fontSize: '14px', fontWeight: 900, color: '#9D174D' } }, pkg.price)
-                        ),
-                        h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#4A0424' } }, pkg.name),
-                        h('button', {
-                          type: 'button',
-                          className: 'btn btn-pink',
-                          style: { width: '100%', padding: '7px 10px', fontSize: '11px', marginTop: '2px' },
-                          onClick: () => handleBookFromPortfolio(pkg.name, pkg.price, pkg.collabType)
-                        }, '📲 Booking Paket Ini')
-                      ))
+                        h('span', { className: 'flex items-center gap-1-5' }, renderPlatformLogo('instagram', 13), 'INSTAGRAM (@chocoovora)'),
+                        h('span', { style: { fontSize: '9.5px' } }, 'Feed • Story • Reels')
+                      ),
+                      igContentList.map(rt => renderServiceRow(rt, `sm_${rt._idx}`, '#DB2777')),
+
+                      // Sub-grup TikTok
+                      ttContentList.length > 0 && h('div', {
+                        className: 'pf-sub-divider',
+                        style: { background: '#F1F5F9', border: '1px solid #CBD5E1', color: '#0F172A', marginTop: '4px' }
+                      },
+                        h('span', { className: 'flex items-center gap-1-5' }, renderPlatformLogo('tiktok', 13), 'TIKTOK AFFILIATE / REVIEW'),
+                        h('span', { style: { fontSize: '9.5px' } }, 'With / No Face')
+                      ),
+                      ttContentList.map(rt => renderServiceRow(rt, `sm_${rt._idx}`, '#0F172A'))
+                    )
+                  ),
+
+                  // KOLOM 2: LIVE STREAMING HOSTING (DIPISAH JELAS AKUN BRAND VS AKUN CREATOR, TIKTOK & SHOPEE)
+                  h('div', { className: 'pf-rate-card' },
+                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                      h('div', { className: 'flex items-center justify-between gap-2' },
+                        h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#065F46', background: '#D1FAE5', padding: '3px 9px', borderRadius: '999px' } }, '🎙️ LIVE STREAMING HOST'),
+                        h('span', { style: { fontSize: '10px', fontWeight: 800, color: '#059669' } }, 'TikTok & Shopee')
+                      ),
+                      h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424' } }, 'Sesi Live Selling (Per Jam / Sesi)'),
+
+                      // Sub-grup 1: On-Account Brand (TikTok & Shopee Brand)
+                      brandAccLiveList.length > 0 && h('div', {
+                        className: 'pf-sub-divider',
+                        style: { background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E40AF' }
+                      },
+                        h('span', null, '🏢 LIVE DI AKUN RESMI BRAND'),
+                        h('span', { style: { fontSize: '9px' } }, 'TikTok / Shopee Brand')
+                      ),
+                      brandAccLiveList.map(rt => renderServiceRow(rt, `lv_${rt._idx}`, '#059669')),
+
+                      // Sub-grup 2: On-Account Creator (@chocoovora)
+                      creatorAccLiveList.length > 0 && h('div', {
+                        className: 'pf-sub-divider',
+                        style: { background: '#F5F3FF', border: '1px solid #DDD6FE', color: '#5B21B6', marginTop: '4px' }
+                      },
+                        h('span', null, '⭐ LIVE DI AKUN @CHOCOOVORA'),
+                        h('span', { style: { fontSize: '9px' } }, 'TikTok / Shopee Creator')
+                      ),
+                      creatorAccLiveList.map(rt => renderServiceRow(rt, `lv_${rt._idx}`, '#7C3AED'))
+                    )
+                  ),
+
+                  // KOLOM 3: MONTHLY BUNDLING PACKAGES (FEATURED)
+                  h('div', { className: 'pf-rate-card featured' },
+                    h('div', null,
+                      h('div', { className: 'flex items-center justify-between gap-2' },
+                        h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#FFFFFF', background: '#DB2777', padding: '3px 10px', borderRadius: '999px' } }, '👑 MONTHLY PACKAGES'),
+                        h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#9D174D' } }, '⭐ HEMAT BULANAN')
+                      ),
+                      h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424', marginTop: '6px', marginBottom: '10px' } }, 'Paket Bundling Bulanan Brand'),
+                      h('div', { style: { display: 'flex', flexDirection: 'column', gap: '9px' } },
+                        (portfolioData.monthlyPackages || []).map((pkg, i) => h('div', {
+                          key: i,
+                          style: {
+                            background: '#FFFFFF', border: '1.5px solid #F472B6', borderRadius: '14px',
+                            padding: '11px 12px', display: 'flex', flexDirection: 'column', gap: '6px',
+                            boxShadow: '0 4px 12px rgba(219, 39, 119, 0.08)'
+                          }
+                        },
+                          h('div', { className: 'flex items-center justify-between gap-2' },
+                            h('span', { style: { fontSize: '9.5px', fontWeight: 900, color: '#831843', background: '#FDE047', padding: '2px 8px', borderRadius: '999px' } }, pkg.badge),
+                            h('span', { className: 'font-mono', style: { fontSize: '14px', fontWeight: 900, color: '#9D174D' } }, pkg.price)
+                          ),
+                          h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#4A0424' } }, pkg.name),
+                          h('div', { className: 'flex items-center gap-1 flex-wrap' },
+                            renderPlatformPill('instagram'),
+                            renderPlatformPill('tiktok'),
+                            renderPlatformPill('shopee')
+                          ),
+                          h('button', {
+                            type: 'button',
+                            className: 'btn btn-pink',
+                            style: { width: '100%', padding: '8px 10px', fontSize: '11.5px', marginTop: '2px' },
+                            onClick: () => handleBookFromPortfolio(pkg.name, pkg.price, pkg.collabType)
+                          }, '📲 Booking Paket Ini')
+                        ))
+                      )
                     )
                   )
+                ),
+
+                // Panel Kalkulator Estimasi Paket Custom (Muncul Otomatis Saat Brand Menambah Item +)
+                totalCartItems > 0 && h('div', {
+                  style: {
+                    marginTop: '14px',
+                    background: 'linear-gradient(135deg, #500724 0%, #831843 100%)',
+                    border: '2px solid #FDE047',
+                    borderRadius: '18px',
+                    padding: '14px 16px',
+                    color: '#FFFFFF',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    boxShadow: '0 10px 26px rgba(131, 24, 67, 0.32)'
+                  }
+                },
+                  h('div', { style: { flex: 1, minWidth: '220px' } },
+                    h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                      h('span', { style: { background: '#FDE047', color: '#831843', fontSize: '9.5px', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' } }, `🧮 SIMULASI PAKET CUSTOM (${totalCartItems} ITEM)`),
+                      h('button', {
+                        type: 'button',
+                        onClick: () => setRateCardCart({}),
+                        style: { background: 'rgba(255,255,255,0.16)', color: '#FBCFE8', fontSize: '10px', fontWeight: 800, padding: '2px 8px', borderRadius: '8px' }
+                      }, 'Reset ✕')
+                    ),
+                    h('div', { style: { fontSize: '11.5px', color: '#FCE7F3', marginTop: '5px', lineHeight: 1.4, fontWeight: 600 } }, cartSummaryText),
+                    h('div', { className: 'font-mono', style: { fontSize: '18px', fontWeight: 900, color: '#6EE7B7', marginTop: '4px' } },
+                      `Estimasi Total: Rp ${totalCartPrice.toLocaleString('id-ID')}`
+                    )
+                  ),
+                  h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                    h('a', {
+                      href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(`Halo Kak ${portfolioData.managerName}, saya ingin mengajukan paket kolaborasi dengan ${portfolioData.displayName}:
+• Rincian: ${cartSummaryText}
+• Estimasi Total: Rp ${totalCartPrice.toLocaleString('id-ID')}
+Mohon info ketersediaan jadwalnya ya.`)}`,
+                      target: '_blank',
+                      rel: 'noopener noreferrer',
+                      className: 'btn btn-emerald',
+                      style: { padding: '9px 14px', textDecoration: 'none' }
+                    }, `📲 Kirim Paket ke Manager (${portfolioData.managerName})`),
+                    h('button', {
+                      type: 'button',
+                      className: 'btn btn-gold',
+                      style: { padding: '9px 14px' },
+                      onClick: () => handleBookFromPortfolio(`Custom Paket (${totalCartItems} Item)`, `Est. Rp ${totalCartPrice.toLocaleString('id-ID')}`, 'Event / Brand Campaign')
+                    }, '📅 Kunci Jadwal Sekarang')
+                  )
                 )
-              )
-            ),
+              );
+            })(),
 
             // 2C. GALERI CUPLIKAN LIVE & VIDEO REVIEW (SHOWREEL GOOGLE DRIVE)
             (() => {
@@ -7072,7 +7421,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               );
             })(),
 
-            // BAGIAN 2 & 3: DAFTAR TARIF KONTEN ATAU TARIF LIVE SELLING
+            // BAGIAN 2 & 3: DAFTAR TARIF KONTEN ATAU TARIF LIVE SELLING (DENGAN PILIHAN PLATFORM & AKUN)
             (portfolioEditSection === 'social' || portfolioEditSection === 'live') && (() => {
               const listKey = portfolioEditSection === 'social' ? 'socialMediaRates' : 'liveSellingRates';
               const items = portfolioDraft[listKey] || [];
@@ -7084,10 +7433,16 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 setPortfolioDraft({ ...portfolioDraft, [listKey]: items.filter((_, i) => i !== idx) });
               };
               const addRow = () => {
-                const defaultType = portfolioEditSection === 'social' ? 'Take Video Affiliate (TikTok/Shopee)' : 'Live Streaming Session';
+                const isSocial = portfolioEditSection === 'social';
                 setPortfolioDraft({
                   ...portfolioDraft,
-                  [listKey]: [...items, { name: 'Layanan Baru', price: '100k', collabType: defaultType }]
+                  [listKey]: [...items, {
+                    name: isSocial ? 'TikTok Video (With Face)' : 'TikTok Live — Akun Brand (With Face)',
+                    price: isSocial ? '45k / video' : '50k / jam',
+                    platform: 'tiktok',
+                    accountType: isSocial ? undefined : 'brand',
+                    collabType: isSocial ? 'Take Video Affiliate (TikTok/Shopee)' : 'Live Streaming Session'
+                  }]
                 });
               };
               return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
@@ -7095,27 +7450,46 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   key: idx,
                   style: {
                     background: '#FFFFFF', border: '1.5px solid #F9A8D4', borderRadius: '12px',
-                    padding: '8px', display: 'grid', gridTemplateColumns: '1.5fr 1fr auto', gap: '6px', alignItems: 'center'
+                    padding: '8px', display: 'flex', flexDirection: 'column', gap: '6px'
                   }
                 },
-                  h('input', {
-                    type: 'text',
-                    placeholder: 'Nama Layanan',
-                    value: it.name,
-                    onChange: e => updateRow(idx, 'name', e.target.value)
-                  }),
-                  h('input', {
-                    type: 'text',
-                    placeholder: 'Harga / Durasi',
-                    value: it.price,
-                    onChange: e => updateRow(idx, 'price', e.target.value)
-                  }),
-                  h('button', {
-                    type: 'button',
-                    className: 'btn btn-soft',
-                    style: { padding: '6px 9px', color: '#E11D48' },
-                    onClick: () => removeRow(idx)
-                  }, '🗑️')
+                  h('div', { style: { display: 'grid', gridTemplateColumns: '1.5fr 1fr auto', gap: '6px', alignItems: 'center' } },
+                    h('input', {
+                      type: 'text',
+                      placeholder: 'Nama Layanan',
+                      value: it.name,
+                      onChange: e => updateRow(idx, 'name', e.target.value)
+                    }),
+                    h('input', {
+                      type: 'text',
+                      placeholder: 'Harga / Durasi',
+                      value: it.price,
+                      onChange: e => updateRow(idx, 'price', e.target.value)
+                    }),
+                    h('button', {
+                      type: 'button',
+                      className: 'btn btn-soft',
+                      style: { padding: '6px 9px', color: '#E11D48' },
+                      onClick: () => removeRow(idx)
+                    }, '🗑️')
+                  ),
+                  h('div', { style: { display: 'grid', gridTemplateColumns: portfolioEditSection === 'live' ? '1fr 1fr' : '1fr', gap: '6px' } },
+                    h('select', {
+                      value: it.platform || (String(it.name || '').toLowerCase().includes('ig') ? 'instagram' : String(it.name || '').toLowerCase().includes('shopee') ? 'shopee' : 'tiktok'),
+                      onChange: e => updateRow(idx, 'platform', e.target.value)
+                    },
+                      portfolioEditSection === 'social' && h('option', { value: 'instagram' }, '📸 Platform: Instagram'),
+                      h('option', { value: 'tiktok' }, '🎵 Platform: TikTok'),
+                      portfolioEditSection === 'live' && h('option', { value: 'shopee' }, '🛍️ Platform: Shopee Live')
+                    ),
+                    portfolioEditSection === 'live' && h('select', {
+                      value: it.accountType || (String(it.name || '').toLowerCase().includes('chocoovora') ? 'creator' : 'brand'),
+                      onChange: e => updateRow(idx, 'accountType', e.target.value)
+                    },
+                      h('option', { value: 'brand' }, '🏢 Akun Resmi Brand'),
+                      h('option', { value: 'creator' }, '⭐ Akun @chocoovora')
+                    )
+                  )
                 )),
                 h('button', {
                   type: 'button',
