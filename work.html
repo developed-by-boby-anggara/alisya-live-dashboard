@@ -1601,9 +1601,10 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
       const [liveExclusivityMode, setLiveExclusivityMode] = useState('non-exclusive');
       const [pkgExclusivityMode, setPkgExclusivityMode] = useState('non-exclusive');
       const [brandQuizOpen, setBrandQuizOpen] = useState(false);
-      const [quizGoal, setQuizGoal] = useState('gmv');       // 'gmv' | 'launch' | 'evergreen'
-      const [quizAccount, setQuizAccount] = useState('both'); // 'brand' | 'creator' | 'both'
-      const [quizDuration, setQuizDuration] = useState('monthly'); // 'trial' | 'monthly'
+      const [quizFocus, setQuizFocus] = useState('bundle');      // 'live_only' | 'content_only' | 'bundle'
+      const [quizAccount, setQuizAccount] = useState('brand');   // 'brand' | 'creator' | 'both'
+      const [quizDuration, setQuizDuration] = useState('trial'); // 'trial' | 'monthly'
+      const [quizExcl, setQuizExcl] = useState('non-exclusive'); // 'non-exclusive' | 'exclusive'
 
       const [isAdmin, setIsAdmin] = useState(false);
       const adminPin = "101100";
@@ -4659,7 +4660,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V8.3-ELITE'),
+                  }, 'WORK MODE V9.0-ELITE'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -5082,7 +5083,7 @@ h('button', {
               )
             ),
 
-            // ✨ SMART CAMPAIGN RECOMMENDER FOR BRANDS (100% REAL-TIME LINKED TO LIVE RATE CARD)
+            // ✨ SMART CAMPAIGN RECOMMENDER FOR BRANDS (4-AXIS 100% REAL-TIME LINKED TO LIVE RATE CARD)
             showRateCardPublic && brandQuizOpen && (() => {
               const parseNumLive = (priceStr) => {
                 const s = String(priceStr || '').toLowerCase().replace(/\s+/g, '');
@@ -5111,124 +5112,274 @@ h('button', {
                 ? portfolioData.sparkAdsRates
                 : DEFAULT_PORTFOLIO_DATA.sparkAdsRates;
               const liveExclPct = Number(portfolioData.exclusiveSurchargePct ?? 30) || 0;
+              const isExclSelected = quizExcl === 'exclusive';
 
-              // Ambil paket bulanan langsung dari data Rate Card yang aktif
-              const pkgFull = livePackages[0] || { name: 'Paket Bulanan Utama', price: 'Rp 0', collabType: 'Event / Brand Campaign' };
-              const pkgGrowth = livePackages[1] || pkgFull;
+              const applyExclUnit = (baseNum, roundStep = 1000) => {
+                if (!isExclSelected || liveExclPct <= 0 || baseNum <= 0) return baseNum;
+                return Math.round((baseNum * (1 + liveExclPct / 100)) / roundStep) * roundStep;
+              };
+
+              // Ambil paket bulanan langsung dari Rate Card aktif
+              const pkgFull = livePackages[0] || { name: '1 Month Full (15 Content + 80 Jam Live)', price: 'Rp 4 Juta', collabType: 'Event / Brand Campaign' };
               const pkgContentOnly = livePackages.find(p => /content\s*only|konten/i.test(p.name)) || livePackages[livePackages.length - 1] || pkgFull;
 
-              // Ambil tarif live satuan sesuai pilihan akun tayang (Akun Brand vs @chocoovora)
-              const liveBrandWithFace = liveRates.find(r => (r.accountType === 'brand' || /brand/i.test(r.name)) && !/no\s*face/i.test(r.name))
+              // Ambil tarif Live satuan dari Rate Card (Akun Brand vs @chocoovora)
+              const brandLivePool = liveRates.filter(r => r.accountType === 'brand' || /brand/i.test(r.name));
+              const creatorLivePool = liveRates.filter(r => r.accountType === 'creator' || /chocoovora/i.test(r.name));
+
+              const liveBrandPrimary = brandLivePool.find(r => !/no\s*face/i.test(r.name))
+                || brandLivePool[0]
                 || liveRates[0]
                 || { name: 'TikTok Live — Akun Brand (With Face)', price: '50k / jam', collabType: 'Live Streaming Session' };
-              const liveCreatorWithFace = liveRates.find(r => (r.accountType === 'creator' || /chocoovora/i.test(r.name)) && !/no\s*face/i.test(r.name))
-                || liveRates[2]
-                || liveBrandWithFace;
-              const chosenLiveItem = quizAccount === 'creator' ? liveCreatorWithFace : liveBrandWithFace;
 
-              // Ambil tarif video review TikTok With Face langsung dari Rate Card
+              const liveCreatorPrimary = creatorLivePool.find(r => !/no\s*face/i.test(r.name))
+                || creatorLivePool[0]
+                || liveRates[2]
+                || liveBrandPrimary;
+
+              // Ambil tarif Konten Video satuan dari Rate Card
               const ttVideoWithFace = smRates.find(r => /tiktok/i.test(r.name) && /with\s*face/i.test(r.name))
                 || smRates.find(r => /tiktok/i.test(r.name))
                 || smRates[0]
                 || { name: 'TikTok Video (With Face)', price: '45k / video', collabType: 'Take Video Affiliate (TikTok/Shopee)' };
 
-              // Ambil tarif Kode Boost TikTok (7 hari, 30 hari, 365 hari) langsung dari Rate Card
+              const igReelsItem = smRates.find(r => /reels/i.test(r.name))
+                || smRates.find(r => /instagram/i.test(r.name))
+                || ttVideoWithFace;
+
+              // Ambil tarif Kode Boost TikTok dari Rate Card
               const boost7 = boostRates.find(b => /7\s*hari/i.test(`${b.durationLabel} ${b.name}`)) || boostRates[0];
               const boost30 = boostRates.find(b => /30\s*hari/i.test(`${b.durationLabel} ${b.name}`)) || boostRates[1] || boost7;
-              const boost365 = boostRates.find(b => /365\s*hari|1\s*tahun/i.test(`${b.durationLabel} ${b.name}`)) || boostRates[boostRates.length - 1] || boost30;
 
-              let pickedRec = null;
+              const modeBadge = isExclSelected ? ' [Exclusive]' : ' [Non-Exclusive]';
+              const accHumanLabel = quizAccount === 'brand'
+                ? 'Akun Resmi Brand'
+                : quizAccount === 'creator'
+                  ? 'Akun @chocoovora'
+                  : 'Akun Brand + @chocoovora';
 
-              if (quizGoal === 'evergreen') {
-                const uPkg = parseNumLive(pkgContentOnly.price);
-                const uBst = boost365 ? parseNumLive(boost365.price) : 0;
-                const items = [
-                  { key: 'rec_pkg_ct', name: `${pkgContentOnly.name} [Non-Exclusive]`, priceLabel: pkgContentOnly.price, unitPrice: uPkg, qty: 1, collabType: pkgContentOnly.collabType || 'Take Video Affiliate (TikTok/Shopee)' }
-                ];
-                if (boost365) {
-                  items.push({ key: 'rec_bst_365', name: boost365.name, priceLabel: boost365.price, unitPrice: uBst, qty: 1, collabType: 'Take Video Affiliate (TikTok/Shopee)' });
-                }
-                const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
-                pickedRec = {
-                  title: `${pkgContentOnly.name}${boost365 ? ` + ${boost365.name}` : ''}`,
-                  price: formatRpExact(exactTotal),
-                  reason: 'Harga dihitung langsung dari tarif paket konten bulanan & lisensi Kode Boost 365 hari di Rate Card aktif.',
-                  items
-                };
-              } else if (quizDuration === 'trial') {
-                const uLive = parseNumLive(chosenLiveItem.price);
-                const uVid = parseNumLive(ttVideoWithFace.price);
-                const uBst7 = boost7 ? parseNumLive(boost7.price) : 0;
-                const liveQty = quizAccount === 'both' ? 5 : 10;
-                const items = [];
+              const items = [];
+              let recTitle = '';
+              let recReason = '';
+
+              if (quizFocus === 'live_only') {
+                // =========================================================
+                // 🎙️ FOKUS 1: LIVE AJA (TANPA KONTEN VIDEO)
+                // =========================================================
+                const hoursPerAcc = quizDuration === 'monthly' ? 40 : 10;
+                const uBrand = applyExclUnit(parseNumLive(liveBrandPrimary.price), 1000);
+                const uCreator = applyExclUnit(parseNumLive(liveCreatorPrimary.price), 1000);
+
                 if (quizAccount === 'both') {
-                  const uLiveCr = parseNumLive(liveCreatorWithFace.price);
-                  items.push({ key: 'rec_lv_br', name: `${liveBrandWithFace.name} [Non-Exclusive]`, priceLabel: liveBrandWithFace.price, unitPrice: uLive, qty: liveQty, collabType: 'Live Streaming Session' });
-                  items.push({ key: 'rec_lv_cr', name: `${liveCreatorWithFace.name} [Non-Exclusive]`, priceLabel: liveCreatorWithFace.price, unitPrice: uLiveCr, qty: liveQty, collabType: 'Live Streaming Session' });
+                  items.push({
+                    key: `rec_live_br_${quizDuration}_${quizExcl}`,
+                    name: `${liveBrandPrimary.name}${modeBadge}`,
+                    priceLabel: `${formatCompactK(uBrand)} / jam`,
+                    unitPrice: uBrand,
+                    qty: hoursPerAcc,
+                    collabType: 'Live Streaming Session'
+                  });
+                  items.push({
+                    key: `rec_live_cr_${quizDuration}_${quizExcl}`,
+                    name: `${liveCreatorPrimary.name}${modeBadge}`,
+                    priceLabel: `${formatCompactK(uCreator)} / jam`,
+                    unitPrice: uCreator,
+                    qty: hoursPerAcc,
+                    collabType: 'Live Streaming Session'
+                  });
+                  recTitle = `Live (${hoursPerAcc * 2} Jam Dual-Akun: ${hoursPerAcc}j Brand + ${hoursPerAcc}j @chocoovora)${modeBadge}`;
                 } else {
-                  items.push({ key: 'rec_lv_10', name: `${chosenLiveItem.name} [Non-Exclusive]`, priceLabel: chosenLiveItem.price, unitPrice: uLive, qty: 10, collabType: 'Live Streaming Session' });
+                  const chosen = quizAccount === 'creator' ? liveCreatorPrimary : liveBrandPrimary;
+                  const uChosen = quizAccount === 'creator' ? uCreator : uBrand;
+                  items.push({
+                    key: `rec_live_single_${quizAccount}_${quizDuration}_${quizExcl}`,
+                    name: `${chosen.name}${modeBadge}`,
+                    priceLabel: `${formatCompactK(uChosen)} / jam`,
+                    unitPrice: uChosen,
+                    qty: hoursPerAcc,
+                    collabType: 'Live Streaming Session'
+                  });
+                  recTitle = `Live (${hoursPerAcc} Jam Sesi di ${accHumanLabel})${modeBadge}`;
                 }
-                items.push({ key: 'rec_vid_3', name: ttVideoWithFace.name, priceLabel: ttVideoWithFace.price, unitPrice: uVid, qty: 3, collabType: ttVideoWithFace.collabType || 'Take Video Affiliate (TikTok/Shopee)' });
-                if (boost7) {
-                  items.push({ key: 'rec_bst_7', name: boost7.name, priceLabel: boost7.price, unitPrice: uBst7, qty: 1, collabType: 'Take Video Affiliate (TikTok/Shopee)' });
+                recReason = `Fokus 100% sesi Live Selling tanpa biaya pembuatan konten. Tarif dihitung langsung dari rate per jam${isExclSelected ? ` (+${liveExclPct}% Exclusive)` : ''} di Rate Card.`;
+
+              } else if (quizFocus === 'content_only') {
+                // =========================================================
+                // 🎬 FOKUS 2: KONTEN AJA (TANPA SESI LIVE)
+                // =========================================================
+                if (quizDuration === 'monthly') {
+                  const uPkgCt = applyExclUnit(parseNumLive(pkgContentOnly.price), 50000);
+                  items.push({
+                    key: `rec_ct_pkg_${quizExcl}`,
+                    name: `${pkgContentOnly.name}${modeBadge}`,
+                    priceLabel: formatCompactK(uPkgCt),
+                    unitPrice: uPkgCt,
+                    qty: 1,
+                    collabType: 'Take Video Affiliate (TikTok/Shopee)'
+                  });
+                  if (quizAccount === 'both') {
+                    const uIg = applyExclUnit(parseNumLive(igReelsItem.price), 1000);
+                    items.push({
+                      key: `rec_ct_ig_cross_${quizExcl}`,
+                      name: `${igReelsItem.name} (Mirroring Reels @chocoovora)`,
+                      priceLabel: formatCompactK(uIg),
+                      unitPrice: uIg,
+                      qty: 5,
+                      collabType: 'Take Video Affiliate (TikTok/Shopee)'
+                    });
+                  }
+                  if (boost30) {
+                    const uB30 = parseNumLive(boost30.price);
+                    items.push({
+                      key: 'rec_ct_bst30',
+                      name: boost30.name,
+                      priceLabel: boost30.price,
+                      unitPrice: uB30,
+                      qty: 1,
+                      collabType: 'Take Video Affiliate (TikTok/Shopee)'
+                    });
+                  }
+                  recTitle = `Konten Bulanan: ${pkgContentOnly.name}${quizAccount === 'both' ? ' + 5 IG Reels' : ''}${boost30 ? ' + Boost 30 Hari' : ''}${modeBadge}`;
+                } else {
+                  const qtyVid = quizAccount === 'both' ? 10 : 5;
+                  const uVid = applyExclUnit(parseNumLive(ttVideoWithFace.price), 1000);
+                  items.push({
+                    key: `rec_ct_trial_${quizAccount}_${quizExcl}`,
+                    name: `${ttVideoWithFace.name} (${accHumanLabel})`,
+                    priceLabel: formatCompactK(uVid),
+                    unitPrice: uVid,
+                    qty: qtyVid,
+                    collabType: 'Take Video Affiliate (TikTok/Shopee)'
+                  });
+                  if (boost7) {
+                    const uB7 = parseNumLive(boost7.price);
+                    items.push({
+                      key: 'rec_ct_bst7',
+                      name: boost7.name,
+                      priceLabel: boost7.price,
+                      unitPrice: uB7,
+                      qty: 1,
+                      collabType: 'Take Video Affiliate (TikTok/Shopee)'
+                    });
+                  }
+                  recTitle = `Konten Satuan: ${qtyVid} Video Review (${accHumanLabel})${boost7 ? ' + Boost 7 Hari' : ''}${modeBadge}`;
                 }
-                const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
-                pickedRec = {
-                  title: `Paket Uji Performa: 10 Jam Live (${quizAccount === 'creator' ? '@chocoovora' : quizAccount === 'brand' ? 'Akun Brand' : 'Mix Akun'}) + 3 Video${boost7 ? ` + ${boost7.durationLabel || '7 Hari'} Boost` : ''}`,
-                  price: formatRpExact(exactTotal),
-                  reason: 'Total pasti sesuai tarif per jam live, video review, dan kode boost yang tercantum di Rate Card saat ini.',
-                  items
-                };
-              } else if (quizGoal === 'launch') {
-                const uGr = parseNumLive(pkgGrowth.price);
-                const uBst30 = boost30 ? parseNumLive(boost30.price) : 0;
-                const items = [
-                  { key: 'rec_pkg_gr', name: `${pkgGrowth.name} [Non-Exclusive]`, priceLabel: pkgGrowth.price, unitPrice: uGr, qty: 1, collabType: pkgGrowth.collabType || 'Event / Brand Campaign' }
-                ];
-                if (boost30) {
-                  items.push({ key: 'rec_bst_30b', name: boost30.name, priceLabel: boost30.price, unitPrice: uBst30, qty: 1, collabType: 'Take Video Affiliate (TikTok/Shopee)' });
-                }
-                const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
-                pickedRec = {
-                  title: `${pkgGrowth.name}${boost30 ? ` + ${boost30.name}` : ''}`,
-                  price: formatRpExact(exactTotal),
-                  reason: 'Kombinasi paket bulanan & kode boost 30 hari dengan kalkulasi nominal pasti dari Rate Card aktif.',
-                  items
-                };
+                recReason = 'Fokus produksi video review / affiliate siap upload & siap iklankan tanpa sesi live. Total mengikuti tarif konten di Rate Card aktif.';
+
               } else {
-                const baseFull = parseNumLive(pkgFull.price);
-                const exclFullUnit = liveExclPct > 0
-                  ? Math.round((baseFull * (1 + liveExclPct / 100)) / 50000) * 50000
-                  : baseFull;
-                const exclFullLabel = liveExclPct > 0 ? formatCompactK(exclFullUnit) : pkgFull.price;
-                const uBst30 = boost30 ? parseNumLive(boost30.price) : 0;
-                const items = [
-                  { key: 'rec_pkg_full', name: `${pkgFull.name} [Exclusive]`, priceLabel: exclFullLabel, unitPrice: exclFullUnit, qty: 1, collabType: pkgFull.collabType || 'Event / Brand Campaign' }
-                ];
-                if (boost30) {
-                  items.push({ key: 'rec_boost_30', name: boost30.name, priceLabel: boost30.price, unitPrice: uBst30, qty: 1, collabType: 'Take Video Affiliate (TikTok/Shopee)' });
+                // =========================================================
+                // 🔥 FOKUS 3: PAKET LENGKAP (LIVE + KONTEN)
+                // =========================================================
+                if (quizDuration === 'monthly') {
+                  const uFull = applyExclUnit(parseNumLive(pkgFull.price), 50000);
+                  items.push({
+                    key: `rec_bdl_full_${quizExcl}`,
+                    name: `${pkgFull.name}${modeBadge}`,
+                    priceLabel: formatCompactK(uFull),
+                    unitPrice: uFull,
+                    qty: 1,
+                    collabType: 'Event / Brand Campaign'
+                  });
+                  if (quizAccount === 'both') {
+                    const uCrExtra = applyExclUnit(parseNumLive(liveCreatorPrimary.price), 1000);
+                    items.push({
+                      key: `rec_bdl_cr_${quizExcl}`,
+                      name: `${liveCreatorPrimary.name}${modeBadge} (Ekstra Slot @chocoovora)`,
+                      priceLabel: `${formatCompactK(uCrExtra)} / jam`,
+                      unitPrice: uCrExtra,
+                      qty: 20,
+                      collabType: 'Live Streaming Session'
+                    });
+                  }
+                  if (boost30) {
+                    const uB30 = parseNumLive(boost30.price);
+                    items.push({
+                      key: 'rec_bdl_bst30',
+                      name: boost30.name,
+                      priceLabel: boost30.price,
+                      unitPrice: uB30,
+                      qty: 1,
+                      collabType: 'Take Video Affiliate (TikTok/Shopee)'
+                    });
+                  }
+                  recTitle = `Paket Lengkap Bulanan: ${pkgFull.name}${quizAccount === 'both' ? ' + 20 Jam Live @chocoovora' : ''}${boost30 ? ' + Boost 30 Hari' : ''}${modeBadge}`;
+                } else {
+                  const uBr = applyExclUnit(parseNumLive(liveBrandPrimary.price), 1000);
+                  const uCr = applyExclUnit(parseNumLive(liveCreatorPrimary.price), 1000);
+                  const uVid = applyExclUnit(parseNumLive(ttVideoWithFace.price), 1000);
+
+                  if (quizAccount === 'both') {
+                    items.push({
+                      key: `rec_bdl_tr_br_${quizExcl}`,
+                      name: `${liveBrandPrimary.name}${modeBadge}`,
+                      priceLabel: `${formatCompactK(uBr)} / jam`,
+                      unitPrice: uBr,
+                      qty: 10,
+                      collabType: 'Live Streaming Session'
+                    });
+                    items.push({
+                      key: `rec_bdl_tr_cr_${quizExcl}`,
+                      name: `${liveCreatorPrimary.name}${modeBadge}`,
+                      priceLabel: `${formatCompactK(uCr)} / jam`,
+                      unitPrice: uCr,
+                      qty: 10,
+                      collabType: 'Live Streaming Session'
+                    });
+                  } else {
+                    const chosen = quizAccount === 'creator' ? liveCreatorPrimary : liveBrandPrimary;
+                    const uCh = quizAccount === 'creator' ? uCr : uBr;
+                    items.push({
+                      key: `rec_bdl_tr_one_${quizAccount}_${quizExcl}`,
+                      name: `${chosen.name}${modeBadge}`,
+                      priceLabel: `${formatCompactK(uCh)} / jam`,
+                      unitPrice: uCh,
+                      qty: 10,
+                      collabType: 'Live Streaming Session'
+                    });
+                  }
+
+                  items.push({
+                    key: `rec_bdl_tr_vid_${quizExcl}`,
+                    name: ttVideoWithFace.name,
+                    priceLabel: formatCompactK(uVid),
+                    unitPrice: uVid,
+                    qty: 3,
+                    collabType: 'Take Video Affiliate (TikTok/Shopee)'
+                  });
+
+                  if (boost7) {
+                    const uB7 = parseNumLive(boost7.price);
+                    items.push({
+                      key: 'rec_bdl_tr_bst7',
+                      name: boost7.name,
+                      priceLabel: boost7.price,
+                      unitPrice: uB7,
+                      qty: 1,
+                      collabType: 'Take Video Affiliate (TikTok/Shopee)'
+                    });
+                  }
+                  recTitle = `Paket Lengkap Uji Performa: ${quizAccount === 'both' ? '20 Jam Dual-Akun' : `10 Jam (${accHumanLabel})`} + 3 Video${boost7 ? ' + Boost 7 Hari' : ''}${modeBadge}`;
                 }
-                const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
-                pickedRec = {
-                  title: `${pkgFull.name} [Exclusive]${boost30 ? ` + ${boost30.name}` : ''}`,
-                  price: formatRpExact(exactTotal),
-                  reason: `Dihitung otomatis dari tarif paket utama${liveExclPct > 0 ? ` (+${liveExclPct}% Exclusive)` : ''} ditambah Kode Boost 30 hari di Rate Card.`,
-                  items
-                };
+                recReason = 'Kombinasi paling optimal untuk mendorong check-out langsung saat Live sekaligus membangun aset ulasan video produk.';
               }
+
+              const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
+              const pickedRec = {
+                title: recTitle,
+                price: formatRpExact(exactTotal),
+                reason: recReason,
+                items
+              };
 
               const applyRecommendedToCart = () => {
                 const nextCart = {};
                 pickedRec.items.forEach(it => { nextCart[it.key] = it; });
                 setRateCardCart(nextCart);
-                if (quizGoal === 'gmv' && quizDuration === 'monthly') {
-                  setPkgExclusivityMode('exclusive');
-                } else {
-                  setPkgExclusivityMode('non-exclusive');
-                }
+                setLiveExclusivityMode(quizExcl);
+                setPkgExclusivityMode(quizExcl);
                 const el = document.getElementById('pf-ratecard-section');
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                notify('✨ Paket rekomendasi sesuai tarif terbaru masuk ke Kalkulator!');
+                notify('✨ Paket pilihanmu sudah masuk ke Kalkulator & Rate Card!');
               };
 
               return h('div', {
@@ -5241,34 +5392,37 @@ h('button', {
               },
                 h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '12px' } },
                   h('div', null,
-                    h('span', { style: { background: '#F59E0B', color: '#FFFFFF', fontSize: '9.5px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '✨ SMART CAMPAIGN ADVISOR'),
+                    h('span', { style: { background: '#F59E0B', color: '#FFFFFF', fontSize: '9.5px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '✨ SMART CAMPAIGN ADVISOR • REAL-TIME RATE CARD'),
                     h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#4A0424', marginTop: '4px' } }, 'Simulasi Kebutuhan Kampanye Brand Anda')
                   ),
                   h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setBrandQuizOpen(false) }, 'Tutup ✕')
                 ),
 
-                h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(3, 1fr)', gap: '10px', marginBottom: '12px' } },
-                  h('div', null,
-                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '5px' } }, '1. Target Utama Brand:'),
+                h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(2, 1fr)', gap: '10px', marginBottom: '12px' } },
+                  // 1. Fokus Layanan (Live Aja / Konten Aja / Paket Lengkap)
+                  h('div', { style: { background: 'rgba(255,255,255,0.75)', padding: '9px 11px', borderRadius: '13px', border: '1px solid #FBCFE8' } },
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '1. Fokus Layanan yang Dibutuhkan:'),
                     h('div', { className: 'flex flex-wrap gap-1' },
                       [
-                        { id: 'gmv', label: '🔥 Kejar GMV & Check-Out' },
-                        { id: 'launch', label: '🚀 Launching Produk Baru' },
-                        { id: 'evergreen', label: '🎬 Stok Konten & Ads 1 Thn' }
+                        { id: 'live_only', label: '🎙️ Live (Live Selling)' },
+                        { id: 'content_only', label: '🎬 Konten (Video Review)' },
+                        { id: 'bundle', label: '🔥 Paket Lengkap (Live + Konten)' }
                       ].map(op => h('button', {
                         key: op.id, type: 'button',
-                        className: `pf-quiz-chip ${quizGoal === op.id ? 'active' : ''}`,
-                        onClick: () => setQuizGoal(op.id)
+                        className: `pf-quiz-chip ${quizFocus === op.id ? 'active' : ''}`,
+                        onClick: () => setQuizFocus(op.id)
                       }, op.label))
                     )
                   ),
-                  h('div', null,
-                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '5px' } }, '2. Akun Tayang Utama:'),
+
+                  // 2. Akun Tayang Utama
+                  h('div', { style: { background: 'rgba(255,255,255,0.75)', padding: '9px 11px', borderRadius: '13px', border: '1px solid #FBCFE8' } },
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '2. Akun Tayang Utama:'),
                     h('div', { className: 'flex flex-wrap gap-1' },
                       [
-                        { id: 'both', label: '✨ Akun Brand + @chocoovora' },
                         { id: 'brand', label: '🏢 Akun Resmi Brand' },
-                        { id: 'creator', label: '⭐ Akun @chocoovora' }
+                        { id: 'creator', label: '⭐ Akun @chocoovora' },
+                        { id: 'both', label: '✨ Akun Brand + @chocoovora' }
                       ].map(op => h('button', {
                         key: op.id, type: 'button',
                         className: `pf-quiz-chip ${quizAccount === op.id ? 'active' : ''}`,
@@ -5276,16 +5430,33 @@ h('button', {
                       }, op.label))
                     )
                   ),
-                  h('div', null,
-                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '5px' } }, '3. Skala Durasi Kerja Sama:'),
+
+                  // 3. Skala Durasi Kerja Sama
+                  h('div', { style: { background: 'rgba(255,255,255,0.75)', padding: '9px 11px', borderRadius: '13px', border: '1px solid #FBCFE8' } },
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '3. Skala Durasi Kerja Sama:'),
                     h('div', { className: 'flex flex-wrap gap-1' },
                       [
-                        { id: 'monthly', label: '👑 Kontrak Bulanan (Hemat)' },
-                        { id: 'trial', label: '⚡ Sesi Per Jam / Uji Coba' }
+                        { id: 'trial', label: '⚡ Sesi Satuan / Uji Coba' },
+                        { id: 'monthly', label: '👑 Kontrak Bulanan (Hemat)' }
                       ].map(op => h('button', {
                         key: op.id, type: 'button',
                         className: `pf-quiz-chip ${quizDuration === op.id ? 'active' : ''}`,
                         onClick: () => setQuizDuration(op.id)
+                      }, op.label))
+                    )
+                  ),
+
+                  // 4. Pilihan Kontrak Kategori (Non-Exclusive vs Exclusive)
+                  h('div', { style: { background: 'rgba(255,255,255,0.75)', padding: '9px 11px', borderRadius: '13px', border: '1px solid #FBCFE8' } },
+                    h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843', marginBottom: '6px' } }, '4. Lisensi Kategori Produk:'),
+                    h('div', { className: 'flex flex-wrap gap-1' },
+                      [
+                        { id: 'non-exclusive', label: '🤝 Non-Exclusive (Reguler)' },
+                        { id: 'exclusive', label: `👑 Exclusive (${liveExclPct > 0 ? `+${liveExclPct}% ` : ''}Lock Kategori)` }
+                      ].map(op => h('button', {
+                        key: op.id, type: 'button',
+                        className: `pf-quiz-chip ${quizExcl === op.id ? 'active' : ''}`,
+                        onClick: () => setQuizExcl(op.id)
                       }, op.label))
                     )
                   )
@@ -5298,12 +5469,23 @@ h('button', {
                   }
                 },
                   h('div', { style: { flex: 1, minWidth: '240px' } },
-                    h('div', { style: { fontSize: '10px', fontWeight: 900, color: '#059669' } }, '✅ REKOMENDASI TERBAIK UNTUK BRAND ANDA:'),
+                    h('div', { style: { fontSize: '10px', fontWeight: 900, color: '#059669' } }, '✅ REKOMENDASI TERBAIK SESUAI TARIF RATE CARD AKTIF:'),
                     h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, pickedRec.title),
-                    h('p', { style: { fontSize: '11.5px', color: '#701A46', marginTop: '3px', lineHeight: 1.45, fontWeight: 600 } }, pickedRec.reason)
+                    h('div', { className: 'flex flex-wrap gap-1', style: { marginTop: '6px' } },
+                      pickedRec.items.map(it => h('span', {
+                        key: it.key,
+                        className: 'font-mono',
+                        style: {
+                          fontSize: '10px', fontWeight: 800, background: '#FDF2F8',
+                          color: '#831843', border: '1px solid #F9A8D4',
+                          padding: '2px 8px', borderRadius: '8px'
+                        }
+                      }, `${it.qty}x ${it.name} (${it.priceLabel})`))
+                    ),
+                    h('p', { style: { fontSize: '11.5px', color: '#701A46', marginTop: '5px', lineHeight: 1.45, fontWeight: 600 } }, pickedRec.reason)
                   ),
                   h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                    h('span', { className: 'font-mono', style: { fontSize: '14px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '6px 12px', borderRadius: '10px' } }, pickedRec.price),
+                    h('span', { className: 'font-mono', style: { fontSize: '15px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '7px 13px', borderRadius: '11px', border: '1px solid #F472B6' } }, pickedRec.price),
                     h('button', {
                       type: 'button',
                       className: 'btn btn-pink',
@@ -5881,27 +6063,41 @@ h('button', {
                         style: { background: 'rgba(255,255,255,0.16)', color: '#FBCFE8', fontSize: '10px', fontWeight: 800, padding: '2px 8px', borderRadius: '8px' }
                       }, 'Reset ✕')
                     ),
-                    h('div', { style: { fontSize: '11.5px', color: '#FCE7F3', marginTop: '5px', lineHeight: 1.4, fontWeight: 600 } }, cartSummaryText),
+                    h('div', { style: { fontSize: '11.5px', color: '#FCE7F3', marginTop: '5px', lineHeight: 1.45, fontWeight: 600 } }, cartSummaryText),
                     h('div', { className: 'font-mono', style: { fontSize: '18px', fontWeight: 900, color: '#6EE7B7', marginTop: '4px' } },
-                      `Estimasi Total: Rp ${totalCartPrice.toLocaleString('id-ID')}`
+                      `Total Biaya Paket: Rp ${totalCartPrice.toLocaleString('id-ID')}`
                     )
                   ),
                   h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                    h('button', {
+                      type: 'button',
+                      className: 'btn btn-header',
+                      style: { padding: '9px 12px' },
+                      onClick: () => {
+                        const quoteText =
+                          `*PENAWARAN KOLABORASI — ${portfolioData.displayName.toUpperCase()} (${portfolioData.igHandle})*\n` +
+                          `────────────────────────\n` +
+                          cartEntries.map((it, idx) => `${idx + 1}. ${it.qty}x ${it.name} @ ${it.priceLabel} = Rp ${(it.unitPrice * it.qty).toLocaleString('id-ID')}`).join('\n') +
+                          `\n────────────────────────\n` +
+                          `*Total Estimasi : Rp ${totalCartPrice.toLocaleString('id-ID')}*\n` +
+                          `Kontak Manager (${portfolioData.managerName}): wa.me/${formatWaPhone(portfolioData.managerPhone)}`;
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                          navigator.clipboard.writeText(quoteText).then(() => notify('📋 Rincian penawaran berhasil disalin! Siap ditempel ke tim/finance brand.'));
+                        }
+                      }
+                    }, '📋 Salin Penawaran'),
                     h('a', {
-                      href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(`Halo Kak ${portfolioData.managerName}, saya ingin mengajukan paket kolaborasi dengan ${portfolioData.displayName}:
-• Rincian: ${cartSummaryText}
-• Estimasi Total: Rp ${totalCartPrice.toLocaleString('id-ID')}
-Mohon info ketersediaan jadwalnya ya.`)}`,
+                      href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(`Halo Kak ${portfolioData.managerName}, saya ingin mengajukan paket kolaborasi dengan ${portfolioData.displayName}:\n• Rincian: ${cartSummaryText}\n• Total Biaya: Rp ${totalCartPrice.toLocaleString('id-ID')}\nMohon info ketersediaan jadwalnya ya.`)}`,
                       target: '_blank',
                       rel: 'noopener noreferrer',
                       className: 'btn btn-emerald',
                       style: { padding: '9px 14px', textDecoration: 'none' }
-                    }, `📲 Kirim Paket ke Manager (${portfolioData.managerName})`),
+                    }, `📲 Kirim ke Manager (${portfolioData.managerName})`),
                     h('button', {
                       type: 'button',
                       className: 'btn btn-gold',
                       style: { padding: '9px 14px' },
-                      onClick: () => handleBookFromPortfolio(`Custom Paket (${totalCartItems} Item)`, `Est. Rp ${totalCartPrice.toLocaleString('id-ID')}`, 'Event / Brand Campaign')
+                      onClick: () => handleBookFromPortfolio(`Custom Paket (${totalCartItems} Item)`, `Rp ${totalCartPrice.toLocaleString('id-ID')}`, 'Event / Brand Campaign')
                     }, '📅 Kunci Jadwal Sekarang')
                   )
                 )
