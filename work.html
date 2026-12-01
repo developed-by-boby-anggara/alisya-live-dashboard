@@ -1540,6 +1540,10 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           { name: 'Shopee Live — @chocoovora (With Face)', price: 'Rp 40.000 / jam', platform: 'shopee', accountType: 'creator', collabType: 'Live Streaming Session' },
           { name: 'Shopee Live — @chocoovora (No Face)', price: 'Rp 25.000 / jam', platform: 'shopee', accountType: 'creator', collabType: 'Live Streaming Session' }
         ],
+        yellowCartAddFee: 10000,
+        noYellowCartNote: 'Tanpa keranjang kuning: fokus branding / edukasi / ulasan tanpa tautan keranjang produk.',
+        yellowCartNote: 'Dengan keranjang kuning: menyertakan tautan keranjang produk (yellow cart) untuk dorongan check-out langsung.',
+        samplePolicyNote: 'Minimal 1 sampel produk dikirim ke alamat talent (ongkir/sample ditanggung brand; sample gratis untuk konten review/live rutin).',
         exclusiveSurchargePct: 30,
         exclusiveSummaryNote: 'Lock kategori produk sejenis selama periode kontrak agar tidak menerima brand kompetitor.',
         sparkAdsRates: [
@@ -1601,10 +1605,14 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
       const [liveExclusivityMode, setLiveExclusivityMode] = useState('non-exclusive');
       const [pkgExclusivityMode, setPkgExclusivityMode] = useState('non-exclusive');
       const [brandQuizOpen, setBrandQuizOpen] = useState(false);
+      const [contentYellowFilter, setContentYellowFilter] = useState('all'); // 'all' | 'yellow' | 'no_yellow'
       const [quizFocus, setQuizFocus] = useState('bundle');      // 'live_only' | 'content_only' | 'bundle'
       const [quizAccount, setQuizAccount] = useState('brand');   // 'brand' | 'creator' | 'both'
       const [quizDuration, setQuizDuration] = useState('trial'); // 'trial' | 'monthly'
       const [quizExcl, setQuizExcl] = useState('non-exclusive'); // 'non-exclusive' | 'exclusive'
+      const [quizYellowCart, setQuizYellowCart] = useState('both'); // 'yellow' | 'no_yellow' | 'both'
+      const [quizSampleCount, setQuizSampleCount] = useState(1); // jumlah sampel produk dari brand (1..10)
+      const [quizSampleMode, setQuizSampleMode] = useState('brand_send'); // 'brand_send' | 'free_sample' | 'host_buy_reimburse'
 
       const [isAdmin, setIsAdmin] = useState(false);
       const adminPin = "101100";
@@ -4660,7 +4668,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V9.4-ELITE'),
+                  }, 'WORK MODE V9.6-ELITE'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -5108,11 +5116,17 @@ h('button', {
                 ? portfolioData.sparkAdsRates
                 : DEFAULT_PORTFOLIO_DATA.sparkAdsRates;
               const liveExclPct = Number(portfolioData.exclusiveSurchargePct ?? 30) || 0;
+              const yellowFee = Number(portfolioData.yellowCartAddFee ?? 10000) || 0;
               const isExclSelected = quizExcl === 'exclusive';
 
               const applyExclUnit = (baseNum, roundStep = 1000) => {
                 if (!isExclSelected || liveExclPct <= 0 || baseNum <= 0) return baseNum;
                 return Math.round((baseNum * (1 + liveExclPct / 100)) / roundStep) * roundStep;
+              };
+
+              const applyYellowFee = (baseNum, includeYellow) => {
+                if (!includeYellow || yellowFee <= 0 || baseNum <= 0) return baseNum;
+                return baseNum + yellowFee;
               };
 
               // Ambil paket bulanan langsung dari Rate Card aktif
@@ -5359,11 +5373,44 @@ h('button', {
                 recReason = 'Memadukan sesi live interaktif untuk mendorong transaksi langsung dengan video ulasan produk untuk menjaga jangkauan.';
               }
 
+              // Tambahkan baris/biaya keranjang kuning jika dipilih khusus keranjang kuning atau kombinasi
+              const hasContentComponent = quizFocus !== 'live_only';
+              const yellowTagText = quizYellowCart === 'yellow'
+                ? `Keranjang Kuning (+${formatCompactK(yellowFee)}/konten)`
+                : quizYellowCart === 'no_yellow'
+                  ? 'Tanpa Keranjang Kuning (Rp 0)'
+                  : `Kombinasi Keranjang Kuning (+${formatCompactK(yellowFee)}/konten) & Non-Keranjang`;
+
+              if (hasContentComponent && yellowFee > 0 && quizYellowCart === 'yellow') {
+                const videoQty = quizDuration === 'monthly' ? 15 : (quizAccount === 'both' ? 10 : 5);
+                items.push({
+                  key: `rec_yc_addon_${quizDuration}_${quizFocus}`,
+                  name: `Tambahan Keranjang Kuning (${videoQty} Konten)`,
+                  priceLabel: `${formatCompactK(yellowFee)} / konten`,
+                  unitPrice: yellowFee,
+                  qty: videoQty,
+                  collabType: 'Take Video Affiliate (TikTok/Shopee)'
+                });
+              }
+
+              const sampleModeLabel = quizSampleMode === 'free_sample'
+                ? 'Sampel Gratis untuk Kreator (S&K)'
+                : quizSampleMode === 'host_buy_reimburse'
+                  ? 'Kreator Beli / Reimburse Brand'
+                  : 'Sampel Dikirim ke Alamat Kreator';
+
+              const recommendedMinSamples = quizDuration === 'monthly'
+                ? Math.max(quizSampleCount, 3)
+                : Math.max(quizSampleCount, 1);
+
               const exactTotal = items.reduce((s, it) => s + it.unitPrice * it.qty, 0);
               const pickedRec = {
                 title: recTitle,
                 price: formatRpExact(exactTotal),
-                reason: recReason,
+                reason: `${recReason} • ${yellowTagText} • Kebutuhan sampel: ${recommendedMinSamples} sampel (${sampleModeLabel}).`,
+                yellowTagText,
+                recommendedMinSamples,
+                sampleModeLabel,
                 items
               };
 
@@ -5455,6 +5502,56 @@ h('button', {
                         onClick: () => setQuizExcl(op.id)
                       }, op.label))
                     )
+                  ),
+
+                  // 5. Opsi Keranjang Kuning vs Tanpa Keranjang Kuning
+                  h('div', { style: { background: 'rgba(255,255,255,0.75)', padding: '9px 11px', borderRadius: '13px', border: '1px solid #FBCFE8' } },
+                    h('div', { className: 'flex items-center justify-between', style: { marginBottom: '6px' } },
+                      h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843' } }, '5. Mode Keranjang Kuning:'),
+                      h('span', { className: 'font-mono', style: { fontSize: '9.5px', fontWeight: 900, color: '#92400E', background: '#FEF08A', padding: '1px 7px', borderRadius: '999px' } }, `+${formatCompactK(yellowFee)} / konten`)
+                    ),
+                    h('div', { className: 'flex flex-wrap gap-1' },
+                      [
+                        { id: 'no_yellow', label: '🏷️ Tanpa Keranjang (Rp 0)' },
+                        { id: 'yellow', label: `🛒 Keranjang Kuning (+${formatCompactK(yellowFee)})` },
+                        { id: 'both', label: '✨ Kombinasi Keduanya' }
+                      ].map(op => h('button', {
+                        key: op.id, type: 'button',
+                        className: `pf-quiz-chip ${quizYellowCart === op.id ? 'active' : ''}`,
+                        onClick: () => setQuizYellowCart(op.id)
+                      }, op.label))
+                    )
+                  ),
+
+                  // 6. Jumlah Sampel Produk dari Brand & Ketentuan Sampel
+                  h('div', { style: { background: 'rgba(255,255,255,0.75)', padding: '9px 11px', borderRadius: '13px', border: '1px solid #FBCFE8' } },
+                    h('div', { className: 'flex items-center justify-between', style: { marginBottom: '6px' } },
+                      h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843' } }, '6. Sampel Produk dari Brand:'),
+                      h('span', { className: 'font-mono', style: { fontSize: '10px', fontWeight: 900, color: '#065F46', background: '#D1FAE5', padding: '1px 7px', borderRadius: '999px' } }, `${quizSampleCount} Sampel`)
+                    ),
+                    h('div', { className: 'flex items-center gap-1-5 flex-wrap', style: { marginBottom: '6px' } },
+                      [1, 2, 3, 5, 10].map(cnt => h('button', {
+                        key: cnt, type: 'button',
+                        className: `pf-quiz-chip ${quizSampleCount === cnt ? 'active' : ''}`,
+                        onClick: () => setQuizSampleCount(cnt)
+                      }, `${cnt} Pcs`)),
+                      h('input', {
+                        type: 'number', min: 1, max: 50,
+                        value: quizSampleCount,
+                        onChange: e => setQuizSampleCount(Math.max(1, Number(e.target.value) || 1)),
+                        className: 'font-mono',
+                        style: { width: '62px', padding: '5px 7px', fontSize: '11px', textAlign: 'center' }
+                      })
+                    ),
+                    h('select', {
+                      value: quizSampleMode,
+                      onChange: e => setQuizSampleMode(e.target.value),
+                      style: { width: '100%', fontSize: '10.5px', padding: '5px 8px' }
+                    },
+                      h('option', { value: 'brand_send' }, '📦 Brand kirim sampel ke alamat kreator'),
+                      h('option', { value: 'free_sample' }, '🎁 Sampel gratis (free sample) untuk review & live'),
+                      h('option', { value: 'host_buy_reimburse' }, '💳 Kreator beli / reimburse sesuai nota brand')
+                    )
                   )
                 ),
 
@@ -5476,7 +5573,15 @@ h('button', {
                           color: '#831843', border: '1px solid #F9A8D4',
                           padding: '2px 8px', borderRadius: '8px'
                         }
-                      }, `${it.qty}x ${it.name} (${it.priceLabel})`))
+                      }, `${it.qty}x ${it.name} (${it.priceLabel})`)),
+                      h('span', {
+                        className: 'font-mono',
+                        style: {
+                          fontSize: '10px', fontWeight: 900, background: '#ECFDF5',
+                          color: '#065F46', border: '1px solid #6EE7B7',
+                          padding: '2px 8px', borderRadius: '8px'
+                        }
+                      }, `📦 Min. ${pickedRec.recommendedMinSamples} Sampel • ${pickedRec.sampleModeLabel}`)
                     ),
                     h('p', { style: { fontSize: '11.5px', color: '#701A46', marginTop: '5px', lineHeight: 1.45, fontWeight: 600 } }, pickedRec.reason)
                   ),
@@ -5657,6 +5762,22 @@ h('button', {
               const exclPct = Number(portfolioData.exclusiveSurchargePct ?? 30) || 0;
               const isExclMode = liveExclusivityMode === 'exclusive';
 
+              const yellowCartFee = Number(portfolioData.yellowCartAddFee ?? 10000) || 0;
+              const computeEffectiveContentPrice = (rt) => {
+                const baseNum = parseRateNumber(rt.price);
+                const isY = rt.yellowCart === true || /keranjang kuning|yellow cart/i.test(String(rt.name || ''));
+                const addFee = (isY && yellowCartFee > 0 && baseNum > 0) ? yellowCartFee : 0;
+                const finalNum = baseNum + addFee;
+                const unitSuffix = String(rt.price || '').includes('/') ? '/' + String(rt.price).split('/').slice(1).join('/').trim() : '';
+                return {
+                  unitPrice: finalNum,
+                  baseNum,
+                  addFee,
+                  isY,
+                  displayPrice: `${formatCompactK(finalNum)}${unitSuffix ? ' ' + unitSuffix : ''}`
+                };
+              };
+
               const computeEffectiveLivePrice = (priceStr) => {
                 const baseNum = parseRateNumber(priceStr);
                 if (!isExclMode || exclPct <= 0 || baseNum <= 0) {
@@ -5713,11 +5834,18 @@ h('button', {
                 : DEFAULT_PORTFOLIO_DATA.sparkAdsRates;
 
               const renderServiceRow = (rt, cartKey, accentColor, isLiveItem = false) => {
+                const contentEff = !isLiveItem ? computeEffectiveContentPrice(rt) : null;
                 const eff = isLiveItem
                   ? computeEffectiveLivePrice(rt.price)
-                  : { unitPrice: parseRateNumber(rt.price), displayPrice: toRupiahLabel(rt.price) };
-                const modeTag = isLiveItem ? (isExclMode ? ' [Exclusive]' : ' [Non-Exclusive]') : '';
-                const effectiveFullKey = isLiveItem ? `${cartKey}_${liveExclusivityMode}` : cartKey;
+                  : { unitPrice: contentEff.unitPrice, displayPrice: contentEff.displayPrice };
+                const isYellowPost = !isLiveItem && contentEff.isY;
+                const hasExplicitYellowAttr = !isLiveItem && (rt.yellowCart === true || rt.yellowCart === false || isYellowPost);
+                const modeTag = isLiveItem
+                  ? (isExclMode ? ' [Exclusive]' : ' [Non-Exclusive]')
+                  : (hasExplicitYellowAttr ? (isYellowPost ? ' [Keranjang Kuning]' : ' [Tanpa Keranjang Kuning]') : '');
+                const effectiveFullKey = isLiveItem
+                  ? `${cartKey}_${liveExclusivityMode}`
+                  : (hasExplicitYellowAttr ? `${cartKey}_${isYellowPost ? 'yc' : 'noyc'}` : cartKey);
                 const effectiveTitle = `${rt.name}${modeTag}`;
 
                 const qty = rateCardCart[effectiveFullKey]?.qty || 0;
@@ -5735,6 +5863,14 @@ h('button', {
                       rt._acc && h('span', { className: `pf-acc-badge ${rt._acc === 'brand' ? 'pf-acc-brand' : 'pf-acc-creator'}` },
                         rt._acc === 'brand' ? '🏢 Akun Brand' : '⭐ Akun @chocoovora'
                       ),
+                      hasExplicitYellowAttr && h('span', {
+                        style: {
+                          fontSize: '8.5px', fontWeight: 900, padding: '2px 6px', borderRadius: '6px',
+                          background: isYellowPost ? '#FEF08A' : '#F1F5F9',
+                          color: isYellowPost ? '#854D0E' : '#475569',
+                          border: `1px solid ${isYellowPost ? '#EAB308' : '#CBD5E1'}`
+                        }
+                      }, isYellowPost ? '🛒 Keranjang Kuning' : '🏷️ Tanpa Keranjang Kuning'),
                       isLiveItem && h('span', {
                         style: {
                           fontSize: '8.5px', fontWeight: 900, padding: '2px 6px', borderRadius: '6px',
@@ -5747,10 +5883,10 @@ h('button', {
                     h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#4A0424', marginTop: '2px' } }, cleanLabel),
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                       h('span', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 900, color: isLiveItem && isExclMode ? '#B45309' : accentColor } }, eff.displayPrice),
-                      isLiveItem && isExclMode && exclPct > 0 && h('span', {
+                      ((isLiveItem && isExclMode && exclPct > 0) || (!isLiveItem && contentEff && contentEff.addFee > 0)) && h('span', {
                         className: 'font-mono',
                         style: { fontSize: '9.5px', color: '#9D174D', textDecoration: 'line-through', opacity: 0.7 }
-                      }, rt.price)
+                      }, toRupiahLabel(rt.price))
                     )
                   ),
                   h('div', { className: 'flex items-center gap-1' },
@@ -5800,23 +5936,83 @@ h('button', {
                       ),
                       h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#4A0424' } }, 'Produksi Konten & Video Review'),
 
-                      igContentList.length > 0 && h('div', {
-                        className: 'pf-sub-divider',
-                        style: { background: '#FDF2F8', border: '1px solid #F9A8D4', color: '#BE185D' }
-                      },
-                        h('span', { className: 'flex items-center gap-1-5' }, renderPlatformLogo('instagram', 13), 'INSTAGRAM (@chocoovora)'),
-                        h('span', { style: { fontSize: '9.5px' } }, 'Feed • Story • Reels')
-                      ),
-                      igContentList.map(rt => renderServiceRow(rt, `sm_${rt._idx}`, '#DB2777', false)),
+                      (() => {
+                        const matchYellowFilter = (rt) => {
+                          if (contentYellowFilter === 'all') return true;
+                          const isY = rt.yellowCart === true || /keranjang kuning|yellow cart/i.test(String(rt.name || ''));
+                          return contentYellowFilter === 'yellow' ? isY : !isY;
+                        };
+                        const igFiltered = igContentList.filter(matchYellowFilter);
+                        const ttFiltered = ttContentList.filter(matchYellowFilter);
 
-                      ttContentList.length > 0 && h('div', {
-                        className: 'pf-sub-divider',
-                        style: { background: '#F1F5F9', border: '1px solid #CBD5E1', color: '#0F172A', marginTop: '4px' }
-                      },
-                        h('span', { className: 'flex items-center gap-1-5' }, renderPlatformLogo('tiktok', 13), 'TIKTOK AFFILIATE / REVIEW'),
-                        h('span', { style: { fontSize: '9.5px' } }, 'With / No Face')
-                      ),
-                      ttContentList.map(rt => renderServiceRow(rt, `sm_${rt._idx}`, '#0F172A', false))
+                        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                          h('div', {
+                            style: {
+                              display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px',
+                              background: '#FDF2F8', border: '1.5px solid #F9A8D4', borderRadius: '12px', padding: '4px'
+                            }
+                          },
+                            [
+                              { id: 'all', label: 'Semua' },
+                              { id: 'yellow', label: '🛒 Keranjang Kuning' },
+                              { id: 'no_yellow', label: '🏷️ Tanpa Keranjang' }
+                            ].map(fBtn => {
+                              const active = contentYellowFilter === fBtn.id;
+                              return h('button', {
+                                key: fBtn.id,
+                                type: 'button',
+                                onClick: () => setContentYellowFilter(fBtn.id),
+                                style: {
+                                  padding: '6px 5px', borderRadius: '9px', fontSize: '9.5px', fontWeight: 900,
+                                  background: active ? (fBtn.id === 'yellow' ? '#FEF08A' : '#831843') : '#FFFFFF',
+                                  color: active ? (fBtn.id === 'yellow' ? '#713F12' : '#FFFFFF') : '#831843',
+                                  border: active ? (fBtn.id === 'yellow' ? '1.5px solid #EAB308' : '1.5px solid #FDE047') : '1px solid #FBCFE8',
+                                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+                                }
+                              }, fBtn.label);
+                            })
+                          ),
+
+                          contentYellowFilter !== 'all' && h('div', {
+                            style: {
+                              fontSize: '10px', fontWeight: 700, padding: '6px 9px', borderRadius: '9px',
+                              background: contentYellowFilter === 'yellow' ? '#FEFCE8' : '#F8FAFC',
+                              border: `1px solid ${contentYellowFilter === 'yellow' ? '#FDE047' : '#CBD5E1'}`,
+                              color: contentYellowFilter === 'yellow' ? '#854D0E' : '#334155',
+                              lineHeight: 1.35
+                            }
+                          }, contentYellowFilter === 'yellow'
+                            ? '🛒 Postingan dengan Keranjang Kuning (Yellow Cart): Menyertakan tautan etalase/produk agar penonton bisa langsung check-out.'
+                            : '🏷️ Postingan Tanpa Keranjang Kuning: Fokus pada branding, edukasi, atau ulasan tanpa penyematan keranjang kuning.'
+                          ),
+
+                          igFiltered.length > 0 && h('div', {
+                            className: 'pf-sub-divider',
+                            style: { background: '#FDF2F8', border: '1px solid #F9A8D4', color: '#BE185D' }
+                          },
+                            h('span', { className: 'flex items-center gap-1-5' }, renderPlatformLogo('instagram', 13), 'INSTAGRAM (@chocoovora)'),
+                            h('span', { style: { fontSize: '9.5px' } }, 'Feed • Story • Reels')
+                          ),
+                          igFiltered.map(rt => renderServiceRow(rt, `sm_${rt._idx}`, '#DB2777', false)),
+
+                          ttFiltered.length > 0 && h('div', {
+                            className: 'pf-sub-divider',
+                            style: { background: '#F1F5F9', border: '1px solid #CBD5E1', color: '#0F172A', marginTop: '4px' }
+                          },
+                            h('span', { className: 'flex items-center gap-1-5' }, renderPlatformLogo('tiktok', 13), 'TIKTOK AFFILIATE / REVIEW'),
+                            h('span', { style: { fontSize: '9.5px' } }, 'With / No Face')
+                          ),
+                          ttFiltered.map(rt => renderServiceRow(rt, `sm_${rt._idx}`, '#0F172A', false)),
+
+                          igFiltered.length === 0 && ttFiltered.length === 0 && h('div', {
+                            style: {
+                              padding: '12px', borderRadius: '12px', background: '#FDF2F8',
+                              border: '1px dashed #F472B6', textAlign: 'center', fontSize: '11px',
+                              fontWeight: 800, color: '#831843'
+                            }
+                          }, 'Belum ada item konten pada filter ini.')
+                        );
+                      })()
                     )
                   ),
 
@@ -8378,6 +8574,29 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 });
               };
               return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                portfolioEditSection === 'social' && h('div', {
+                  style: {
+                    background: '#FEFCE8', border: '1.5px solid #EAB308', borderRadius: '12px',
+                    padding: '9px 10px', display: 'flex', flexDirection: 'column', gap: '6px'
+                  }
+                },
+                  h('div', { style: { fontSize: '10.5px', fontWeight: 900, color: '#854D0E' } }, '🛒 Pengaturan Tambahan Keranjang Kuning & Ketentuan Sampel'),
+                  h('div', { style: { display: 'grid', gridTemplateColumns: '140px 1fr', gap: '6px', alignItems: 'center' } },
+                    h('input', {
+                      type: 'number', min: '0', step: '1000',
+                      placeholder: 'Tarif Keranjang Kuning (Rp)',
+                      value: portfolioDraft.yellowCartAddFee ?? 10000,
+                      onChange: e => setPortfolioDraft({ ...portfolioDraft, yellowCartAddFee: Number(e.target.value) || 0 }),
+                      className: 'font-mono'
+                    }),
+                    h('input', {
+                      type: 'text',
+                      placeholder: 'Catatan ketentuan sampel produk dari brand...',
+                      value: portfolioDraft.samplePolicyNote || '',
+                      onChange: e => setPortfolioDraft({ ...portfolioDraft, samplePolicyNote: e.target.value })
+                    })
+                  )
+                ),
                 portfolioEditSection === 'live' && h('div', {
                   style: {
                     background: '#FFFBEB', border: '1.5px solid #F59E0B', borderRadius: '12px',
