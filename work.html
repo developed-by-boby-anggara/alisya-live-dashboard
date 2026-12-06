@@ -4043,15 +4043,15 @@ const handleApplyBulkMonth = () => {
         }, 250);
         return () => clearTimeout(timer);
       }, [activeTab, displayMode, realTodayStr, currentActiveSlotLabel]);
-      // 🤖 V2.12 + V7.1: KONFIGURASI BOT ADMIN NOTIFIKASI ALISYA (2 PENERIMA: ALISYA UTAMA + MANAGER/NO.2)
-      const ADMIN_WA_NUMBER   = "6285159440579";
+      // 🤖 V2.12 + V14.1: KONFIGURASI BOT ADMIN (NOMOR PRIBADI DISIMPAN DI SERVER VIA KODE 'admin_main')
+      const ADMIN_WA_NUMBER   = "admin_main";
       const MANAGER_WA_NUMBER = "6285159810102";
       const BOT_WEBAPP_URL    = "https://script.google.com/macros/s/AKfycbxPWCLvRKs8fuMPbCZ0BgIRpGMxNV2BPWf10HCTMl0_O7pPMOrEOipucnsb5BCSsrbz/exec";
-      // ⏰ V6.5 + V7.1: PENGINGAT OTOMATIS BOT WA KE 2 NOMOR PENERIMA
+      // ⏰ V6.5 + V14.1: PENGINGAT OTOMATIS BOT WA KE 2 PENERIMA (ADMIN PRIVATE CODE + MANAGER)
       const [departureReminderCfg, setDepartureReminderCfg] = useState({
         enabled: true,
         leadMinutes: 30,
-        targetPhone: '6285159440579',
+        targetPhone: 'admin_main',
         targetPhone2: '6285159810102',
         sendToSecondPhone: true,
         remindAllSessions: false
@@ -5108,12 +5108,19 @@ const togglePortfolioVisibility = () => {
       const currentBookingConflict = useMemo(() => {
         const sMin = timeToMinutes(bookingData.start_time);
         const eMin = timeToMinutes(bookingData.end_time);
+        const nowMin = nowTime.getHours() * 60 + nowTime.getMinutes();
+        if (bookingData.date && bookingData.date < realTodayStr) {
+          return { title: 'Tanggal sudah terlewat', start_time: bookingData.start_time, end_time: bookingData.end_time, isPastError: true };
+        }
+        if (bookingData.date === realTodayStr && sMin < nowMin) {
+          return { title: `Jam ${bookingData.start_time} WIB hari ini sudah lewat`, start_time: bookingData.start_time, end_time: bookingData.end_time, isPastError: true };
+        }
         if (eMin <= sMin) return { title: 'Jam Selesai harus lebih besar dari Jam Mulai', start_time: bookingData.start_time, end_time: bookingData.end_time };
         return schedulesOnBookingDate.find(s => {
           if (s.status === 'OFF') return true;
           return sMin < s.effEndMin && eMin > s.effStartMin;
         });
-      }, [bookingData.start_time, bookingData.end_time, schedulesOnBookingDate]);
+      }, [bookingData.date, bookingData.start_time, bookingData.end_time, schedulesOnBookingDate, realTodayStr, nowTime]);
 
       const existingSchedulesOnFormDate = useMemo(() => {
         return getSchedulesCoveringDate(formData.date)
@@ -5640,7 +5647,7 @@ const togglePortfolioVisibility = () => {
       }, [bookingData.clientName, bookingData.collabType, bookingData.brand_id, bookingData.customColor, brands]);
 
      // 🤖 V2.12: MESIN PENGIRIM PESAN BOT WA OTOMATIS (100% FULL BACKGROUND)
-      const SERVER_PARTNER_CODES = ['b_aquapress', 'b_moell'];
+      const SERVER_PARTNER_CODES = ['b_aquapress', 'b_moell', 'admin_main'];
       const formatWaPhone = (raw) => {
         const str = String(raw || '').trim();
         if (SERVER_PARTNER_CODES.includes(str)) return str;
@@ -5890,7 +5897,7 @@ const togglePortfolioVisibility = () => {
       const handleSendBookingWA = async (e) => {
         e.preventDefault();
         if (currentBookingConflict) {
-          notify(`Tidak dapat mem-booking! Jam tersebut bentrok dengan "${currentBookingConflict.title}".`);
+          notify(`Tidak dapat mem-booking! Slot ${bookingData.start_time}-${bookingData.end_time} tidak tersedia (${currentBookingConflict.isPastError ? currentBookingConflict.title : getPrivacySafeBusyLabel(currentBookingConflict)}).`);
           return;
         }
         const hari = getHariNama(bookingData.date);
@@ -5960,7 +5967,7 @@ const togglePortfolioVisibility = () => {
           `• *Jenis Sesi :* ${bookingData.collabType}\n` +
           `────────────────────────\n` +
           `Pesan ini dikirim otomatis oleh BOT Notifikasi Alisya. Anda akan menerima pesan WA otomatis lagi setelah jadwal dikonfirmasi (ACC/Tolak).\n` +
-          `Admin Utama: wa.me/${ADMIN_WA_NUMBER}`;
+          `Kontak Manager (${portfolioData.managerName}): wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}`;
 
         const resAdmin = await broadcastToAdminRecipients(adminMsg);
         if (phoneClean && !contactPolicy.skipPhone) {
@@ -5974,7 +5981,7 @@ const togglePortfolioVisibility = () => {
             : `✅ Booking tersimpan & terkirim ke ${resAdmin.sentCount} nomor Admin/Manager + WA Brand!`);
         } else {
           notify('⚠️ Bot sedang offline, membuka WhatsApp manual...');
-          openManualWaFallback(ADMIN_WA_NUMBER, adminMsg);
+          openManualWaFallback(portfolioData.managerPhone || MANAGER_WA_NUMBER, adminMsg);
         }
       };
 
@@ -6062,7 +6069,7 @@ const togglePortfolioVisibility = () => {
           `• *Status :* CONFIRMED [${resolved.status}]\n` +
           `────────────────────────\n` +
           `Pesan ini dikirim otomatis oleh BOT Notifikasi Alisya.\n` +
-          `Untuk pengiriman brief / diskusi lebih lanjut, silakan hubungi Admin Utama di: wa.me/${ADMIN_WA_NUMBER}`;
+          `Untuk pengiriman brief / diskusi lebih lanjut, silakan hubungi Manager (${portfolioData.managerName}) di: wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}`;
 
         setBotSending(true);
         notify(`🤖 Booking di-ACC! Mengirim balasan WA otomatis ke ${contactPolicy.pic || brandNameGuess}...`);
@@ -6156,7 +6163,7 @@ const togglePortfolioVisibility = () => {
           altSection +
           `────────────────────────\n` +
           `Silakan ajukan ulang di jam atau tanggal lain yang tersedia.\n` +
-          `Pesan ini dikirim otomatis oleh BOT Notifikasi Alisya. Hubungi Admin Utama: wa.me/${ADMIN_WA_NUMBER}`;
+          `Pesan ini dikirim otomatis oleh BOT Notifikasi Alisya. Hubungi Manager (${portfolioData.managerName}): wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}`;
 
         if (targetPhone) {
           setBotSending(true);
@@ -6175,7 +6182,7 @@ const togglePortfolioVisibility = () => {
       };
       const handleOpenEdit = (sch) => {
         if (!isAdmin) {
-          notify(`🔒 Slot Pkl ${sch.start_time}-${sch.end_time} sudah terisi oleh "${sch.title}". Silakan pilih slot jam yang masih kosong!`);
+          notify(`🔒 Slot Pkl ${sch.start_time}-${sch.end_time} sudah ${getPrivacySafeBusyLabel(sch)}. Silakan pilih slot jam yang masih kosong!`);
           return;
         }
         setSelectedSchedule(sch);
@@ -7074,7 +7081,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V14.0-PRO'),
+                  }, 'WORK MODE V14.2-PRO'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -8374,6 +8381,76 @@ h('button', {
                       );
                     })
                   )
+                )
+              );
+            })(),
+
+            // 2C. GALERI CUPLIKAN LIVE & VIDEO REVIEW (SHOWREEL GOOGLE DRIVE)
+            (() => {
+              const videos = (portfolioData.videoHighlights && portfolioData.videoHighlights.length > 0)
+                ? portfolioData.videoHighlights
+                : DEFAULT_PORTFOLIO_DATA.videoHighlights;
+              const folderLink = portfolioData.portfolioFolderUrl || DEFAULT_PORTFOLIO_DATA.portfolioFolderUrl;
+
+              return h('div', { className: 'exec-card', style: { background: '#FFFFFF' } },
+                h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '12px' } },
+                  h('div', null,
+                    h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🎬 LIVE & VIDEO SHOWREEL • KLIK UNTUK PUTAR'),
+                    h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, 'Cuplikan Sesi Live & Pembawaan Produk')
+                  ),
+                  folderLink && h('a', {
+                    href: folderLink,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'btn btn-soft',
+                    style: { padding: '7px 13px', fontSize: '11px', textDecoration: 'none' }
+                  }, '📂 Buka Folder Lengkap Google Drive ↗')
+                ),
+
+                h('div', { className: 'pf-video-grid' },
+                  videos.map((vid, vIdx) => {
+                    const thumbUrl = `https://drive.google.com/thumbnail?id=${vid.driveId}&sz=w600`;
+                    return h('div', {
+                      key: `${vid.driveId}_${vIdx}`,
+                      className: 'pf-video-card',
+                      onClick: () => setActiveVideoHighlight(vid)
+                    },
+                      h('div', { className: 'pf-video-thumb' },
+                        h('img', {
+                          src: thumbUrl,
+                          alt: vid.title,
+                          referrerPolicy: 'no-referrer',
+                          loading: 'lazy',
+                          onError: e => { e.currentTarget.style.display = 'none'; }
+                        }),
+                        h('div', {
+                          style: {
+                            position: 'absolute', inset: 0,
+                            background: 'linear-gradient(to top, rgba(74,4,36,0.78) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0.25) 100%)'
+                          }
+                        }),
+                        h('span', {
+                          style: {
+                            position: 'absolute', top: '8px', left: '8px',
+                            background: 'rgba(255,255,255,0.92)', color: '#831843',
+                            fontSize: '9px', fontWeight: 900, padding: '3px 8px', borderRadius: '999px'
+                          }
+                        }, vid.tag || '🎙️ LIVE HOST'),
+                        h('div', { className: 'pf-play-circle' }, '▶'),
+                        h('span', {
+                          style: {
+                            position: 'absolute', bottom: '8px', left: '8px', right: '8px',
+                            color: '#FDE047', fontSize: '9.5px', fontWeight: 800,
+                            textShadow: '0 1px 3px rgba(0,0,0,0.8)'
+                          }
+                        }, vid.category)
+                      ),
+                      h('div', { style: { padding: '10px 11px', display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 } },
+                        h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#4A0424', lineHeight: 1.3 } }, vid.title),
+                        h('p', { style: { fontSize: '10.5px', color: '#701A46', lineHeight: 1.4, fontWeight: 600 } }, vid.desc)
+                      )
+                    );
+                  })
                 )
               );
             })(),
@@ -10258,76 +10335,6 @@ h('button', {
                     )
                   ];
                 })()
-              );
-            })(),
-
-            // 2C. GALERI CUPLIKAN LIVE & VIDEO REVIEW (SHOWREEL GOOGLE DRIVE)
-            (() => {
-              const videos = (portfolioData.videoHighlights && portfolioData.videoHighlights.length > 0)
-                ? portfolioData.videoHighlights
-                : DEFAULT_PORTFOLIO_DATA.videoHighlights;
-              const folderLink = portfolioData.portfolioFolderUrl || DEFAULT_PORTFOLIO_DATA.portfolioFolderUrl;
-
-              return h('div', { className: 'exec-card', style: { background: '#FFFFFF' } },
-                h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '12px' } },
-                  h('div', null,
-                    h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#DB2777', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🎬 LIVE & VIDEO SHOWREEL • KLIK UNTUK PUTAR'),
-                    h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#4A0424', marginTop: '2px' } }, 'Cuplikan Sesi Live & Pembawaan Produk')
-                  ),
-                  folderLink && h('a', {
-                    href: folderLink,
-                    target: '_blank',
-                    rel: 'noopener noreferrer',
-                    className: 'btn btn-soft',
-                    style: { padding: '7px 13px', fontSize: '11px', textDecoration: 'none' }
-                  }, '📂 Buka Folder Lengkap Google Drive ↗')
-                ),
-
-                h('div', { className: 'pf-video-grid' },
-                  videos.map((vid, vIdx) => {
-                    const thumbUrl = `https://drive.google.com/thumbnail?id=${vid.driveId}&sz=w600`;
-                    return h('div', {
-                      key: `${vid.driveId}_${vIdx}`,
-                      className: 'pf-video-card',
-                      onClick: () => setActiveVideoHighlight(vid)
-                    },
-                      h('div', { className: 'pf-video-thumb' },
-                        h('img', {
-                          src: thumbUrl,
-                          alt: vid.title,
-                          referrerPolicy: 'no-referrer',
-                          loading: 'lazy',
-                          onError: e => { e.currentTarget.style.display = 'none'; }
-                        }),
-                        h('div', {
-                          style: {
-                            position: 'absolute', inset: 0,
-                            background: 'linear-gradient(to top, rgba(74,4,36,0.78) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0.25) 100%)'
-                          }
-                        }),
-                        h('span', {
-                          style: {
-                            position: 'absolute', top: '8px', left: '8px',
-                            background: 'rgba(255,255,255,0.92)', color: '#831843',
-                            fontSize: '9px', fontWeight: 900, padding: '3px 8px', borderRadius: '999px'
-                          }
-                        }, vid.tag || '🎙️ LIVE HOST'),
-                        h('div', { className: 'pf-play-circle' }, '▶'),
-                        h('span', {
-                          style: {
-                            position: 'absolute', bottom: '8px', left: '8px', right: '8px',
-                            color: '#FDE047', fontSize: '9.5px', fontWeight: 800,
-                            textShadow: '0 1px 3px rgba(0,0,0,0.8)'
-                          }
-                        }, vid.category)
-                      ),
-                      h('div', { style: { padding: '10px 11px', display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 } },
-                        h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#4A0424', lineHeight: 1.3 } }, vid.title),
-                        h('p', { style: { fontSize: '10.5px', color: '#701A46', lineHeight: 1.4, fontWeight: 600 } }, vid.desc)
-                      )
-                    );
-                  })
-                )
               );
             })(),
 
@@ -14328,14 +14335,15 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 
               h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
                 h('div', null,
-                  h('label', { style: { display: 'block', fontSize: '10.5px', fontWeight: 800, color: '#831843', marginBottom: '3px' } }, '📱 Penerima 1 (Alisya Utama):'),
+                  h('label', { style: { display: 'block', fontSize: '10.5px', fontWeight: 800, color: '#831843', marginBottom: '3px' } }, '🔒 Penerima 1 (Kode Server Pribadi):'),
                   h('input', {
-                    type: 'tel',
-                    placeholder: '6285159440579',
-                    value: departureReminderCfg.targetPhone || '',
-                    onChange: e => saveDepartureReminderCfg({ targetPhone: e.target.value }),
+                    type: 'text',
+                    placeholder: 'admin_main',
+                    value: departureReminderCfg.targetPhone || 'admin_main',
+                    onChange: e => saveDepartureReminderCfg({ targetPhone: e.target.value.trim() }),
                     style: { width: '100%' }
-                  })
+                  }),
+                  h('div', { style: { fontSize: '9.5px', color: '#059669', fontWeight: 700, marginTop: '3px' } }, 'Pakai "admin_main" agar nomor pribadi aman di server.')
                 ),
                 h('div', null,
                   h('label', { style: { display: 'block', fontSize: '10.5px', fontWeight: 800, color: '#831843', marginBottom: '3px' } }, '📱 Penerima 2 (Manager / Alisya 2):'),
