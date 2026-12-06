@@ -1301,6 +1301,60 @@
       border-color: #FDE047;
       box-shadow: 0 3px 10px rgba(157, 23, 77, 0.22);
     }
+
+
+/* RATE CARD — refined layout: discount ribbon stays in normal flow, never covers price */
+#pf-ratecard-section .pf-package-tile{
+  position:relative!important; overflow:hidden!important; min-width:0;
+  border-radius:18px!important; padding:13px!important;
+  box-shadow:0 7px 18px rgba(61,48,77,.065)!important;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+#pf-ratecard-section .pf-package-tile:hover{
+  transform:translateY(-3px);box-shadow:0 13px 25px rgba(61,48,77,.11)!important;
+}
+#pf-ratecard-section .pf-discount-ribbon{
+  position:relative!important; inset:auto!important; z-index:1;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  width:max-content; max-width:100%; min-width:112px;
+  margin:-2px -2px 2px auto!important; padding:6px 17px 7px!important;
+  transform:none!important; clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);
+  color:#fff!important; text-align:center;
+  background:linear-gradient(105deg,#c33f7b 0%,#e66a9c 52%,#b92d6c 100%)!important;
+  border:0!important; border-radius:4px 10px 4px 10px;
+  box-shadow:0 4px 10px rgba(160,45,99,.2)!important;
+  pointer-events:none; line-height:1.05;
+}
+#pf-ratecard-section .pf-discount-ribbon strong{
+  display:block; font-family:'JetBrains Mono',monospace;
+  font-size:19px!important; font-weight:900; letter-spacing:-.045em;
+}
+#pf-ratecard-section .pf-discount-ribbon span{
+  display:block; margin-top:2px; font-size:8px!important;
+  font-weight:900; letter-spacing:.11em;
+}
+#pf-ratecard-section .pf-package-tile .flex.items-center.justify-between.gap-2.flex-wrap{
+  align-items:center; gap:7px!important;
+}
+#pf-ratecard-section .pf-package-tile .font-mono[style*="14.5px"]{
+  font-size:clamp(14px,1.1vw,17px)!important;
+  white-space:nowrap; color:#a51f5c!important;
+}
+#pf-ratecard-section .pf-package-promo-line,
+#pf-ratecard-section .pf-package-tile > div[style*="background: rgb(236, 253, 245)"]{
+  border-radius:12px!important;
+}
+#pf-ratecard-section .pf-package-tile .btn-pink{
+  min-height:37px; border-radius:12px; letter-spacing:.01em;
+}
+@media(max-width:640px){
+  #pf-ratecard-section .pf-package-tile{padding:11px!important;gap:7px!important}
+  #pf-ratecard-section .pf-discount-ribbon{min-width:108px;padding:6px 15px!important;margin:-1px -1px 1px auto!important}
+  #pf-ratecard-section .pf-discount-ribbon strong{font-size:18px!important}
+  #pf-ratecard-section .pf-package-tile .font-mono[style*="14.5px"]{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){#pf-ratecard-section .pf-package-tile{transition:none!important}}
+
     </style>
 </head>
 <body>
@@ -1573,23 +1627,26 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
         managerPhone: '085159810102',
         igHandle: '@chocoovora',
         tiktokHandle: '@chocoovora',
+        contentBrandNote: 'Harga satuan belum termasuk Keranjang Kuning (kecuali bertanda 🛒). Revisi minor maksimal 1x.',
+        liveBrandNote: 'Minimal booking 2 jam per sesi live. Jadwal menyesuaikan slot kosong pada kalender.',
+        packageBrandNote: 'Paket bulanan lebih hemat dibanding pemesanan satuan • Prioritas penguncian slot jadwal.',
         socialMediaRates: [
-          { name: 'Instagram Feed Post', price: 'Rp 50.000 / post', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'Instagram Story (24 Jam)', price: 'Rp 20.000 / story', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'Instagram Reels', price: 'Rp 150.000 / reels', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'TikTok Video (No Face)', price: 'Rp 30.000 / video', platform: 'tiktok', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'TikTok Video (With Face)', price: 'Rp 45.000 / video', platform: 'tiktok', collabType: 'Take Video Affiliate (TikTok/Shopee)' },
-          { name: 'TikTok Review / Upsell Video', price: 'Rp 40.000 / video', platform: 'tiktok', collabType: 'Take Video Affiliate (TikTok/Shopee)' }
+          { id: 'sm_ig_feed', name: 'Instagram Feed Post', price: 'Rp 50.000 / post', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)', note: '' },
+          { id: 'sm_ig_story', name: 'Instagram Story (24 Jam)', price: 'Rp 20.000 / story', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)', note: '' },
+          { id: 'sm_ig_reels', name: 'Instagram Reels', price: 'Rp 150.000 / reels', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)', note: '' },
+          { id: 'sm_tt_nof', name: 'TikTok Video (No Face)', price: 'Rp 30.000 / video', platform: 'tiktok', collabType: 'Take Video Affiliate (TikTok/Shopee)', note: '' },
+          { id: 'sm_tt_wf', name: 'TikTok Video (With Face)', price: 'Rp 45.000 / video', platform: 'tiktok', collabType: 'Take Video Affiliate (TikTok/Shopee)', note: '' },
+          { id: 'sm_tt_rev', name: 'TikTok Review / Upsell Video', price: 'Rp 40.000 / video', platform: 'tiktok', collabType: 'Take Video Affiliate (TikTok/Shopee)', note: '' }
         ],
         liveSellingRates: [
-          { name: 'TikTok Live — Akun Brand (With Face)', price: 'Rp 50.000 / jam', platform: 'tiktok', accountType: 'brand', collabType: 'Live Streaming Session' },
-          { name: 'TikTok Live — Akun Brand (No Face)', price: 'Rp 35.000 / jam', platform: 'tiktok', accountType: 'brand', collabType: 'Live Streaming Session' },
-          { name: 'TikTok Live — @chocoovora (With Face)', price: 'Rp 40.000 / jam', platform: 'tiktok', accountType: 'creator', collabType: 'Live Streaming Session' },
-          { name: 'TikTok Live — @chocoovora (No Face)', price: 'Rp 25.000 / jam', platform: 'tiktok', accountType: 'creator', collabType: 'Live Streaming Session' },
-          { name: 'Shopee Live — Akun Toko Brand (With Face)', price: 'Rp 50.000 / jam', platform: 'shopee', accountType: 'brand', collabType: 'Live Streaming Session' },
-          { name: 'Shopee Live — Akun Toko Brand (No Face)', price: 'Rp 35.000 / jam', platform: 'shopee', accountType: 'brand', collabType: 'Live Streaming Session' },
-          { name: 'Shopee Live — @chocoovora (With Face)', price: 'Rp 40.000 / jam', platform: 'shopee', accountType: 'creator', collabType: 'Live Streaming Session' },
-          { name: 'Shopee Live — @chocoovora (No Face)', price: 'Rp 25.000 / jam', platform: 'shopee', accountType: 'creator', collabType: 'Live Streaming Session' }
+          { id: 'lv_tt_br_wf', name: 'TikTok Live — Akun Brand (With Face)', price: 'Rp 50.000 / jam', platform: 'tiktok', accountType: 'brand', collabType: 'Live Streaming Session', note: '' },
+          { id: 'lv_tt_br_nf', name: 'TikTok Live — Akun Brand (No Face)', price: 'Rp 35.000 / jam', platform: 'tiktok', accountType: 'brand', collabType: 'Live Streaming Session', note: '' },
+          { id: 'lv_tt_cr_wf', name: 'TikTok Live — @chocoovora (With Face)', price: 'Rp 40.000 / jam', platform: 'tiktok', accountType: 'creator', collabType: 'Live Streaming Session', note: '' },
+          { id: 'lv_tt_cr_nf', name: 'TikTok Live — @chocoovora (No Face)', price: 'Rp 25.000 / jam', platform: 'tiktok', accountType: 'creator', collabType: 'Live Streaming Session', note: '' },
+          { id: 'lv_sp_br_wf', name: 'Shopee Live — Akun Toko Brand (With Face)', price: 'Rp 50.000 / jam', platform: 'shopee', accountType: 'brand', collabType: 'Live Streaming Session', note: '' },
+          { id: 'lv_sp_br_nf', name: 'Shopee Live — Akun Toko Brand (No Face)', price: 'Rp 35.000 / jam', platform: 'shopee', accountType: 'brand', collabType: 'Live Streaming Session', note: '' },
+          { id: 'lv_sp_cr_wf', name: 'Shopee Live — @chocoovora (With Face)', price: 'Rp 40.000 / jam', platform: 'shopee', accountType: 'creator', collabType: 'Live Streaming Session', note: '' },
+          { id: 'lv_sp_cr_nf', name: 'Shopee Live — @chocoovora (No Face)', price: 'Rp 25.000 / jam', platform: 'shopee', accountType: 'creator', collabType: 'Live Streaming Session', note: '' }
         ],
         yellowCartAddFee: 10000,
         noYellowCartNote: 'Tanpa keranjang kuning: fokus branding / edukasi / ulasan tanpa tautan keranjang produk.',
@@ -1611,9 +1668,48 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
           { name: 'Kode Boost TikTok (Spark Ads) — 365 Hari (1 Tahun)', price: 'Rp 650.000 / 365 hari', durationLabel: '365 Hari', desc: 'Lisensi penuh 1 tahun untuk evergreen ads & retargeting brand.' }
         ],
         monthlyPackages: [
-          { name: '1 Month Full (15 Content + 80 Jam Live)', price: 'Rp 4.000.000', badge: '🔥 BEST VALUE', exclusivity: 'Exclusive Category', collabType: 'Event / Brand Campaign' },
-          { name: '1 Month Growth (15 Content + 50 Jam Live)', price: 'Rp 3.300.000', badge: '⭐ FAVORIT BRAND', exclusivity: 'Non-Exclusive', collabType: 'Event / Brand Campaign' },
-          { name: '1 Monthly Content Only (30 Content)', price: 'Rp 1.200.000', badge: '🎬 KONTEN RUTIN', exclusivity: 'Non-Exclusive', collabType: 'Take Video Affiliate (TikTok/Shopee)' }
+          {
+            name: '1 Month Full (15 Content + 80 Jam Live)',
+            price: 'Rp 4.000.000',
+            priceSyncMode: 'locked',
+            discountPct: 14,
+            badge: '🔥 BEST VALUE',
+            exclusivity: 'Exclusive Category',
+            collabType: 'Event / Brand Campaign',
+            note: 'Cocok untuk scale-up GMV harian • termasuk koordinasi konsep & laporan sesi',
+            bundleItems: [
+              { id: 'bi_def_1', source: 'social', rateId: 'sm_tt_wf', rateName: 'TikTok Video (With Face)', rateIdx: 4, qty: 15, includeYellowCart: false },
+              { id: 'bi_def_2', source: 'live', rateId: 'lv_tt_br_wf', rateName: 'TikTok Live — Akun Brand (With Face)', rateIdx: 0, qty: 40, includeYellowCart: false },
+              { id: 'bi_def_3', source: 'live', rateId: 'lv_sp_br_wf', rateName: 'Shopee Live — Akun Toko Brand (With Face)', rateIdx: 4, qty: 40, includeYellowCart: false }
+            ]
+          },
+          {
+            name: '1 Month Growth (15 Content + 50 Jam Live)',
+            price: 'Rp 3.300.000',
+            priceSyncMode: 'locked',
+            discountPct: 10,
+            badge: '⭐ FAVORIT BRAND',
+            exclusivity: 'Non-Exclusive',
+            collabType: 'Event / Brand Campaign',
+            note: 'Kombinasi rutin konten review & jam tayang live untuk menjaga traffic toko',
+            bundleItems: [
+              { id: 'bi_def_4', source: 'social', rateId: 'sm_tt_wf', rateName: 'TikTok Video (With Face)', rateIdx: 4, qty: 15, includeYellowCart: false },
+              { id: 'bi_def_5', source: 'live', rateId: 'lv_tt_br_wf', rateName: 'TikTok Live — Akun Brand (With Face)', rateIdx: 0, qty: 50, includeYellowCart: false }
+            ]
+          },
+          {
+            name: '1 Monthly Content Only (30 Content)',
+            price: 'Rp 1.200.000',
+            priceSyncMode: 'locked',
+            discountPct: 11,
+            badge: '🎬 KONTEN RUTIN',
+            exclusivity: 'Non-Exclusive',
+            collabType: 'Take Video Affiliate (TikTok/Shopee)',
+            note: 'Stok konten harian 1 bulan penuh siap posting / diiklankan (Spark Ads)',
+            bundleItems: [
+              { id: 'bi_def_6', source: 'social', rateId: 'sm_tt_wf', rateName: 'TikTok Video (With Face)', rateIdx: 4, qty: 30, includeYellowCart: false }
+            ]
+          }
         ],
         portfolioFolderUrl: 'https://drive.google.com/drive/u/0/folders/1F2iGYwK1vSIaCApTsZeKNlI3akZqioNO',
         videoHighlights: [
@@ -1682,8 +1778,8 @@ const [showRateCardPublic, setShowRateCardPublic] = useState(false);
       const [quizSampleMode, setQuizSampleMode] = useState('brand_send'); // 'brand_send' | 'free_sample' | 'host_buy_reimburse'
 
       const [isAdmin, setIsAdmin] = useState(false);
-      const adminPin = "101100";
-      const [pinInputModal, setPinInputModal] = useState(false);
+const [adminSessionPin, setAdminSessionPin] = useState('');
+const [pinInputModal, setPinInputModal] = useState(false);
       const [enteredPin, setEnteredPin] = useState('');
       const [pinError, setPinError] = useState(false);
 
@@ -2155,7 +2251,7 @@ const handleApplyBulkMonth = () => {
       });
       const [reminderLogModalOpen, setReminderLogModalOpen] = useState(false);
       const [reminderHistory, setReminderHistory] = useState([]);
-      const BOT_SECRET_KEY  = "ALISYA_BOT_2026";
+      const BOT_SECRET_KEY  = "";
       // 🎨 V6.9: 120 RANDOM REAL-TIME IN-CHARACTER RAFAYEL LINES (ENGLISH • LIVE CLOCK, SCHEDULE, OTW, DONE & DAY OFF)
       const RAFAEL_EN_120 = [
         "Thirty minutes till \"{title}\" at {start_time} WIB. If you're late again, don't blame me when I sulk all day.",
@@ -2293,10 +2389,10 @@ const handleApplyBulkMonth = () => {
       // 📞 V2.13: ATURAN NOMOR WA OTOMATIS PER BRAND PARTNER
       // AquaPress & Moell otomatis pakai nomor PIC terdaftar | Mom Uung tanpa WA | Brand lain WAJIB isi WA
       const PARTNER_BRAND_CONTACTS = {
-        b_aquapress: { pic: '', phone: '6289525674620', skipPhone: false },
-        b_moell:     { pic: '', phone: '62895426413636', skipPhone: false },
-        b_momuung:   { pic: '', phone: '',               skipPhone: true }
-      };
+  b_aquapress: { pic: '', phone: 'b_aquapress', skipPhone: false },
+  b_moell:     { pic: '', phone: 'b_moell',     skipPhone: false },
+  b_momuung:   { pic: '', phone: '',            skipPhone: true }
+};
       const getBrandContactPolicy = (brandId) => {
         return PARTNER_BRAND_CONTACTS[brandId] || { pic: '', phone: '', skipPhone: false };
       };
@@ -2386,7 +2482,7 @@ const handleApplyBulkMonth = () => {
      refPortfolio.on('value', snap => {
        const val = snap.val();
        if (val && typeof val === 'object') {
-         setPortfolioData(prev => ({ ...prev, ...val }));
+         setPortfolioData(prev => ensurePortfolioRateIds({ ...prev, ...val }));
        }
      });
 
@@ -2467,9 +2563,186 @@ const resolvePortfolioImageUrl = (rawUrl) => {
         return clean;
       };
       const savePortfolioToCloud = (nextPortfolio) => {
-        setPortfolioData(nextPortfolio);
-        if (firebaseDb) firebaseDb.ref('alisya_portfolio_v1').set(nextPortfolio);
+        const normalizedPf = ensurePortfolioRateIds(nextPortfolio);
+        setPortfolioData(normalizedPf);
+        if (firebaseDb) firebaseDb.ref('alisya_portfolio_v1').set(normalizedPf);
       };
+
+      // 🔄 HELPER IDENTITAS STABIL (ID) & SINKRONISASI REAL-TIME RATECARD <-> PAKET BULANAN
+      const parseRateUnitRp = (priceStr) => {
+        const raw = String(priceStr || '').trim();
+        if (!raw) return 0;
+        const pricePart = raw.split('/')[0].toLowerCase().replace(/\s+/g, '');
+        if (/\d+(?:[.,]\d+)?\s*(?:jt|juta)\b/i.test(pricePart)) {
+          const m = pricePart.match(/(\d+(?:[.,]\d+)?)/);
+          return m ? Math.round(parseFloat(m[1].replace(',', '.')) * 1000000) : 0;
+        }
+        if (/\d+(?:[.,]\d+)?\s*k\b/i.test(pricePart)) {
+          const m = pricePart.match(/(\d+(?:[.,]\d+)?)/);
+          return m ? Math.round(parseFloat(m[1].replace(',', '.')) * 1000) : 0;
+        }
+        const cleanedNum = pricePart.replace(/rp\.?/gi, '');
+        if (/^\d{1,3}(?:\.\d{3})+$/.test(cleanedNum)) return Number(cleanedNum.replace(/\./g, ''));
+        if (/^\d{1,3}(?:,\d{3})+$/.test(cleanedNum)) return Number(cleanedNum.replace(/,/g, ''));
+        const digits = cleanedNum.replace(/\D/g, '');
+        return digits ? Number(digits) : 0;
+      };
+
+      const formatPackageRpLabel = (num) => {
+        const n = Math.max(0, Math.round(Number(num) || 0));
+        return `Rp ${n.toLocaleString('id-ID')}`;
+      };
+
+      const ensurePortfolioRateIds = (pfObj) => {
+        if (!pfObj || typeof pfObj !== 'object') return pfObj;
+        const sm = Array.isArray(pfObj.socialMediaRates)
+          ? pfObj.socialMediaRates.map((it, idx) => ({
+              ...it,
+              id: it.id || `sm_auto_${idx}_${String(it.name || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12)}`
+            }))
+          : [];
+        const lv = Array.isArray(pfObj.liveSellingRates)
+          ? pfObj.liveSellingRates.map((it, idx) => ({
+              ...it,
+              id: it.id || `lv_auto_${idx}_${String(it.name || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12)}`
+            }))
+          : [];
+        return { ...pfObj, socialMediaRates: sm, liveSellingRates: lv };
+      };
+
+      const normalizePackageBundleItems = (pkg, smList, lvList) => {
+        const allSm = Array.isArray(smList) ? smList : [];
+        const allLv = Array.isArray(lvList) ? lvList : [];
+
+        if (Array.isArray(pkg.bundleItems)) {
+          return pkg.bundleItems.map((bi, idx) => {
+            const isLive = bi.source === 'live';
+            const pool = isLive ? allLv : allSm;
+            const matched = (bi.rateId && pool.find(r => r.id === bi.rateId))
+              || (bi.rateName && pool.find(r => String(r.name || '').trim().toLowerCase() === String(bi.rateName || '').trim().toLowerCase()))
+              || (bi.rateIdx !== undefined && pool[Number(bi.rateIdx)])
+              || pool[0]
+              || null;
+            return {
+              id: bi.id || `bi_${idx}_${matched?.id || 'item'}`,
+              source: isLive ? 'live' : 'social',
+              rateId: matched ? matched.id : (bi.rateId || ''),
+              rateName: matched ? matched.name : (bi.rateName || ''),
+              rateIdx: matched ? pool.indexOf(matched) : (Number(bi.rateIdx) || 0),
+              qty: Math.max(0, Number(bi.qty) || 0),
+              includeYellowCart: !isLive && Boolean(bi.includeYellowCart)
+            };
+          });
+        }
+
+        // Kompatibilitas paket lama -> migrasi otomatis ke bundleItems
+        const isIgSm = (r) => r && (r.platform === 'instagram' || /instagram|\big\b|reels|story|feed/i.test(r.name || ''));
+        const isTtSm = (r) => r && (r.platform === 'tiktok' || /tiktok/i.test(r.name || ''));
+        const isSpLv = (r) => r && (r.platform === 'shopee' || /shopee|shoope/i.test(r.name || ''));
+        const isTtLv = (r) => r && (r.platform === 'tiktok' || /tiktok/i.test(r.name || ''));
+
+        const findBest = (list, fn, pref) => list.find(r => fn(r) && pref(r)) || list.find(fn) || list[0] || null;
+        const igObj = (pkg.igContentRateName && allSm.find(r => r.name === pkg.igContentRateName)) || allSm[pkg.igContentRateIdx] || findBest(allSm, isIgSm, r => /reels/i.test(r.name || ''));
+        const ttObj = (pkg.ttContentRateName && allSm.find(r => r.name === pkg.ttContentRateName)) || allSm[pkg.ttContentRateIdx ?? pkg.contentRateIdx] || findBest(allSm, isTtSm, r => /with\s*face/i.test(r.name || ''));
+        const spObj = (pkg.shopeeLiveRateName && allLv.find(r => r.name === pkg.shopeeLiveRateName)) || allLv[pkg.shopeeLiveRateIdx] || findBest(allLv, isSpLv, r => /brand/i.test(r.name || ''));
+        const tlObj = (pkg.tiktokLiveRateName && allLv.find(r => r.name === pkg.tiktokLiveRateName)) || allLv[pkg.tiktokLiveRateIdx ?? pkg.liveRateIdx] || findBest(allLv, isTtLv, r => /brand/i.test(r.name || ''));
+
+        const hasSplit = pkg.igContentQty !== undefined || pkg.ttContentQty !== undefined || pkg.shopeeLiveQty !== undefined || pkg.tiktokLiveQty !== undefined;
+        const rawName = String(pkg.name || '');
+        const cMatch = rawName.match(/(\d+)\s*(?:content|konten|video)/i);
+        const lMatch = rawName.match(/(\d+)\s*(?:jam\s*live|jam)/i);
+
+        const igQty = hasSplit ? Math.max(0, Number(pkg.igContentQty ?? 0)) : 0;
+        const ttQty = hasSplit ? Math.max(0, Number(pkg.ttContentQty ?? 0)) : Math.max(0, Number(pkg.contentQty ?? (cMatch ? cMatch[1] : 0)));
+        const spQty = hasSplit ? Math.max(0, Number(pkg.shopeeLiveQty ?? 0)) : 0;
+        const tlQty = hasSplit ? Math.max(0, Number(pkg.tiktokLiveQty ?? 0)) : Math.max(0, Number(pkg.liveQty ?? (lMatch ? lMatch[1] : 0)));
+
+        const migrated = [];
+        if (igQty > 0 && igObj) migrated.push({ id: 'bi_mig_ig', source: 'social', rateId: igObj.id, rateName: igObj.name, rateIdx: allSm.indexOf(igObj), qty: igQty, includeYellowCart: false });
+        if (ttQty > 0 && ttObj) migrated.push({ id: 'bi_mig_tt', source: 'social', rateId: ttObj.id, rateName: ttObj.name, rateIdx: allSm.indexOf(ttObj), qty: ttQty, includeYellowCart: false });
+        if (spQty > 0 && spObj) migrated.push({ id: 'bi_mig_sp', source: 'live', rateId: spObj.id, rateName: spObj.name, rateIdx: allLv.indexOf(spObj), qty: spQty, includeYellowCart: false });
+        if (tlQty > 0 && tlObj) migrated.push({ id: 'bi_mig_tl', source: 'live', rateId: tlObj.id, rateName: tlObj.name, rateIdx: allLv.indexOf(tlObj), qty: tlQty, includeYellowCart: false });
+        return migrated;
+      };
+
+      const computeBundleNormalTotal = (bundleItems, smList, lvList, yellowFee = 10000) => {
+        const allSm = Array.isArray(smList) ? smList : [];
+        const allLv = Array.isArray(lvList) ? lvList : [];
+        let total = 0;
+        const lines = [];
+
+        (bundleItems || []).forEach(bi => {
+          const isLive = bi.source === 'live';
+          const pool = isLive ? allLv : allSm;
+          const rateObj = (bi.rateId && pool.find(r => r.id === bi.rateId))
+            || (bi.rateName && pool.find(r => String(r.name || '').trim().toLowerCase() === String(bi.rateName || '').trim().toLowerCase()))
+            || pool[Number(bi.rateIdx)]
+            || pool[0];
+          const baseUnit = rateObj ? parseRateUnitRp(rateObj.price) : 0;
+          const alreadyYellow = rateObj && (rateObj.yellowCart === true || /keranjang kuning|yellow cart/i.test(rateObj.name || ''));
+          const addYellow = (!isLive && bi.includeYellowCart && !alreadyYellow && baseUnit > 0) ? (Number(yellowFee) || 0) : 0;
+          const effectiveUnit = baseUnit + addYellow;
+          const qty = Math.max(0, Number(bi.qty) || 0);
+          const subtotal = qty * effectiveUnit;
+          total += subtotal;
+          if (qty > 0 && rateObj) {
+            lines.push({
+              source: bi.source,
+              plat: rateObj.platform || (/instagram|\big\b/i.test(rateObj.name) ? 'instagram' : /shopee/i.test(rateObj.name) ? 'shopee' : 'tiktok'),
+              name: rateObj.name,
+              qty,
+              effectiveUnit,
+              subtotal,
+              hasYellowCart: !isLive && (bi.includeYellowCart || alreadyYellow)
+            });
+          }
+        });
+
+        return { total, lines };
+      };
+
+      // 🔄 OTOMATIS SINKRONISASI PAKET BULANAN SAAT TARIF KONTEN / LIVE / KERANJANG KUNING DIUBAH DI EDITOR
+      useEffect(() => {
+        if (!portfolioEditModal || !portfolioDraft) return;
+        const pkgs = Array.isArray(portfolioDraft.monthlyPackages) ? portfolioDraft.monthlyPackages : [];
+        if (pkgs.length === 0) return;
+
+        const smList = portfolioDraft.socialMediaRates || [];
+        const lvList = portfolioDraft.liveSellingRates || [];
+        const yFee = Number(portfolioDraft.yellowCartAddFee ?? 10000) || 0;
+        let changed = false;
+
+        const nextPkgs = pkgs.map(pkg => {
+          const normBundle = normalizePackageBundleItems(pkg, smList, lvList);
+          let nextPkg = pkg;
+          if (JSON.stringify(pkg.bundleItems || []) !== JSON.stringify(normBundle)) {
+            changed = true;
+            nextPkg = { ...nextPkg, bundleItems: normBundle };
+          }
+          if (nextPkg.priceSyncMode === 'discount_pct') {
+            const { total: normalTotal } = computeBundleNormalTotal(normBundle, smList, lvList, yFee);
+            const discPct = Math.min(100, Math.max(0, Number(nextPkg.discountPct) || 0));
+            if (normalTotal > 0) {
+              const expectedFinal = Math.max(0, Math.round((normalTotal * (1 - discPct / 100)) / 1000) * 1000);
+              const expectedLabel = formatPackageRpLabel(expectedFinal);
+              if (nextPkg.price !== expectedLabel) {
+                changed = true;
+                nextPkg = { ...nextPkg, price: expectedLabel };
+              }
+            }
+          }
+          return nextPkg;
+        });
+
+        if (changed) {
+          setPortfolioDraft(prev => prev ? { ...prev, monthlyPackages: nextPkgs } : prev);
+        }
+      }, [
+        portfolioEditModal,
+        portfolioDraft?.socialMediaRates,
+        portfolioDraft?.liveSellingRates,
+        portfolioDraft?.yellowCartAddFee
+      ]);
       // 🕵️ V6.3-PRO: VISITOR & ADMIN AUDIT LOG (AUTO-TRIM 200 LOG + IP GEO FALLBACK)
       const [accessLogs, setAccessLogs] = useState([]);
       const [accessLogModalOpen, setAccessLogModalOpen] = useState(false);
@@ -3365,10 +3638,11 @@ const togglePortfolioVisibility = () => {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
-              secret: BOT_SECRET_KEY,
-              target: target,
-              message: messageText
-            })
+  action: adminSessionPin ? 'admin_send' : 'public_booking',
+  pin: adminSessionPin,
+  target: target,
+  message: messageText
+})
           });
           const data = await res.json();
           if (data && data.status === true) {
@@ -4212,20 +4486,32 @@ const togglePortfolioVisibility = () => {
         return () => { if (donutAnimId) cancelAnimationFrame(donutAnimId); };
       }, [activeTab, stats]);
 
-   const handleVerifyPin = (e) => {
-        e.preventDefault();
-        if (enteredPin === adminPin) {
-          setIsAdmin(true); setPinInputModal(false); setEnteredPin(''); setPinError(false);
-          if (activeTab === 'portfolio') setActiveTab('agenda');
-          setIsMyDevice(true);
-          try { localStorage.setItem('alisya_my_device_tag', '1'); } catch (e) {}
-          recordAccessLog('ADMIN_LOGIN_OK', 'Login Admin berhasil');
-          notify('🔓 Admin Access Unlocked!');
-        } else {
-          setPinError(true);
-          recordAccessLog('ADMIN_LOGIN_FAIL', 'Percobaan PIN Admin gagal');
-        }
-      };
+  const handleVerifyPin = async (e) => {
+  e.preventDefault();
+  try {
+    notify('⏳ Memverifikasi PIN ke server...');
+    const res = await fetch(BOT_WEBAPP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'verify_pin', pin: enteredPin })
+    });
+    const data = await res.json();
+    if (data && data.status === true) {
+      setAdminSessionPin(enteredPin);
+      setIsAdmin(true); setPinInputModal(false); setEnteredPin(''); setPinError(false);
+      if (activeTab === 'portfolio') setActiveTab('agenda');
+      setIsMyDevice(true);
+      try { localStorage.setItem('alisya_my_device_tag', '1'); } catch (e) {}
+      recordAccessLog('ADMIN_LOGIN_OK', 'Login Admin berhasil');
+      notify('🔓 Admin Access Unlocked!');
+    } else {
+      setPinError(true);
+      recordAccessLog('ADMIN_LOGIN_FAIL', 'Percobaan PIN Admin gagal');
+    }
+  } catch (err) {
+    notify('⚠️ Gagal terhubung ke server verifikasi.');
+  }
+};
 
       const applyPresetShift = (brandId, labelPrefix, shiftNum, start, end) => {
         const conflict = checkConflictRange(start, end);
@@ -5138,7 +5424,7 @@ h('button', {
                     className: 'btn btn-gold',
                     style: { padding: '8px 14px', fontSize: '11.5px' },
                    onClick: () => {
-                      setPortfolioDraft(JSON.parse(JSON.stringify(portfolioData)));
+                      setPortfolioDraft(ensurePortfolioRateIds(JSON.parse(JSON.stringify(portfolioData))));
                       setPortfolioEditSection('profile');
                       setPortfolioEditModal(true);
                     }
@@ -5788,12 +6074,12 @@ h('button', {
                 if (n.includes('chocoovora')) return 'creator';
                 return 'brand';
               };
-              const renderPlatformPill = (plat) => {
+              const renderPlatformPill = (plat, context = 'live') => {
                 if (plat === 'instagram') {
                   return h('span', { className: 'pf-plat-pill pf-plat-ig' }, renderPlatformLogo('instagram', 11), 'Instagram');
                 }
                 if (plat === 'shopee') {
-                  return h('span', { className: 'pf-plat-pill pf-plat-sp' }, renderPlatformLogo('shopee', 11), 'Shopee Live');
+                  return h('span', { className: 'pf-plat-pill pf-plat-sp' }, renderPlatformLogo('shopee', 11), context === 'social' ? 'Shopee Video' : 'Shopee Live');
                 }
                 return h('span', { className: 'pf-plat-pill pf-plat-tt' }, renderPlatformLogo('tiktok', 11), 'TikTok');
               };
@@ -5940,19 +6226,19 @@ h('button', {
 
                 const rowBg = isLiveItem
                   ? (rt._acc === 'creator' ? '#F5F3FF' : '#EFF6FF')
-                  : (plat === 'instagram' ? '#FFF1F7' : '#F0F9FF');
+                  : (plat === 'instagram' ? '#FFF1F7' : plat === 'shopee' ? '#FFF7ED' : '#F0F9FF');
                 const rowBorder = isLiveItem
                   ? (rt._acc === 'creator' ? '#DDD6FE' : '#BFDBFE')
-                  : (plat === 'instagram' ? '#FBCFE8' : '#BAE6FD');
+                  : (plat === 'instagram' ? '#FBCFE8' : plat === 'shopee' ? '#FDBA74' : '#BAE6FD');
                 return h('div', {
                   key: effectiveFullKey,
                   className: `pf-rate-row ${qty > 0 ? 'is-picked' : ''}`,
                   style: { background: rowBg, borderColor: rowBorder }
                 },
-                  // Baris Atas: Badge Platform + Status + Judul Layanan
+                  // Baris Atas: Badge Platform + Status + Judul Layanan + Tulisan Kecil Brand
                   h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                      renderPlatformPill(plat),
+                      renderPlatformPill(plat, isLiveItem ? 'live' : 'social'),
                       rt._acc && h('span', { className: `pf-acc-badge ${rt._acc === 'brand' ? 'pf-acc-brand' : 'pf-acc-creator'}` },
                         rt._acc === 'brand' ? '🏢 Akun Brand' : '⭐ Akun @chocoovora'
                       ),
@@ -5973,7 +6259,10 @@ h('button', {
                         }
                       }, isExclMode ? '👑 Exclusive' : '🤝 Non-Excl')
                     ),
-                    h('div', { style: { fontSize: '12.5px', fontWeight: 800, color: '#0F172A', lineHeight: 1.3 } }, cleanLabel)
+                    h('div', { style: { fontSize: '12.5px', fontWeight: 800, color: '#0F172A', lineHeight: 1.3 } }, cleanLabel),
+                    rt.note && h('div', {
+                      style: { fontSize: '10.5px', fontWeight: 600, color: '#475569', lineHeight: 1.35 }
+                    }, rt.note)
                   ),
 
                   // Baris Bawah: Harga Jelas di Kiri + Kontrol Qty & Tombol Pilih di Kanan
@@ -6100,14 +6389,20 @@ h('button', {
                 ),
 
                 h('div', { className: 'pf-rate-grid' },
-                  // KOLOM 1: CONTENT CREATION (INSTAGRAM VS TIKTOK)
+                  // KOLOM 1: CONTENT CREATION (INSTAGRAM, TIKTOK & SHOPEE VIDEO)
                   showContentCol && h('div', { className: 'pf-rate-card card-content' },
                     h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
                       h('div', { className: 'flex items-center justify-between gap-2' },
                         h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '3px 9px', borderRadius: '999px' } }, '🎬 CONTENT CREATION'),
-                        h('span', { style: { fontSize: '10.5px', fontWeight: 800, color: '#64748B' } }, 'IG & TikTok')
+                        h('span', { style: { fontSize: '10.5px', fontWeight: 800, color: '#64748B' } }, 'IG • TikTok • Shopee')
                       ),
                       h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#0F172A' } }, 'Produksi Konten & Video Review'),
+                      portfolioData.contentBrandNote && h('div', {
+                        style: {
+                          fontSize: '10.5px', fontWeight: 600, padding: '7px 10px', borderRadius: '9px',
+                          background: 'rgba(255,255,255,0.85)', border: '1px solid #FBCFE8', color: '#701A46', lineHeight: 1.4
+                        }
+                      }, `📌 ${portfolioData.contentBrandNote}`),
 
                       (() => {
                         const matchYellowFilter = (rt) => {
@@ -6116,7 +6411,8 @@ h('button', {
                           return contentYellowFilter === 'yellow' ? isY : !isY;
                         };
                         const igFiltered = igContentList.filter(matchYellowFilter);
-                        const ttFiltered = ttContentList.filter(matchYellowFilter);
+                        const ttFiltered = ttContentList.filter(it => it._plat === 'tiktok').filter(matchYellowFilter);
+                        const spFiltered = ttContentList.filter(it => it._plat === 'shopee').filter(matchYellowFilter);
 
                         return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
                           h('div', {
@@ -6177,7 +6473,16 @@ h('button', {
                           ),
                           ttFiltered.map(rt => renderServiceRow(rt, `sm_${rt._idx}`, '#0F172A', false)),
 
-                          igFiltered.length === 0 && ttFiltered.length === 0 && h('div', {
+                          spFiltered.length > 0 && h('div', {
+                            className: 'pf-sub-divider',
+                            style: { background: '#FFF7ED', border: '1px solid #FDBA74', color: '#C2410C', marginTop: '4px' }
+                          },
+                            h('span', { className: 'flex items-center gap-1-5' }, renderPlatformLogo('shopee', 13), 'SHOPEE VIDEO / AFFILIATE'),
+                            h('span', { style: { fontSize: '9.5px' } }, 'Keranjang Oranye')
+                          ),
+                          spFiltered.map(rt => renderServiceRow(rt, `sm_${rt._idx}`, '#C2410C', false)),
+
+                          igFiltered.length === 0 && ttFiltered.length === 0 && spFiltered.length === 0 && h('div', {
                             style: {
                               padding: '14px', borderRadius: '12px', background: '#FFFFFF',
                               border: '1px dashed #CBD5E1', textAlign: 'center', fontSize: '11px',
@@ -6197,6 +6502,12 @@ h('button', {
                         h('span', { style: { fontSize: '10.5px', fontWeight: 800, color: '#64748B' } }, 'TikTok & Shopee')
                       ),
                       h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#0F172A' } }, 'Sesi Live Selling (Per Jam / Sesi)'),
+                      portfolioData.liveBrandNote && h('div', {
+                        style: {
+                          fontSize: '10.5px', fontWeight: 600, padding: '7px 10px', borderRadius: '9px',
+                          background: 'rgba(255,255,255,0.85)', border: '1px solid #A7F3D0', color: '#065F46', lineHeight: 1.4
+                        }
+                      }, `📌 ${portfolioData.liveBrandNote}`),
 
                       h('div', { className: 'pf-excl-bar' },
                         h('button', {
@@ -6249,125 +6560,42 @@ h('button', {
                     )
                   ),
 
-               // KOLOM 3: MONTHLY BUNDLING PACKAGES (EXCLUSIVE VS NON-EXCLUSIVE)
+               // KOLOM 3: MONTHLY BUNDLING PACKAGES (EXCLUSIVE VS NON-EXCLUSIVE • 100% REAL-TIME SYNC)
                   showPkgCol && (() => {
                     const isPkgExclMode = pkgExclusivityMode === 'exclusive';
-                    const computeEffectivePkgPrice = (priceStr) => {
-                      const baseNum = parseRateNumber(priceStr);
-                      if (!isPkgExclMode || exclPct <= 0 || baseNum <= 0) {
-                        return { unitPrice: baseNum, displayPrice: toRupiahLabel(priceStr) };
-                      }
-                      const adjNum = Math.round((baseNum * (1 + exclPct / 100)) / 1000) * 1000;
-                      return {
-                        unitPrice: adjNum,
-                        displayPrice: formatCompactK(adjNum)
-                      };
-                    };
+                    const allSmLive = portfolioData.socialMediaRates || [];
+                    const allLvLive = portfolioData.liveSellingRates || [];
 
-                    const computeMonthlyPackagePromo = (pkg, effPkgNum) => {
-                      const allSm = portfolioData.socialMediaRates || [];
-                      const allLv = portfolioData.liveSellingRates || [];
+                    const evaluateMonthlyPackage = (pkg) => {
+                      const normBundle = normalizePackageBundleItems(pkg, allSmLive, allLvLive);
+                      const { total: baseNormal, lines } = computeBundleNormalTotal(normBundle, allSmLive, allLvLive, yellowCartFee);
+                      const normalPrice = (isPkgExclMode && exclPct > 0 && baseNormal > 0)
+                        ? Math.round((baseNormal * (1 + exclPct / 100)) / 1000) * 1000
+                        : baseNormal;
 
-                      const isIgSm = (r) => r.platform === 'instagram' || /instagram|\big\b|reels|story|feed/i.test(r.name || '');
-                      const isTtSm = (r) => r.platform === 'tiktok' || /tiktok/i.test(r.name || '');
-                      const isSpLv = (r) => r.platform === 'shopee' || /shopee|shoope/i.test(r.name || '');
-                      const isTtLv = (r) => r.platform === 'tiktok' || /tiktok/i.test(r.name || '');
-
-                      const defaultIgCIdx = Math.max(0,
-                        allSm.findIndex(r => isIgSm(r) && /reels/i.test(r.name || '')) !== -1
-                          ? allSm.findIndex(r => isIgSm(r) && /reels/i.test(r.name || ''))
-                          : allSm.findIndex(isIgSm)
-                      );
-                      const defaultTtCIdx = Math.max(0,
-                        allSm.findIndex(r => isTtSm(r) && /with\s*face/i.test(r.name || '')) !== -1
-                          ? allSm.findIndex(r => isTtSm(r) && /with\s*face/i.test(r.name || ''))
-                          : allSm.findIndex(isTtSm)
-                      );
-                      const defaultSpLIdx = Math.max(0,
-                        allLv.findIndex(r => isSpLv(r) && /brand/i.test(r.name || '') && !/no\s*face/i.test(r.name || '')) !== -1
-                          ? allLv.findIndex(r => isSpLv(r) && /brand/i.test(r.name || '') && !/no\s*face/i.test(r.name || ''))
-                          : allLv.findIndex(isSpLv)
-                      );
-                      const defaultTtLIdx = Math.max(0,
-                        allLv.findIndex(r => isTtLv(r) && /brand/i.test(r.name || '') && !/no\s*face/i.test(r.name || '')) !== -1
-                          ? allLv.findIndex(r => isTtLv(r) && /brand/i.test(r.name || '') && !/no\s*face/i.test(r.name || ''))
-                          : allLv.findIndex(isTtLv)
-                      );
-
-                      const igCIdx = (pkg.igContentRateIdx !== undefined && pkg.igContentRateIdx !== null && allSm[pkg.igContentRateIdx])
-                        ? Number(pkg.igContentRateIdx)
-                        : defaultIgCIdx;
-                      const ttCIdx = (pkg.ttContentRateIdx !== undefined && pkg.ttContentRateIdx !== null && allSm[pkg.ttContentRateIdx])
-                        ? Number(pkg.ttContentRateIdx)
-                        : ((pkg.contentRateIdx !== undefined && pkg.contentRateIdx !== null && allSm[pkg.contentRateIdx])
-                            ? Number(pkg.contentRateIdx)
-                            : defaultTtCIdx);
-
-                      const spLIdx = (pkg.shopeeLiveRateIdx !== undefined && pkg.shopeeLiveRateIdx !== null && allLv[pkg.shopeeLiveRateIdx])
-                        ? Number(pkg.shopeeLiveRateIdx)
-                        : defaultSpLIdx;
-                      const ttLIdx = (pkg.tiktokLiveRateIdx !== undefined && pkg.tiktokLiveRateIdx !== null && allLv[pkg.tiktokLiveRateIdx])
-                        ? Number(pkg.tiktokLiveRateIdx)
-                        : ((pkg.liveRateIdx !== undefined && pkg.liveRateIdx !== null && allLv[pkg.liveRateIdx])
-                            ? Number(pkg.liveRateIdx)
-                            : defaultTtLIdx);
-
-                      const igContentItem = allSm[igCIdx] || allSm[0];
-                      const ttContentItem = allSm[ttCIdx] || allSm[0];
-                      const spLiveItem = allLv[spLIdx] || allLv[0];
-                      const ttLiveItem = allLv[ttLIdx] || allLv[0];
-
-                      const unitIgContentPrice = igContentItem ? parseRateNumber(igContentItem.price) : 50000;
-                      const unitTtContentPrice = ttContentItem ? parseRateNumber(ttContentItem.price) : 45000;
-                      const unitSpLivePrice = spLiveItem ? parseRateNumber(spLiveItem.price) : 50000;
-                      const unitTtLivePrice = ttLiveItem ? parseRateNumber(ttLiveItem.price) : 50000;
-
-                      const rawName = String(pkg.name || '');
-                      const contentMatch = rawName.match(/(\d+)\s*(?:content|konten|video)/i);
-                      const liveMatch = rawName.match(/(\d+)\s*(?:jam\s*live|jam)/i);
-
-                      const hasSplitContent = [pkg.igContentQty, pkg.ttContentQty].some(v => v !== undefined && v !== null && v !== '');
-                      const hasSplitLive = [pkg.shopeeLiveQty, pkg.tiktokLiveQty].some(v => v !== undefined && v !== null && v !== '');
-
-                      const legacyContentQty = (pkg.contentQty !== undefined && pkg.contentQty !== null && pkg.contentQty !== '')
-                        ? Math.max(0, Number(pkg.contentQty) || 0)
-                        : (contentMatch ? Number(contentMatch[1]) : 0);
-                      const legacyLiveQty = (pkg.liveQty !== undefined && pkg.liveQty !== null && pkg.liveQty !== '')
-                        ? Math.max(0, Number(pkg.liveQty) || 0)
-                        : (liveMatch ? Number(liveMatch[1]) : 0);
-
-                      const igContentQty = hasSplitContent ? Math.max(0, Number(pkg.igContentQty) || 0) : 0;
-                      const ttContentQty = hasSplitContent ? Math.max(0, Number(pkg.ttContentQty) || 0) : legacyContentQty;
-                      const shopeeLiveQty = hasSplitLive ? Math.max(0, Number(pkg.shopeeLiveQty) || 0) : 0;
-                      const tiktokLiveQty = hasSplitLive ? Math.max(0, Number(pkg.tiktokLiveQty) || 0) : legacyLiveQty;
-
-                      const contentQty = igContentQty + ttContentQty;
-                      const liveQty = shopeeLiveQty + tiktokLiveQty;
-
-                      let normalPrice =
-                        (igContentQty * unitIgContentPrice) +
-                        (ttContentQty * unitTtContentPrice) +
-                        (shopeeLiveQty * unitSpLivePrice) +
-                        (tiktokLiveQty * unitTtLivePrice);
-
-                      if (isPkgExclMode && exclPct > 0 && normalPrice > 0) {
-                        normalPrice = Math.round((normalPrice * (1 + exclPct / 100)) / 1000) * 1000;
+                      let basePkgNum = parseRateNumber(pkg.price);
+                      if (pkg.priceSyncMode === 'discount_pct' && baseNormal > 0) {
+                        const pct = Math.min(100, Math.max(0, Number(pkg.discountPct) || 0));
+                        basePkgNum = Math.max(0, Math.round((baseNormal * (1 - pct / 100)) / 1000) * 1000);
                       }
 
-                      const savingsAmount = Math.max(0, normalPrice - effPkgNum);
-                      const discountPct = normalPrice > 0 ? Math.round((savingsAmount / normalPrice) * 100) : 0;
+                      const finalPkgNum = (isPkgExclMode && exclPct > 0 && basePkgNum > 0)
+                        ? Math.round((basePkgNum * (1 + exclPct / 100)) / 1000) * 1000
+                        : basePkgNum;
+
+                      const savingsAmount = normalPrice > finalPkgNum ? (normalPrice - finalPkgNum) : 0;
+                      const discountPct = normalPrice > 0 && savingsAmount > 0
+                        ? Math.min(99, Math.max(1, Math.round((savingsAmount / normalPrice) * 100)))
+                        : 0;
 
                       return {
-                        hasPromo: savingsAmount > 0 && discountPct > 0,
+                        unitPrice: finalPkgNum,
+                        displayPrice: formatCompactK(finalPkgNum),
                         normalPrice,
                         savingsAmount,
                         discountPct,
-                        igContentQty,
-                        ttContentQty,
-                        shopeeLiveQty,
-                        tiktokLiveQty,
-                        contentQty,
-                        liveQty
+                        hasPromo: savingsAmount > 0 && discountPct > 0,
+                        lines
                       };
                     };
 
@@ -6378,6 +6606,12 @@ h('button', {
                           h('span', { style: { fontSize: '10.5px', fontWeight: 800, color: '#9D174D' } }, 'Bundling Hemat')
                         ),
                         h('h4', { style: { fontSize: '15px', fontWeight: 900, color: '#0F172A' } }, 'Paket Bulanan Brand'),
+                        portfolioData.packageBrandNote && h('div', {
+                          style: {
+                            fontSize: '10.5px', fontWeight: 600, padding: '7px 10px', borderRadius: '9px',
+                            background: 'rgba(255,255,255,0.88)', border: '1px solid #F9A8D4', color: '#831843', lineHeight: 1.4
+                          }
+                        }, `📌 ${portfolioData.packageBrandNote}`),
 
                         h('div', { className: 'pf-excl-bar' },
                           h('button', {
@@ -6413,8 +6647,7 @@ h('button', {
 
                         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
                           (portfolioData.monthlyPackages || []).map((pkg, i) => {
-                            const effPkg = computeEffectivePkgPrice(pkg.price);
-                            const promoInfo = computeMonthlyPackagePromo(pkg, effPkg.unitPrice);
+                            const info = evaluateMonthlyPackage(pkg);
                             const modeLabel = isPkgExclMode ? 'Exclusive' : 'Non-Exclusive';
                             const pKey = `pkg_${i}_${pkgExclusivityMode}`;
                             const pQty = rateCardCart[pKey]?.qty || 0;
@@ -6422,6 +6655,7 @@ h('button', {
 
                             return h('div', {
                               key: pKey,
+                              className: `pf-package-tile ${info.hasPromo ? 'has-discount' : ''}`,
                               style: {
                                 background: pQty > 0 ? '#ECFDF5' : (i === 0 ? '#FFF1F7' : i === 1 ? '#EFF6FF' : '#F0FDF4'),
                                 border: pQty > 0 ? '2px solid #10B981' : (i === 0 ? '1.5px solid #F472B6' : i === 1 ? '1.5px solid #93C5FD' : '1.5px solid #6EE7B7'),
@@ -6433,6 +6667,10 @@ h('button', {
                                 boxShadow: '0 4px 12px rgba(15, 23, 42, 0.04)'
                               }
                             },
+                              info.hasPromo && h('div', { className: 'pf-discount-ribbon', 'aria-label': `Hemat ${info.discountPct} persen` },
+                                h('strong', null, `🔥 HEMAT ${info.discountPct}%`),
+                                h('span', null, 'PROMO BUNDLING')
+                              ),
                               h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
                                 h('div', { className: 'flex items-center gap-1 flex-wrap' },
                                   h('span', { style: { fontSize: '9px', fontWeight: 900, color: '#831843', background: '#FEF08A', padding: '2px 8px', borderRadius: '999px' } }, pkg.badge),
@@ -6446,46 +6684,18 @@ h('button', {
                                   }, isPkgExclMode ? '👑 Exclusive' : '🤝 Non-Excl')
                                 ),
                                 h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                                  h('span', { className: 'font-mono', style: { fontSize: '14.5px', fontWeight: 900, color: isPkgExclMode ? '#B45309' : '#BE185D' } }, effPkg.displayPrice),
-                                  isPkgExclMode && exclPct > 0 && h('span', {
+                                  h('span', { className: 'font-mono', style: { fontSize: '14.5px', fontWeight: 900, color: isPkgExclMode ? '#B45309' : '#BE185D' } }, info.displayPrice),
+                                  info.normalPrice > info.unitPrice && h('span', {
                                     className: 'font-mono',
                                     style: { fontSize: '10px', color: '#94A3B8', textDecoration: 'line-through' }
-                                  }, toRupiahLabel(pkg.price))
+                                  }, formatCompactK(info.normalPrice))
                                 )
                               ),
                               h('div', { style: { fontSize: '13px', fontWeight: 900, color: '#0F172A', lineHeight: 1.3 } }, pkg.name),
-                              (promoInfo.contentQty > 0 || promoInfo.liveQty > 0) && h('div', { className: 'flex items-center gap-1 flex-wrap' },
-                                promoInfo.igContentQty > 0 && h('span', {
-                                  style: {
-                                    fontSize: '9.5px', fontWeight: 800, padding: '2px 7px', borderRadius: '999px',
-                                    background: '#FDF2F8', color: '#BE185D', border: '1px solid #F9A8D4'
-                                  }
-                                }, `📸 ${promoInfo.igContentQty} Konten IG`),
-                                promoInfo.ttContentQty > 0 && h('span', {
-                                  style: {
-                                    fontSize: '9.5px', fontWeight: 800, padding: '2px 7px', borderRadius: '999px',
-                                    background: '#F5F3FF', color: '#6D28D9', border: '1px solid #DDD6FE'
-                                  }
-                                }, `🎵 ${promoInfo.ttContentQty} Konten TikTok`),
-                                promoInfo.shopeeLiveQty > 0 && h('span', {
-                                  style: {
-                                    fontSize: '9.5px', fontWeight: 800, padding: '2px 7px', borderRadius: '999px',
-                                    background: '#FFF7ED', color: '#C2410C', border: '1px solid #FDBA74'
-                                  }
-                                }, `🛍️ ${promoInfo.shopeeLiveQty} Jam Shopee`),
-                                promoInfo.tiktokLiveQty > 0 && h('span', {
-                                  style: {
-                                    fontSize: '9.5px', fontWeight: 800, padding: '2px 7px', borderRadius: '999px',
-                                    background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE'
-                                  }
-                                }, `🎙️ ${promoInfo.tiktokLiveQty} Jam TikTok`)
-                              ),
-                              h('div', { className: 'flex items-center gap-1 flex-wrap' },
-                                promoInfo.igContentQty > 0 && renderPlatformPill('instagram'),
-                                (promoInfo.ttContentQty > 0 || promoInfo.tiktokLiveQty > 0 || (promoInfo.igContentQty === 0 && promoInfo.shopeeLiveQty === 0)) && renderPlatformPill('tiktok'),
-                                (promoInfo.shopeeLiveQty > 0 || (promoInfo.igContentQty === 0 && promoInfo.ttContentQty === 0 && promoInfo.tiktokLiveQty === 0)) && renderPlatformPill('shopee')
-                              ),
-                              promoInfo.hasPromo && h('div', {
+
+                              // Kotak Sorotan Promo & Penghematan
+                              info.hasPromo && h('div', {
+                                className: 'pf-package-promo-line',
                                 style: {
                                   background: '#ECFDF5',
                                   border: '1px solid #34D399',
@@ -6501,24 +6711,55 @@ h('button', {
                                 h('span', {
                                   className: 'font-mono',
                                   style: { fontSize: '10px', fontWeight: 900, color: '#065F46' }
-                                }, `🏷️ PROMO HEMAT ${promoInfo.discountPct}% (Rp ${promoInfo.savingsAmount.toLocaleString('id-ID')})`),
+                                }, `🎉 DISKON ${info.discountPct}% • HEMAT Rp ${info.savingsAmount.toLocaleString('id-ID')}`),
                                 h('span', {
                                   className: 'font-mono',
                                   style: { fontSize: '10px', fontWeight: 700, color: '#64748B', textDecoration: 'line-through' }
-                                }, `Normal: Rp ${promoInfo.normalPrice.toLocaleString('id-ID')}`)
+                                }, `Normal: ${formatCompactK(info.normalPrice)}`)
                               ),
+
+                              // Daftar Rincian Item Asli dari Kolam Ratecard beserta Harga Satuannya
+                              info.lines.length > 0 && h('div', {
+                                style: {
+                                  background: 'rgba(255,255,255,0.82)',
+                                  border: '1px solid #E2E8F0',
+                                  borderRadius: '10px',
+                                  padding: '7px 9px',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '4px'
+                                }
+                              },
+                                info.lines.map((ln, lIdx) => h('div', {
+                                  key: lIdx,
+                                  className: 'flex items-center justify-between gap-1-5 flex-wrap',
+                                  style: { fontSize: '10.5px', color: '#1E293B', fontWeight: 700 }
+                                },
+                                  h('span', null,
+                                    `${ln.source === 'live' ? '🎙️' : '🎬'} ${ln.qty}${ln.source === 'live' ? ' Jam' : 'x'} ${ln.name}${ln.hasYellowCart ? ' 🛒' : ''}`
+                                  ),
+                                  h('span', { className: 'font-mono', style: { fontSize: '9.5px', color: '#64748B', fontWeight: 800 } },
+                                    `@ ${formatCompactK(ln.effectiveUnit)}${ln.source === 'live' ? '/jam' : ''}`
+                                  )
+                                ))
+                              ),
+
+                              pkg.note && h('div', {
+                                style: { fontSize: '10.5px', fontWeight: 600, color: '#475569', lineHeight: 1.38 }
+                              }, pkg.note),
+
                               h('div', { className: 'flex items-center gap-1-5', style: { marginTop: '2px', paddingTop: '8px', borderTop: '1px dashed #E2E8F0' } },
                                 h('div', { className: 'pf-qty-box' },
-                                  h('button', { type: 'button', className: 'pf-qty-btn', onClick: () => updateCartQty(pKey, -1, pkg, effPkg.unitPrice, effPkg.displayPrice, pkgTitle), title: 'Kurangi' }, '−'),
+                                  h('button', { type: 'button', className: 'pf-qty-btn', onClick: () => updateCartQty(pKey, -1, pkg, info.unitPrice, info.displayPrice, pkgTitle), title: 'Kurangi' }, '−'),
                                   h('span', { className: 'font-mono', style: { fontSize: '11px', fontWeight: 900, minWidth: '16px', textAlign: 'center', color: pQty > 0 ? '#059669' : '#334155' } }, pQty),
-                                  h('button', { type: 'button', className: 'pf-qty-btn', onClick: () => updateCartQty(pKey, 1, pkg, effPkg.unitPrice, effPkg.displayPrice, pkgTitle), title: 'Tambah ke simulasi' }, '+')
+                                  h('button', { type: 'button', className: 'pf-qty-btn', onClick: () => updateCartQty(pKey, 1, pkg, info.unitPrice, info.displayPrice, pkgTitle), title: 'Tambah ke simulasi' }, '+')
                                 ),
                                 h('button', {
                                   type: 'button',
                                   className: 'btn btn-pink',
                                   style: { flex: 1, padding: '8px 10px', fontSize: '11.5px' },
-                                  onClick: () => handleBookFromPortfolio(pkgTitle, effPkg.displayPrice, pkg.collabType)
-                                }, '📲 Booking Paket')
+                                  onClick: () => handleBookFromPortfolio(pkgTitle, info.displayPrice, pkg.collabType)
+                                }, '💗 Yuk, Booking!')
                               )
                             );
                           })
@@ -9176,32 +9417,59 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               );
             })(),
 
-            // BAGIAN 2 & 3: DAFTAR TARIF KONTEN ATAU TARIF LIVE SELLING (DENGAN PILIHAN PLATFORM & AKUN)
+            // BAGIAN 2 & 3: DAFTAR TARIF KONTEN ATAU TARIF LIVE SELLING (CATATAN BRAND, SHOPEE VIDEO & AUTO-SYNC PAKET)
             (portfolioEditSection === 'social' || portfolioEditSection === 'live') && (() => {
-              const listKey = portfolioEditSection === 'social' ? 'socialMediaRates' : 'liveSellingRates';
+              const isSocial = portfolioEditSection === 'social';
+              const listKey = isSocial ? 'socialMediaRates' : 'liveSellingRates';
               const items = portfolioDraft[listKey] || [];
-              const updateRow = (idx, field, val) => {
-                const next = items.map((it, i) => i === idx ? { ...it, [field]: val } : it);
-                setPortfolioDraft({ ...portfolioDraft, [listKey]: next });
-              };
-              const removeRow = (idx) => {
-                setPortfolioDraft({ ...portfolioDraft, [listKey]: items.filter((_, i) => i !== idx) });
-              };
-              const addRow = () => {
-                const isSocial = portfolioEditSection === 'social';
+
+              const applyItemsAndSyncPackages = (nextItems, overrideYellowFee = null) => {
+                const nextSm = isSocial ? nextItems : (portfolioDraft.socialMediaRates || []);
+                const nextLv = !isSocial ? nextItems : (portfolioDraft.liveSellingRates || []);
+                const yFee = overrideYellowFee !== null ? overrideYellowFee : (Number(portfolioDraft.yellowCartAddFee ?? 10000) || 0);
+
+                const syncedPackages = (portfolioDraft.monthlyPackages || []).map(pk => {
+                  const normBundle = normalizePackageBundleItems(pk, nextSm, nextLv);
+                  if (pk.priceSyncMode === 'discount_pct') {
+                    const { total: normalTotal } = computeBundleNormalTotal(normBundle, nextSm, nextLv, yFee);
+                    const pct = Math.min(100, Math.max(0, Number(pk.discountPct) || 0));
+                    const finalNum = normalTotal > 0
+                      ? Math.max(0, Math.round((normalTotal * (1 - pct / 100)) / 1000) * 1000)
+                      : parseRateUnitRp(pk.price);
+                    return { ...pk, bundleItems: normBundle, price: formatPackageRpLabel(finalNum) };
+                  }
+                  return { ...pk, bundleItems: normBundle };
+                });
+
                 setPortfolioDraft({
                   ...portfolioDraft,
-                  [listKey]: [...items, {
-                    name: isSocial ? 'TikTok Video (With Face)' : 'TikTok Live — Akun Brand (With Face)',
-                    price: isSocial ? '45k / video' : '50k / jam',
-                    platform: 'tiktok',
-                    accountType: isSocial ? undefined : 'brand',
-                    collabType: isSocial ? 'Take Video Affiliate (TikTok/Shopee)' : 'Live Streaming Session'
-                  }]
+                  [listKey]: nextItems,
+                  ...(overrideYellowFee !== null ? { yellowCartAddFee: overrideYellowFee } : {}),
+                  monthlyPackages: syncedPackages
                 });
               };
+
+              const updateRow = (idx, field, val) => {
+                const next = items.map((it, i) => i === idx ? { ...it, [field]: val } : it);
+                applyItemsAndSyncPackages(next);
+              };
+              const removeRow = (idx) => {
+                applyItemsAndSyncPackages(items.filter((_, i) => i !== idx));
+              };
+              const addRow = () => {
+                const newId = `${isSocial ? 'sm' : 'lv'}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                applyItemsAndSyncPackages([...items, {
+                  id: newId,
+                  name: isSocial ? 'TikTok Video (With Face)' : 'TikTok Live — Akun Brand (With Face)',
+                  price: isSocial ? 'Rp 45.000 / video' : 'Rp 50.000 / jam',
+                  platform: 'tiktok',
+                  accountType: isSocial ? undefined : 'brand',
+                  collabType: isSocial ? 'Take Video Affiliate (TikTok/Shopee)' : 'Live Streaming Session',
+                  note: ''
+                }]);
+              };
               return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
-                portfolioEditSection === 'social' && h('div', {
+                isSocial && h('div', {
                   style: {
                     background: '#FEFCE8', border: '1.5px solid #EAB308', borderRadius: '12px',
                     padding: '9px 10px', display: 'flex', flexDirection: 'column', gap: '6px'
@@ -9218,7 +9486,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       type: 'number', min: '0', step: '1000',
                       placeholder: 'Nominal (Rp)',
                       value: portfolioDraft.yellowCartAddFee ?? 10000,
-                      onChange: e => setPortfolioDraft({ ...portfolioDraft, yellowCartAddFee: Number(e.target.value) || 0 }),
+                      onChange: e => applyItemsAndSyncPackages(items, Number(e.target.value) || 0),
                       className: 'font-mono'
                     }),
                     h('input', {
@@ -9229,7 +9497,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     })
                   )
                 ),
-                portfolioEditSection === 'live' && h('div', {
+                !isSocial && h('div', {
                   style: {
                     background: '#FFFBEB', border: '1.5px solid #F59E0B', borderRadius: '12px',
                     padding: '9px 10px', display: 'flex', flexDirection: 'column', gap: '6px'
@@ -9253,8 +9521,30 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     })
                   )
                 ),
+                h('div', {
+                  style: {
+                    background: '#FDF2F8', border: '1.5px solid #F472B6', borderRadius: '12px',
+                    padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: '4px'
+                  }
+                },
+                  h('label', { style: { fontSize: '10px', fontWeight: 900, color: '#9D174D' } },
+                    isSocial ? '📝 Catatan Umum Kolom Konten untuk Brand' : '📝 Catatan Umum Kolom Live untuk Brand'
+                  ),
+                  h('input', {
+                    type: 'text',
+                    placeholder: isSocial
+                      ? 'Contoh: Harga satuan belum termasuk Keranjang Kuning, revisi minor 1x...'
+                      : 'Contoh: Minimal booking 2 jam per sesi, jadwal menyesuaikan slot kosong...',
+                    value: isSocial ? (portfolioDraft.contentBrandNote || '') : (portfolioDraft.liveBrandNote || ''),
+                    onChange: e => setPortfolioDraft({
+                      ...portfolioDraft,
+                      [isSocial ? 'contentBrandNote' : 'liveBrandNote']: e.target.value
+                    }),
+                    style: { width: '100%' }
+                  })
+                ),
                 items.map((it, idx) => h('div', {
-                  key: idx,
+                  key: it.id || idx,
                   style: {
                     background: '#FFFFFF', border: '1.5px solid #F9A8D4', borderRadius: '12px',
                     padding: '8px', display: 'flex', flexDirection: 'column', gap: '6px'
@@ -9274,7 +9564,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       onChange: e => updateRow(idx, 'price', e.target.value)
                     }),
                     h('div', { className: 'flex items-center gap-1' },
-                      portfolioEditSection === 'social' && h('button', {
+                      isSocial && h('button', {
                         type: 'button',
                         className: 'btn',
                         style: {
@@ -9294,23 +9584,31 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       }, '🗑️')
                     )
                   ),
-                  h('div', { style: { display: 'grid', gridTemplateColumns: portfolioEditSection === 'live' ? '1fr 1fr' : '1fr', gap: '6px' } },
+                  h('div', { style: { display: 'grid', gridTemplateColumns: !isSocial ? '1fr 1fr' : '1fr', gap: '6px' } },
                     h('select', {
                       value: it.platform || (String(it.name || '').toLowerCase().includes('ig') ? 'instagram' : String(it.name || '').toLowerCase().includes('shopee') ? 'shopee' : 'tiktok'),
                       onChange: e => updateRow(idx, 'platform', e.target.value)
                     },
-                      portfolioEditSection === 'social' && h('option', { value: 'instagram' }, '📸 Platform: Instagram'),
+                      isSocial && h('option', { value: 'instagram' }, '📸 Platform: Instagram'),
                       h('option', { value: 'tiktok' }, '🎵 Platform: TikTok'),
-                      portfolioEditSection === 'live' && h('option', { value: 'shopee' }, '🛍️ Platform: Shopee Live')
+                      isSocial && h('option', { value: 'shopee' }, '🛍️ Platform: Shopee Video'),
+                      !isSocial && h('option', { value: 'shopee' }, '🛍️ Platform: Shopee Live')
                     ),
-                    portfolioEditSection === 'live' && h('select', {
+                    !isSocial && h('select', {
                       value: it.accountType || (String(it.name || '').toLowerCase().includes('chocoovora') ? 'creator' : 'brand'),
                       onChange: e => updateRow(idx, 'accountType', e.target.value)
                     },
                       h('option', { value: 'brand' }, '🏢 Akun Resmi Brand'),
                       h('option', { value: 'creator' }, '⭐ Akun @chocoovora')
                     )
-                  )
+                  ),
+                  h('input', {
+                    type: 'text',
+                    placeholder: 'Tulisan kecil / keterangan singkat untuk brand...',
+                    value: it.note || '',
+                    onChange: e => updateRow(idx, 'note', e.target.value),
+                    style: { width: '100%', fontSize: '11px', background: '#FFF5F9' }
+                  })
                 )),
                 h('button', {
                   type: 'button',
@@ -9389,605 +9687,372 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               );
             })(),
 
-            // BAGIAN 4: PAKET BUNDLING BULANAN (KONTEN IG & TIKTOK + JAM LIVE SHOPEE & TIKTOK + DISKON 1%-100%)
+            // BAGIAN 4: PAKET BUNDLING BULANAN (DYNAMIC BUNDLE BUILDER + AUTO % DISKON VS KUNCI HARGA)
             portfolioEditSection === 'packages' && (() => {
               const pkgs = portfolioDraft.monthlyPackages || [];
               const allSm = portfolioDraft.socialMediaRates || portfolioData.socialMediaRates || [];
               const allLv = portfolioDraft.liveSellingRates || portfolioData.liveSellingRates || [];
               const exclPct = Number(portfolioDraft.exclusiveSurchargePct ?? portfolioData.exclusiveSurchargePct ?? 30) || 0;
+              const yellowFee = Number(portfolioDraft.yellowCartAddFee ?? portfolioData.yellowCartAddFee ?? 10000) || 0;
               const activePromo = portfolioDraft.adminPromo || portfolioData.adminPromo || { enabled: false, type: 'percent', value: 0, note: '' };
 
-              const parsePkgRateNum = (priceStr) => {
-                const raw = String(priceStr || '').trim();
-                if (!raw) return 0;
-                const pricePart = raw.split('/')[0].toLowerCase().replace(/\s+/g, '');
-                const mJt = pricePart.match(/([\d.,]+)(?:jt|juta)/);
-                if (mJt) {
-                  let jtVal = mJt[1];
-                  if (/^\d{1,2}[.,]\d{3}$/.test(jtVal)) jtVal = jtVal.replace(/[.,]/g, '');
-                  else jtVal = jtVal.replace(',', '.');
-                  return Math.round(parseFloat(jtVal) * 1000000);
-                }
-                const mK = pricePart.match(/([\d.,]+)k/);
-                if (mK) {
-                  let kVal = mK[1];
-                  if (/^\d{1,3}[.,]\d{3}$/.test(kVal)) kVal = kVal.replace(/[.,]/g, '');
-                  else kVal = kVal.replace(',', '.');
-                  return Math.round(parseFloat(kVal) * 1000);
-                }
-                const cleanedNum = pricePart.replace(/rp\.?/gi, '');
-                if (/^\d{1,3}(?:\.\d{3})+$/.test(cleanedNum)) return Number(cleanedNum.replace(/\./g, ''));
-                if (/^\d{1,3}(?:,\d{3})+$/.test(cleanedNum)) return Number(cleanedNum.replace(/,/g, ''));
-                const digits = cleanedNum.replace(/\D/g, '');
-                return digits ? Number(digits) : 0;
-              };
-
-              const formatRp = (val) => `Rp ${(Math.max(0, Math.round(Number(val) || 0))).toLocaleString('id-ID')}`;
-
-              const isIgSm = (r) => r.platform === 'instagram' || /instagram|\big\b|reels|story|feed/i.test(r.name || '');
-              const isTtSm = (r) => r.platform === 'tiktok' || /tiktok/i.test(r.name || '');
-              const isSpLv = (r) => r.platform === 'shopee' || /shopee|shoope/i.test(r.name || '');
-              const isTtLv = (r) => r.platform === 'tiktok' || /tiktok/i.test(r.name || '');
-
-              const igSmOptions = allSm.map((item, idx) => ({ item, idx })).filter(x => isIgSm(x.item));
-              const ttSmOptions = allSm.map((item, idx) => ({ item, idx })).filter(x => isTtSm(x.item));
-              const spLvOptions = allLv.map((item, idx) => ({ item, idx })).filter(x => isSpLv(x.item));
-              const ttLvOptions = allLv.map((item, idx) => ({ item, idx })).filter(x => isTtLv(x.item));
-
-              const finalIgSmOptions = igSmOptions.length > 0 ? igSmOptions : allSm.map((item, idx) => ({ item, idx }));
-              const finalTtSmOptions = ttSmOptions.length > 0 ? ttSmOptions : allSm.map((item, idx) => ({ item, idx }));
-              const finalSpLvOptions = spLvOptions.length > 0 ? spLvOptions : allLv.map((item, idx) => ({ item, idx }));
-              const finalTtLvOptions = ttLvOptions.length > 0 ? ttLvOptions : allLv.map((item, idx) => ({ item, idx }));
-
-              const defaultIgContentIdx = Math.max(0,
-                allSm.findIndex(r => isIgSm(r) && /reels/i.test(r.name || '')) !== -1
-                  ? allSm.findIndex(r => isIgSm(r) && /reels/i.test(r.name || ''))
-                  : (finalIgSmOptions[0] ? finalIgSmOptions[0].idx : 0)
-              );
-              const defaultTtContentIdx = Math.max(0,
-                allSm.findIndex(r => isTtSm(r) && /with\s*face/i.test(r.name || '')) !== -1
-                  ? allSm.findIndex(r => isTtSm(r) && /with\s*face/i.test(r.name || ''))
-                  : (finalTtSmOptions[0] ? finalTtSmOptions[0].idx : 0)
-              );
-              const defaultShopeeLiveIdx = Math.max(0,
-                allLv.findIndex(r => isSpLv(r) && /brand/i.test(r.name || '') && !/no\s*face/i.test(r.name || '')) !== -1
-                  ? allLv.findIndex(r => isSpLv(r) && /brand/i.test(r.name || '') && !/no\s*face/i.test(r.name || ''))
-                  : (finalSpLvOptions[0] ? finalSpLvOptions[0].idx : 0)
-              );
-              const defaultTtLiveIdx = Math.max(0,
-                allLv.findIndex(r => isTtLv(r) && /brand/i.test(r.name || '') && !/no\s*face/i.test(r.name || '')) !== -1
-                  ? allLv.findIndex(r => isTtLv(r) && /brand/i.test(r.name || '') && !/no\s*face/i.test(r.name || ''))
-                  : (finalTtLvOptions[0] ? finalTtLvOptions[0].idx : 0)
-              );
-
-              const analyzePackageSync = (pk) => {
-                const rawName = String(pk.name || '');
-                const contentMatch = rawName.match(/(\d+)\s*(?:content|konten|video)/i);
-                const liveMatch = rawName.match(/(\d+)\s*(?:jam\s*live|jam)/i);
-
-                const hasSplitContent = [pk.igContentQty, pk.ttContentQty].some(v => v !== undefined && v !== null && v !== '');
-                const hasSplitLive = [pk.shopeeLiveQty, pk.tiktokLiveQty].some(v => v !== undefined && v !== null && v !== '');
-
-                const legacyContentQty = (pk.contentQty !== undefined && pk.contentQty !== null && pk.contentQty !== '')
-                  ? Math.max(0, Number(pk.contentQty) || 0)
-                  : (contentMatch ? Number(contentMatch[1]) : 0);
-
-                const legacyLiveQty = (pk.liveQty !== undefined && pk.liveQty !== null && pk.liveQty !== '')
-                  ? Math.max(0, Number(pk.liveQty) || 0)
-                  : (liveMatch ? Number(liveMatch[1]) : 0);
-
-                const igContentQty = hasSplitContent ? Math.max(0, Number(pk.igContentQty) || 0) : 0;
-                const ttContentQty = hasSplitContent ? Math.max(0, Number(pk.ttContentQty) || 0) : legacyContentQty;
-                const shopeeLiveQty = hasSplitLive ? Math.max(0, Number(pk.shopeeLiveQty) || 0) : 0;
-                const tiktokLiveQty = hasSplitLive ? Math.max(0, Number(pk.tiktokLiveQty) || 0) : legacyLiveQty;
-
-                const igCIdx = (pk.igContentRateIdx !== undefined && pk.igContentRateIdx !== null && allSm[pk.igContentRateIdx])
-                  ? Number(pk.igContentRateIdx)
-                  : defaultIgContentIdx;
-                const ttCIdx = (pk.ttContentRateIdx !== undefined && pk.ttContentRateIdx !== null && allSm[pk.ttContentRateIdx])
-                  ? Number(pk.ttContentRateIdx)
-                  : ((pk.contentRateIdx !== undefined && pk.contentRateIdx !== null && allSm[pk.contentRateIdx])
-                      ? Number(pk.contentRateIdx)
-                      : defaultTtContentIdx);
-
-                const spLIdx = (pk.shopeeLiveRateIdx !== undefined && pk.shopeeLiveRateIdx !== null && allLv[pk.shopeeLiveRateIdx])
-                  ? Number(pk.shopeeLiveRateIdx)
-                  : defaultShopeeLiveIdx;
-                const ttLIdx = (pk.tiktokLiveRateIdx !== undefined && pk.tiktokLiveRateIdx !== null && allLv[pk.tiktokLiveRateIdx])
-                  ? Number(pk.tiktokLiveRateIdx)
-                  : ((pk.liveRateIdx !== undefined && pk.liveRateIdx !== null && allLv[pk.liveRateIdx])
-                      ? Number(pk.liveRateIdx)
-                      : defaultTtLiveIdx);
-
-                const selectedIgContentRate = allSm[igCIdx] || allSm[0];
-                const selectedTtContentRate = allSm[ttCIdx] || allSm[0];
-                const selectedSpLiveRate = allLv[spLIdx] || allLv[0];
-                const selectedTtLiveRate = allLv[ttLIdx] || allLv[0];
-
-                const unitIgContentPrice = selectedIgContentRate ? parsePkgRateNum(selectedIgContentRate.price) : 50000;
-                const unitTtContentPrice = selectedTtContentRate ? parsePkgRateNum(selectedTtContentRate.price) : 45000;
-                const unitSpLivePrice = selectedSpLiveRate ? parsePkgRateNum(selectedSpLiveRate.price) : 50000;
-                const unitTtLivePrice = selectedTtLiveRate ? parsePkgRateNum(selectedTtLiveRate.price) : 50000;
-
-                const baseNormalPrice =
-                  (igContentQty * unitIgContentPrice) +
-                  (ttContentQty * unitTtContentPrice) +
-                  (shopeeLiveQty * unitSpLivePrice) +
-                  (tiktokLiveQty * unitTtLivePrice);
-
-                const isExclusivePkg = pk.exclusivity === 'Exclusive Category';
-                const normalPrice = (isExclusivePkg && exclPct > 0 && baseNormalPrice > 0)
-                  ? Math.round((baseNormalPrice * (1 + exclPct / 100)) / 1000) * 1000
-                  : baseNormalPrice;
-
-                const currentPrice = parsePkgRateNum(pk.price);
-                const derivedPct = normalPrice > 0 && currentPrice < normalPrice
-                  ? Math.max(0, Math.min(100, Math.round(((normalPrice - currentPrice) / normalPrice) * 100)))
-                  : 0;
-
-                const hasExplicitDisc = pk.discountPct !== undefined && pk.discountPct !== null && pk.discountPct !== '';
-                const activeDiscountPct = hasExplicitDisc
-                  ? Math.max(0, Math.min(100, Number(pk.discountPct) || 0))
-                  : derivedPct;
-
-                const savingsAmount = Math.max(0, normalPrice - currentPrice);
-                const overchargeAmount = Math.max(0, currentPrice - normalPrice);
-                const displayDiscountPct = normalPrice > 0 && savingsAmount > 0
-                  ? Math.round((savingsAmount / normalPrice) * 100)
-                  : 0;
-
-                return {
-                  igContentQty,
-                  ttContentQty,
-                  shopeeLiveQty,
-                  tiktokLiveQty,
-                  contentQty: igContentQty + ttContentQty,
-                  liveQty: shopeeLiveQty + tiktokLiveQty,
-                  igCIdx,
-                  ttCIdx,
-                  spLIdx,
-                  ttLIdx,
-                  unitIgContentPrice,
-                  unitTtContentPrice,
-                  unitSpLivePrice,
-                  unitTtLivePrice,
-                  normalPrice,
-                  isExclusivePkg,
-                  currentPrice,
-                  activeDiscountPct,
-                  savingsAmount,
-                  overchargeAmount,
-                  displayDiscountPct
-                };
-              };
-
-              const updatePkg = (idx, field, val) => {
-                const next = pkgs.map((pk, i) => {
+              const commitPackageUpdate = (idx, mutatorFn) => {
+                const nextPkgs = pkgs.map((pk, i) => {
                   if (i !== idx) return pk;
-                  const updated = { ...pk, [field]: val };
-                  if (field === 'price') {
-                    const infoAfter = analyzePackageSync({ ...updated, discountPct: undefined });
-                    updated.discountPct = infoAfter.normalPrice > 0 && infoAfter.currentPrice <= infoAfter.normalPrice
-                      ? Math.max(0, Math.min(100, Math.round(((infoAfter.normalPrice - infoAfter.currentPrice) / infoAfter.normalPrice) * 100)))
+                  const baseBundle = normalizePackageBundleItems(pk, allSm, allLv);
+                  const updated = mutatorFn({ ...pk, bundleItems: baseBundle });
+                  const mode = updated.priceSyncMode || 'locked';
+                  const { total: normalTotal } = computeBundleNormalTotal(updated.bundleItems, allSm, allLv, yellowFee);
+                  if (mode === 'discount_pct') {
+                    const pct = Math.min(100, Math.max(0, Number(updated.discountPct) || 0));
+                    const finalNum = normalTotal > 0
+                      ? Math.max(0, Math.round((normalTotal * (1 - pct / 100)) / 1000) * 1000)
+                      : parseRateUnitRp(updated.price);
+                    updated.price = formatPackageRpLabel(finalNum);
+                  } else {
+                    const curNum = parseRateUnitRp(updated.price);
+                    updated.discountPct = normalTotal > 0 && curNum <= normalTotal
+                      ? Math.min(100, Math.max(0, Math.round(((normalTotal - curNum) / normalTotal) * 100)))
                       : 0;
                   }
                   return updated;
                 });
-                setPortfolioDraft({ ...portfolioDraft, monthlyPackages: next });
+                setPortfolioDraft({ ...portfolioDraft, monthlyPackages: nextPkgs });
               };
 
-              // Update jumlah konten IG/TikTok, jam live Shopee/TikTok, tarif acuan, kategori, atau % diskon -> hitung otomatis harga paket
-              const updatePkgAutoCalc = (idx, patch) => {
-                const next = pkgs.map((pk, i) => {
-                  if (i !== idx) return pk;
-                  const prevInfo = analyzePackageSync(pk);
-                  const merged = { ...pk, ...patch };
-                  if (merged.discountPct === undefined || merged.discountPct === null) {
-                    merged.discountPct = prevInfo.activeDiscountPct;
-                  }
-                  const infoAfter = analyzePackageSync(merged);
-                  merged.contentQty = infoAfter.contentQty;
-                  merged.liveQty = infoAfter.liveQty;
-                  const pct = Math.max(0, Math.min(100, Number(merged.discountPct) || 0));
-                  if (infoAfter.normalPrice > 0) {
-                    const discNominal = Math.round((infoAfter.normalPrice * pct) / 100);
-                    const finalNominal = Math.max(0, infoAfter.normalPrice - discNominal);
-                    merged.price = formatRp(finalNominal);
-                  }
-                  return merged;
+              const addPkg = () => {
+                const initItems = [
+                  ...(allSm[0] ? [{ id: 'bi_' + Date.now() + '_1', source: 'social', rateId: allSm[0].id, rateName: allSm[0].name, rateIdx: 0, qty: 10, includeYellowCart: false }] : []),
+                  ...(allLv[0] ? [{ id: 'bi_' + Date.now() + '_2', source: 'live', rateId: allLv[0].id, rateName: allLv[0].name, rateIdx: 0, qty: 20, includeYellowCart: false }] : [])
+                ];
+                const { total: initNormal } = computeBundleNormalTotal(initItems, allSm, allLv, yellowFee);
+                const initPrice = initNormal > 0 ? Math.round((initNormal * 0.85) / 1000) * 1000 : 1500000;
+                setPortfolioDraft({
+                  ...portfolioDraft,
+                  monthlyPackages: [
+                    ...pkgs,
+                    {
+                      badge: '✨ PAKET HEMAT',
+                      name: 'Paket Bundling Bulanan',
+                      price: formatPackageRpLabel(initPrice),
+                      priceSyncMode: 'discount_pct',
+                      discountPct: 15,
+                      exclusivity: 'Non-Exclusive',
+                      collabType: 'Event / Brand Campaign',
+                      note: '',
+                      bundleItems: initItems
+                    }
+                  ]
                 });
-                setPortfolioDraft({ ...portfolioDraft, monthlyPackages: next });
               };
 
               const removePkg = (idx) => {
                 setPortfolioDraft({ ...portfolioDraft, monthlyPackages: pkgs.filter((_, i) => i !== idx) });
               };
 
-              const addPkg = () => {
-                const samplePkg = {
-                  name: 'Paket Bundling Bulanan',
-                  badge: '✨ PAKET HEMAT',
-                  exclusivity: 'Non-Exclusive',
-                  collabType: 'Event / Brand Campaign',
-                  igContentQty: 5,
-                  ttContentQty: 10,
-                  shopeeLiveQty: 15,
-                  tiktokLiveQty: 15,
-                  contentQty: 15,
-                  liveQty: 30,
-                  igContentRateIdx: defaultIgContentIdx,
-                  ttContentRateIdx: defaultTtContentIdx,
-                  shopeeLiveRateIdx: defaultShopeeLiveIdx,
-                  tiktokLiveRateIdx: defaultTtLiveIdx,
-                  discountPct: 0,
-                  price: 'Rp 0'
-                };
-                const calcInit = analyzePackageSync(samplePkg);
-                samplePkg.price = calcInit.normalPrice > 0 ? formatRp(calcInit.normalPrice) : 'Rp 2.500.000';
-                setPortfolioDraft({
-                  ...portfolioDraft,
-                  monthlyPackages: [...pkgs, samplePkg]
-                });
-              };
-
-              const hasTabPromo = !!activePromo.enabled && (Number(activePromo.value) || 0) > 0;
-
-              return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
-                pkgs.map((pk, idx) => {
-                  const info = analyzePackageSync(pk);
-
-                  const autoLabelParts = [];
-                  if (info.igContentQty > 0) autoLabelParts.push(`${info.igContentQty} Konten IG`);
-                  if (info.ttContentQty > 0) autoLabelParts.push(`${info.ttContentQty} Konten TikTok`);
-                  if (info.shopeeLiveQty > 0) autoLabelParts.push(`${info.shopeeLiveQty} Jam Shopee`);
-                  if (info.tiktokLiveQty > 0) autoLabelParts.push(`${info.tiktokLiveQty} Jam TikTok`);
-                  const autoQuotaSummary = autoLabelParts.join(' + ');
-
-                  const detailBreakdownParts = [];
-                  if (info.igContentQty > 0) {
-                    detailBreakdownParts.push(`📸 ${info.igContentQty} IG × ${formatRp(info.unitIgContentPrice)} (${formatRp(info.igContentQty * info.unitIgContentPrice)})`);
+              return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
+                h('div', {
+                  style: {
+                    background: '#FDF2F8', border: '1.5px solid #F472B6', borderRadius: '12px',
+                    padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: '4px'
                   }
-                  if (info.ttContentQty > 0) {
-                    detailBreakdownParts.push(`🎵 ${info.ttContentQty} TikTok × ${formatRp(info.unitTtContentPrice)} (${formatRp(info.ttContentQty * info.unitTtContentPrice)})`);
-                  }
-                  if (info.shopeeLiveQty > 0) {
-                    detailBreakdownParts.push(`🛍️ ${info.shopeeLiveQty}j Shopee × ${formatRp(info.unitSpLivePrice)} (${formatRp(info.shopeeLiveQty * info.unitSpLivePrice)})`);
-                  }
-                  if (info.tiktokLiveQty > 0) {
-                    detailBreakdownParts.push(`🎙️ ${info.tiktokLiveQty}j TikTok × ${formatRp(info.unitTtLivePrice)} (${formatRp(info.tiktokLiveQty * info.unitTtLivePrice)})`);
-                  }
+                },
+                  h('label', { style: { fontSize: '10px', fontWeight: 900, color: '#9D174D' } }, '📝 Catatan Umum Kolom Paket Bulanan untuk Brand'),
+                  h('input', {
+                    type: 'text',
+                    placeholder: 'Contoh: Paket bulanan lebih hemat dibanding satuan & mendapat prioritas jadwal...',
+                    value: portfolioDraft.packageBrandNote || '',
+                    onChange: e => setPortfolioDraft({ ...portfolioDraft, packageBrandNote: e.target.value }),
+                    style: { width: '100%' }
+                  })
+                ),
+
+                pkgs.map((pkg, idx) => {
+                  const bundleItems = normalizePackageBundleItems(pkg, allSm, allLv);
+                  const { total: normalNonExcl, lines } = computeBundleNormalTotal(bundleItems, allSm, allLv, yellowFee);
+                  const isAutoPct = pkg.priceSyncMode === 'discount_pct';
+                  const currentPkgNum = parseRateUnitRp(pkg.price);
+                  const discPct = isAutoPct
+                    ? Math.min(100, Math.max(0, Number(pkg.discountPct) || 0))
+                    : (normalNonExcl > 0 && currentPkgNum <= normalNonExcl
+                        ? Math.min(100, Math.max(0, Math.round(((normalNonExcl - currentPkgNum) / normalNonExcl) * 100)))
+                        : 0);
+                  const savingsNonExcl = Math.max(0, normalNonExcl - currentPkgNum);
+
+                  const normalExcl = exclPct > 0
+                    ? Math.round((normalNonExcl * (1 + exclPct / 100)) / 1000) * 1000
+                    : normalNonExcl;
+                  const exclFinal = exclPct > 0
+                    ? Math.round((currentPkgNum * (1 + exclPct / 100)) / 1000) * 1000
+                    : currentPkgNum;
+                  const exclSavings = Math.max(0, normalExcl - exclFinal);
+
+                  const addBundleRow = (source) => {
+                    const pool = source === 'live' ? allLv : allSm;
+                    if (!pool.length) {
+                      notify(source === 'live' ? '⚠️ Daftar tarif Live masih kosong!' : '⚠️ Daftar tarif Konten masih kosong!');
+                      return;
+                    }
+                    commitPackageUpdate(idx, prevPk => ({
+                      ...prevPk,
+                      bundleItems: [
+                        ...prevPk.bundleItems,
+                        {
+                          id: 'bi_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                          source,
+                          rateId: pool[0].id,
+                          rateName: pool[0].name,
+                          rateIdx: 0,
+                          qty: source === 'live' ? 10 : 5,
+                          includeYellowCart: false
+                        }
+                      ]
+                    }));
+                  };
+
+                  const updateBundleRow = (bIdx, patch) => {
+                    commitPackageUpdate(idx, prevPk => ({
+                      ...prevPk,
+                      bundleItems: prevPk.bundleItems.map((row, rI) => {
+                        if (rI !== bIdx) return row;
+                        const merged = { ...row, ...patch };
+                        if (patch.rateId !== undefined) {
+                          const pool = merged.source === 'live' ? allLv : allSm;
+                          const found = pool.find(r => r.id === patch.rateId);
+                          if (found) {
+                            merged.rateName = found.name;
+                            merged.rateIdx = pool.indexOf(found);
+                          }
+                        }
+                        return merged;
+                      })
+                    }));
+                  };
+
+                  const removeBundleRow = (bIdx) => {
+                    commitPackageUpdate(idx, prevPk => ({
+                      ...prevPk,
+                      bundleItems: prevPk.bundleItems.filter((_, rI) => rI !== bIdx)
+                    }));
+                  };
 
                   return h('div', {
                     key: idx,
                     style: {
-                      background: '#FFFFFF',
-                      border: '1.5px solid #F9A8D4',
-                      borderRadius: '12px',
-                      padding: '10px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '7px'
+                      background: '#FFF1F7', border: '1.5px solid #F472B6', borderRadius: '14px',
+                      padding: '12px', display: 'flex', flexDirection: 'column', gap: '9px'
                     }
                   },
-                    // Baris 1: Label Badge, Harga Paket, Hapus
-                    h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '6px', alignItems: 'center' } },
-                      h('input', {
-                        type: 'text',
-                        placeholder: 'Label Badge (mis. BEST VALUE)',
-                        value: pk.badge,
-                        onChange: e => updatePkg(idx, 'badge', e.target.value)
-                      }),
-                      h('input', {
-                        type: 'text',
-                        placeholder: 'Harga Paket (Otomatis / Manual)',
-                        value: pk.price,
-                        onChange: e => updatePkg(idx, 'price', e.target.value),
-                        className: 'font-mono'
-                      }),
+                    h('div', { className: 'flex items-center justify-between gap-2' },
+                      h('span', { style: { fontSize: '11.5px', fontWeight: 900, color: '#831843' } }, `👑 Paket Bulanan #${idx + 1}`),
                       h('button', {
                         type: 'button',
                         className: 'btn btn-soft',
-                        style: { padding: '6px 9px', color: '#E11D48' },
+                        style: { padding: '4px 9px', fontSize: '10px', color: '#E11D48' },
                         onClick: () => removePkg(idx)
-                      }, '🗑️')
+                      }, '🗑️ Hapus Paket')
                     ),
 
-                    // Baris 2: Judul Paket + Tipe Kategori
-                    h('div', { style: { display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '6px' } },
-                      h('input', {
-                        type: 'text',
-                        placeholder: 'Judul Paket (mis. Paket Hemat Bulanan)',
-                        value: pk.name,
-                        onChange: e => updatePkg(idx, 'name', e.target.value)
+                    h('div', { style: { display: 'grid', gridTemplateColumns: '0.9fr 1.6fr', gap: '6px' } },
+                      h('div', null,
+                        h('label', { style: { fontSize: '9.5px', fontWeight: 800, color: '#9D174D', display: 'block', marginBottom: '2px' } }, 'Badge'),
+                        h('input', { value: pkg.badge || '', placeholder: '🔥 BEST VALUE', onChange: e => commitPackageUpdate(idx, p => ({ ...p, badge: e.target.value })), style: { width: '100%' } })
+                      ),
+                      h('div', null,
+                        h('label', { style: { fontSize: '9.5px', fontWeight: 800, color: '#9D174D', display: 'block', marginBottom: '2px' } }, 'Nama Paket'),
+                        h('input', { value: pkg.name || '', placeholder: '1 Month Full', onChange: e => commitPackageUpdate(idx, p => ({ ...p, name: e.target.value })), style: { width: '100%' } })
+                      )
+                    ),
+
+                    // DYNAMIC BUNDLE BUILDER (pk.bundleItems)
+                    h('div', {
+                      style: {
+                        background: '#FFFFFF', border: '1.5px solid #F9A8D4', borderRadius: '11px',
+                        padding: '9px', display: 'flex', flexDirection: 'column', gap: '7px'
+                      }
+                    },
+                      h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
+                        h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843' } }, `🧩 Item Bundling Dinamis (${bundleItems.length} Item)`),
+                        h('span', { className: 'font-mono', style: { fontSize: '10px', fontWeight: 800, color: '#047857', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '2px 8px', borderRadius: '999px' } },
+                          `Normal: ${formatPackageRpLabel(normalNonExcl)}`
+                        )
+                      ),
+
+                      bundleItems.map((bi, bIdx) => {
+                        const isLiveRow = bi.source === 'live';
+                        const pool = isLiveRow ? allLv : allSm;
+                        const activeRate = (bi.rateId && pool.find(r => r.id === bi.rateId)) || pool[Number(bi.rateIdx)] || pool[0];
+                        const alreadyYellow = activeRate && (activeRate.yellowCart === true || /keranjang kuning|yellow cart/i.test(activeRate.name || ''));
+                        const linePreview = lines[bIdx];
+
+                        return h('div', {
+                          key: bi.id || bIdx,
+                          style: {
+                            background: isLiveRow ? '#EFF6FF' : '#FDF2F8',
+                            border: `1px solid ${isLiveRow ? '#93C5FD' : '#F9A8D4'}`,
+                            borderRadius: '9px', padding: '7px',
+                            display: 'flex', flexDirection: 'column', gap: '5px'
+                          }
+                        },
+                          h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 72px auto', gap: '5px', alignItems: 'center' } },
+                            h('select', {
+                              value: activeRate ? activeRate.id : '',
+                              onChange: e => updateBundleRow(bIdx, { rateId: e.target.value }),
+                              style: { width: '100%', fontSize: '10.5px' }
+                            },
+                              pool.map((svc, sI) => h('option', { key: svc.id || sI, value: svc.id },
+                                `${isLiveRow ? '🎙️' : '🎬'} ${svc.name} (${svc.price})`
+                              ))
+                            ),
+                            h('input', {
+                              type: 'number', min: 1, step: 1,
+                              value: bi.qty ?? 1,
+                              onChange: e => updateBundleRow(bIdx, { qty: Math.max(1, parseInt(e.target.value, 10) || 1) }),
+                              className: 'font-mono',
+                              style: { width: '100%', textAlign: 'center', padding: '6px 4px' }
+                            }),
+                            h('button', {
+                              type: 'button',
+                              className: 'btn btn-soft',
+                              style: { padding: '6px 8px', color: '#E11D48' },
+                              onClick: () => removeBundleRow(bIdx)
+                            }, '🗑️')
+                          ),
+
+                          h('div', { className: 'flex items-center justify-between gap-1 flex-wrap' },
+                            !isLiveRow
+                              ? h('button', {
+                                  type: 'button',
+                                  className: 'btn',
+                                  disabled: !!alreadyYellow,
+                                  style: {
+                                    padding: '3px 8px', fontSize: '9.5px',
+                                    background: (bi.includeYellowCart || alreadyYellow) ? '#FEF08A' : '#FFFFFF',
+                                    color: (bi.includeYellowCart || alreadyYellow) ? '#854D0E' : '#475569',
+                                    borderColor: (bi.includeYellowCart || alreadyYellow) ? '#EAB308' : '#CBD5E1'
+                                  },
+                                  onClick: () => updateBundleRow(bIdx, { includeYellowCart: !bi.includeYellowCart })
+                                }, alreadyYellow
+                                  ? '🛒 Sudah Keranjang Kuning'
+                                  : `${bi.includeYellowCart ? '✅' : '⬜'} + Keranjang Kuning (+${formatPackageRpLabel(yellowFee)})`
+                                )
+                              : h('span', { style: { fontSize: '9.5px', fontWeight: 700, color: '#1D4ED8' } }, `⏱️ ${bi.qty || 0} Jam Sesi Live`),
+                            h('span', { className: 'font-mono', style: { fontSize: '10px', fontWeight: 900, color: '#0F172A' } },
+                              `= ${formatPackageRpLabel(linePreview ? linePreview.subtotal : 0)}`
+                            )
+                          )
+                        );
                       }),
-                      h('select', {
-                        value: pk.exclusivity || 'Non-Exclusive',
-                        onChange: e => updatePkgAutoCalc(idx, { exclusivity: e.target.value })
-                      },
-                        h('option', { value: 'Non-Exclusive' }, '🤝 Non-Exclusive'),
-                        h('option', { value: 'Exclusive Category' }, `👑 Exclusive Category (+${exclPct}%)`)
-                      )
-                    ),
 
-                    // Baris 3A: INPUT JUMLAH KONTEN (2 PLATFORM: INSTAGRAM & TIKTOK)
-                    h('div', {
-                      style: {
-                        background: '#FDF2F8',
-                        border: '1.5px solid #FBCFE8',
-                        borderRadius: '10px',
-                        padding: '8px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '6px'
-                      }
-                    },
-                      h('div', { className: 'flex items-center justify-between flex-wrap gap-1' },
-                        h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#831843' } }, '🎬 Jumlah Konten Video (Instagram & TikTok)'),
-                        h('span', {
-                          className: 'font-mono',
-                          style: { fontSize: '9.5px', fontWeight: 900, color: '#9D174D', background: '#FCE7F3', padding: '1px 7px', borderRadius: '999px', border: '1px solid #F9A8D4' }
-                        }, `Total: ${info.contentQty} Konten`)
-                      ),
-                      h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
-                        // Konten Instagram
-                        h('div', { style: { background: '#FFFFFF', border: '1px solid #F9A8D4', borderRadius: '8px', padding: '6px', display: 'flex', flexDirection: 'column', gap: '4px' } },
-                          h('label', { style: { fontSize: '10px', fontWeight: 900, color: '#BE185D' } }, '📸 Konten Instagram'),
-                          h('input', {
-                            type: 'number',
-                            min: '0',
-                            step: '1',
-                            placeholder: '0',
-                            value: info.igContentQty === 0 ? '' : info.igContentQty,
-                            onChange: e => {
-                              const raw = e.target.value;
-                              const num = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
-                              updatePkgAutoCalc(idx, { igContentQty: num, ttContentQty: info.ttContentQty });
-                            },
-                            className: 'font-mono',
-                            style: { width: '100%', fontWeight: 800 }
-                          }),
-                          finalIgSmOptions.length > 0 && h('select', {
-                            value: info.igCIdx,
-                            onChange: e => updatePkgAutoCalc(idx, { igContentRateIdx: Number(e.target.value), igContentQty: info.igContentQty, ttContentQty: info.ttContentQty }),
-                            style: { width: '100%', fontSize: '10px', padding: '4px 6px' }
-                          },
-                            finalIgSmOptions.map(({ item: smItem, idx: sIdx }) => h('option', { key: sIdx, value: sIdx }, `${smItem.name} (${smItem.price})`))
-                          )
-                        ),
-
-                        // Konten TikTok
-                        h('div', { style: { background: '#FFFFFF', border: '1px solid #DDD6FE', borderRadius: '8px', padding: '6px', display: 'flex', flexDirection: 'column', gap: '4px' } },
-                          h('label', { style: { fontSize: '10px', fontWeight: 900, color: '#6D28D9' } }, '🎵 Konten TikTok'),
-                          h('input', {
-                            type: 'number',
-                            min: '0',
-                            step: '1',
-                            placeholder: '0',
-                            value: info.ttContentQty === 0 ? '' : info.ttContentQty,
-                            onChange: e => {
-                              const raw = e.target.value;
-                              const num = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
-                              updatePkgAutoCalc(idx, { igContentQty: info.igContentQty, ttContentQty: num });
-                            },
-                            className: 'font-mono',
-                            style: { width: '100%', fontWeight: 800 }
-                          }),
-                          finalTtSmOptions.length > 0 && h('select', {
-                            value: info.ttCIdx,
-                            onChange: e => updatePkgAutoCalc(idx, { ttContentRateIdx: Number(e.target.value), igContentQty: info.igContentQty, ttContentQty: info.ttContentQty }),
-                            style: { width: '100%', fontSize: '10px', padding: '4px 6px' }
-                          },
-                            finalTtSmOptions.map(({ item: smItem, idx: sIdx }) => h('option', { key: sIdx, value: sIdx }, `${smItem.name} (${smItem.price})`))
-                          )
-                        )
-                      )
-                    ),
-
-                    // Baris 3B: INPUT JUMLAH JAM LIVE (2 PLATFORM: SHOPEE & TIKTOK)
-                    h('div', {
-                      style: {
-                        background: '#EFF6FF',
-                        border: '1.5px solid #BFDBFE',
-                        borderRadius: '10px',
-                        padding: '8px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '6px'
-                      }
-                    },
-                      h('div', { className: 'flex items-center justify-between flex-wrap gap-1' },
-                        h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#1E3A8A' } }, '🎙️ Jumlah Jam Live (Shopee & TikTok)'),
-                        h('span', {
-                          className: 'font-mono',
-                          style: { fontSize: '9.5px', fontWeight: 900, color: '#1D4ED8', background: '#DBEAFE', padding: '1px 7px', borderRadius: '999px', border: '1px solid #93C5FD' }
-                        }, `Total: ${info.liveQty} Jam Live`)
-                      ),
-                      h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
-                        // Jam Live Shopee
-                        h('div', { style: { background: '#FFFFFF', border: '1px solid #FDBA74', borderRadius: '8px', padding: '6px', display: 'flex', flexDirection: 'column', gap: '4px' } },
-                          h('label', { style: { fontSize: '10px', fontWeight: 900, color: '#C2410C' } }, '🛍️ Jam Live Shopee'),
-                          h('input', {
-                            type: 'number',
-                            min: '0',
-                            step: '1',
-                            placeholder: '0',
-                            value: info.shopeeLiveQty === 0 ? '' : info.shopeeLiveQty,
-                            onChange: e => {
-                              const raw = e.target.value;
-                              const num = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
-                              updatePkgAutoCalc(idx, { shopeeLiveQty: num, tiktokLiveQty: info.tiktokLiveQty });
-                            },
-                            className: 'font-mono',
-                            style: { width: '100%', fontWeight: 800 }
-                          }),
-                          finalSpLvOptions.length > 0 && h('select', {
-                            value: info.spLIdx,
-                            onChange: e => updatePkgAutoCalc(idx, { shopeeLiveRateIdx: Number(e.target.value), shopeeLiveQty: info.shopeeLiveQty, tiktokLiveQty: info.tiktokLiveQty }),
-                            style: { width: '100%', fontSize: '10px', padding: '4px 6px' }
-                          },
-                            finalSpLvOptions.map(({ item: lvItem, idx: lIdx }) => h('option', { key: lIdx, value: lIdx }, `${lvItem.name} (${lvItem.price})`))
-                          )
-                        ),
-
-                        // Jam Live TikTok
-                        h('div', { style: { background: '#FFFFFF', border: '1px solid #93C5FD', borderRadius: '8px', padding: '6px', display: 'flex', flexDirection: 'column', gap: '4px' } },
-                          h('label', { style: { fontSize: '10px', fontWeight: 900, color: '#1D4ED8' } }, '🎵 Jam Live TikTok'),
-                          h('input', {
-                            type: 'number',
-                            min: '0',
-                            step: '1',
-                            placeholder: '0',
-                            value: info.tiktokLiveQty === 0 ? '' : info.tiktokLiveQty,
-                            onChange: e => {
-                              const raw = e.target.value;
-                              const num = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
-                              updatePkgAutoCalc(idx, { shopeeLiveQty: info.shopeeLiveQty, tiktokLiveQty: num });
-                            },
-                            className: 'font-mono',
-                            style: { width: '100%', fontWeight: 800 }
-                          }),
-                          finalTtLvOptions.length > 0 && h('select', {
-                            value: info.ttLIdx,
-                            onChange: e => updatePkgAutoCalc(idx, { tiktokLiveRateIdx: Number(e.target.value), shopeeLiveQty: info.shopeeLiveQty, tiktokLiveQty: info.tiktokLiveQty }),
-                            style: { width: '100%', fontSize: '10px', padding: '4px 6px' }
-                          },
-                            finalTtLvOptions.map(({ item: lvItem, idx: lIdx }) => h('option', { key: lIdx, value: lIdx }, `${lvItem.name} (${lvItem.price})`))
-                          )
-                        )
-                      )
-                    ),
-
-                    // Baris 4: INPUT CUSTOM POTONGAN DISKON (0% - 100%) + TOMBOL CEPAT
-                    h('div', {
-                      style: {
-                        background: '#FFFBEB',
-                        border: '1.5px solid #FDE68A',
-                        borderRadius: '10px',
-                        padding: '8px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '6px'
-                      }
-                    },
-                      h('div', { style: { display: 'grid', gridTemplateColumns: '1.2fr 0.9fr', gap: '8px', alignItems: 'center' } },
-                        h('div', null,
-                          h('label', { style: { display: 'block', fontSize: '10px', fontWeight: 900, color: '#92400E' } }, '🏷️ Potongan Diskon (1% – 100%)'),
-                          h('span', { style: { fontSize: '9.5px', color: '#B45309', fontWeight: 600 } }, 'Tulis bebas persentase diskonnya (0–100)')
-                        ),
-                        h('div', { style: { display: 'flex', alignItems: 'center', gap: '4px' } },
-                          h('input', {
-                            type: 'number',
-                            min: '0',
-                            max: '100',
-                            step: '1',
-                            placeholder: '0',
-                            value: (pk.discountPct !== undefined && pk.discountPct !== null)
-                              ? (pk.discountPct === 0 ? '' : pk.discountPct)
-                              : (info.activeDiscountPct === 0 ? '' : info.activeDiscountPct),
-                            onChange: e => {
-                              const raw = e.target.value;
-                              if (raw === '') {
-                                updatePkgAutoCalc(idx, { discountPct: 0 });
-                                return;
-                              }
-                              const num = Math.max(0, Math.min(100, Number(raw) || 0));
-                              updatePkgAutoCalc(idx, { discountPct: num });
-                            },
-                            className: 'font-mono',
-                            style: { width: '100%', fontWeight: 900, textAlign: 'right' }
-                          }),
-                          h('span', { className: 'font-mono', style: { fontSize: '12px', fontWeight: 900, color: '#92400E' } }, '%')
-                        )
-                      ),
-
-                      h('div', { className: 'flex items-center gap-1 flex-wrap' },
+                      h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' } },
                         h('button', {
                           type: 'button',
-                          className: 'btn btn-pink',
-                          style: { padding: '4px 8px', fontSize: '9.5px' },
-                          disabled: info.normalPrice <= 0,
-                          onClick: () => updatePkgAutoCalc(idx, { discountPct: 0 }),
-                          title: 'Reset diskon menjadi 0% (Harga Normal)'
-                        }, '0% Normal'),
-
-                        hasTabPromo && activePromo.type === 'percent' && h('button', {
-                          type: 'button',
-                          className: 'btn btn-emerald',
-                          style: { padding: '4px 8px', fontSize: '9.5px' },
-                          disabled: info.normalPrice <= 0,
-                          onClick: () => updatePkgAutoCalc(idx, { discountPct: Math.max(0, Math.min(100, Number(activePromo.value) || 0)) }),
-                          title: 'Gunakan persentase dari tab Diskon / Promo'
-                        }, `Promo Tab (${activePromo.value}%)`),
-
-                        [5, 10, 15, 20, 25, 50, 100].map(pct => h('button', {
-                          key: pct,
-                          type: 'button',
-                          className: `btn ${info.activeDiscountPct === pct ? 'btn-emerald' : 'btn-soft'}`,
-                          style: { padding: '4px 7px', fontSize: '9.5px' },
-                          disabled: info.normalPrice <= 0,
-                          onClick: () => updatePkgAutoCalc(idx, { discountPct: pct })
-                        }, `${pct}%`)),
-
-                        autoQuotaSummary && h('button', {
+                          className: 'btn btn-soft',
+                          style: { fontSize: '10.5px', padding: '7px 8px' },
+                          onClick: () => addBundleRow('social')
+                        }, '+ Tambah Item Konten'),
+                        h('button', {
                           type: 'button',
                           className: 'btn btn-soft',
-                          style: { padding: '4px 8px', fontSize: '9.5px' },
-                          onClick: () => {
-                            const baseTitle = String(pk.name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || 'Paket Bulanan';
-                            updatePkg(idx, 'name', `${baseTitle} (${autoQuotaSummary})`);
-                          },
-                          title: 'Sertakan rincian konten IG/TikTok & jam live Shopee/TikTok ke judul paket'
-                        }, '📝 Sisipkan ke Judul')
+                          style: { fontSize: '10.5px', padding: '7px 8px', background: '#ECFDF5', color: '#065F46', borderColor: '#6EE7B7' },
+                          onClick: () => addBundleRow('live')
+                        }, '+ Tambah Item Live Selling')
                       )
                     ),
 
-                    // Baris 5: Preview Live Kalkulasi Ratecard
+                    // SWITCH MODE: 🔄 Auto-Hitung dari % Diskon vs 🔒 Kunci Harga Paket
                     h('div', {
                       style: {
-                        background: info.savingsAmount > 0 ? '#ECFDF5' : (info.overchargeAmount > 0 ? '#FFFBEB' : '#F8FAFC'),
-                        border: `1px solid ${info.savingsAmount > 0 ? '#6EE7B7' : (info.overchargeAmount > 0 ? '#FCD34D' : '#CBD5E1')}`,
-                        borderRadius: '10px',
-                        padding: '7px 10px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '3px',
-                        fontSize: '10.5px'
+                        background: '#FFFBEB', border: '1.5px solid #F59E0B', borderRadius: '11px',
+                        padding: '9px', display: 'flex', flexDirection: 'column', gap: '7px'
                       }
                     },
-                      h('div', { style: { fontSize: '9.5px', fontWeight: 800, color: '#64748B', lineHeight: 1.4 } },
-                        detailBreakdownParts.length > 0
-                          ? `📊 Rincian: ${detailBreakdownParts.join(' + ')}${info.isExclusivePkg && exclPct > 0 ? ` + Exclusive ${exclPct}%` : ''}`
-                          : '💡 Masukkan angka pada Konten (IG / TikTok) atau Jam Live (Shopee / TikTok) di atas untuk menghitung otomatis.'
+                      h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5px' } },
+                        h('button', {
+                          type: 'button',
+                          className: 'btn',
+                          style: {
+                            fontSize: '10.5px',
+                            background: isAutoPct ? '#059669' : '#FFFFFF',
+                            color: isAutoPct ? '#FFFFFF' : '#334155',
+                            borderColor: isAutoPct ? '#047857' : '#CBD5E1'
+                          },
+                          onClick: () => commitPackageUpdate(idx, p => ({ ...p, priceSyncMode: 'discount_pct', discountPct: discPct || 15 }))
+                        }, '🔄 Auto-Hitung dari % Diskon'),
+                        h('button', {
+                          type: 'button',
+                          className: 'btn',
+                          style: {
+                            fontSize: '10.5px',
+                            background: !isAutoPct ? '#9D174D' : '#FFFFFF',
+                            color: !isAutoPct ? '#FFFFFF' : '#334155',
+                            borderColor: !isAutoPct ? '#831843' : '#CBD5E1'
+                          },
+                          onClick: () => commitPackageUpdate(idx, p => ({ ...p, priceSyncMode: 'locked' }))
+                        }, '🔒 Kunci Harga Paket')
                       ),
-                      h('div', { className: 'flex items-center justify-between flex-wrap gap-1' },
-                        h('span', { style: { fontWeight: 700, color: '#475569' } }, 'Harga Normal (dari Ratecard):'),
-                        h('span', { className: 'font-mono', style: { fontWeight: 900, color: '#0F172A' } }, formatRp(info.normalPrice))
-                      ),
-                      h('div', { className: 'flex items-center justify-between flex-wrap gap-1' },
-                        h('span', { style: { fontWeight: 700, color: '#475569' } }, 'Harga Paket Akhir:'),
-                        h('span', { className: 'font-mono', style: { fontWeight: 900, color: '#BE185D' } }, formatRp(info.currentPrice))
-                      ),
-                      h('div', {
-                        className: 'flex items-center justify-between flex-wrap gap-1',
-                        style: { paddingTop: '3px', borderTop: '1px dashed rgba(15,23,42,0.12)' }
-                      },
-                        h('span', { style: { fontWeight: 800, color: info.savingsAmount > 0 ? '#065F46' : '#92400E' } },
-                          info.overchargeAmount > 0 ? 'Selisih di Atas Tarif Normal:' : 'Potongan / Hemat:'
-                        ),
-                        h('span', {
+
+                      isAutoPct && h('div', { className: 'flex items-center gap-1 flex-wrap' },
+                        [5, 10, 15, 20, 25, 30, 50].map(preset => h('button', {
+                          key: preset,
+                          type: 'button',
+                          className: 'btn',
+                          style: {
+                            padding: '4px 8px', fontSize: '10px',
+                            background: discPct === preset ? '#D97706' : '#FFFFFF',
+                            color: discPct === preset ? '#FFFFFF' : '#78350F',
+                            borderColor: '#F59E0B'
+                          },
+                          onClick: () => commitPackageUpdate(idx, p => ({ ...p, priceSyncMode: 'discount_pct', discountPct: preset }))
+                        }, `${preset}%`)),
+                        h('input', {
+                          type: 'number', min: 0, max: 100, step: 1,
+                          value: discPct,
+                          onChange: e => commitPackageUpdate(idx, p => ({
+                            ...p,
+                            priceSyncMode: 'discount_pct',
+                            discountPct: Math.min(100, Math.max(0, parseInt(e.target.value, 10) || 0))
+                          })),
                           className: 'font-mono',
-                          style: { fontWeight: 900, color: info.savingsAmount > 0 ? '#059669' : '#B45309' }
-                        },
-                          info.normalPrice <= 0
-                            ? 'Rp 0'
-                            : info.savingsAmount > 0
-                              ? `${formatRp(info.savingsAmount)} (Diskon ${info.displayDiscountPct}%)`
-                              : info.overchargeAmount > 0
-                                ? `+${formatRp(info.overchargeAmount)} (Lebih tinggi dari satuan)`
-                                : 'Rp 0 (Tarif Normal / 0%)'
+                          style: { width: '58px', textAlign: 'center', padding: '4px 6px', fontSize: '10.5px', marginLeft: 'auto' }
+                        })
+                      ),
+
+                      h('div', { style: { display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: '6px', alignItems: 'center' } },
+                        h('input', {
+                          value: pkg.price || '',
+                          disabled: isAutoPct,
+                          placeholder: 'Rp 4.000.000',
+                          onChange: e => commitPackageUpdate(idx, p => ({ ...p, priceSyncMode: 'locked', price: e.target.value })),
+                          className: 'font-mono',
+                          style: { background: isAutoPct ? '#F1F5F9' : '#FFFFFF', fontWeight: 900 }
+                        }),
+                        h('div', {
+                          className: 'font-mono',
+                          style: {
+                            fontSize: '10px', fontWeight: 800, padding: '6px 8px', borderRadius: '8px',
+                            background: savingsNonExcl > 0 ? '#D1FAE5' : '#F8FAFC',
+                            color: savingsNonExcl > 0 ? '#065F46' : '#64748B',
+                            border: `1px solid ${savingsNonExcl > 0 ? '#6EE7B7' : '#E2E8F0'}`
+                          }
+                        }, savingsNonExcl > 0
+                          ? `Hemat ${formatPackageRpLabel(savingsNonExcl)} (${discPct}%)`
+                          : 'Harga Normal (0%)'
                         )
-                      )
-                    )
+                      ),
+
+                      normalNonExcl > 0 && exclPct > 0 && h('div', {
+                        style: { fontSize: '9.5px', fontWeight: 700, color: '#92400E' }
+                      }, `👑 Mode Exclusive (+${exclPct}%): Normal ${formatPackageRpLabel(normalExcl)} → Paket ${formatPackageRpLabel(exclFinal)}${exclSavings > 0 ? ` (Hemat ${formatPackageRpLabel(exclSavings)} / ${discPct}%)` : ''}`)
+                    ),
+
+                    h('input', {
+                      type: 'text',
+                      placeholder: 'Tulisan kecil / catatan promo untuk brand...',
+                      value: pkg.note || '',
+                      onChange: e => commitPackageUpdate(idx, p => ({ ...p, note: e.target.value })),
+                      style: { width: '100%', fontSize: '11px', background: '#FFFFFF' }
+                    })
                   );
                 }),
 
