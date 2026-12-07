@@ -2997,6 +2997,381 @@
   filter: brightness(1.12);
 }
 
+/* ============================================================================
+   ✨ V14.3-PRO: EXECUTIVE CHAMPAGNE GLOW (SATIN GLASS + LUXURY SHEEN)
+   Scope: #pf-ratecard-section (Real-Time Strip, 4-Step Guide, Content & Live Cards)
+   ============================================================================ */
+@keyframes champagneSheenSweep {
+  0%   { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  12%  { opacity: 1; }
+  42%  { transform: translateX(240%) skewX(-22deg); opacity: 1; }
+  45%, 100% { transform: translateX(240%) skewX(-22deg); opacity: 0; }
+}
+@keyframes champagneGoldPulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28), 0 0 0 1px rgba(253, 224, 71, 0.45); }
+  50%      { box-shadow: 0 6px 22px rgba(245, 158, 11, 0.45), 0 0 0 3px rgba(253, 224, 71, 0.25); }
+}
+@keyframes champagnePickedPulse {
+  0%, 100% { box-shadow: 0 6px 18px rgba(5, 150, 105, 0.16), 0 0 0 2px rgba(16, 185, 129, 0.28); }
+  50%      { box-shadow: 0 10px 26px rgba(5, 150, 105, 0.26), 0 0 0 4px rgba(52, 211, 153, 0.18); }
+}
+
+/* 1. Ambient Pearl-Champagne Mesh Canvas */
+#pf-ratecard-section.pf-rate-showcase-shell {
+  background:
+    radial-gradient(circle at 6% 4%, rgba(251, 191, 36, 0.16) 0%, transparent 34%),
+    radial-gradient(circle at 94% 6%, rgba(16, 185, 129, 0.12) 0%, transparent 34%),
+    radial-gradient(circle at 12% 56%, rgba(99, 102, 241, 0.10) 0%, transparent 38%),
+    radial-gradient(circle at 88% 58%, rgba(245, 158, 11, 0.11) 0%, transparent 38%),
+    linear-gradient(180deg, #FFFDF9 0%, #F8FAFC 52%, #FFFBF2 100%) !important;
+  border: 2px solid rgba(15, 23, 42, 0.88) !important;
+  box-shadow:
+    0 24px 56px rgba(15, 23, 42, 0.13),
+    0 0 0 4px rgba(245, 158, 11, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Hero Header Subtle Champagne Sheen */
+#pf-ratecard-section .pf-rc-hero-header {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 14% 85%, rgba(56, 189, 248, 0.14) 0%, transparent 44%),
+    linear-gradient(135deg, #0B1120 0%, #172033 55%, #1E293B 100%) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.55) !important;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(254, 240, 138, 0.25) !important;
+}
+#pf-ratecard-section .pf-rc-gold-badge {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F59E0B 0%, #FDE047 52%, #F59E0B 100%) !important;
+  animation: champagneGoldPulse 3.6s ease-in-out infinite;
+}
+#pf-ratecard-section .pf-rc-gold-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  animation: champagneSheenSweep 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* 2. Real-Time Availability Strip (Satin Emerald-Champagne Glass + Shimmer CTA) */
+#pf-ratecard-section .pf-rt-avail-strip {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 0% 50%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 100% 50%, rgba(245, 158, 11, 0.13) 0%, transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(236, 253, 245, 0.92) 55%, rgba(255, 251, 235, 0.92) 100%) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.45) !important;
+  box-shadow:
+    0 8px 22px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#pf-ratecard-section .pf-rt-pill {
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+#pf-ratecard-section .pf-rt-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+}
+#pf-ratecard-section .pf-rt-cta-btn {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(16, 185, 129, 0.30);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.16s ease;
+}
+#pf-ratecard-section .pf-rt-cta-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+  animation: champagneSheenSweep 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+#pf-ratecard-section .pf-rt-cta-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.38);
+}
+
+/* 3. Progressive 4-Step Booking Guide (Indigo -> Blue -> Emerald -> Champagne Gold) */
+#pf-ratecard-section .pf-tutorial-wrap {
+  background:
+    radial-gradient(circle at 96% 8%, rgba(251, 191, 36, 0.12) 0%, transparent 36%),
+    rgba(255, 255, 255, 0.94) !important;
+  border: 1.5px solid rgba(203, 213, 225, 0.9) !important;
+  box-shadow:
+    0 10px 26px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+#pf-ratecard-section .pf-tut-step {
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.22s ease, border-color 0.2s ease;
+  border-top-width: 3px !important;
+}
+#pf-ratecard-section .pf-tut-step:hover {
+  transform: translateY(-3px);
+}
+/* Step 1: Royal Indigo */
+#pf-ratecard-section .pf-tut-step:nth-child(1) {
+  background: linear-gradient(180deg, #EEF2FF 0%, #FFFFFF 52%) !important;
+  border-color: #C7D2FE !important;
+  border-top-color: #4F46E5 !important;
+}
+#pf-ratecard-section .pf-tut-step:nth-child(1):hover {
+  border-color: #6366F1 !important;
+  box-shadow: 0 10px 22px rgba(79, 70, 229, 0.14);
+}
+#pf-ratecard-section .pf-tut-step:nth-child(1) .pf-tut-num {
+  background: linear-gradient(135deg, #4338CA 0%, #6366F1 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 8px rgba(79, 70, 229, 0.3);
+}
+/* Step 2: Sapphire Blue */
+#pf-ratecard-section .pf-tut-step:nth-child(2) {
+  background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 52%) !important;
+  border-color: #BFDBFE !important;
+  border-top-color: #2563EB !important;
+}
+#pf-ratecard-section .pf-tut-step:nth-child(2):hover {
+  border-color: #3B82F6 !important;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.14);
+}
+#pf-ratecard-section .pf-tut-step:nth-child(2) .pf-tut-num {
+  background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+}
+/* Step 3: Emerald Teal */
+#pf-ratecard-section .pf-tut-step:nth-child(3) {
+  background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 52%) !important;
+  border-color: #A7F3D0 !important;
+  border-top-color: #059669 !important;
+}
+#pf-ratecard-section .pf-tut-step:nth-child(3):hover {
+  border-color: #10B981 !important;
+  box-shadow: 0 10px 22px rgba(5, 150, 105, 0.14);
+}
+#pf-ratecard-section .pf-tut-step:nth-child(3) .pf-tut-num {
+  background: linear-gradient(135deg, #047857 0%, #10B981 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 8px rgba(5, 150, 105, 0.3);
+}
+/* Step 4: Champagne Gold */
+#pf-ratecard-section .pf-tut-step:nth-child(4) {
+  background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 55%) !important;
+  border-color: #FDE68A !important;
+  border-top-color: #D97706 !important;
+}
+#pf-ratecard-section .pf-tut-step:nth-child(4):hover {
+  border-color: #F59E0B !important;
+  box-shadow: 0 10px 22px rgba(217, 119, 6, 0.16);
+}
+#pf-ratecard-section .pf-tut-step:nth-child(4) .pf-tut-num {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
+  color: #FDE047 !important;
+  border: 1px solid #F59E0B;
+  box-shadow: 0 3px 8px rgba(217, 119, 6, 0.28);
+}
+
+/* 4. Two Main Executive Columns with Top Ambient Spotlight */
+#pf-ratecard-section .pf-rate-card.card-content {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 92% 2%, rgba(244, 114, 182, 0.08) 0%, transparent 36%),
+    #FFFFFF !important;
+  border: 2px solid rgba(79, 70, 229, 0.55) !important;
+  border-top: 6px solid #4F46E5 !important;
+  box-shadow:
+    0 14px 34px rgba(79, 70, 229, 0.10),
+    0 2px 8px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+#pf-ratecard-section .pf-rate-card.card-live {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 92% 2%, rgba(251, 191, 36, 0.10) 0%, transparent 36%),
+    #FFFFFF !important;
+  border: 2px solid rgba(5, 150, 105, 0.55) !important;
+  border-top: 6px solid #059669 !important;
+  box-shadow:
+    0 14px 34px rgba(5, 150, 105, 0.10),
+    0 2px 8px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+/* Champagne Gold VIP State when Exclusive (+Lock Kategori) is selected */
+#pf-ratecard-section .pf-rate-card.card-live.is-excl-active {
+  background:
+    radial-gradient(circle at 14% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 90% 4%, rgba(251, 191, 36, 0.12) 0%, transparent 40%),
+    #FFFDF9 !important;
+  border: 2px solid rgba(217, 119, 6, 0.72) !important;
+  border-top: 6px solid #D97706 !important;
+  box-shadow:
+    0 16px 38px rgba(217, 119, 6, 0.16),
+    0 0 0 3px rgba(251, 191, 36, 0.14) !important;
+}
+
+/* Exclusive Toggle Button Metallic Gold Shimmer */
+#pf-ratecard-section .pf-excl-btn.active-excl {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 58%, #312E81 100%) !important;
+  color: #FDE047 !important;
+  border: 1.5px solid #F59E0B !important;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.28), 0 0 12px rgba(245, 158, 11, 0.28) !important;
+}
+#pf-ratecard-section .pf-excl-btn.active-excl::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.35), transparent);
+  animation: champagneSheenSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* 5. Satin Gloss Sweep on Platform Ribbon Headers */
+#pf-ratecard-section .pf-sub-divider {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 12px !important;
+  padding: 9px 13px !important;
+}
+#pf-ratecard-section .pf-sub-divider::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: champagneSheenSweep 6.4s ease-in-out infinite;
+  pointer-events: none;
+}
+#pf-ratecard-section .pf-sub-divider.plat-hdr-tt::after,
+#pf-ratecard-section .pf-sub-divider.acc-hdr-creator::after {
+  animation-delay: 2.1s;
+}
+#pf-ratecard-section .pf-sub-divider.plat-hdr-sp::after {
+  animation-delay: 3.4s;
+}
+
+/* 6. Service Cards: Specular Glass Hover Sheen + Tinted Price Pills + Breathing Picked Glow */
+#pf-ratecard-section .pf-rate-row {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.2s ease !important;
+}
+#pf-ratecard-section .pf-rate-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0.72) 50%, transparent 85%);
+  transform: skewX(-20deg);
+  transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+#pf-ratecard-section .pf-rate-row:hover::before {
+  left: 145%;
+}
+#pf-ratecard-section .pf-rate-row > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Refined Tinted Price Badges for Fast Scanning */
+#pf-ratecard-section .pf-price-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9px;
+  font-size: 14.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em;
+  border: 1px solid transparent;
+}
+#pf-ratecard-section .pf-rate-row.plat-card-ig .pf-price-tag {
+  background: linear-gradient(135deg, #FFF1F6 0%, #FCE7F3 100%);
+  border-color: #FBCFE8;
+  color: #BE185D !important;
+}
+#pf-ratecard-section .pf-rate-row.plat-card-tt .pf-price-tag {
+  background: linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%);
+  border-color: #CBD5E1;
+  color: #0F172A !important;
+}
+#pf-ratecard-section .pf-rate-row.plat-card-sp .pf-price-tag {
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+  border-color: #FED7AA;
+  color: #C2410C !important;
+}
+/* Exclusive Warm Champagne Price Pill */
+#pf-ratecard-section .pf-rate-row.is-excl-row {
+  border-color: #FDE68A !important;
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.08) !important;
+}
+#pf-ratecard-section .pf-rate-row.is-excl-row .pf-price-tag {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+  border-color: #F59E0B !important;
+  color: #92400E !important;
+}
+
+/* Breathing Emerald Glow when Item is Added to Cart */
+#pf-ratecard-section .pf-rate-row.is-picked {
+  background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 60%) !important;
+  border: 2px solid #059669 !important;
+  border-top: 4px solid #059669 !important;
+  animation: champagnePickedPulse 2.8s ease-in-out infinite;
+}
+#pf-ratecard-section .pf-rate-row.is-picked .pf-price-tag {
+  background: #D1FAE5 !important;
+  border-color: #6EE7B7 !important;
+  color: #065F46 !important;
+}
+
+/* Polished CTA Pick Button with Hover Gloss */
+#pf-ratecard-section .pf-pick-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s ease, filter 0.16s ease, box-shadow 0.16s ease !important;
+}
+#pf-ratecard-section .pf-pick-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18) !important;
+}
+
+/* Respect Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  #pf-ratecard-section .pf-rc-gold-badge,
+  #pf-ratecard-section .pf-rc-gold-badge::after,
+  #pf-ratecard-section .pf-rt-cta-btn::after,
+  #pf-ratecard-section .pf-excl-btn.active-excl::after,
+  #pf-ratecard-section .pf-sub-divider::after,
+  #pf-ratecard-section .pf-rate-row.is-picked {
+    animation: none !important;
+  }
+}
+
     </style>
 </head>
 <body>
@@ -7081,7 +7456,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V14.2-PRO'),
+                  }, 'WORK MODE V14.3-PRO'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -8649,7 +9024,7 @@ h('button', {
 
                 return h('div', {
                   key: effectiveFullKey,
-                  className: `pf-rate-row ${platCardClass} ${qty > 0 ? 'is-picked' : ''}`
+                  className: `pf-rate-row ${platCardClass} ${qty > 0 ? 'is-picked' : ''} ${isLiveItem && isExclMode ? 'is-excl-row' : ''}`
                 },
                   h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -9186,12 +9561,13 @@ h('button', {
                   h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                     h('button', {
                       type: 'button',
+                      className: `pf-rt-cta-btn ${rcSlotCheckerOpen ? 'is-open-mode' : ''}`,
                       onClick: () => setRcSlotCheckerOpen(v => !v),
                       style: {
-                        padding: '6px 12px', borderRadius: '10px', fontSize: '11px', fontWeight: 900,
-                        background: rcSlotCheckerOpen ? '#0F172A' : '#10B981',
+                        padding: '7px 13px', borderRadius: '10px', fontSize: '11px', fontWeight: 900,
+                        background: rcSlotCheckerOpen ? '#0F172A' : 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
                         color: rcSlotCheckerOpen ? '#FDE047' : '#FFFFFF',
-                        border: `1.5px solid ${rcSlotCheckerOpen ? '#F59E0B' : '#059669'}`
+                        border: `1.5px solid ${rcSlotCheckerOpen ? '#F59E0B' : '#34D399'}`
                       }
                     }, rcSlotCheckerOpen ? '✕ Tutup Cek Jam' : '🗓️ Cek & Pilih Jam Saya'),
                     h('button', {
@@ -9351,7 +9727,7 @@ h('button', {
                   ),
 
                   // KOLOM 2: LIVE STREAMING HOSTING (EMERALD FRAME + BRAND/CREATOR GROUPS + SIGNATURE CARDS)
-                  showLiveCol && h('div', { className: 'pf-rate-card card-live' },
+                  showLiveCol && h('div', { className: `pf-rate-card card-live ${isExclMode ? 'is-excl-active' : ''}` },
                     h('div', { style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
                       h('div', { className: 'flex items-center justify-between gap-2' },
                         h('span', { style: { fontSize: '10px', fontWeight: 900, color: '#FFFFFF', background: '#059669', padding: '4px 10px', borderRadius: '999px', letterSpacing: '0.03em' } }, '🎙️ LIVE STREAMING HOST'),
