@@ -573,12 +573,16 @@
     .flex-col { display: flex; flex-direction: column; }
     .items-center { align-items: center; }
     .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .items-baseline { align-items: baseline; }
     .justify-between { align-items: center; justify-content: space-between; }
     .flex-wrap { flex-wrap: wrap; }
     .gap-1 { gap: 4px; }
     .gap-1-5 { gap: 6px; }
     .gap-2 { gap: 8px; }
+    .gap-2-5 { gap: 10px; }
     .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
 
     .radar-dot-wrap { position: relative; display: inline-flex; width: 8px; height: 8px; flex-shrink: 0; }
     .radar-dot-core { width: 8px; height: 8px; border-radius: 999px; background: #10B981; box-shadow: 0 0 8px #10B981; }
@@ -3488,6 +3492,10 @@
   background: linear-gradient(180deg, #FFE7CC 0%, #FFF5EB 100%);
   border: 1.5px solid #FB923C;
 }
+#pf-ratecard-section .pf-plat-col-box .pf-sub-divider,
+#pf-ratecard-section .pf-acc-panel .pf-sub-divider {
+  margin-top: 0 !important;
+}
 #pf-ratecard-section .pf-plat-col-desc {
   font-size: 11px;
   font-weight: 700;
@@ -3905,7 +3913,6 @@ const [showEngagementPublic, setShowEngagementPublic] = useState(true);
         } catch (e) { return INITIAL_SCHEDULES; }
       });
       const [brands, setBrands] = useState(REQUIRED_CATEGORIES);
-      const [stickyNote, setStickyNote] = useState("Target Minggu Ini: Push GMV Live Mom Uung & AquaPress!");
 
       // ✨ V6.1-PRO: DATA PORTOFOLIO & RATE CARD INTERAKTIF (TERHUBUNG FIREBASE CLOUD)
       const DEFAULT_PORTFOLIO_DATA = {
@@ -4247,6 +4254,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const COLLAB_BRAND_SHOWCASE = [
         {
           src: 'brand/momuung-brand-9',
+          fallbackSrc: 'brand/momuung-brand-9.jpg',
           name: 'Mom Uung',
           cat: 'mom_baby',
           categoryLabel: 'Mom & Baby Nutrition',
@@ -4431,41 +4439,6 @@ const [pinInputModal, setPinInputModal] = useState(false);
           else tokens.push('');
         }
         return tokens;
-      };
-const normalizeHourToHHMM = (rawVal) => {
-        const clean = String(rawVal || '').trim();
-        if (!clean) return '00:00';
-        if (clean.includes(':')) {
-          const [hStr, mStr] = clean.split(':');
-          const hh = ((Number(hStr) || 0) % 24 + 24) % 24;
-          const mm = ((Number(mStr) || 0) % 60 + 60) % 60;
-          return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-        }
-        const hh = ((Number(clean) || 0) % 24 + 24) % 24;
-        return `${String(hh).padStart(2, '0')}:00`;
-      };
-
-      const parseCustomDateRangeMap = (rawText, maxDays) => {
-        const mapByDay = {};
-        const lines = String(rawText || '').split(/\r?\n/);
-        lines.forEach(line => {
-          const m = line.match(/^\s*(?:tgl|tanggal|date|d)?\s*(\d{1,2})\s*[:=\-]\s*(.+?)\s*$/i);
-          if (!m) return;
-          const dNum = Number(m[1]);
-          if (dNum < 1 || dNum > maxDays) return;
-          const rhs = m[2].trim();
-          if (/^(off|libur|l|cuti|x)$/i.test(rhs)) {
-            mapByDay[dNum] = { type: 'OFF' };
-            return;
-          }
-          const tm = rhs.match(/^(\d{1,2}(?::\d{2})?)\s*(?:-|–|—|s\/d|sampai|to)\s*(\d{1,2}(?::\d{2})?)$/i);
-          if (tm) {
-            const st = normalizeHourToHHMM(tm[1]);
-            const en = normalizeHourToHHMM(tm[2]);
-            mapByDay[dNum] = { type: 'SHIFT', start: st, end: en };
-          }
-        });
-        return mapByDay;
       };
       const handleOpenBulkModal = () => {
         setBulkYear(currentYear);
@@ -4706,7 +4679,6 @@ const handleApplyBulkMonth = () => {
       });
       const [reminderLogModalOpen, setReminderLogModalOpen] = useState(false);
       const [reminderHistory, setReminderHistory] = useState([]);
-      const BOT_SECRET_KEY  = "";
       // 🎨 V6.9: 120 RANDOM REAL-TIME IN-CHARACTER RAFAYEL LINES (ENGLISH • LIVE CLOCK, SCHEDULE, OTW, DONE & DAY OFF)
       const RAFAEL_EN_120 = [
         "Thirty minutes till \"{title}\" at {start_time} WIB. If you're late again, don't blame me when I sulk all day.",
@@ -4927,78 +4899,83 @@ const handleApplyBulkMonth = () => {
             setBrands(REQUIRED_CATEGORIES);
           }
         });
-        const refNote = firebaseDb.ref('alisya_sticky_note');
-        refNote.on('value', snap => {
+        const refPortfolio = firebaseDb.ref('alisya_portfolio_v1');
+        refPortfolio.on('value', snap => {
           const val = snap.val();
-          if (val) setStickyNote(val);
+          if (val && typeof val === 'object') {
+            setPortfolioData(prev => ensurePortfolioRateIds({ ...prev, ...val }));
+          }
         });
 
-       const refPortfolio = firebaseDb.ref('alisya_portfolio_v1');
-     refPortfolio.on('value', snap => {
-       const val = snap.val();
-       if (val && typeof val === 'object') {
-         setPortfolioData(prev => ensurePortfolioRateIds({ ...prev, ...val }));
-       }
-     });
+        let isInitialPortfolioCheck = true;
+        const refShowPf = firebaseDb.ref('alisya_show_portfolio');
+        refShowPf.on('value', snap => {
+          const isVisible = !!snap.val();
+          setShowPortfolioPublic(isVisible);
+          if (isInitialPortfolioCheck) {
+            isInitialPortfolioCheck = false;
+            setActiveTab(isVisible ? 'portfolio' : 'agenda');
+          } else if (!isVisible) {
+            setActiveTab(prev => prev === 'portfolio' ? 'agenda' : prev);
+          }
+        });
 
-     let isInitialPortfolioCheck = true;
-     const refShowPf = firebaseDb.ref('alisya_show_portfolio');
-     refShowPf.on('value', snap => {
-       const isVisible = !!snap.val();
-       setShowPortfolioPublic(isVisible);
-       if (isInitialPortfolioCheck) {
-         isInitialPortfolioCheck = false;
-         setActiveTab(isVisible ? 'portfolio' : 'agenda');
-       } else if (!isVisible) {
-         setActiveTab(prev => prev === 'portfolio' ? 'agenda' : prev);
-       }
-     });
+        const refShowRc = firebaseDb.ref('alisya_show_ratecard');
+        refShowRc.on('value', snap => {
+          setShowRateCardPublic(!!snap.val());
+        });
 
-     const refShowRc = firebaseDb.ref('alisya_show_ratecard');
-     refShowRc.on('value', snap => {
-       setShowRateCardPublic(!!snap.val());
-     });
+        const refShowEng = firebaseDb.ref('alisya_show_engagement');
+        refShowEng.on('value', snap => {
+          setShowEngagementPublic(snap.exists() ? !!snap.val() : true);
+        });
 
-     const refShowEng = firebaseDb.ref('alisya_show_engagement');
-     refShowEng.on('value', snap => {
-       setShowEngagementPublic(snap.exists() ? !!snap.val() : true);
-     });
+        const refTravelCol = firebaseDb.ref('alisya_travel_color');
+        refTravelCol.on('value', snap => {
+          const val = snap.val();
+          if (val) {
+            setTravelColor(val);
+            try { localStorage.setItem('alisya_travel_color', val); } catch (e) {}
+          }
+        });
 
-     const refTravelCol = firebaseDb.ref('alisya_travel_color');
-     refTravelCol.on('value', snap => {
-       const val = snap.val();
-       if (val) {
-         setTravelColor(val);
-         try { localStorage.setItem('alisya_travel_color', val); } catch (e) {}
-       }
-     });
-const refRemCfg = firebaseDb.ref('alisya_departure_reminder_cfg');
-     refRemCfg.on('value', snap => {
-       const val = snap.val();
-       if (val && typeof val === 'object') {
-         setDepartureReminderCfg(prev => ({ ...prev, ...val }));
-       }
-     });
+        return () => { refSch.off(); refBrands.off(); refPortfolio.off(); refShowPf.off(); refShowRc.off(); refShowEng.off(); refTravelCol.off(); };
+      }, []);
 
-     const refRemLogs = firebaseDb.ref('alisya_departure_reminder_logs');
-     refRemLogs.on('value', snap => {
-       const val = snap.val();
-       if (val && typeof val === 'object') {
-         const arr = Object.entries(val).map(([k, v]) => ({ key: k, ...v })).sort((a, b) => (b.sentAtTs || 0) - (a.sentAtTs || 0));
-         setReminderHistory(arr.slice(0, 30));
-       } else {
-         setReminderHistory([]);
-       }
-     });
+      // 🔒 V14.5-PRO: LISTENER DATA SENSITIF (LOG & KONFIGURASI PENGINGAT) HANYA AKTIF SAAT LOGIN ADMIN
+      useEffect(() => {
+        if (!firebaseDb || !isAdmin) {
+          setAccessLogs([]);
+          setReminderHistory([]);
+          return;
+        }
+        const refRemCfg = firebaseDb.ref('alisya_departure_reminder_cfg');
+        refRemCfg.on('value', snap => {
+          const val = snap.val();
+          if (val && typeof val === 'object') {
+            setDepartureReminderCfg(prev => ({ ...prev, ...val }));
+          }
+        });
 
-     const refLogs = firebaseDb.ref('alisya_access_logs');
+        const refRemLogs = firebaseDb.ref('alisya_departure_reminder_logs');
+        refRemLogs.on('value', snap => {
+          const val = snap.val();
+          if (val && typeof val === 'object') {
+            const arr = Object.entries(val).map(([k, v]) => ({ key: k, ...v })).sort((a, b) => (b.sentAtTs || 0) - (a.sentAtTs || 0));
+            setReminderHistory(arr.slice(0, 30));
+          } else {
+            setReminderHistory([]);
+          }
+        });
+
+        const refLogs = firebaseDb.ref('alisya_access_logs');
         refLogs.on('value', snap => {
           const val = snap.val();
           setAccessLogs(Array.isArray(val) ? val.slice(0, 200) : []);
         });
 
-        return () => { refSch.off(); refBrands.off(); refNote.off(); refPortfolio.off(); refShowPf.off(); refShowRc.off(); refShowEng.off(); refTravelCol.off(); refRemCfg.off(); refRemLogs.off(); refLogs.off(); };
-      }, []);
+        return () => { refRemCfg.off(); refRemLogs.off(); refLogs.off(); };
+      }, [isAdmin]);
 
       useEffect(() => {
         if (!firebaseDb || isAdmin) return;
@@ -6009,10 +5986,14 @@ const togglePortfolioVisibility = () => {
           text += `Status : ${t.noSchedule.replace(/[^\x00-\x7F]/g, '').trim()}\n`;
         } else {
           todayItems.forEach((s, idx) => {
-            const b = brands.find(br => br.id === s.brand_id);
-            text += `${idx + 1}. *${s.start_time} - ${s.end_time} WIB* — ${s.title}\n` +
-                    `   ▪ Brand/Kategori : ${b ? b.name : '-'}\n` +
-                    `   ▪ Status : [${s.status}]\n\n`;
+            if (isAdmin) {
+              const b = brands.find(br => br.id === s.brand_id);
+              text += `${idx + 1}. *${s.start_time} - ${s.end_time} WIB* — ${s.title}\n` +
+                      `   ▪ Brand/Kategori : ${b ? b.name : '-'}\n` +
+                      `   ▪ Status : [${s.status}]\n\n`;
+            } else {
+              text += `${idx + 1}. *${s.start_time} - ${s.end_time} WIB* — ${getPrivacySafeBusyLabel(s)}\n\n`;
+            }
           });
         }
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
@@ -6129,7 +6110,9 @@ const togglePortfolioVisibility = () => {
           Object.keys(grouped).forEach(dt => {
             text += `*${getHariNama(dt)}, ${dt}*\n`;
             grouped[dt].forEach(it => {
-              text += ` • ${it.start_time} - ${it.end_time} WIB | *${it.title}* [${it.status}]\n`;
+              text += isAdmin
+                ? ` • ${it.start_time} - ${it.end_time} WIB | *${it.title}* [${it.status}]\n`
+                : ` • ${it.start_time} - ${it.end_time} WIB | *${getPrivacySafeBusyLabel(it)}*\n`;
             });
             text += `\n`;
           });
@@ -6151,6 +6134,7 @@ const togglePortfolioVisibility = () => {
       };
 
       const exportCSV = () => {
+        if (!isAdmin) { setPinInputModal(true); return; }
         const headers = ["Day", "Date", "Start", "End", "Title", "Category", "Status", "Notes"];
         const rows = schedules.map(s => [
           `"${getHariNama(s.date)}"`, s.date, s.start_time, s.end_time,
@@ -6170,6 +6154,7 @@ const togglePortfolioVisibility = () => {
 
       const handleExportToGoogleCalendar = (e, item) => {
         e.stopPropagation();
+        if (!isAdmin) { setPinInputModal(true); return; }
         const cleanDate = item.date.replace(/-/g, '');
         const startClean = item.start_time.replace(':', '') + '00';
         const endClean = item.end_time.replace(':', '') + '00';
@@ -6444,7 +6429,7 @@ const togglePortfolioVisibility = () => {
       };
 
       useEffect(() => {
-        if (!departureReminderCfg.enabled || !firebaseDb) return;
+        if (!isAdmin || !departureReminderCfg.enabled || !firebaseDb) return;
         const targetPhone = formatWaPhone(departureReminderCfg.targetPhone || ADMIN_WA_NUMBER);
         if (!targetPhone) return;
 
@@ -6540,7 +6525,7 @@ const togglePortfolioVisibility = () => {
             }
           }
         });
-      }, [nowTime, realTodayStr, schedules, departureReminderCfg, brands]);
+      }, [isAdmin, nowTime, realTodayStr, schedules, departureReminderCfg, brands]);
 
       const handleSendBookingWA = async (e) => {
         e.preventDefault();
@@ -7251,87 +7236,98 @@ const formatMinutesWrap = (mins) => {
 
         try { localStorage.setItem('alisya_default_travel_min', String(trMin)); } catch (err) {}
 
-        if (selectedSchedule) {
-          if (currentFormConflict) { notify(`⛔ Bentrok dengan "${currentFormConflict.title}"!`); return; }
-          const withoutOldTravel = schedules.filter(s => s.parent_travel_for !== selectedSchedule.id);
-          const extraTravel = [];
-          if (hasGo) {
-            extraTravel.push({
-              id: 'tr_go_' + selectedSchedule.id,
-              date: basePayload.date,
-              start_time: formatMinutesWrap(sMin - legMin),
-              end_time: formatMinutesWrap(sMin),
-              title: `🛵 Perjalanan Pergi (${basePayload.title})`,
-              brand_id: basePayload.brand_id,
-              status: 'Perjalanan',
-              color: travelColor,
-              is_travel_block: true,
-              parent_travel_for: selectedSchedule.id,
-              notes: `Estimasi OTW ${legMin} mnt ke lokasi`
+        const checkTravelFreeInPool = (poolList, dStr, stStr, enStr) => {
+          const tS = timeToMinutes(stStr);
+          const tRawE = timeToMinutes(enStr);
+          const tCross = tRawE > 0 && tRawE < tS;
+          const tEndToday = tRawE <= tS ? 1440 : tRawE;
+          const getCov = (targetD) => {
+            const prevD = addDaysToDateStr(targetD, -1);
+            const res = [];
+            poolList.forEach(s => {
+              const st = timeToMinutes(s.start_time);
+              const re = timeToMinutes(s.end_time);
+              const cr = re > 0 && re < st;
+              if (s.date === targetD) res.push({ ...s, effStartMin: st, effEndMin: re <= st ? 1440 : re });
+              else if (s.date === prevD && cr) res.push({ ...s, effStartMin: 0, effEndMin: re });
             });
+            return res;
+          };
+          if (getCov(dStr).some(ex => ex.status === 'OFF' || (tS < ex.effEndMin && tEndToday > ex.effStartMin))) return false;
+          if (tCross) {
+            const nextD = addDaysToDateStr(dStr, 1);
+            if (getCov(nextD).some(ex => ex.status === 'OFF' || (0 < ex.effEndMin && tRawE > ex.effStartMin))) return false;
+          }
+          return true;
+        };
+
+        const buildSafeTravelBlocks = (baseDate, mainId, currentPool) => {
+          const blocks = [];
+          if (hasGo) {
+            const goStart = formatMinutesWrap(sMin - legMin);
+            const goEnd = formatMinutesWrap(sMin);
+            const goDate = (sMin - legMin) < 0 ? addDaysToDateStr(baseDate, -1) : baseDate;
+            if (checkTravelFreeInPool([...currentPool, ...blocks], goDate, goStart, goEnd)) {
+              blocks.push({
+                id: 'tr_go_' + mainId,
+                date: goDate,
+                start_time: goStart,
+                end_time: goEnd,
+                title: `🛵 Perjalanan Pergi (${basePayload.title})`,
+                brand_id: basePayload.brand_id,
+                status: 'Perjalanan',
+                color: travelColor,
+                is_travel_block: true,
+                parent_travel_for: mainId,
+                notes: `Estimasi OTW ${legMin} mnt`
+              });
+            }
           }
           if (hasBack) {
-            extraTravel.push({
-              id: 'tr_back_' + selectedSchedule.id,
-              date: basePayload.date,
-              start_time: formatMinutesWrap(rawEnd),
-              end_time: formatMinutesWrap(rawEnd + legMin),
-              title: `🛵 Perjalanan Pulang (${basePayload.title})`,
-              brand_id: basePayload.brand_id,
-              status: 'Perjalanan',
-              color: travelColor,
-              is_travel_block: true,
-              parent_travel_for: selectedSchedule.id,
-              notes: `Estimasi perjalanan pulang ${legMin} mnt`
-            });
+            const backStart = formatMinutesWrap(rawEnd);
+            const backEnd = formatMinutesWrap(rawEnd + legMin);
+            const backDate = (crossesMidnight || basePayload.end_time === '00:00' || basePayload.end_time === '23:59')
+              ? addDaysToDateStr(baseDate, 1)
+              : baseDate;
+            if (checkTravelFreeInPool([...currentPool, ...blocks], backDate, backStart, backEnd)) {
+              blocks.push({
+                id: 'tr_back_' + mainId,
+                date: backDate,
+                start_time: backStart,
+                end_time: backEnd,
+                title: `🛵 Perjalanan Pulang (${basePayload.title})`,
+                brand_id: basePayload.brand_id,
+                status: 'Perjalanan',
+                color: travelColor,
+                is_travel_block: true,
+                parent_travel_for: mainId,
+                notes: `Estimasi pulang ${legMin} mnt`
+              });
+            }
           }
-          saveSchedulesToCloud([...withoutOldTravel.map(s => s.id === selectedSchedule.id ? basePayload : s), ...extraTravel]);
+          return blocks;
+        };
+
+        if (selectedSchedule) {
+          if (currentFormConflict) { notify(`⛔ Bentrok dengan "${currentFormConflict.title}"!`); return; }
+          const withoutOldTravel = schedules
+            .filter(s => s.parent_travel_for !== selectedSchedule.id)
+            .map(s => s.id === selectedSchedule.id ? basePayload : s);
+          const extraTravel = buildSafeTravelBlocks(basePayload.date, selectedSchedule.id, withoutOldTravel);
+          saveSchedulesToCloud([...withoutOldTravel, ...extraTravel]);
           notify('✨ Jadwal & estimasi perjalanan berhasil diperbarui!');
         } else {
           const newItems = [];
           const count = Number(repeatDays) || 1;
           for (let i = 0; i < count; i++) {
             const targetDate = i === 0 ? basePayload.date : addDaysToDateStr(basePayload.date, i);
-            const daySchedules = getSchedulesCoveringDate(targetDate);
-            const conflictToday = daySchedules.some(ex => sMin < ex.effEndMin && eMinToday > ex.effStartMin);
-            let conflictNext = false;
-            if (crossesMidnight) {
-              const nextDaySchedules = getSchedulesCoveringDate(addDaysToDateStr(targetDate, 1));
-              conflictNext = nextDaySchedules.some(ex => 0 < ex.effEndMin && rawEnd > ex.effStartMin);
-            }
-            if (!conflictToday && !conflictNext) {
+            const poolSoFar = [...schedules, ...newItems];
+            if (checkTravelFreeInPool(poolSoFar, targetDate, basePayload.start_time, basePayload.end_time)) {
               const mainId = 'sch_' + Date.now() + '_' + i;
-              newItems.push({ ...basePayload, id: mainId, date: targetDate });
-              if (hasGo) {
-                newItems.push({
-                  id: 'tr_go_' + mainId,
-                  date: targetDate,
-                  start_time: formatMinutesWrap(sMin - legMin),
-                  end_time: formatMinutesWrap(sMin),
-                  title: `🛵 Perjalanan Pergi (${basePayload.title})`,
-                  brand_id: basePayload.brand_id,
-                  status: 'Perjalanan',
-                  color: travelColor,
-                  is_travel_block: true,
-                  parent_travel_for: mainId,
-                  notes: `Estimasi OTW ${legMin} mnt`
-                });
-              }
-              if (hasBack) {
-                newItems.push({
-                  id: 'tr_back_' + mainId,
-                  date: targetDate,
-                  start_time: formatMinutesWrap(rawEnd),
-                  end_time: formatMinutesWrap(rawEnd + legMin),
-                  title: `🛵 Perjalanan Pulang (${basePayload.title})`,
-                  brand_id: basePayload.brand_id,
-                  status: 'Perjalanan',
-                  color: travelColor,
-                  is_travel_block: true,
-                  parent_travel_for: mainId,
-                  notes: `Estimasi pulang ${legMin} mnt`
-                });
-              }
+              const mainObj = { ...basePayload, id: mainId, date: targetDate };
+              newItems.push(mainObj);
+              const trBlocks = buildSafeTravelBlocks(targetDate, mainId, [...schedules, ...newItems]);
+              newItems.push(...trBlocks);
             }
           }
           if (newItems.length === 0) { notify('⛔ Jam tersebut sudah terisi!'); return; }
@@ -7729,7 +7725,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V14.4-PRO'),
+                  }, 'WORK MODE V14.5-PRO'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -7765,7 +7761,7 @@ const formatMinutesWrap = (mins) => {
                 h('button', { className: 'btn btn-header', style: { padding: '5px 8px' }, onClick: () => currentMonth === 11 ? (setCurrentMonth(0), setCurrentYear(y => y + 1)) : setCurrentMonth(m => m + 1) }, '▶')
               ),
               isAdmin
-                ? h('button', { className: 'btn btn-header', onClick: () => { setIsAdmin(false); notify('🔒 Locked'); } }, '🔒')
+                ? h('button', { className: 'btn btn-header', onClick: () => { setIsAdmin(false); setAdminSessionPin(''); notify('🔒 Locked'); } }, '🔒')
                : h('button', {
                     className: `btn ${pendingBookingsList.length > 0 ? 'nav-pill-alert' : ''}`,
                     style: { background: '#FCE7F3', color: '#831843', fontWeight: 900 },
@@ -7867,7 +7863,7 @@ h('button', {
             className: 'btn btn-soft',
             onClick: () => setGuideModalOpen(true)
           }, '💡 Cara Booking'),
-          h('button', { className: 'btn btn-soft', onClick: exportCSV }, `📥 ${t.btnExportCSV}`),
+          isAdmin && h('button', { className: 'btn btn-soft', onClick: exportCSV }, `📥 ${t.btnExportCSV}`),
           isAdmin && h('button', {
             type: 'button',
             className: `btn ${showPortfolioPublic ? 'btn-emerald' : 'btn-soft'}`,
@@ -10032,7 +10028,7 @@ h('button', {
                                 : undefined
                             },
                               contentPlatformCols.map(col => h('div', { key: col.key, className: `pf-plat-col-box ${col.boxCls}` },
-                                h('div', { className: `pf-sub-divider ${col.hdrCls}`, style: { marginTop: '0 !important' } },
+                                h('div', { className: `pf-sub-divider ${col.hdrCls}` },
                                   h('span', { className: 'flex items-center gap-1-5' }, col.title),
                                   h('span', { style: { fontSize: '9.5px', opacity: 0.94 } }, col.sub)
                                 ),
@@ -10147,7 +10143,7 @@ h('button', {
                           : undefined
                       },
                         brandAccLiveList.length > 0 && h('div', { className: 'pf-acc-panel pf-acc-panel-brand' },
-                          h('div', { className: 'pf-sub-divider acc-hdr-brand', style: { marginTop: '0 !important' } },
+                          h('div', { className: 'pf-sub-divider acc-hdr-brand' },
                             h('span', null, '🏢 LIVE DI AKUN RESMI BRAND'),
                             h('span', { style: { fontSize: '9.5px', opacity: 0.94 } }, 'Akun Toko Brand')
                           ),
@@ -10160,7 +10156,7 @@ h('button', {
                         ),
 
                         creatorAccLiveList.length > 0 && h('div', { className: 'pf-acc-panel pf-acc-panel-creator' },
-                          h('div', { className: 'pf-sub-divider acc-hdr-creator', style: { marginTop: '0 !important' } },
+                          h('div', { className: 'pf-sub-divider acc-hdr-creator' },
                             h('span', null, `⭐ LIVE DI AKUN ${(portfolioData.tiktokHandle || '@CHOCOOVORA').toUpperCase()}`),
                             h('span', { style: { fontSize: '9.5px', opacity: 0.94 } }, 'Akun Kreator')
                           ),
@@ -11467,14 +11463,14 @@ h('button', {
                                     padding: '2px 9px', borderRadius: '8px', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase'
                                   }
                                 }, item.status),
-                                h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#701A46' } }, `${brand?.emoji || ''} ${brand?.name || ''}`)
+                                isAdmin && h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#701A46' } }, `${brand?.emoji || ''} ${brand?.name || ''}`)
                               ),
-                              h('div', { style: { fontSize: '16px', fontWeight: 900, color: '#4A0424', marginTop: '6px' } }, item.title),
-                              Number(item.gmv) > 0 && h('div', {
+                              h('div', { style: { fontSize: '16px', fontWeight: 900, color: '#4A0424', marginTop: '6px' } }, isAdmin ? item.title : `🔒 ${getPrivacySafeBusyLabel(item)}`),
+                              isAdmin && Number(item.gmv) > 0 && h('div', {
                                 className: 'font-mono',
                                 style: { display: 'inline-block', marginTop: '5px', background: '#D1FAE5', border: '1px solid #10B981', color: '#065F46', padding: '2px 9px', borderRadius: '8px', fontSize: '10.5px', fontWeight: 900 }
                               }, `💰 GMV: Rp ${Number(item.gmv).toLocaleString('id-ID')}`),
-                              item.notes && h('div', {
+                              isAdmin && item.notes && h('div', {
                                 style: { marginTop: '6px', background: '#FFF0F6', border: '1px solid #F9A8D4', padding: '7px 11px', borderRadius: '10px', fontSize: '11.5px', color: '#701A46', fontStyle: 'italic' }
                               }, `📌 ${item.notes}`),
                               renderKontenChecklist(item),
@@ -11504,12 +11500,12 @@ h('button', {
                                 )
                               )
                             ),
-                            h('div', { className: 'flex-col gap-1-5 items-end' },
+                            isAdmin && h('div', { className: 'flex-col gap-1-5 items-end' },
                               h('button', {
                                 type: 'button', className: 'btn btn-soft', style: { padding: '5px 10px', fontSize: '10px' },
                                 onClick: e => handleExportToGoogleCalendar(e, item)
                               }, '📅 GCal'),
-                              isAdmin && h('button', {
+                              h('button', {
                                 type: 'button', className: 'btn btn-soft', style: { padding: '5px 10px', fontSize: '10px' },
                                 onClick: e => { e.stopPropagation(); handleDuplicate(item); }
                               }, '📋 Salin')
@@ -11621,10 +11617,10 @@ h('button', {
                                   padding: '2px 7px', borderRadius: '7px', fontSize: '9px', fontWeight: 900, textTransform: 'uppercase'
                                 }
                               }, item.status),
-                              h('span', { style: { fontSize: '11px', fontWeight: 800, color: '#701A46' } }, `${brand?.emoji || ''} ${brand?.name || ''}`)
+                              isAdmin && h('span', { style: { fontSize: '11px', fontWeight: 800, color: '#701A46' } }, `${brand?.emoji || ''} ${brand?.name || ''}`)
                             ),
-                            h('div', { style: { fontSize: '14px', fontWeight: 900, color: '#4A0424', marginTop: '5px' } }, item.title),
-                            item.notes && h('div', {
+                            h('div', { style: { fontSize: '14px', fontWeight: 900, color: '#4A0424', marginTop: '5px' } }, isAdmin ? item.title : `🔒 ${getPrivacySafeBusyLabel(item)}`),
+                            isAdmin && item.notes && h('div', {
                               style: { marginTop: '5px', background: '#FFF0F6', border: '1px solid #F9A8D4', padding: '5px 9px', borderRadius: '8px', fontSize: '10.5px', color: '#701A46', fontStyle: 'italic' }
                             }, `📌 ${item.notes}`),
                             renderKontenChecklist(item),
@@ -11654,7 +11650,7 @@ h('button', {
                                 )
                               )
                           ),
-                          h('button', {
+                          isAdmin && h('button', {
                             type: 'button', className: 'btn btn-soft', style: { padding: '4px 8px', fontSize: '9px' },
                             onClick: e => handleExportToGoogleCalendar(e, item)
                           }, '📅 GCal')
