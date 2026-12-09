@@ -4749,6 +4749,11 @@ const [showEngagementPublic, setShowEngagementPublic] = useState(true);
         samplePolicyNote: 'Pengiriman sampel produk ke alamat studio sesuai kebutuhan produksi (minimal 1 sampel; skema sampel & ongkir mengikuti kesepakatan).',
         exclusiveSurchargePct: 30,
         exclusiveSummaryNote: 'Proteksi kategori produk sejenis selama masa kontrak — tidak menerima kerja sama dari brand kompetitor.',
+        mandatorySleepHours: 6,
+        minClientLiveHoursPerDay: 2,
+        maxClientLiveHoursPerDay: 4,
+        maxClientContentPerDay: 3,
+        autoSoldOutMonthlyByCapacity: true,
         dpPercent: 50,
         dpMinOrderForSplit: 200000,
         dpPolicyNote: 'DP mengamankan slot jadwal resmi di kalender. Pelunasan dilakukan H-1 sebelum sesi Live atau sebelum file video final dikirimkan (reschedule maksimal H-2).',
@@ -7117,6 +7122,168 @@ const togglePortfolioVisibility = () => {
         return null;
       };
 
+      // ⏱️ V15.1-PRO: REAL-TIME WORKLOAD, MANDATORY 6H SLEEP & DELIVERY ESTIMATOR ENGINE
+      const getDailyWorkloadCapacity = (dateStr) => {
+        const sleepReqHours = Math.max(4, Math.min(10, Number(portfolioData.mandatorySleepHours ?? 6) || 6));
+        const minLiveDay = Math.max(1, Math.min(6, Number(portfolioData.minClientLiveHoursPerDay ?? 2) || 2));
+        const maxLiveDay = Math.max(minLiveDay, Math.min(8, Number(portfolioData.maxClientLiveHoursPerDay ?? 4) || 4));
+        const maxContentDay = Math.max(1, Math.min(10, Number(portfolioData.maxClientContentPerDay ?? 3) || 3));
+
+        if (!dateStr || dateStr < realTodayStr) {
+          return { date: dateStr, isAvailableDay: false, reason: 'past', netFreeHours: 0, clientLiveCapHours: 0, clientContentCapCount: 0, effectiveSleepHours: sleepReqHours };
+        }
+
+        const dayItems = getSchedulesCoveringDate(dateStr);
+        const isOffOrSick = dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
+        if (isOffOrSick) {
+          return { date: dateStr, isAvailableDay: false, reason: 'off', netFreeHours: 0, clientLiveCapHours: 0, clientContentCapCount: 0, effectiveSleepHours: sleepReqHours };
+        }
+
+        let explicitSleepHours = 0;
+        let busyActiveHours = 0;
+        const nowMin = nowTime.getHours() * 60 + nowTime.getMinutes();
+        const dayStartMin = dateStr === realTodayStr ? Math.min(1440, nowMin) : 0;
+
+        dayItems.forEach(s => {
+          const effS = Math.max(dayStartMin, s.effStartMin);
+          const effE = Math.max(effS, s.effEndMin);
+          const durH = Math.max(0, (effE - effS) / 60);
+          const tLow = String(s.title || '').toLowerCase();
+          const isSleep = s.status === 'Tidur' || s.brand_id === 'b_sleep' || tLow.includes('bobo') || tLow.includes('tidur');
+          if (isSleep) {
+            explicitSleepHours += durH;
+          } else {
+            busyActiveHours += durH;
+          }
+        });
+
+        // Aturan 24 jam: Jika tidak ada blok tidur atau tidur tertulis < 6 jam, sistem otomatis mencadangkan minimal 6 jam tidur
+        const totalWindowHours = dateStr === realTodayStr ? Math.max(0, (1440 - dayStartMin) / 60) : 24;
+        const reservedSleepHours = dateStr === realTodayStr
+          ? Math.min(sleepReqHours, Math.max(explicitSleepHours, totalWindowHours > 10 ? sleepReqHours : 0))
+          : Math.max(sleepReqHours, explicitSleepHours);
+
+        // Buffer makan, mandi & persiapan harian (± 2 jam untuk hari penuh)
+        const dailyPersonalBuffer = dateStr === realTodayStr ? (totalWindowHours > 8 ? 1.5 : 0.5) : 2;
+        const netFreeHours = Math.max(0, Math.round((totalWindowHours - reservedSleepHours - busyActiveHours - dailyPersonalBuffer) * 10) / 10);
+
+        // Untuk klien baru di Rate Card: alokasi live harian 2–4 jam/hari (jika sisa jam bersih < 2 jam, hari itu tidak bisa untuk sesi live baru)
+        const clientLiveCapHours = netFreeHours >= minLiveDay
+          ? Math.min(maxLiveDay, Math.floor(netFreeHours))
+          : 0;
+
+        // Kapasitas produksi konten harian (1 konten butuh ± 1.5 jam riset, take & edit)
+        const clientContentCapCount = netFreeHours >= 1.5
+          ? Math.min(maxContentDay, Math.floor(netFreeHours / 1.5))
+          : 0;
+
+        return {
+          date: dateStr,
+          isAvailableDay: clientLiveCapHours > 0 || clientContentCapCount > 0,
+          reason: clientLiveCapHours > 0 || clientContentCapCount > 0 ? 'open' : 'full',
+          netFreeHours,
+          clientLiveCapHours,
+          clientContentCapCount,
+          effectiveSleepHours: Math.round(reservedSleepHours * 10) / 10
+        };
+      };
+
+      const formatShortIndoDate = (dStr) => {
+        if (!dStr) return '-';
+        const [y, m, d] = dStr.split('-').map(Number);
+        return new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d));
+      };
+
+      const estimateDeliverablesTimeline = ({ liveHours = 0, contentCount = 0, startFromDate = realTodayStr, includeSampleLead = true }) => {
+        const minLiveDay = Math.max(1, Math.min(6, Number(portfolioData.minClientLiveHoursPerDay ?? 2) || 2));
+        const maxLiveDay = Math.max(minLiveDay, Math.min(8, Number(portfolioData.maxClientLiveHoursPerDay ?? 4) || 4));
+        const baseStart = (startFromDate && startFromDate >= realTodayStr) ? startFromDate : realTodayStr;
+
+        // Jika mulai hari ini dan butuh pengiriman sampel H-1, estimasi aktif mulai besok
+        const effectiveStart = (includeSampleLead && baseStart === realTodayStr && (contentCount > 0 || liveHours > 0))
+          ? addDaysToDateStr(realTodayStr, 1)
+          : baseStart;
+
+        let remLive = Math.max(0, Number(liveHours) || 0);
+        let remContent = Math.max(0, Number(contentCount) || 0);
+        let firstActiveDate = null;
+        let lastActiveDate = null;
+        let activeWorkDaysUsed = 0;
+
+        for (let i = 0; i < 90 && (remLive > 0 || remContent > 0); i++) {
+          const dStr = addDaysToDateStr(effectiveStart, i);
+          const cap = getDailyWorkloadCapacity(dStr);
+          let usedToday = false;
+
+          if (remLive > 0 && cap.clientLiveCapHours > 0) {
+            const allocLive = Math.min(remLive, cap.clientLiveCapHours);
+            remLive -= allocLive;
+            usedToday = true;
+          }
+          if (remContent > 0 && cap.clientContentCapCount > 0) {
+            const availContentToday = usedToday ? Math.max(1, cap.clientContentCapCount - 1) : cap.clientContentCapCount;
+            const allocCt = Math.min(remContent, availContentToday);
+            remContent -= allocCt;
+            usedToday = true;
+          }
+
+          if (usedToday) {
+            if (!firstActiveDate) firstActiveDate = dStr;
+            lastActiveDate = dStr;
+            activeWorkDaysUsed++;
+          }
+        }
+
+        const minDaysLive = liveHours > 0 ? Math.ceil(liveHours / maxLiveDay) : 0;
+        const maxDaysLive = liveHours > 0 ? Math.ceil(liveHours / minLiveDay) : 0;
+
+        return {
+          firstActiveDate: firstActiveDate || effectiveStart,
+          lastActiveDate: lastActiveDate || effectiveStart,
+          activeWorkDaysUsed: Math.max(1, activeWorkDaysUsed),
+          minDaysLive,
+          maxDaysLive,
+          minLiveDay,
+          maxLiveDay
+        };
+      };
+
+      const evaluateRemainingMonthCapacity = (refDateStr = realTodayStr) => {
+        const base = (refDateStr && refDateStr >= realTodayStr) ? refDateStr : realTodayStr;
+        const [y, m] = base.split('-').map(Number);
+        const lastDayOfMonth = new Date(y, m, 0).getDate();
+        const endOfMonthStr = `${y}-${String(m).padStart(2, '0')}-${String(lastDayOfMonth).padStart(2, '0')}`;
+        const monthLabel = new Intl.DateTimeFormat(t.locale, { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+
+        let remLiveHours = 0;
+        let remActiveLiveDays = 0;
+        let remContentCap = 0;
+        let remTotalDaysLeft = 0;
+
+        let cursor = base;
+        while (cursor <= endOfMonthStr) {
+          remTotalDaysLeft++;
+          const cap = getDailyWorkloadCapacity(cursor);
+          if (cap.clientLiveCapHours > 0) {
+            remLiveHours += cap.clientLiveCapHours;
+            remActiveLiveDays++;
+          }
+          if (cap.clientContentCapCount > 0) {
+            remContentCap += cap.clientContentCapCount;
+          }
+          cursor = addDaysToDateStr(cursor, 1);
+        }
+
+        return {
+          monthLabel,
+          endOfMonthStr,
+          remTotalDaysLeft,
+          remLiveHours,
+          remActiveLiveDays,
+          remContentCap
+        };
+      };
+
       const getMonthlyCampaignCapacity = (startDateStr) => {
         const base = (startDateStr && startDateStr >= realTodayStr) ? startDateStr : realTodayStr;
         let openDays = 0;
@@ -8909,7 +9076,7 @@ const formatMinutesWrap = (mins) => {
                   h('span', {
                     className: 'font-mono',
                     style: { background: 'rgba(255,255,255,0.2)', color: '#FCE7F3', border: '1px solid rgba(255,255,255,0.4)', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 }
-                  }, 'WORK MODE V15.0-PRO'),
+                  }, 'WORK MODE V15.1-PRO'),
                   isAdmin
                     ? h('span', { style: { background: '#FDE047', color: '#831843', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, '👑 ADMIN')
                     : h('span', { style: { background: 'rgba(0,0,0,0.25)', color: '#FCE7F3', padding: '3px 9px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 700 } }, '👀 PARTNER')
@@ -10584,6 +10751,38 @@ h('button', {
                       className: 'pf-cc-title',
                       style: { fontSize: '13.5px', fontWeight: 900, color: customTheme ? customTheme.textPrimary : '#0F172A', lineHeight: 1.35 }
                     }, cleanLabel),
+                    (() => {
+                      const activeQty = qty > 0 ? qty : 1;
+                      const est = isLiveItem
+                        ? estimateDeliverablesTimeline({ liveHours: activeQty, contentCount: 0, includeSampleLead: true })
+                        : estimateDeliverablesTimeline({ liveHours: 0, contentCount: activeQty, includeSampleLead: true });
+                      const estText = isLiveItem
+                        ? (qty > 0
+                            ? `Estimasi ${qty} jam: ${est.activeWorkDaysUsed} hari siaran (${est.minLiveDay}–${est.maxLiveDay} jam/hari) • Selesai ± ${formatShortIndoDate(est.lastActiveDate)}`
+                            : `Kapasitas ${est.minLiveDay}–${est.maxLiveDay} jam/hari • Slot terdekat ${formatShortIndoDate(est.firstActiveDate)}`)
+                        : (qty > 0
+                            ? `Estimasi ${qty} konten: ± ${est.activeWorkDaysUsed} hari kerja • Selesai ± ${formatShortIndoDate(est.lastActiveDate)}`
+                            : `Estimasi selesai: ± ${Math.max(2, est.activeWorkDaysUsed)}–${Math.max(3, est.activeWorkDaysUsed + 1)} hari kerja • Mulai ${formatShortIndoDate(est.firstActiveDate)}`);
+
+                      return h('div', {
+                        style: {
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          fontSize: '10.5px',
+                          fontWeight: 800,
+                          color: customTheme ? customTheme.textSecondary : (isLiveItem ? '#065F46' : '#3730A3'),
+                          background: customTheme ? customTheme.innerBg : (isLiveItem ? 'rgba(16, 185, 129, 0.11)' : 'rgba(79, 70, 229, 0.09)'),
+                          border: `1px solid ${customTheme ? customTheme.innerBorder : (isLiveItem ? 'rgba(16, 185, 129, 0.32)' : 'rgba(99, 102, 241, 0.28)')}`,
+                          borderRadius: '8px',
+                          padding: '5px 8px',
+                          lineHeight: 1.35
+                        }
+                      },
+                        h('span', { style: { flexShrink: 0 } }, '⏱️'),
+                        h('span', null, estText)
+                      );
+                    })(),
                     rt.note && h('div', { className: 'pf-item-note-pill' },
                       h('span', { style: { flexShrink: 0 } }, '💡'),
                       h('span', null, rt.note)
@@ -11613,10 +11812,45 @@ h('button', {
                     ? portfolioData.packageVipPerks.filter(x => String(x || '').trim())
                     : DEFAULT_PORTFOLIO_DATA.packageVipPerks;
 
+                  const remMonthCap = evaluateRemainingMonthCapacity(realTodayStr);
+                  const autoSoldOutEnabled = portfolioData.autoSoldOutMonthlyByCapacity !== false;
+
                   const evaluateMonthlyPackage = (pkg) => {
                     const normBundle = normalizePackageBundleItems(pkg, allSmLive, allLvLive);
                     const { total: baseNormal, lines } = computeBundleNormalTotal(normBundle, allSmLive, allLvLive, yellowCartFee);
                     const pkgBeh = getEffectiveExclBehavior(pkg, 'package');
+
+                    let totalLiveHours = 0;
+                    let totalContentCount = 0;
+                    normBundle.forEach(bi => {
+                      const q = Math.max(0, Number(bi.qty) || 0);
+                      if (bi.source === 'live') totalLiveHours += q;
+                      else totalContentCount += q;
+                    });
+
+                    const timeline = estimateDeliverablesTimeline({
+                      liveHours: totalLiveHours,
+                      contentCount: totalContentCount,
+                      startFromDate: realTodayStr,
+                      includeSampleLead: true
+                    });
+
+                    const minLiveD = timeline.minLiveDay;
+                    const maxLiveD = timeline.maxLiveDay;
+                    const midLiveD = Math.round(((minLiveD + maxLiveD) / 2) * 10) / 10;
+                    const daysAtMin = totalLiveHours > 0 ? Math.ceil(totalLiveHours / minLiveD) : 0;
+                    const daysAtMid = totalLiveHours > 0 ? Math.ceil(totalLiveHours / Math.max(1, midLiveD)) : 0;
+                    const daysAtMax = totalLiveHours > 0 ? Math.ceil(totalLiveHours / maxLiveD) : 0;
+
+                    // Cek otomatis apakah paket masih bisa diselesaikan pada bulan berjalan (memperhitungkan tidur 6 jam & 2–4 jam live/hari)
+                    const liveHoursOverflow = totalLiveHours > 0 && (totalLiveHours > remMonthCap.remLiveHours || daysAtMax > remMonthCap.remActiveLiveDays);
+                    const contentOverflow = totalContentCount > 0 && totalContentCount > remMonthCap.remContentCap;
+                    const isAutoSoldOut = autoSoldOutEnabled && !pkg.isSoldOut && (liveHoursOverflow || contentOverflow);
+                    const autoSoldOutReason = isAutoSoldOut
+                      ? (totalLiveHours > 0
+                          ? `Kapasitas sisa ${remMonthCap.monthLabel} tidak cukup (${totalLiveHours} jam butuh min. ${daysAtMax} hari aktif; tersisa ${remMonthCap.remActiveLiveDays} hari / ${remMonthCap.remLiveHours} jam).`
+                          : `Kapasitas produksi konten sisa ${remMonthCap.monthLabel} sudah penuh (${remMonthCap.remContentCap} slot tersisa).`)
+                      : '';
 
                     let basePkgNum = parseRateNumber(pkg.price);
                     if (pkg.priceSyncMode === 'discount_pct' && baseNormal > 0) {
@@ -11638,7 +11872,6 @@ h('button', {
                         if (baseNormal > 0) normalPrice = Math.round((baseNormal * (1 + exclPct / 100)) / 1000) * 1000;
                         if (basePkgNum > 0) finalPkgNum = Math.round((basePkgNum * (1 + exclPct / 100)) / 1000) * 1000;
                       }
-                      // If pkgBeh === 'already_exclusive' | 'exclusive_only' | 'non_exclusive_only', keep exact baseNormal & basePkgNum!
                     }
 
                     const savingsAmount = normalPrice > finalPkgNum ? (normalPrice - finalPkgNum) : 0;
@@ -11654,7 +11887,18 @@ h('button', {
                       discountPct,
                       hasPromo: savingsAmount > 0 && discountPct > 0,
                       pkgBeh,
-                      lines
+                      lines,
+                      totalLiveHours,
+                      totalContentCount,
+                      timeline,
+                      minLiveD,
+                      midLiveD,
+                      maxLiveD,
+                      daysAtMin,
+                      daysAtMid,
+                      daysAtMax,
+                      isAutoSoldOut,
+                      autoSoldOutReason
                     };
                   };
 
@@ -11746,10 +11990,18 @@ h('button', {
                               : isPkgExclMode
                                 ? '👑 Eksklusif'
                                 : '🤝 Reguler';
-                        const isSoldOut = Boolean(pkg.isSoldOut);
-                        const soldOutStampText = String(pkg.soldOutLabel || 'SOLD OUT').trim() || 'SOLD OUT';
-                        const soldOutBrandText = String(pkg.soldOutBrand || '').trim();
-                        const soldOutNoteText = String(pkg.soldOutNote || '').trim();
+                        const isManualSoldOut = Boolean(pkg.isSoldOut);
+                        const isAutoSoldOut = Boolean(info.isAutoSoldOut);
+                        const isSoldOut = isManualSoldOut || isAutoSoldOut;
+                        const soldOutStampText = isAutoSoldOut
+                          ? 'SOLD OUT'
+                          : (String(pkg.soldOutLabel || 'SOLD OUT').trim() || 'SOLD OUT');
+                        const soldOutBrandText = isAutoSoldOut
+                          ? `Jadwal ${remMonthCap.monthLabel} Penuh`
+                          : String(pkg.soldOutBrand || '').trim();
+                        const soldOutNoteText = isAutoSoldOut
+                          ? info.autoSoldOutReason
+                          : String(pkg.soldOutNote || '').trim();
                         const isVipHero = !isSoldOut && (hasExplicitFeatured ? Boolean(pkg.isFeatured) : i === 0);
                         const defaultPkgFillHex = isVipHero ? '#0F172A' : DEFAULT_VIP_PACKAGE_COLORS[i % DEFAULT_VIP_PACKAGE_COLORS.length];
                         const effectivePkgColor = !isSoldOut ? (pkg.cardColor || defaultPkgFillHex) : '';
@@ -11887,6 +12139,54 @@ h('button', {
                               })
                             ),
 
+                            // Konversi Jam Live ke Hari Tayang & Estimasi Kalender Real-Time
+                            (info.totalLiveHours > 0 || info.totalContentCount > 0) && h('div', {
+                              style: {
+                                background: isDarkCard ? 'rgba(56, 189, 248, 0.14)' : '#EFF6FF',
+                                border: `1px solid ${isDarkCard ? 'rgba(56, 189, 248, 0.42)' : '#BFDBFE'}`,
+                                borderRadius: '11px',
+                                padding: '8px 10px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '4px'
+                              }
+                            },
+                              h('div', {
+                                style: {
+                                  fontSize: '9.5px',
+                                  fontWeight: 900,
+                                  letterSpacing: '0.04em',
+                                  textTransform: 'uppercase',
+                                  color: isDarkCard ? '#7DD3FC' : '#1E40AF'
+                                }
+                              }, '🗓️ Estimasi Pembagian Hari & Kalender'),
+                              info.totalLiveHours > 0 && h('div', {
+                                style: {
+                                  fontSize: '11px',
+                                  fontWeight: 800,
+                                  color: isDarkCard ? '#F8FAFC' : '#0F172A',
+                                  lineHeight: 1.4
+                                }
+                              }, `• ${info.totalLiveHours} Jam Live = ${info.daysAtMax}–${info.daysAtMin} Hari Tayang (${info.maxLiveD} jam/hari: ${info.daysAtMax} hari • ${info.minLiveD} jam/hari: ${info.daysAtMin} hari)`),
+                              info.totalContentCount > 0 && h('div', {
+                                style: {
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  color: isDarkCard ? '#E2E8F0' : '#334155',
+                                  lineHeight: 1.38
+                                }
+                              }, `• ${info.totalContentCount} Konten Video: ritme ± ${Math.max(2, Math.ceil(info.totalContentCount / 4))} video/minggu`),
+                              h('div', {
+                                className: 'font-mono',
+                                style: {
+                                  fontSize: '10px',
+                                  fontWeight: 800,
+                                  color: isDarkCard ? '#6EE7B7' : '#047857',
+                                  marginTop: '1px'
+                                }
+                              }, `✓ Proyeksi selesai mengikuti kalender: ± ${formatShortIndoDate(info.timeline.lastActiveDate)} (${info.timeline.activeWorkDaysUsed} hari aktif)`)
+                            ),
+
                             pkg.note && h('div', {
                               className: `pf-pkg-note-box ${isDarkCard ? 'is-hero' : ''}`
                             },
@@ -11948,12 +12248,14 @@ h('button', {
                             ? h('div', { className: 'pf-pkg-underlying-soldout', 'aria-hidden': 'true' }, cardInnerBody)
                             : cardInnerBody,
 
-                          // BIG RED SOLD OUT STAMP OVERLAY (VISIBLE TO CLIENTS & ADMIN)
+                          // BIG RED SOLD OUT STAMP OVERLAY (MANUAL ATAU OTOMATIS KARENA KAPASITAS BULAN INI PENUH)
                           isSoldOut && h('div', { className: 'pf-soldout-overlay' },
                             h('div', { className: 'pf-soldout-stamp' }, soldOutStampText),
                             h('div', { className: 'pf-soldout-brand-plate' },
                               h('span', { style: { fontSize: '9.5px', fontWeight: 900, color: '#FCA5A5', letterSpacing: '0.07em', textTransform: 'uppercase' } },
-                                soldOutBrandText ? '🔒 SLOT DIAMBIL OLEH BRAND' : '🔒 SLOT PAKET SEDANG PENUH'
+                                isAutoSoldOut
+                                  ? `🗓️ KAPASITAS SISA ${remMonthCap.monthLabel.toUpperCase()} TIDAK MENCUKUPI`
+                                  : (soldOutBrandText ? '🔒 SLOT DIAMBIL OLEH BRAND' : '🔒 SLOT PAKET SEDANG PENUH')
                               ),
                               h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#FFFFFF', lineHeight: 1.25 } },
                                 soldOutBrandText || 'Booked by Exclusive Partner'
@@ -11967,14 +12269,18 @@ h('button', {
                                   borderTop: '1px dashed rgba(248, 113, 113, 0.45)',
                                   fontSize: '11px', fontWeight: 700, color: '#FDE047', lineHeight: 1.35
                                 }
-                              }, `🗓️ ${soldOutNoteText}`)
+                              }, `⏱️ ${soldOutNoteText}`)
                             ),
                             h('a', {
-                              href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(waitlistMsg)}`,
+                              href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(
+                                isAutoSoldOut
+                                  ? `Halo Kak ${portfolioData.managerName}, saya melihat paket "${pkg.name}" untuk ${remMonthCap.monthLabel} sudah SOLD OUT karena kapasitas sisa bulan ini tidak mencukupi. Saya ingin mengamankan slot paket ini untuk periode bulan depan untuk ${portfolioData.displayName}, boleh dibantu jadwalnya?`
+                                  : waitlistMsg
+                              )}`,
                               target: '_blank',
                               rel: 'noopener noreferrer',
                               className: 'pf-soldout-waitlist-btn'
-                            }, '📩 Masuk Waiting List / Tanya Slot')
+                            }, isAutoSoldOut ? '📅 Booking untuk Bulan Depan →' : '📩 Masuk Waiting List / Tanya Slot')
                           )
                         );
                       })
@@ -12178,11 +12484,20 @@ h('button', {
                             }
                           });
 
+                          const cartTimeline = estimateDeliverablesTimeline({
+                            liveHours: estLiveHours,
+                            contentCount: estContentCount,
+                            startFromDate: hasMonthlyPkgInCart ? rcMonthlyStartDate : rcPrefDate,
+                            includeSampleLead: true
+                          });
+
                           const turnaroundText = hasMonthlyPkgInCart
-                            ? '30 Hari Periode Campaign (Jadwal Rutin)'
-                            : estContentCount > 0
-                              ? '± 3–5 Hari Kerja setelah sampel tiba'
-                              : 'Sesuai tanggal & jam live pilihan';
+                            ? `${cartTimeline.activeWorkDaysUsed} Hari Aktif (${cartTimeline.minLiveDay}–${cartTimeline.maxLiveDay} jam/hari) • Selesai ± ${formatShortIndoDate(cartTimeline.lastActiveDate)}`
+                            : estLiveHours > 0
+                              ? `${cartTimeline.activeWorkDaysUsed} Hari Siaran (${cartTimeline.minLiveDay}–${cartTimeline.maxLiveDay} jam/hari) • Selesai ± ${formatShortIndoDate(cartTimeline.lastActiveDate)}`
+                              : estContentCount > 0
+                                ? `± ${cartTimeline.activeWorkDaysUsed} Hari Kerja • Selesai ± ${formatShortIndoDate(cartTimeline.lastActiveDate)}`
+                                : 'Sesuai jadwal pilihan';
 
                           return h('div', {
                             style: {
@@ -15883,7 +16198,71 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     setPortfolioDraft({ ...portfolioDraft, monthlyPackages: pkgs.filter((_, i) => i !== idx) });
                   };
 
+                  const remMonthPreview = evaluateRemainingMonthCapacity(realTodayStr);
+                  const autoSoOn = portfolioDraft.autoSoldOutMonthlyByCapacity !== false;
+
                   return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
+                    // PANEL ATURAN KAPASITAS HARIAN (TIDUR 6 JAM, 2-4 JAM LIVE) & AUTO-SOLD OUT BULANAN
+                    h('div', { className: 'pf-editor-card', style: { background: '#F0FDF4', borderColor: '#34D399' } },
+                      h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
+                        h('div', null,
+                          h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#065F46' } }, '⏱️ Aturan Kapasitas Harian & Auto-Sold Out Paket Bulanan'),
+                          h('div', { style: { fontSize: '10.5px', fontWeight: 600, color: '#047857', marginTop: '2px' } },
+                            `Sisa kapasitas ${remMonthPreview.monthLabel}: ${remMonthPreview.remActiveLiveDays} hari aktif (${remMonthPreview.remLiveHours} jam live • ${remMonthPreview.remContentCap} slot konten)`
+                          )
+                        ),
+                        h('button', {
+                          type: 'button',
+                          className: 'btn',
+                          style: {
+                            padding: '6px 11px', fontSize: '10.5px', fontWeight: 900,
+                            background: autoSoOn ? '#059669' : '#FFFFFF',
+                            color: autoSoOn ? '#FFFFFF' : '#334155',
+                            borderColor: autoSoOn ? '#047857' : '#CBD5E1'
+                          },
+                          onClick: () => setPortfolioDraft({ ...portfolioDraft, autoSoldOutMonthlyByCapacity: !autoSoOn })
+                        }, autoSoOn ? '🤖 Auto-Sold Out Bulan Ini: AKTIF' : '⏸️ Auto-Sold Out: NONAKTIF')
+                      ),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' } },
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '😴 Tidur Wajib / 24j'),
+                          h('input', {
+                            type: 'number', min: 4, max: 10,
+                            value: portfolioDraft.mandatorySleepHours ?? 6,
+                            onChange: e => setPortfolioDraft({ ...portfolioDraft, mandatorySleepHours: Math.max(4, Math.min(10, Number(e.target.value) || 6)) }),
+                            className: 'font-mono', style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '🎙️ Min Live / Hari'),
+                          h('input', {
+                            type: 'number', min: 1, max: 6,
+                            value: portfolioDraft.minClientLiveHoursPerDay ?? 2,
+                            onChange: e => setPortfolioDraft({ ...portfolioDraft, minClientLiveHoursPerDay: Math.max(1, Math.min(6, Number(e.target.value) || 2)) }),
+                            className: 'font-mono', style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '🎙️ Max Live / Hari'),
+                          h('input', {
+                            type: 'number', min: 1, max: 8,
+                            value: portfolioDraft.maxClientLiveHoursPerDay ?? 4,
+                            onChange: e => setPortfolioDraft({ ...portfolioDraft, maxClientLiveHoursPerDay: Math.max(1, Math.min(8, Number(e.target.value) || 4)) }),
+                            className: 'font-mono', style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '🎬 Max Konten / Hari'),
+                          h('input', {
+                            type: 'number', min: 1, max: 10,
+                            value: portfolioDraft.maxClientContentPerDay ?? 3,
+                            onChange: e => setPortfolioDraft({ ...portfolioDraft, maxClientContentPerDay: Math.max(1, Math.min(10, Number(e.target.value) || 3)) }),
+                            className: 'font-mono', style: { width: '100%' }
+                          })
+                        )
+                      )
+                    ),
+
                     h('div', { className: 'pf-editor-card', style: { background: '#EFF6FF', borderColor: '#93C5FD' } },
                       h('label', { className: 'pf-editor-label', style: { color: '#1E40AF' } }, '📝 Catatan Umum Seksi VIP Paket Bulanan untuk Brand'),
                       h('input', {
