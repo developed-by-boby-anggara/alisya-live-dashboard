@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=6.0, user-scalable=yes, viewport-fit=cover">
   <title>Alisya Work Schedule — Official Partner Portal 🌸💼</title>
   <meta name="theme-color" content="#0B1120">
   <meta name="mobile-web-app-capable" content="yes">
@@ -50,9 +50,13 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    html, body {
+    html {
+      touch-action: pan-x pan-y pinch-zoom;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
       max-width: 100%;
-      overflow-x: clip;
+      touch-action: pan-x pan-y pinch-zoom;
     }
 
     body {
@@ -161,6 +165,20 @@
       border-color: #FEF08A;
       font-weight: 900;
       box-shadow: 0 4px 14px rgba(245, 158, 11, 0.38);
+    }
+    .nav-pill-portfolio {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #FDE047;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .nav-pill-portfolio:hover {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: #FDE047;
+      color: #FFFFFF;
     }
 
     /* SEAMLESS LIVE COMMAND TICKER (Non-sticky ribbon directly below nav) */
@@ -543,35 +561,37 @@
       box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
     }
 
-    /* SPREADSHEET MATRIX — ISOLATED STACKING CONTEXT SO IT NEVER OVERLAPS NAV! */
+    /* SPREADSHEET MATRIX — CRISP TIME GRIDLINES + FULL 1-SCREEN HP FIT + PINCH ZOOM */
     .matrix-shell {
       position: relative;
       isolation: isolate;
       z-index: 1;
       background: #FFFFFF;
-      border: 2px solid #CBD5E1;
+      border: 2px solid #94A3B8;
       border-radius: 22px;
       overflow: hidden;
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+      touch-action: pan-x pan-y pinch-zoom;
     }
     .active-time-col-header {
       background: #059669 !important;
       color: #FFFFFF !important;
-      border-color: #34D399 !important;
+      border-right: 1.5px solid #34D399 !important;
+      border-left: 1.5px solid #34D399 !important;
     }
     .active-time-col-cell {
-      background: rgba(16, 185, 129, 0.09) !important;
-      border-left: 2px dashed #10B981 !important;
-      border-right: 2px dashed #10B981 !important;
+      background: rgba(16, 185, 129, 0.11) !important;
+      border-left: 2px solid #10B981 !important;
+      border-right: 2px solid #10B981 !important;
     }
 
+    /* HP TABLE: 100% FULL-SCREEN FIT (NO HORIZONTAL SCROLL NEEDED, PINCH-TO-ZOOM FRIENDLY) */
     .matrix-table-hp {
-      width: max-content;
-      min-width: 780px;
+      width: 100%;
       table-layout: fixed;
       border-collapse: separate;
       border-spacing: 0;
-      user-select: none;
+      touch-action: pan-x pan-y pinch-zoom;
     }
     .matrix-table-hp thead th {
       position: sticky;
@@ -579,70 +599,69 @@
       z-index: 10;
       background: #0F172A;
       color: #F8FAFC;
-      border-right: 1px solid #334155;
+      border-right: 1px solid #475569;
       border-bottom: 2px solid #F59E0B;
-      padding: 8px 4px;
-      font-size: 11px;
+      padding: 5px 1px;
+      font-size: clamp(6px, 1.65vw, 8px);
       font-weight: 900;
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
       white-space: nowrap;
     }
     .matrix-table-hp thead th.sticky-hp-date {
-      position: sticky;
-      left: 0;
-      top: 0;
-      z-index: 15;
       background: #0B1120;
       color: #FDE047;
-      border-right: 2px solid #F59E0B;
+      border-right: 1.5px solid #F59E0B;
     }
     .matrix-table-hp td {
-      border-right: 1px solid #E2E8F0;
-      border-bottom: 1px solid #E2E8F0;
-      height: 38px;
-      padding: 3px;
+      border-right: 1px solid #94A3B8;
+      border-bottom: 1px solid #94A3B8;
+      height: 27px;
+      padding: 1.5px;
       vertical-align: middle;
       background: #FFFFFF;
     }
-    .matrix-table-hp tr:nth-child(even) td { background: #F8FAFC; }
+    .matrix-table-hp tr:nth-child(even) td { background: #F1F5F9; }
+    .matrix-table-hp td:nth-child(even) { background: #F8FAFC; }
+    .matrix-table-hp tr:nth-child(even) td:nth-child(even) { background: #E9EFF6; }
     .matrix-table-hp td.col-date-hp {
-      position: sticky;
-      left: 0;
-      z-index: 8;
       background: #FAF7F2 !important;
-      border-right: 2px solid #CBD5E1;
-      padding: 4px 7px;
+      border-right: 1.5px solid #475569 !important;
+      padding: 2px 3px;
       white-space: nowrap;
+      overflow: hidden;
     }
     .matrix-table-hp td.col-status-hp {
       background: #F8FAFC !important;
-      padding: 3px 5px;
+      border-right: 1.5px solid #475569 !important;
+      padding: 1.5px 2px;
       text-align: center;
+      overflow: hidden;
     }
 
     .row-today-glow td {
-      border-top: 2px solid #F59E0B !important;
-      border-bottom: 2px solid #F59E0B !important;
+      border-top: 2px solid #D97706 !important;
+      border-bottom: 2px solid #D97706 !important;
       background: #FFFBEB !important;
     }
     .row-today-glow td.col-date-hp,
     .row-today-glow td.sticky-col-pc {
       background: #FEF3C7 !important;
-      border-left: 4px solid #D97706 !important;
+      border-left: 3.5px solid #D97706 !important;
     }
 
     .status-pill-hp {
-      display: inline-block;
+      display: block;
       width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 10px;
+      font-size: 6px;
       font-weight: 900;
-      padding: 4px 6px;
-      border-radius: 7px;
-      line-height: 1.15;
+      padding: 2.5px 2px;
+      border-radius: 4px;
+      line-height: 1;
     }
     .st-full { background: #DC2626; color: #FFFFFF; border: 1px solid #991B1B; }
     .st-med { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
@@ -650,6 +669,7 @@
     .st-free { background: #EFF6FF; color: #1D4ED8; border: 1px solid #93C5FD; }
     .st-off { background: #FFE4E6; color: #9F1239; border: 1px solid #FDA4AF; }
 
+    /* PC TABLE: CRISP HIGH-VISIBILITY TIME SLOT GRIDLINES */
     .matrix-table-pc {
       width: max-content;
       min-width: 100%;
@@ -661,8 +681,8 @@
     .matrix-table-pc thead th {
       background: #0F172A;
       color: #F8FAFC;
-      border-right: 1px solid #334155;
-      border-bottom: 2px solid #F59E0B;
+      border-right: 1.5px solid #475569;
+      border-bottom: 2.5px solid #F59E0B;
       padding: 13px 10px;
       position: sticky;
       top: 0;
@@ -680,21 +700,36 @@
       border-right: 2px solid #F59E0B !important;
     }
     .matrix-table-pc td {
-      border-right: 1px solid #E2E8F0;
-      border-bottom: 1px solid #E2E8F0;
+      border-right: 1.5px solid #94A3B8;
+      border-bottom: 1.5px solid #94A3B8;
       padding: 7px;
       vertical-align: middle;
       height: 70px;
       background: #FFFFFF;
       overflow: hidden;
+      transition: background 0.12s ease;
     }
-    .matrix-table-pc tr:nth-child(even) td { background: #F8FAFC; }
+    .matrix-table-pc td:nth-child(even) { background: #F8FAFC; }
+    .matrix-table-pc tr:nth-child(even) td { background: #F1F5F9; }
+    .matrix-table-pc tr:nth-child(even) td:nth-child(even) { background: #E9EFF6; }
+    .matrix-table-pc td:hover:not(.sticky-col-pc) {
+      background: #FFFBEB !important;
+      box-shadow: inset 0 0 0 2px #F59E0B;
+    }
+    .matrix-table-pc td.col-status-pc {
+      background: #FFFFFF !important;
+      border-right: 2px solid #64748B !important;
+      text-align: center;
+    }
+    .matrix-table-pc tr:nth-child(even) td.col-status-pc {
+      background: #F8FAFC !important;
+    }
     .matrix-table-pc td.sticky-col-pc {
       position: sticky;
       left: 0;
       z-index: 8;
-      background: #FAF7F2;
-      border-right: 2px solid #CBD5E1;
+      background: #FAF7F2 !important;
+      border-right: 2px solid #64748B !important;
     }
 
     /* MOBILE BOTTOM DOCK (OBSIDIAN GLASS + GOLD ACTIVE) */
@@ -4213,7 +4248,7 @@ const formatMinutesWrap = (mins) => {
                     h('span', {
                       className: 'font-mono',
                       style: { background: 'rgba(245,158,11,0.18)', color: '#FDE047', border: '1px solid rgba(251,191,36,0.45)', padding: '2.5px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 800 }
-                    }, 'V16.1-PRO'),
+                    }, 'V16.2-PRO'),
                     isAdmin
                       ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN')
                       : h('span', { style: { background: 'rgba(255,255,255,0.12)', color: '#E2E8F0', padding: '2.5px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 700 } }, '👀 PARTNER')
@@ -4284,7 +4319,12 @@ const formatMinutesWrap = (mins) => {
                     onClick: () => setActiveTab(tb.id),
                     className: `nav-pill ${activeTab === tb.id ? 'active' : ''} ${isPendingAlert ? 'nav-pill-alert' : ''}`
                   }, `${tb.icon} ${tb.label}${isPendingAlert ? ' 🔥' : ''}`);
-                })
+                }),
+                h('a', {
+                  href: './portofolio.html',
+                  className: 'nav-pill nav-pill-portfolio',
+                  title: 'Buka Web Portofolio & Rate Card Resmi'
+                }, lang === 'en' ? '✨ Portfolio ↗' : '✨ Portofolio ↗')
               ),
 
               h('div', { className: 'nav-actions-rail' },
@@ -5061,12 +5101,12 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 );
               })(),
               displayMode === 'mobile'
-                ? h('div', { style: { width: '100%', maxHeight: '72vh', overflowY: 'auto', overflowX: 'auto', WebkitOverflowScrolling: 'touch' } },
+                ? h('div', { style: { width: '100%', maxHeight: '74vh', overflowY: 'auto', overflowX: 'hidden', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y pinch-zoom' } },
                     h('table', { className: 'matrix-table-hp' },
                       h('thead', null,
                         h('tr', null,
-                          h('th', { className: 'sticky-hp-date', style: { width: '68px', textAlign: 'left', paddingLeft: '6px', fontSize: '12.5px' } }, t.colDate),
-                          h('th', { style: { width: '78px', fontSize: '12.5px' } }, t.colStatus),
+                          h('th', { className: 'sticky-hp-date', style: { width: '43px', textAlign: 'left', paddingLeft: '3px', fontSize: '7.5px' } }, t.colDate),
+                          h('th', { style: { width: '42px', fontSize: '7.5px' } }, t.colStatus),
                           TIME_SLOTS.map(slot => {
                             const isCurrentSlot = slot.label === currentActiveSlotLabel;
                             return h('th', {
@@ -5097,8 +5137,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                                 isToday && h('span', { className: 'radar-dot-wrap', style: { width: '5px', height: '5px' } },
                                   h('span', { className: 'radar-dot-core', style: { width: '5px', height: '5px' } })
                                 ),
-                                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#0F172A', minWidth: '18px', textAlign: 'right' } }, day),
-                                h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#B45309', textTransform: 'uppercase' } }, dayName)
+                                h('span', { style: { fontSize: '8.5px', fontWeight: 900, color: '#0F172A', minWidth: '12px', textAlign: 'right' } }, day),
+                                h('span', { style: { fontSize: '7px', fontWeight: 800, color: '#B45309', textTransform: 'uppercase' } }, dayName)
                               )
                             ),
                             h('td', { className: 'col-status-hp' },
@@ -5196,10 +5236,11 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                                 h('span', { style: { fontSize: '12.5px', fontWeight: 800, color: '#B45309', textTransform: 'uppercase' } }, dayName)
                               )
                             ),
-                            h('td', { style: { textAlign: 'center', verticalAlign: 'middle' } },
-                              h('span', { className: `status-pill-hp ${density.cls}`, style: { fontSize: '12.5px', padding: '4px 8px', borderRadius: '8px' } }, density.text)
+                            h('td', { className: 'col-status-pc', style: { verticalAlign: 'middle' } },
+                              h('span', { className: `status-pill-hp ${density.cls}`, style: { fontSize: '11px', padding: '4px 8px', borderRadius: '8px' } }, density.text)
                             ),
                             TIME_SLOTS.map(slot => {
+                              const isCurrentSlotPC = slot.label === currentActiveSlotLabel;
                               const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
                               const rawSlotItems = getSchedulesCoveringDate(dateStr).filter(s => s.effStartMin < eM && s.effEndMin > sM);
                               const workItems = rawSlotItems.filter(s => !s.is_travel_block && s.status !== 'Perjalanan');
@@ -5212,6 +5253,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 
                               return h('td', {
                                 key: slot.label,
+                                className: isCurrentSlotPC ? 'active-time-col-cell' : '',
                                 onClick: () => primaryItem
                                   ? (isAdmin ? handleOpenEdit(primaryItem) : notify(`🔒 Slot ${primaryItem.start_time}-${primaryItem.end_time} WIB sudah terisi (${getPrivacySafeBusyLabel(primaryItem)}). Silakan pilih kotak kosong!`))
                                   : handleOpenCreate(dateStr, slot.start, slot.end),
@@ -5824,14 +5866,15 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 // 📱 NAVIGASI BAWAH INTERAKTIF KHUSUS LAYAR HP (OTOMATIS MUNCUL DI HP)
        displayMode === 'mobile' && h('div', {
           className: 'mobile-bottom-dock',
-          style: { gridTemplateColumns: isAdmin ? 'repeat(5, 1fr)' : 'repeat(4, 1fr)' }
+          style: { gridTemplateColumns: 'repeat(5, 1fr)' }
         },
           [
             { id: 'agenda', icon: '📅', label: 'Agenda' },
             { id: 'calendar', icon: '📊', label: 'Tabel' },
             { id: 'simulator', icon: '🔍', label: 'Cek Slot' },
-            { id: 'colors', icon: '🎨', label: 'Warna' },
-            ...(isAdmin ? [{ id: 'pending', icon: pendingBookingsList.length > 0 ? '🔔' : '⏳', label: pendingBookingsList.length > 0 ? `WA (${pendingBookingsList.length})` : 'Antrean' }] : [])
+            ...(isAdmin
+              ? [{ id: 'pending', icon: pendingBookingsList.length > 0 ? '🔔' : '⏳', label: pendingBookingsList.length > 0 ? `WA (${pendingBookingsList.length})` : 'Antrean' }]
+              : [{ id: 'colors', icon: '🎨', label: 'Warna' }])
           ].map(tb => h('button', {
             key: tb.id,
             type: 'button',
@@ -5840,7 +5883,15 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           },
             h('span', { style: { fontSize: '18px', lineHeight: 1 } }, tb.icon),
             h('span', null, tb.label)
-          ))
+          )),
+          h('a', {
+            href: './portofolio.html',
+            className: 'dock-item',
+            style: { textDecoration: 'none', color: '#FDE047' }
+          },
+            h('span', { style: { fontSize: '18px', lineHeight: 1 } }, '✨'),
+            h('span', null, 'Portofolio')
+          )
         ),
                // =================================================================
         // ❌ V2.12: MODAL ALASAN PENOLAKAN & KIRIM OTOMATIS VIA BOT WA
