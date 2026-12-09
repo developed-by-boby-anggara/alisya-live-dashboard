@@ -57,9 +57,6 @@
     body {
       max-width: 100%;
       touch-action: pan-x pan-y pinch-zoom;
-    }
-
-    body {
       background-color: var(--bg-ivory);
       background-image:
         radial-gradient(circle at 8% 0%, rgba(245, 158, 11, 0.11) 0%, transparent 38%),
@@ -374,7 +371,7 @@
       box-shadow: 0 6px 14px rgba(16, 185, 129, 0.16);
     }
     .avail-slot-pill {
-      background: #059669;
+      background: #047857;
       color: #FFFFFF;
       font-family: "Plus Jakarta Sans", sans-serif;
       font-size: 10.5px;
@@ -574,7 +571,7 @@
       touch-action: pan-x pan-y pinch-zoom;
     }
     .active-time-col-header {
-      background: #059669 !important;
+      background: #047857 !important;
       color: #FFFFFF !important;
       border-right: 1.5px solid #34D399 !important;
       border-left: 1.5px solid #34D399 !important;
@@ -857,7 +854,7 @@
       transition: all 0.15s ease;
     }
     .pf-alt-slot-chip:hover {
-      background: #10B981;
+      background: #047857;
       color: #FFFFFF;
       transform: translateY(-1px);
     }
@@ -998,7 +995,7 @@
       display: inline-flex;
       align-items: center;
       background: #FAF7F2;
-      color: #64748B;
+      color: #475569;
       border: 1px solid #E5DDD0;
       padding: 3px 8px;
       border-radius: 8px;
@@ -1021,11 +1018,11 @@
     }
     .session-state-pill.st-done {
       background: #F1F5F9;
-      color: #64748B;
+      color: #475569;
       border: 1px solid #CBD5E1;
     }
     .session-state-pill.st-live {
-      background: #059669;
+      background: #047857;
       color: #FFFFFF;
       border: 1px solid #34D399;
     }
@@ -1074,8 +1071,8 @@
       { id: 'b_aquapress', name: 'AquaPress', emoji: '💧', color: '#00FFFF' },
       { id: 'b_moell', name: 'Moell', emoji: '✨', color: '#6F4221' },
       { id: 'b_booking_wa', name: 'Partner / Booking WA', emoji: '📲', color: '#93C5FD' },
-      { id: 'b_konten', name: 'Take Konten Video Affiliate', emoji: '🎬', color: '#8B5CF6' },
-      { id: 'b_sleep', name: 'Jam Tidur / Istirahat', emoji: '😴', color: '#6366F1' },
+      { id: 'b_konten', name: 'Take Konten Video Affiliate', emoji: '🎬', color: '#7C3AED' },
+      { id: 'b_sleep', name: 'Jam Tidur / Istirahat', emoji: '😴', color: '#4F46E5' },
       { id: 'b_sakit', name: 'Sakit / Izin Medis', emoji: '🤒', color: '#EF4444' },
       { id: 'b_lainlain', name: 'Me Time', emoji: '✍️', color: '#EC4899' },
       { id: 'b_pribadi', name: 'Agenda Pribadi & OFF', emoji: '☕', color: '#EF4444' }
@@ -2343,18 +2340,18 @@ const handleApplyBulkMonth = () => {
 
       const getDayScheduleDensity = (dateStr, isCompact = false) => {
         const dayShifts = getSchedulesCoveringDate(dateStr);
-        if (dayShifts.length === 0) return { text: t.statusFree, cls: 'st-free' };
-        if (dayShifts.some(s => s.status === 'OFF')) return { text: t.statusOff, cls: 'st-off' };
+        if (dayShifts.length === 0) return { text: isCompact ? 'OPEN' : t.statusFree, cls: 'st-free' };
+        if (dayShifts.some(s => s.status === 'OFF')) return { text: isCompact ? 'OFF' : t.statusOff, cls: 'st-off' };
         let prodHours = 0;
         dayShifts.forEach(s => {
           if (s.status !== 'Tidur' && s.brand_id !== 'b_sleep') {
             prodHours += Math.round(((s.effEndMin - s.effStartMin) / 60) * 10) / 10;
           }
         });
-        if (prodHours >= 10) return { text: isCompact ? t.statusFull : t.statusFullPC, cls: 'st-full' };
-        if (prodHours >= 6) return { text: t.statusMed, cls: 'st-med' };
-        if (prodHours > 0) return { text: t.statusLow, cls: 'st-low' };
-        return { text: t.statusFree, cls: 'st-free' };
+        if (prodHours >= 10) return { text: isCompact ? 'FULL' : t.statusFullPC, cls: 'st-full' };
+        if (prodHours >= 6) return { text: isCompact ? 'MED' : t.statusMed, cls: 'st-med' };
+        if (prodHours > 0) return { text: isCompact ? 'LOW' : t.statusLow, cls: 'st-low' };
+        return { text: isCompact ? 'OPEN' : t.statusFree, cls: 'st-free' };
       };
 
       // =====================================================================
@@ -2689,11 +2686,14 @@ const handleApplyBulkMonth = () => {
       const getContrastColor = (hexColor) => {
         const raw = String(hexColor || '#B6D7A8').trim().replace('#', '');
         const fullHex = raw.length === 3 ? raw.split('').map(c => c + c).join('') : raw;
-        const r = parseInt(fullHex.substring(0, 2), 16) || 0;
-        const g = parseInt(fullHex.substring(2, 4), 16) || 0;
-        const b = parseInt(fullHex.substring(4, 6), 16) || 0;
-        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-        return lum < 0.54 ? '#FFFFFF' : '#0F172A';
+        const r = (parseInt(fullHex.substring(0, 2), 16) || 0) / 255;
+        const g = (parseInt(fullHex.substring(2, 4), 16) || 0) / 255;
+        const b = (parseInt(fullHex.substring(4, 6), 16) || 0) / 255;
+        const lin = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+        const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        const crWhite = 1.05 / (L + 0.05);
+        const crDark = (L + 0.05) / 0.0596; // #0F172A relative luminance ~0.0096
+        return crWhite >= crDark ? '#FFFFFF' : '#0F172A';
       };
 
       // 📤 V2.10: GENERATOR TEKS SLOT KOSONG REAL-TIME (AMAN PRIVASI UNTUK DIKIRIM KE KLIEN)
@@ -3542,7 +3542,7 @@ const handleApplyBulkMonth = () => {
                   h('span', { className: 'font-mono', style: { background: 'rgba(255,255,255,0.14)', padding: '3px 9px', borderRadius: '8px', color: '#FFFFFF', fontWeight: 800, fontSize: '12px' } },
                     `${liveTracker.activeItem.start_time} – ${liveTracker.activeItem.end_time} WIB`
                   ),
-                  h('span', { className: 'font-mono', style: { background: '#059669', color: '#FFFFFF', fontWeight: 900, padding: '3px 10px', borderRadius: '8px', fontSize: '12px' } },
+                  h('span', { className: 'font-mono', style: { background: '#047857', color: '#FFFFFF', fontWeight: 900, padding: '3px 10px', borderRadius: '8px', fontSize: '12px' } },
                     `⏳ ${t.timeLeft} ${liveTracker.activeItem.remainingHMS}`
                   )
                 )
@@ -3851,7 +3851,7 @@ const handleApplyBulkMonth = () => {
                 {
                   label: 'Total Jam',
                   data: stats.perBrand.map(b => b.totalHours),
-                  backgroundColor: stats.perBrand.map(b => b.color || '#DB2777'),
+                  backgroundColor: stats.perBrand.map(b => b.color || '#0F172A'),
                   borderColor: '#1E293B',
                   borderWidth: 1,
                   borderRadius: 6,
@@ -3873,8 +3873,8 @@ const handleApplyBulkMonth = () => {
               responsive: true,
               maintainAspectRatio: false,
               scales: {
-                x: { position: 'bottom', beginAtZero: true, title: { display: true, text: 'Jam', color: '#334155', font: { size: 11, weight: 'bold' } }, ticks: { color: '#701A46' }, grid: { color: 'rgba(148,163,184,0.22)' } },
-                x1: { position: 'top', beginAtZero: true, title: { display: true, text: 'Sesi', color: '#0F172A', font: { size: 11, weight: 'bold' } }, ticks: { color: '#831843' }, grid: { drawOnChartArea: false } },
+                x: { position: 'bottom', beginAtZero: true, title: { display: true, text: 'Jam', color: '#334155', font: { size: 11, weight: 'bold' } }, ticks: { color: '#334155' }, grid: { color: 'rgba(148,163,184,0.22)' } },
+                x1: { position: 'top', beginAtZero: true, title: { display: true, text: 'Sesi', color: '#0F172A', font: { size: 11, weight: 'bold' } }, ticks: { color: '#0F172A' }, grid: { drawOnChartArea: false } },
                 y: { ticks: { color: '#0F172A', font: { weight: 'bold', size: 12 } }, grid: { display: false } }
               },
               plugins: { legend: { position: 'bottom', labels: { color: '#0F172A', font: { weight: 'bold', size: 12 } } } }
@@ -4076,7 +4076,7 @@ const formatMinutesWrap = (mins) => {
           ? `✅ ${cloned.length} sesi disalin (🔒 ${skippedCount} sesi dilewati karena jam sudah terisi).`
           : `✅ ${cloned.length} sesi berhasil disalin ke ${cloneTargetDate}!`);
       };
-// 🔍 STATE & MESIN ANALISIS REAL-TIME: SLOT, ISTIRAHAT & WAKTU BOBO
+// 🔍 STATE & MESIN ANALISIS REAL-TIME: SLOT, ISTIRAHAT & ISTIRAHAT MALAM
       const [simMode, setSimMode] = useState('single');
       const [simStartDate, setSimStartDate] = useState('');
       const [simEndDate, setSimEndDate] = useState('');
@@ -4258,7 +4258,7 @@ const formatMinutesWrap = (mins) => {
           const gapBefore = workBefore ? Math.max(0, Math.round(((reqStart - workBefore.absEnd - simTravelMin) / 60) * 10) / 10) : null;
           const gapAfter = workAfter ? Math.max(0, Math.round(((workAfter.absStart - reqEnd - simTravelMin) / 60) * 10) / 10) : null;
 
-          // 5. Estimasi Waktu Bobo Dinamis (Dari jadwal Bobo tertulis atau jendela tidur malam real-time)
+          // 5. Estimasi Istirahat Malam Dinamis (Dari jadwal istirahat malam tertulis atau jendela tidur malam real-time)
           const explicitSleepItems = normalized.filter(s => s.isSleep && s.absEnd > 1200 && s.absStart < 2040);
           let hasExplicitSleep = false;
           let sleepHours = 0;
@@ -4336,42 +4336,44 @@ const formatMinutesWrap = (mins) => {
             status = 'blocked';
             statusLabel = '❌ Tidak Tersedia';
             const tOff = offOnDay || offNextOvernight;
-            reasonText = `Tidak bisa diambil karena bertepatan dengan agenda ${tOff.title} [${tOff.status}].`;
+            const offName = isAdmin ? `${tOff.title} [${tOff.status}]` : getPrivacySafeBusyLabel(tOff);
+            reasonText = `Slot tidak tersedia karena bertepatan dengan ${offName}.`;
           } else if (workConflicts.length > 0) {
             status = 'blocked';
             statusLabel = '❌ Tidak Tersedia';
-            const conflictList = workConflicts.map(c => `"${c.title}" (${c.start_time}–${c.end_time} WIB)`).join(', ');
-            reasonText = `Tidak bisa diambil karena jam menabrak jadwal ${conflictList}.`;
+            const conflictList = workConflicts.map(c => `${isAdmin ? `"${c.title}"` : getPrivacySafeBusyLabel(c, true)} (${c.start_time}–${c.end_time} WIB)`).join(', ');
+            reasonText = `Slot tidak tersedia karena berbenturan dengan ${conflictList}.`;
           } else if (isTooSoonToday) {
             status = 'warning';
             statusLabel = '⚠️ Waktu Terlalu Dekat';
-            reasonText = `Sisa waktu dari sekarang (${liveClockString.slice(0, 5)} WIB) kurang dari jeda perjalanan/persiapan ${simTravelMin} menit.`;
+            reasonText = `Sisa waktu dari sekarang (${liveClockString.slice(0, 5)} WIB) kurang dari jeda perjalanan & persiapan ${simTravelMin} menit.`;
           } else if (travelConflicts.length > 0) {
             status = 'warning';
-            statusLabel = '⚠️ Jeda Mepet';
-            const nearList = travelConflicts.map(tc => `"${tc.title}" (${tc.start_time}–${tc.end_time} WIB)`).join(', ');
-            reasonText = `Slot jam kosong, namun jeda perjalanan/persiapan (${simTravelMin} menit) terlalu mepet dengan ${nearList}.`;
+            statusLabel = '⚠️ Jeda Terlalu Dekat';
+            const nearList = travelConflicts.map(tc => `${isAdmin ? `"${tc.title}"` : getPrivacySafeBusyLabel(tc, true)} (${tc.start_time}–${tc.end_time} WIB)`).join(', ');
+            reasonText = `Jam kosong, namun jeda persiapan & perjalanan (${simTravelMin} menit) terlalu berdekatan dengan ${nearList}.`;
           } else if (sleepHours < 5 || restAndMealHours < 2) {
             status = 'warning';
             statusLabel = '⚠️ Istirahat Terbatas';
             if (sleepHours < 5 && workAfter) {
-              reasonText = `Slot kosong, namun waktu bobo hanya tersisa ${sleepHours} jam karena jadwal berikutnya "${workAfter.title}" mulai pukul ${workAfter.start_time} WIB.`;
+              const afterLbl = isAdmin ? `"${workAfter.title}"` : getPrivacySafeBusyLabel(workAfter, true);
+              reasonText = `Jam kosong, namun waktu istirahat malam hanya tersisa ${sleepHours} jam karena agenda berikutnya (${afterLbl}) dimulai pukul ${workAfter.start_time} WIB.`;
             } else if (sleepHours < 5) {
-              reasonText = `Slot kosong, namun mengambil jam ini memotong waktu bobo sehingga hanya tersisa ${sleepHours} jam.`;
+              reasonText = `Jam kosong, namun memilih slot ini mengurangi waktu istirahat malam hingga tersisa ${sleepHours} jam.`;
             } else {
-              reasonText = `Slot kosong, namun total jeda istirahat & makan harian hanya tersisa ${restAndMealHours} jam.`;
+              reasonText = `Jam kosong, namun total jeda istirahat & makan harian hanya tersisa ${restAndMealHours} jam.`;
             }
           } else {
-            reasonText = `Slot tersedia. Tersisa ${restAndMealHours} jam untuk istirahat/makan dan ${sleepHours} jam untuk bobo malam.`;
+            reasonText = `Slot tersedia. Tersisa ${restAndMealHours} jam jeda istirahat harian dan ${sleepHours} jam waktu istirahat malam.`;
           }
 
           const restSubText = (gapBefore !== null || gapAfter !== null)
-            ? `${gapBefore !== null ? `Jeda sebelum: ${gapBefore}j` : 'Pagi/siang kosong'} • ${gapAfter !== null ? `Jeda sesudah: ${gapAfter}j` : 'Sore/malam kosong'}`
-            : 'Dari jam kosong jadwal harian';
+            ? `${gapBefore !== null ? `Jeda sebelum: ${gapBefore}j` : 'Pagi/siang tersedia'} • ${gapAfter !== null ? `Jeda sesudah: ${gapAfter}j` : 'Sore/malam tersedia'}`
+            : 'Dari waktu luang jadwal harian';
 
           const sleepSubText = hasExplicitSleep
-            ? (sleepCutReq > 0 ? `Terpotong ${Math.round((sleepCutReq / 60) * 10) / 10}j dari jadwal Bobo` : 'Sesuai jadwal Bobo malam')
-            : 'Estimasi tidur malam tersedia';
+            ? (sleepCutReq > 0 ? `Berkurang ${Math.round((sleepCutReq / 60) * 10) / 10}j dari jadwal istirahat malam` : 'Sesuai jadwal istirahat malam')
+            : 'Estimasi waktu tidur malam tersedia';
 
           return {
             date: dStr,
@@ -4396,7 +4398,7 @@ const formatMinutesWrap = (mins) => {
           warnCount: dayResults.filter(d => d.status === 'warning').length,
           blockedCount: dayResults.filter(d => d.status === 'blocked').length
         };
-      }, [simMode, simStartDate, simEndDate, simStartTime, simEndTime, simTravelMin, schedules, realTodayStr, nowMinuteOfDay, liveClockString, lang]);
+      }, [simMode, simStartDate, simEndDate, simStartTime, simEndTime, simTravelMin, schedules, realTodayStr, nowMinuteOfDay, liveClockString, lang, isAdmin]);
       const dayDensity = getDayScheduleDensity(selectedDate, false);
 
       return h('div', null,
@@ -4406,7 +4408,7 @@ const formatMinutesWrap = (mins) => {
             background: '#0F172A', color: '#FDE047', padding: '10px 20px', borderRadius: '999px',
             fontSize: '13px', fontWeight: 900, border: '1.5px solid #F59E0B', boxShadow: '0 12px 28px rgba(15,23,42,0.4)'
           }
-        }, ` ${toast}`),
+        }, toast),
 
         // ✨ V16.1-PRO: UNIFIED STICKY TOP BAR (HEADER + NAV TOGETHER — ZERO OVERLAP!)
         h('div', { className: 'top-chrome-sticky' },
@@ -4426,7 +4428,7 @@ const formatMinutesWrap = (mins) => {
                   h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                     h('h1', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '17.5px' : '21px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.01em' } }, 'Alisya Work Schedule'),
                     isAdmin
-                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V16.3')
+                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V16.4')
                       : h('span', { style: { background: 'rgba(245,158,11,0.18)', color: '#FDE047', border: '1px solid rgba(251,191,36,0.45)', padding: '2.5px 10px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.04em' } }, 'OFFICIAL PORTAL')
                   ),
                   h('p', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', color: '#94A3B8', marginTop: '2px', fontWeight: 600 } }, t.portalSub)
@@ -4622,7 +4624,7 @@ const formatMinutesWrap = (mins) => {
             }, '⚡ Lihat & ACC Sekarang ❯')
           ),
 // 🚨 V2.7: SMART 15-MINUTE STUDIO STANDBY BANNER (MUNCUL OTOMATIS H-15 MENIT)
-          liveTracker.nextItem && liveTracker.nextItem.startsInMin <= 15 && liveTracker.nextItem.startsInMin > 0 && h('div', {
+          isAdmin && liveTracker.nextItem && liveTracker.nextItem.startsInMin <= 15 && liveTracker.nextItem.startsInMin > 0 && h('div', {
             className: 'standby-alert-banner',
             style: { marginBottom: '16px' }
           },
@@ -5083,7 +5085,7 @@ const formatMinutesWrap = (mins) => {
         // =================================================================
           // TAB 2: KALENDER SPREADSHEET (HP = 1 LAYAR PENUH TANPA GESER + HEADER JAM STICKY | PC = TABEL LENGKAP)
 activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
-            h('div', { id: 'work-matrix-capture', className: 'matrix-shell', style: { boxShadow: '0 14px 34px rgba(157, 23, 77, 0.14)' } },
+            h('div', { id: 'work-matrix-capture', className: 'matrix-shell', style: { boxShadow: '0 14px 34px rgba(15, 23, 42, 0.09)' } },
               (() => {
                 const monthPrefixStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-`;
                 const monthSchList = schedules.filter(s => s.date && s.date.startsWith(monthPrefixStr) && !s.is_travel_block);
@@ -5127,7 +5129,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                           padding: '4px',
                           borderRadius: '14px',
                           border: '1.5px solid #CBD5E1',
-                          boxShadow: '0 3px 10px rgba(157, 23, 77, 0.08)'
+                          boxShadow: '0 3px 10px rgba(15, 23, 42, 0.07)'
                         }
                       },
                         h('button', {
@@ -5140,7 +5142,6 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         h('div', {
                           style: { padding: '0 12px', textAlign: 'center' }
                         },
-                          h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#D97706', letterSpacing: '0.08em', textTransform: 'uppercase' } }, ''),
                           h('div', {
                             style: { fontSize: displayMode === 'mobile' ? '17px' : '21px', fontWeight: 900, color: '#0F172A', letterSpacing: '0.01em', lineHeight: 1.15 }
                           }, `${monthName} ${currentYear}`)
@@ -5163,7 +5164,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                           setCurrentMonth(now.getMonth());
                           setSelectedDate(realTodayStr);
                         }
-                      }, '📍'),
+                      }, lang === 'en' ? '📍 Today' : '📍 Hari Ini'),
                       h('button', {
                         type: 'button',
                         className: `btn ${showTravelInMatrix ? 'btn-pink' : 'btn-soft'}`,
@@ -5280,7 +5281,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                             style: {
                               fontSize: displayMode === 'mobile' ? '12px' : '13px',
                               fontWeight: isThisActive ? 900 : 800,
-                              color: item.isTravel ? '#9A3412' : '#4A0424',
+                              color: item.isTravel ? '#9A3412' : '#0F172A',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap'
@@ -5290,7 +5291,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         isThisActive && h('span', {
                           className: 'font-mono',
                           style: {
-                            background: '#10B981',
+                            background: '#047857',
                             color: '#FFFFFF',
                             fontSize: '12px',
                             fontWeight: 900,
@@ -5407,7 +5408,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       ),
                       h('thead', null,
                         h('tr', null,
-                          h('th', { className: 'sticky-col-pc', style: { width: '175px', textAlign: 'left', background: '#9D174D' } }, ` ${t.colDateTime}`),
+                          h('th', { className: 'sticky-col-pc', style: { width: '175px', textAlign: 'left' } }, t.colDateTime),
                           h('th', { style: { width: '130px' } }, t.colDayStatus),
                           TIME_SLOTS.map(slot => {
                             const isCurrentSlot = slot.label === currentActiveSlotLabel;
@@ -5505,7 +5506,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             )
           ), 
 // =================================================================
-          // 🔍 TAB BARU: CEK KETERSEDIAAN SLOT, ISTIRAHAT & WAKTU BOBO (REAL-TIME)
+          // 🔍 TAB BARU: CEK KETERSEDIAAN SLOT, ISTIRAHAT & ISTIRAHAT MALAM (REAL-TIME)
           // =================================================================
           activeTab === 'simulator' && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
             // 1. Panel Input Filter
@@ -5513,7 +5514,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px', marginBottom: '12px' } },
                 h('div', { className: 'flex items-center gap-2 flex-wrap' },
                   h('span', { style: { background: '#0F172A', color: '#FDE047', fontSize: '12px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '🔍 REAL-TIME CHECKER'),
-                  h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A' } }, 'Cek Slot Jadwal, Istirahat & Waktu Bobo')
+                  h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A' } }, 'Cek Ketersediaan Slot & Jeda Istirahat')
                 ),
                 h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                   h('div', { className: 'flex items-center gap-1', style: { background: '#F1F5F9', padding: '4px', borderRadius: '12px', border: '1px solid #CBD5E1' } },
@@ -5686,7 +5687,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       // Header Kartu: Tanggal, Jam, Status & Tombol Booking
                       h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
                         h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                          h('span', { style: { fontSize: '14px', fontWeight: 900, color: '#0F172A' } }, `${res.dayName}, ${res.date}`),
+                          h('span', { style: { fontSize: '14px', fontWeight: 900, color: '#0F172A' } }, formatPrettyDate(res.date, true)),
                           h('span', { className: 'font-mono', style: { fontSize: '12.5px', fontWeight: 800, background: '#F1F5F9', color: '#0F172A', padding: '2px 8px', borderRadius: '6px' } },
                             `${simStartTime} – ${simEndTime} WIB`
                           ),
@@ -5729,10 +5730,10 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                             borderRadius: '6px',
                             fontWeight: 800
                           }
-                        }, `${it.isSleep ? '😴' : '🔒'} ${it.start_time}–${it.end_time} ${it.title}`))
+                        }, `${it.isSleep ? '😴' : '🕒'} ${it.start_time}–${it.end_time} ${isAdmin ? it.title : getPrivacySafeBusyLabel(it, true)}`))
                       ),
 
-                      // Jika Tidak Tersedia: Tampilkan Slot Kosong Presisi (Bisa Diklik Langsung); Jika Tersedia: Tampilkan 2 Kotak Istirahat & Bobo
+                      // Jika Tidak Tersedia: Tampilkan Slot Kosong Presisi (Bisa Diklik Langsung); Jika Tersedia: Tampilkan 2 Kotak Istirahat & Istirahat Malam
                       res.status === 'blocked'
                         ? (res.exactFreeSlots.length > 0 && h('div', { className: 'flex items-center gap-1-5 flex-wrap', style: { fontSize: '12.5px' } },
                             h('span', { style: { fontWeight: 800, color: '#065F46' } }, 'Slot Kosong Tersedia (Klik untuk Cek):'),
@@ -5751,7 +5752,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                               h('div', { style: { fontSize: '12.5px', color: '#475569', marginTop: '2px', fontWeight: 600 } }, res.restSubText)
                             ),
                             h('div', { style: { background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '10px 12px' } },
-                              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase' } }, '😴 Estimasi Waktu Bobo'),
+                              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase' } }, '😴 Estimasi Istirahat Malam'),
                               h('div', { style: { fontSize: '16px', fontWeight: 900, color: res.sleepHours < 5 ? '#D97706' : '#0F172A', marginTop: '2px' } }, `${res.sleepHours} Jam`),
                               h('div', { style: { fontSize: '12.5px', color: '#475569', marginTop: '2px', fontWeight: 600 } }, res.sleepSubText)
                             )
@@ -6025,7 +6026,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                             onClick: () => handleUpdatePendingField(item.id, { custom_color: c.hex }),
                             style: {
                               width: '18px', height: '18px', borderRadius: '999px', background: c.hex,
-                              border: activeCustomColor.toUpperCase() === c.hex.toUpperCase() ? '2.5px solid #831843' : '1px solid rgba(0,0,0,0.2)'
+                              border: activeCustomColor.toUpperCase() === c.hex.toUpperCase() ? '2.5px solid #0F172A' : '1px solid rgba(0,0,0,0.2)'
                             }
                           })),
                           h('label', {
@@ -6292,7 +6293,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
               h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#D97706', textTransform: 'uppercase', letterSpacing: '0.06em' } }, ' OFFICIAL PARTNER BOOKING • V6.1-PRO'),
+                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#D97706', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'OFFICIAL PARTNER BOOKING'),
                 h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, '📲 Pengajuan Slot Jadwal via WhatsApp')
               ),
               h('button', { className: 'btn btn-soft', onClick: () => setBookingModalOpen(false) }, '✕')
@@ -6308,7 +6309,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
                 h('div', null,
                   h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#B45309' } }, 'TANGGAL TERPILIH (BISA DIGANTI):'),
-                  h('div', { style: { fontSize: '13px', fontWeight: 900, color: '#0F172A' } }, `${getHariNama(bookingData.date)}, ${bookingData.date}`)
+                  h('div', { style: { fontSize: '13px', fontWeight: 900, color: '#0F172A' } }, formatPrettyDate(bookingData.date, true))
                 ),
                 h('div', {
                   className: 'font-mono',
@@ -6450,7 +6451,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       style: {
                         width: '24px', height: '24px', borderRadius: '999px',
                         background: c.hex,
-                        border: isPicked ? '3px solid #831843' : '1.5px solid rgba(0,0,0,0.2)',
+                        border: isPicked ? '3px solid #0F172A' : '1.5px solid rgba(0,0,0,0.2)',
                         transform: isPicked ? 'scale(1.15)' : 'scale(1)'
                       }
                     });
@@ -6623,8 +6624,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   accessLogs.map(lg => {
                     const isLoginOk = lg.eventType === 'ADMIN_LOGIN_OK';
                     const isLoginFail = lg.eventType === 'ADMIN_LOGIN_FAIL';
-                    const badgeBg = isLoginOk ? '#D1FAE5' : isLoginFail ? '#FFE4E6' : '#FCE7F3';
-                    const badgeCol = isLoginOk ? '#065F46' : isLoginFail ? '#9F1239' : '#831843';
+                    const badgeBg = isLoginOk ? '#D1FAE5' : isLoginFail ? '#FFE4E6' : '#E0F2FE';
+                    const badgeCol = isLoginOk ? '#065F46' : isLoginFail ? '#9F1239' : '#0369A1';
                     const badgeLbl = isLoginOk ? '👑 LOGIN ADMIN' : isLoginFail ? '⚠️ PIN SALAH' : '👀 VISIT WEB';
 
                     return h('div', {
@@ -6739,7 +6740,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             h('div', null,
               h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#1E293B', marginBottom: '6px' } }, `📜 Riwayat Pengingat Terkirim (${reminderHistory.length})`),
               reminderHistory.length === 0
-                ? h('div', { style: { fontSize: '12.5px', color: '#475569', background: '#FFFFFF', padding: '12px', borderRadius: '10px', border: '1px dashed #F9A8D4', textAlign: 'center' } }, 'Belum ada pengingat yang terkirim.')
+                ? h('div', { style: { fontSize: '12.5px', color: '#475569', background: '#FFFFFF', padding: '12px', borderRadius: '10px', border: '1px dashed #CBD5E1', textAlign: 'center' } }, 'Belum ada pengingat yang terkirim.')
                 : h('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px', maxHeight: '160px', overflowY: 'auto' } },
                     reminderHistory.map(rh => h('div', {
                       key: rh.key,
@@ -6844,7 +6845,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         padding: '5px 2px', borderRadius: '8px',
                         background: p ? p.bg : isOff ? '#FFE4E6' : '#FFFFFF',
                         color: p ? p.col : isOff ? '#BE123C' : '#64748B',
-                        border: `1.5px solid ${p ? '#22C55E' : isOff ? '#FDA4AF' : '#F9A8D4'}`,
+                        border: `1.5px solid ${p ? '#22C55E' : isOff ? '#FDA4AF' : '#CBD5E1'}`,
                         display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.15
                       }
                     },
