@@ -15,15 +15,15 @@
   <meta property="og:site_name" content="Lisy (@chocoovora) Official Media Kit">
   <meta property="og:title" content="Lisy (@chocoovora) — Official Media Kit, Portofolio & Rate Card">
   <meta property="og:description" content="Live Streaming Host & Content Creator di TikTok, Shopee, dan Instagram (44,5K+ Followers • 50+ Brand Partner). Cek jadwal real-time, showreel, dan estimasi paket kerja sama.">
-  <link rel="canonical" href="https://developed-by-boby-anggara.github.io/SocialFlow-Planner-Analytics-Dashboard/portofolio.html">
-  <meta property="og:url" content="https://developed-by-boby-anggara.github.io/SocialFlow-Planner-Analytics-Dashboard/portofolio.html">
-  <meta property="og:image" content="https://developed-by-boby-anggara.github.io/SocialFlow-Planner-Analytics-Dashboard/img/lisy-profile.jpg">
+  <link rel="canonical" href="https://developed-by-boby-anggara.github.io/alisya-live-dashboard/portofolio.html">
+  <meta property="og:url" content="https://developed-by-boby-anggara.github.io/alisya-live-dashboard/portofolio.html">
+  <meta property="og:image" content="https://developed-by-boby-anggara.github.io/alisya-live-dashboard/img/lisy-profile.jpg">
   <meta property="og:image:alt" content="Lisy (@chocoovora) — Live Streaming Host & Content Creator">
   <meta property="og:locale" content="id_ID">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Lisy (@chocoovora) — Official Media Kit, Portofolio & Rate Card">
   <meta name="twitter:description" content="Live Streaming Host & Content Creator di TikTok, Shopee, dan Instagram. Cek jadwal kosong real-time & simulasi paket brand.">
-  <meta name="twitter:image" content="https://developed-by-boby-anggara.github.io/SocialFlow-Planner-Analytics-Dashboard/img/lisy-profile.jpg">
+  <meta name="twitter:image" content="https://developed-by-boby-anggara.github.io/alisya-live-dashboard/img/lisy-profile.jpg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -2555,7 +2555,7 @@ body { background-color: #E9EEF5 !important; background-image: radial-gradient(c
         displayName: 'Lisy',
         roleTagline: 'Live Streaming Host & Content Creator',
         bio: 'Live Host & Content Creator untuk TikTok, Shopee, dan Instagram. Membawakan sesi live yang cair, demo produk dengan warna asli (real-color), dan interaksi hangat biar penonton nyaman sampai checkout. Berpengalaman kerja bareng 50+ brand di kategori Mom & Baby, Beauty, Fashion, hingga Home & Auto Care.',
-        photoUrl: 'img/lisy-profile.jpg',
+        photoUrl: '',
         tiktokFollowers: '44,5K+',
         brandCount: '50+',
         experienceYears: '7+ Years',
@@ -2852,7 +2852,14 @@ body { background-color: #E9EEF5 !important; background-image: radial-gradient(c
           bottomCtaDesc: 'Chat Manager untuk cek slot kosong, konsultasi paket bulanan, atau atur pengiriman sampel produk.'
         }
       };
-      const [portfolioData, setPortfolioData] = useState(DEFAULT_PORTFOLIO_DATA);
+      const DEFAULT_AVATAR_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230B1324'/%3E%3Cstop offset='1' stop-color='%231E3A8A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' fill='url(%23g)'/%3E%3Ctext x='64' y='82' text-anchor='middle' font-family='system-ui,sans-serif' font-size='56' font-weight='800' fill='%23FDE68A'%3EL%3C/text%3E%3C/svg%3E";
+      const [portfolioData, setPortfolioData] = useState(() => {
+        try {
+          const cachedPhoto = localStorage.getItem('alisya_pf_photo_cache');
+          if (cachedPhoto) return { ...DEFAULT_PORTFOLIO_DATA, photoUrl: cachedPhoto };
+        } catch (e) {}
+        return DEFAULT_PORTFOLIO_DATA;
+      });
       useEffect(() => {
         document.documentElement.lang = lang === 'en' ? 'en' : 'id';
         document.title = lang === 'en'
@@ -2866,8 +2873,10 @@ body { background-color: #E9EEF5 !important; background-image: radial-gradient(c
             if (el && contentVal) el.setAttribute('content', contentVal);
           };
           setMeta('property', 'og:url', absPageUrl);
-          setMeta('property', 'og:image', absImgUrl);
-          setMeta('name', 'twitter:image', absImgUrl);
+          if (/^https?:\/\//i.test(absImgUrl)) {
+            setMeta('property', 'og:image', absImgUrl);
+            setMeta('name', 'twitter:image', absImgUrl);
+          }
         } catch (e) {}
       }, [lang, portfolioData.displayName, portfolioData.igHandle, portfolioData.photoUrl]);
 
@@ -3273,7 +3282,8 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const [portfolioBrandCat, setPortfolioBrandCat] = useState('ALL');
       const COLLAB_BRAND_SHOWCASE = [
         {
-          src: 'brand/momuung-brand-9.jpg',
+          src: 'brand/momuung-brand-9',
+          fallbackSrc: 'brand/momuung-brand-9.jpg',
           name: 'Mom Uung',
           cat: 'mom_baby',
           categoryLabel: 'Mom & Baby Nutrition',
@@ -3554,6 +3564,9 @@ const [pinInputModal, setPinInputModal] = useState(false);
         refPortfolio.on('value', snap => {
           const val = snap.val();
           if (val && typeof val === 'object') {
+            if (typeof val.photoUrl === 'string' && val.photoUrl.trim()) {
+              try { localStorage.setItem('alisya_pf_photo_cache', val.photoUrl.trim()); } catch (e) {}
+            }
             setPortfolioData(prev => ensurePortfolioRateIds({ ...prev, ...val }));
           }
         });
@@ -3706,7 +3719,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
       const resolvePortfolioImageUrl = (rawUrl) => {
         const clean = String(rawUrl || '').trim();
-        if (!clean) return 'img/lisy-profile.jpg';
+        if (!clean) return DEFAULT_AVATAR_SVG;
         const match = clean.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{20,})/);
         if (match && match[1]) {
           return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
@@ -4342,6 +4355,9 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
       const savePortfolioToCloud = (nextPortfolio) => {
         const normalizedPf = ensurePortfolioRateIds(nextPortfolio);
+        if (normalizedPf && typeof normalizedPf.photoUrl === 'string' && normalizedPf.photoUrl.trim()) {
+          try { localStorage.setItem('alisya_pf_photo_cache', normalizedPf.photoUrl.trim()); } catch (e) {}
+        }
         setPortfolioData(normalizedPf);
         if (firebaseDb) firebaseDb.ref('alisya_portfolio_v1').set(normalizedPf);
       };
@@ -6030,7 +6046,7 @@ const togglePortfolioVisibility = () => {
                   src: resolvePortfolioImageUrl(portfolioData.photoUrl),
                   alt: portfolioData.displayName,
                   referrerPolicy: 'no-referrer',
-                  onError: e => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = '1'; e.currentTarget.src = 'img/lisy-profile.jpg'; } }
+                  onError: e => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = '1'; e.currentTarget.src = DEFAULT_AVATAR_SVG; } }
                 })
               ),
               h('div', { style: { minWidth: 0 } },
@@ -6160,7 +6176,7 @@ const togglePortfolioVisibility = () => {
         isAdmin && h('div', { className: 'lux-admin-strip' },
           h('div', { className: 'lux-admin-strip-inner' },
             h('div', { className: 'flex items-center gap-2 flex-wrap' },
-              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V37.0'),
+              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V37.1'),
               h('span', { style: { fontSize: '11.5px', color: '#E2E8F0', fontWeight: 700 } }, tx('Mode Admin Aktif', 'Admin Mode Active'))
             ),
             h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -6257,7 +6273,7 @@ const togglePortfolioVisibility = () => {
                   src: resolvePortfolioImageUrl(portfolioData.photoUrl),
                   alt: portfolioData.displayName,
                   referrerPolicy: 'no-referrer',
-                  onError: e => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = '1'; e.currentTarget.src = 'img/lisy-profile.jpg'; } }
+                  onError: e => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = '1'; e.currentTarget.src = DEFAULT_AVATAR_SVG; } }
                 })
               ),
               h('div', { style: { minWidth: 0 } },
@@ -6351,9 +6367,9 @@ const togglePortfolioVisibility = () => {
                           if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'none';
                         },
                         onError: e => {
-                          if (e.currentTarget.src !== window.location.origin + '/img/lisy-profile.jpg' && !e.currentTarget.dataset.fallback) {
+                          if (!e.currentTarget.dataset.fallback) {
                             e.currentTarget.dataset.fallback = '1';
-                            e.currentTarget.src = 'img/lisy-profile.jpg';
+                            e.currentTarget.src = DEFAULT_AVATAR_SVG;
                           } else {
                             e.currentTarget.style.display = 'none';
                             if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'inline';
@@ -10867,7 +10883,7 @@ const togglePortfolioVisibility = () => {
                       src: resolvePortfolioImageUrl(portfolioData.photoUrl),
                       alt: portfolioData.displayName,
                       referrerPolicy: 'no-referrer',
-                      onError: e => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = '1'; e.currentTarget.src = 'img/lisy-profile.jpg'; } }
+                      onError: e => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = '1'; e.currentTarget.src = DEFAULT_AVATAR_SVG; } }
                     })
                   ),
                   h('div', null,
