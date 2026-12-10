@@ -9162,20 +9162,32 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const [toast, setToast] = useState('');
       const notify = (msg) => { setToast(lang === 'en' ? translateTextToEN(msg) : msg); setTimeout(() => setToast(''), 3400); };
 
+      const sanitizeScheduleForPublicView = (item) => {
+        if (!item || typeof item !== 'object') return item;
+        if (isAdmin) return item;
+        const { client_phone, notes, gmv, ...safeFields } = item;
+        return safeFields;
+      };
+
       useEffect(() => {
         if (!firebaseDb) return;
         const refSch = firebaseDb.ref('alisya_schedules');
         refSch.on('value', snap => {
           const val = snap.val();
           if (val && Array.isArray(val)) {
-            const cleaned = val.filter(s => !isPendingExpired(s));
-            setSchedules(cleaned);
-            try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(cleaned)); } catch (e) {}
+            const cleaned = val.filter(s => s && !isPendingExpired(s));
+            const viewList = isAdmin ? cleaned : cleaned.map(sanitizeScheduleForPublicView);
+            setSchedules(viewList);
+            try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(viewList)); } catch (e) {}
             if (cleaned.length < val.length) {
-              refSch.set(cleaned);
+              // Atomic transaction cleanup so concurrent bookings/edits are never overwritten
+              refSch.transaction(cur => {
+                if (!Array.isArray(cur)) return cur;
+                return cur.filter(s => s && !isPendingExpired(s));
+              });
             }
-          } else {
-            refSch.set(INITIAL_SCHEDULES);
+          } else if (!snap.exists()) {
+            refSch.transaction(cur => (cur === null ? INITIAL_SCHEDULES : undefined));
           }
         });
 
@@ -9240,7 +9252,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         });
 
         return () => { refSch.off(); refBrands.off(); refPortfolio.off(); refShowPf.off(); refShowRc.off(); refShowEng.off(); };
-      }, []);
+      }, [isAdmin]);
 
       // 🔒 LISTENER KONFIGURASI BOT, INVOICE & REKENING ADMIN (HANYA AKTIF SAAT LOGIN ADMIN)
       useEffect(() => {
@@ -9266,6 +9278,46 @@ const [pinInputModal, setPinInputModal] = useState(false);
             setInvoices([]);
           }
         });
+        // 🛡️ V33.0-SECURITY: Drain write-only public booking invoice drafts into private admin invoice ledger
+        const refPublicInbox = firebaseDb.ref('alisya_public_invoice_inbox');
+        refPublicInbox.on('value', async snap => {
+          const inboxVal = snap.val();
+          if (!inboxVal || typeof inboxVal !== 'object') return;
+          const entries = Object.entries(inboxVal).filter(([, v]) => v && typeof v === 'object');
+          if (entries.length === 0) return;
+          try {
+            const refInv = firebaseDb.ref('alisya_invoices_v1');
+            const invSnap = await refInv.once('value');
+            const curVal = invSnap.val();
+            const existing = Array.isArray(curVal)
+              ? curVal.filter(Boolean)
+              : (curVal && typeof curVal === 'object' ? Object.values(curVal).filter(Boolean) : []);
+            const existingIds = new Set(existing.map(x => x.id));
+            let workingList = [...existing];
+            let addedCount = 0;
+
+            entries.forEach(([key, rawDraft]) => {
+              const draftId = rawDraft.id || key;
+              if (!existingIds.has(draftId)) {
+                const finalized = {
+                  ...rawDraft,
+                  id: draftId,
+                  invoiceNo: rawDraft.invoiceNo || generateNextInvoiceNumber(workingList, rawDraft.createdAt || realTodayStr)
+                };
+                workingList = [finalized, ...workingList];
+                existingIds.add(draftId);
+                addedCount++;
+              }
+            });
+
+            if (addedCount > 0) {
+              workingList.sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
+              await refInv.set(workingList);
+            }
+            await Promise.all(entries.map(([key]) => firebaseDb.ref(`alisya_public_invoice_inbox/${key}`).remove()));
+          } catch (err) {}
+        });
+
         const refBillCfg = firebaseDb.ref('alisya_billing_settings_v1');
         refBillCfg.on('value', snap => {
           const val = snap.val();
@@ -9275,7 +9327,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
             try { localStorage.setItem('alisya_billing_cfg_cache', JSON.stringify(merged)); } catch (e) {}
           }
         });
-        return () => { refRemCfg.off(); refInvoices.off(); refBillCfg.off(); };
+        return () => { refRemCfg.off(); refInvoices.off(); refPublicInbox.off(); refBillCfg.off(); };
       }, [isAdmin]);
 
       useEffect(() => {
@@ -9425,7 +9477,13 @@ const resolvePortfolioImageUrl = (rawUrl) => {
       const appendInvoiceToCloudSafe = async (newInvObj) => {
         try {
           if (!firebaseDb) {
-            saveInvoicesToCloud([newInvObj, ...invoices]);
+            if (isAdmin) saveInvoicesToCloud([newInvObj, ...invoices]);
+            return newInvObj;
+          }
+          // Public booking: write-only append to isolated inbox so alisya_invoices_v1 stays 100% read-locked for public
+          if (!isAdmin) {
+            const safeId = newInvObj.id || ('inv_' + Date.now());
+            await firebaseDb.ref(`alisya_public_invoice_inbox/${safeId}`).set({ ...newInvObj, id: safeId });
             return newInvObj;
           }
           const refInv = firebaseDb.ref('alisya_invoices_v1');
@@ -9440,10 +9498,8 @@ const resolvePortfolioImageUrl = (rawUrl) => {
           };
           const nextList = [finalInv, ...existing];
           await refInv.set(nextList);
-          if (isAdmin) {
-            setInvoices(nextList);
-            try { localStorage.setItem('alisya_invoices_cache', JSON.stringify(nextList)); } catch (e) {}
-          }
+          setInvoices(nextList);
+          try { localStorage.setItem('alisya_invoices_cache', JSON.stringify(nextList)); } catch (e) {}
           return finalInv;
         } catch (err) {
           return newInvObj;
@@ -10426,6 +10482,20 @@ const resolvePortfolioImageUrl = (rawUrl) => {
           let taggedOwn = false;
           try { taggedOwn = localStorage.getItem('alisya_my_device_tag') === '1'; } catch (e) {}
 
+          const maskIpAddress = (rawIp) => {
+            const s = String(rawIp || '').trim();
+            if (!s || s === '-') return '-';
+            if (s.includes('.')) {
+              const parts = s.split('.');
+              if (parts.length === 4) return `${parts[0]}.${parts[1]}.${parts[2]}.xxx`;
+            }
+            if (s.includes(':')) {
+              const parts = s.split(':');
+              return parts.slice(0, 3).join(':') + ':xxxx';
+            }
+            return s;
+          };
+
           const entry = {
             id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             timeWIB: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }),
@@ -10437,15 +10507,15 @@ const resolvePortfolioImageUrl = (rawUrl) => {
             screenSize: dev.screenSize,
             tz: dev.tz,
             location: geo.location,
-            ip: geo.ip,
+            ip: maskIpAddress(geo.ip),
             isOwnerDevice: taggedOwn
           };
 
           const refLogs = firebaseDb.ref('alisya_access_logs');
-          const snap = await refLogs.once('value');
-          const currentList = Array.isArray(snap.val()) ? snap.val() : [];
-          const nextList = [entry, ...currentList].slice(0, 200);
-          await refLogs.set(nextList);
+          await refLogs.transaction(cur => {
+            const currentList = Array.isArray(cur) ? cur : [];
+            return [entry, ...currentList].slice(0, 200);
+          });
         } catch (e) {}
       };
 
@@ -11450,7 +11520,58 @@ const togglePortfolioVisibility = () => {
           checklist: { shoot: false, edit: false, upload: false }
         };
 
-        saveSchedulesToCloud([...schedules, pendingItem]);
+        // 🛡️ V33.0-ATOMIC-BOOKING: Anti-race-condition transaction directly against latest Firebase schedule
+        if (firebaseDb) {
+          setBotSending(true);
+          try {
+            const reqStartMin = timeToMinutes(pendingItem.start_time);
+            const rawEndMin = timeToMinutes(pendingItem.end_time);
+            const reqEndMin = rawEndMin <= reqStartMin ? 1440 : rawEndMin;
+            const prevDayBooking = addDaysToDateStr(pendingItem.date, -1);
+
+            const txResult = await firebaseDb.ref('alisya_schedules').transaction(currentVal => {
+              const baseList = Array.isArray(currentVal)
+                ? currentVal.filter(s => s && !isPendingExpired(s))
+                : [];
+
+              const hasServerConflict = baseList.some(s => {
+                if (s.status === 'CANCELLED' || s.status === 'REJECTED') return false;
+                if (s.date === pendingItem.date) {
+                  if (s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit') {
+                    return true;
+                  }
+                  const sM = timeToMinutes(s.start_time);
+                  const eRaw = timeToMinutes(s.end_time);
+                  const eM = eRaw <= sM ? 1440 : eRaw;
+                  return reqStartMin < eM && reqEndMin > sM;
+                }
+                if (s.date === prevDayBooking) {
+                  const sM = timeToMinutes(s.start_time);
+                  const eRaw = timeToMinutes(s.end_time);
+                  if (eRaw <= sM && eRaw > 0) {
+                    return reqStartMin < eRaw && reqEndMin > 0;
+                  }
+                }
+                return false;
+              });
+
+              if (hasServerConflict) return undefined; // Abort transaction cleanly on collision
+              return [...baseList, pendingItem];
+            });
+
+            if (!txResult.committed) {
+              setBotSending(false);
+              notify('⚠️ Maaf, slot jam ini baru saja diambil brand lain beberapa detik lalu! Silakan pilih jam kosong lainnya.');
+              return;
+            }
+          } catch (txErr) {
+            setBotSending(false);
+            notify('⚠️ Gagal mengunci slot ke server. Periksa koneksi internet Anda lalu coba lagi.');
+            return;
+          }
+        } else {
+          saveSchedulesToCloud([...schedules, pendingItem]);
+        }
 
         // 🧾 V22.0: OTOMATIS MASUKKAN DRAFT BILL / INVOICE KE MENU ADMIN!
         const snapInv = pendingBookingInvoiceRef.current;
