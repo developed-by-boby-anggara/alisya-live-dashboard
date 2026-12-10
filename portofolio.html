@@ -1327,6 +1327,14 @@ body { background-color: #E9EEF5 !important; background-image: radial-gradient(c
   .pf-bill-card-btns { grid-template-columns: 1fr 1fr; }
 }
 
+  
+/* ✦ V40.2 REAL-TIME MONTHLY SLOT QUOTA ENGINE */
+.pf-poster-slot-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 800; padding: 1.5px 7px; border-radius: 999px; width: fit-content; letter-spacing: 0.01em; }
+.pf-poster-slot-pill.tone-urgent { background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
+.pf-poster-slot-pill.tone-amber { background: #FFFBEB; color: #B45309; border: 1px solid #FCD34D; }
+.pf-poster-slot-pill.tone-open { background: #ECFDF5; color: #047857; border: 1px solid #86EFAC; }
+.pf-admin-slot-debug { font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 700; padding: 5px 8px; border-radius: 8px; background: rgba(15, 23, 42, 0.72); color: #FDE68A; border: 1px dashed rgba(251, 191, 36, 0.55); line-height: 1.38; }
+
   </style>
 </head>
 <body>
@@ -5829,13 +5837,26 @@ const togglePortfolioVisibility = () => {
         };
       };
 
-      // Hitung total kapasitas real-time dari tanggal web dibuka (realTodayStr) hingga akhir bulan berjalan
+      // 🗓️ V40.2: Tentukan tanggal efektif mulai pengerjaan paket (memperhitungkan jeda sampel tiba H+1)
+      const getPackageEffectiveStartDate = (hasLive = true) => {
+        if (sampleAtStudio) return realTodayStr;
+        const rawArr = sampleArrivalDate || addDaysToDateStr(realTodayStr, 2);
+        const clampedArr = rawArr >= realTodayStr ? rawArr : realTodayStr;
+        return hasLive ? addDaysToDateStr(clampedArr, 1) : clampedArr;
+      };
+
+      // 🗓️ V40.2: Hitung kapasitas real-time & jumlah brand yang masih muat dari tanggal mulai efektif s/d akhir bulan
       const evaluateRemainingMonthCapacity = (refDateStr = realTodayStr) => {
         const base = (refDateStr && refDateStr >= realTodayStr) ? refDateStr : realTodayStr;
         const [y, m] = base.split('-').map(Number);
         const lastDayOfMonth = new Date(y, m, 0).getDate();
         const endOfMonthStr = `${y}-${String(m).padStart(2, '0')}-${String(lastDayOfMonth).padStart(2, '0')}`;
-        const monthLabel = new Intl.DateTimeFormat(t.locale, { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+        const monthDateObj = new Date(y, m - 1, 1);
+        const monthLabel = new Intl.DateTimeFormat(t.locale, { month: 'long', year: 'numeric' }).format(monthDateObj);
+        const monthShortName = new Intl.DateTimeFormat(t.locale, { month: 'long' }).format(monthDateObj);
+        const nextMonthDateObj = new Date(y, m, 1);
+        const nextMonthOpenLabel = new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(nextMonthDateObj);
+        const nextMonthShortName = new Intl.DateTimeFormat(t.locale, { month: 'long' }).format(nextMonthDateObj);
 
         let remLiveHours = 0;
         let remActiveLiveDays = 0;
@@ -5858,7 +5879,7 @@ const togglePortfolioVisibility = () => {
           cursor = addDaysToDateStr(cursor, 1);
         }
 
-        // Helper simulasi apakah paket dengan ritme X jam/hari muat sampai akhir bulan (memperhitungkan hari padat 1–4 jam)
+        // Helper simulasi apakah 1 brand dengan ritme X jam/hari muat sampai akhir bulan
         const simulatePaceUntilMonthEnd = (reqLiveHours, reqContentCount = 0, paceHoursPerDay = 6) => {
           let remL = Math.max(0, Number(reqLiveHours) || 0);
           let remC = Math.max(0, Number(reqContentCount) || 0);
@@ -5890,15 +5911,118 @@ const togglePortfolioVisibility = () => {
           };
         };
 
+        // 🧮 V40.2: Hitung berapa banyak brand yang secara nyata masih bisa ditampung sampai akhir bulan
+        const countPossibleBrandsUntilMonthEnd = (reqLiveHours, reqContentCount = 0, maxDailyHours = 6) => {
+          const needL = Math.max(0, Number(reqLiveHours) || 0);
+          const needC = Math.max(0, Number(reqContentCount) || 0);
+          if (needL === 0 && needC === 0) return 3;
+          let pool = dailyCaps.map(c => ({
+            l: c.clientLiveCapHours,
+            c: c.clientContentCapCount
+          }));
+          let brandCount = 0;
+          for (let b = 0; b < 20; b++) {
+            const trial = pool.map(d => ({ l: d.l, c: d.c }));
+            let remL = needL;
+            let remC = needC;
+            for (let i = 0; i < trial.length && (remL > 0 || remC > 0); i++) {
+              const d = trial[i];
+              let usedLive = false;
+              if (remL > 0 && d.l > 0) {
+                const takeL = Math.min(remL, Math.min(maxDailyHours, d.l));
+                remL -= takeL;
+                d.l -= takeL;
+                usedLive = true;
+              }
+              if (remC > 0 && d.c > 0) {
+                const availC = usedLive ? Math.min(d.c, Math.max(1, d.c - 1)) : d.c;
+                const takeC = Math.min(remC, availC);
+                remC -= takeC;
+                d.c -= takeC;
+              }
+            }
+            if (remL <= 0 && remC <= 0) {
+              pool = trial;
+              brandCount++;
+            } else {
+              break;
+            }
+          }
+          return brandCount;
+        };
+
         return {
+          refStartDate: base,
           monthLabel,
+          monthShortName,
+          nextMonthOpenLabel,
+          nextMonthShortName,
           endOfMonthStr,
           remTotalDaysLeft,
           remLiveHours,
           remActiveLiveDays,
           remContentCap,
           dailyCaps,
-          simulatePaceUntilMonthEnd
+          simulatePaceUntilMonthEnd,
+          countPossibleBrandsUntilMonthEnd
+        };
+      };
+
+      // 🎯 V40.2: Format tampilan kuota slot real-time dengan plafon eksklusif yang bisa diatur per paket
+      const buildRealtimePackageSlotMeta = (pkg, rawBrandCapacity, remCapObj, totalLiveHours = 0) => {
+        const capRaw = Number(pkg?.maxPublicSlots);
+        const defaultDisplayCap = (pkg?.isFeatured || totalLiveHours >= 50) ? 2 : 3;
+        const displayCap = (capRaw > 0) ? capRaw : defaultDisplayCap;
+        const rawCount = Math.max(0, Number(rawBrandCapacity) || 0);
+        const shownCount = Math.min(rawCount, displayCap);
+        const hasMore = rawCount > displayCap && displayCap < 50;
+        const mShort = remCapObj?.monthShortName || '';
+
+        if (rawCount <= 0) {
+          return {
+            rawCount: 0,
+            shownCount: 0,
+            displayCap,
+            tone: 'soldout',
+            labelId: `Slot ${mShort} Penuh`,
+            labelEn: `${mShort} Full`,
+            posterLabelId: `Penuh (${mShort})`,
+            posterLabelEn: `Full (${mShort})`
+          };
+        }
+        if (shownCount === 1) {
+          return {
+            rawCount,
+            shownCount: 1,
+            displayCap,
+            tone: 'urgent',
+            labelId: `🔥 Sisa 1 Slot ${mShort}`,
+            labelEn: `🔥 1 Slot Left (${mShort})`,
+            posterLabelId: `🔥 Sisa 1 Slot ${mShort}`,
+            posterLabelEn: `🔥 1 Slot (${mShort})`
+          };
+        }
+        if (shownCount === 2) {
+          return {
+            rawCount,
+            shownCount: 2,
+            displayCap,
+            tone: 'amber',
+            labelId: `⚡ Tersisa 2 Slot ${mShort}`,
+            labelEn: `⚡ 2 Slots Left (${mShort})`,
+            posterLabelId: `⚡ 2 Slot ${mShort}`,
+            posterLabelEn: `⚡ 2 Slots (${mShort})`
+          };
+        }
+        return {
+          rawCount,
+          shownCount,
+          displayCap,
+          tone: 'open',
+          labelId: `✨ Tersedia ${shownCount}${hasMore ? '+' : ''} Slot ${mShort}`,
+          labelEn: `✨ ${shownCount}${hasMore ? '+' : ''} Slots Open (${mShort})`,
+          posterLabelId: `✨ ${shownCount}${hasMore ? '+' : ''} Slot ${mShort}`,
+          posterLabelEn: `✨ ${shownCount}${hasMore ? '+' : ''} Open (${mShort})`
         };
       };
 
@@ -6871,7 +6995,7 @@ const togglePortfolioVisibility = () => {
         isAdmin && h('div', { className: 'lux-admin-strip' },
           h('div', { className: 'lux-admin-strip-inner' },
             h('div', { className: 'flex items-center gap-2 flex-wrap' },
-              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V40.1'),
+              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V40.2'),
               h('span', { style: { fontSize: '11.5px', color: '#E2E8F0', fontWeight: 700 } }, tx('Mode Admin Aktif', 'Admin Mode Active'))
             ),
             h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -9193,9 +9317,10 @@ const togglePortfolioVisibility = () => {
                   const posterLvBrand = posterLvAll.filter(it => it._acc === 'brand');
                   const posterLvCreator = posterLvAll.filter(it => it._acc === 'creator');
 
-                  const posterRemCap = evaluateRemainingMonthCapacity(realTodayStr);
                   const posterAutoSoldOn = portfolioData.autoSoldOutMonthlyByCapacity !== false;
                   const posterMaxLiveDay = Math.max(1, Number(portfolioData.maxClientLiveHoursPerDay ?? 6) || 6);
+                  const posterRemCapLive = evaluateRemainingMonthCapacity(getPackageEffectiveStartDate(true));
+                  const posterRemCapContent = evaluateRemainingMonthCapacity(getPackageEffectiveStartDate(false));
 
                   const posterPkgs = (portfolioData.monthlyPackages || [])
                     .filter(pk => isItemAvailableInExclMode(pk, isPosterExcl, 'package'))
@@ -9239,13 +9364,18 @@ const togglePortfolioVisibility = () => {
                         }
                       });
                       const effLiveH = (ttLiveH > 0 && spLiveH > 0) ? Math.max(ttLiveH, spLiveH) + otherLiveH : (ttLiveH + spLiveH + otherLiveH);
-                      const simCap = posterRemCap.simulatePaceUntilMonthEnd(effLiveH, cCount, posterMaxLiveDay);
-                      const isAutoSold = posterAutoSoldOn && !pk.isSoldOut && !simCap.fits;
+                      const pkgRemCap = effLiveH > 0 ? posterRemCapLive : posterRemCapContent;
+                      const rawBrandCap = pkgRemCap.countPossibleBrandsUntilMonthEnd(effLiveH, cCount, posterMaxLiveDay);
+                      const rtSlotMeta = buildRealtimePackageSlotMeta(pk, rawBrandCap, pkgRemCap, effLiveH);
+                      const isAutoSold = posterAutoSoldOn && !pk.isSoldOut && rawBrandCap <= 0;
                       const isSold = Boolean(pk.isSoldOut) || isAutoSold;
                       const soldStamp = isAutoSold ? 'SOLD OUT' : (String(pk.soldOutLabel || 'SOLD OUT').trim() || 'SOLD OUT');
                       const soldSub = isAutoSold
-                        ? tx(`Slot ${posterRemCap.monthLabel} Penuh`, `${posterRemCap.monthLabel} Full`)
+                        ? tx(`Buka kembali ${pkgRemCap.nextMonthOpenLabel}`, `Reopens ${pkgRemCap.nextMonthOpenLabel}`)
                         : String(pk.soldOutBrand || '').trim();
+                      const posterSlotPill = (!isSold && posterAutoSoldOn && pk.slotBadgeMode !== 'manual')
+                        ? { tone: rtSlotMeta.tone, text: tx(rtSlotMeta.posterLabelId, rtSlotMeta.posterLabelEn) }
+                        : null;
 
                       const delivParts = [];
                       if (cCount > 0) delivParts.push(`${cCount} ${tx('Konten', 'Videos')}`);
@@ -9263,6 +9393,7 @@ const togglePortfolioVisibility = () => {
                         isSold,
                         soldStamp,
                         soldSub,
+                        posterSlotPill,
                         displayPrice: finalPkgNum > 0 ? formatCompactK(finalPkgNum) : toRupiahLabel(pk.price),
                         normalPrice,
                         savePct,
@@ -9565,9 +9696,14 @@ const togglePortfolioVisibility = () => {
                                   !item.isSold && item.savePct > 0 && h('span', { style: { fontSize: '9px', fontWeight: 900, background: '#DCFCE7', color: '#065F46', border: '1px solid #86EFAC', padding: '1.5px 6px', borderRadius: '999px', whiteSpace: 'nowrap' } }, `-${item.savePct}%`)
                                 ),
                                 item.summaryLine && h('div', { style: { fontSize: '10.5px', fontWeight: 600, color: '#475569' } }, item.summaryLine),
-                                h('div', { className: 'flex items-baseline gap-2', style: { marginTop: '2px' } },
-                                  h('span', { className: 'font-mono', style: { fontSize: '14px', fontWeight: 900, color: '#0B1324' } }, item.displayPrice),
-                                  item.savePct > 0 && item.normalPrice > 0 && h('span', { className: 'font-mono', style: { fontSize: '10.5px', fontWeight: 700, color: '#94A3B8', textDecoration: 'line-through' } }, formatCompactK(item.normalPrice))
+                                h('div', { className: 'flex items-center justify-between gap-2 flex-wrap', style: { marginTop: '2px' } },
+                                  h('div', { className: 'flex items-baseline gap-2' },
+                                    h('span', { className: 'font-mono', style: { fontSize: '14px', fontWeight: 900, color: '#0B1324' } }, item.displayPrice),
+                                    item.savePct > 0 && item.normalPrice > 0 && h('span', { className: 'font-mono', style: { fontSize: '10.5px', fontWeight: 700, color: '#94A3B8', textDecoration: 'line-through' } }, formatCompactK(item.normalPrice))
+                                  ),
+                                  item.posterSlotPill && h('span', {
+                                    className: `pf-poster-slot-pill tone-${item.posterSlotPill.tone}`
+                                  }, item.posterSlotPill.text)
                                 )
                               );
                               return h('div', {
@@ -10124,8 +10260,9 @@ const togglePortfolioVisibility = () => {
                     ? portfolioData.packageVipPerks.filter(x => String(x || '').trim())
                     : DEFAULT_PORTFOLIO_DATA.packageVipPerks;
 
-                  // Hitung real-time mulai dari hari ini (realTodayStr) sampai akhir bulan berjalan
-                  const remMonthCap = evaluateRemainingMonthCapacity(realTodayStr);
+                  // 🗓️ V40.2: Hitung kapasitas real-time mulai dari tanggal efektif tayang (sinkron dengan estimasi sampel tiba & pindah bulan otomatis)
+                  const remMonthCapLive = evaluateRemainingMonthCapacity(getPackageEffectiveStartDate(true));
+                  const remMonthCapContent = evaluateRemainingMonthCapacity(getPackageEffectiveStartDate(false));
                   const autoSoldOutEnabled = portfolioData.autoSoldOutMonthlyByCapacity !== false;
 
                   const evaluateMonthlyPackage = (pkg) => {
@@ -10180,10 +10317,15 @@ const togglePortfolioVisibility = () => {
                     const daysAtFlex = totalLiveHours > 0 ? Math.ceil(totalLiveHours / flexLiveD) : 0;
                     const daysAtMax = totalLiveHours > 0 ? Math.ceil(totalLiveHours / maxLiveD) : 0;
 
-                    // Simulasi ritme harian (2 jam/hari, 4 jam/hari, dan plafon maksimal 5–6 jam/hari) berdasarkan sisa hari kalender real-time s/d akhir bulan
-                    const simMax = remMonthCap.simulatePaceUntilMonthEnd(totalLiveHours, totalContentCount, maxLiveD);
-                    const sim4h = remMonthCap.simulatePaceUntilMonthEnd(totalLiveHours, totalContentCount, Math.min(4, maxLiveD));
-                    const sim2h = remMonthCap.simulatePaceUntilMonthEnd(totalLiveHours, totalContentCount, Math.min(2, maxLiveD));
+                    // Pilih kapasitas bulan berdasarkan tanggal mulai efektif paket ini (live = H+1 sampel tiba, konten = hari sampel tiba)
+                    const pkgRemCap = totalLiveHours > 0 ? remMonthCapLive : remMonthCapContent;
+
+                    // Simulasi ritme harian & jumlah brand real-time yang masih muat sampai akhir bulan tersebut
+                    const simMax = pkgRemCap.simulatePaceUntilMonthEnd(totalLiveHours, totalContentCount, maxLiveD);
+                    const sim4h = pkgRemCap.simulatePaceUntilMonthEnd(totalLiveHours, totalContentCount, Math.min(4, maxLiveD));
+                    const sim2h = pkgRemCap.simulatePaceUntilMonthEnd(totalLiveHours, totalContentCount, Math.min(2, maxLiveD));
+                    const rawBrandCapacity = pkgRemCap.countPossibleBrandsUntilMonthEnd(totalLiveHours, totalContentCount, maxLiveD);
+                    const rtSlotMeta = buildRealtimePackageSlotMeta(pkg, rawBrandCapacity, pkgRemCap, totalLiveHours);
 
                     const paceTickerItems = [];
                     if (totalLiveHours > 0) {
@@ -10222,18 +10364,19 @@ const togglePortfolioVisibility = () => {
                       } else {
                         paceTickerItems.push({
                           available: false,
-                          idText: `Kuota ${remMonthCap.monthLabel} penuh — Siap untuk bulan depan`,
-                          enText: `${remMonthCap.monthLabel} quota full — Open for next month`
+                          idText: `Kuota ${pkgRemCap.monthLabel} penuh — Siap untuk ${pkgRemCap.nextMonthShortName}`,
+                          enText: `${pkgRemCap.monthLabel} quota full — Open for ${pkgRemCap.nextMonthShortName}`
                         });
                       }
                     }
 
-                    // Auto Sold Out aktif HANYA jika dengan kapasitas maksimal 1–6 jam/hari pun total sisa jam efektif sampai akhir bulan tidak mencukupi
-                    const isAutoSoldOut = autoSoldOutEnabled && !pkg.isSoldOut && !simMax.fits;
+                    // Auto Sold Out aktif otomatis ketika kapasitas real-time (termasuk jeda kirim sampel) sudah 0 brand untuk bulan tersebut
+                    const isAutoSoldOut = autoSoldOutEnabled && !pkg.isSoldOut && rawBrandCapacity <= 0;
                     const autoSoldOutReason = isAutoSoldOut
-                      ? (totalLiveHours > 0
-                          ? `Slot ${remMonthCap.monthLabel} tersisa ${remMonthCap.remLiveHours} jam (${remMonthCap.remActiveLiveDays} hari aktif) — belum mencukupi untuk ${totalLiveHours} jam tayang efektif. Siap diamankan untuk bulan depan.`
-                          : `Kuota produksi konten ${remMonthCap.monthLabel} sudah terisi penuh (${remMonthCap.remContentCap} slot tersisa). Siap diamankan untuk bulan depan.`)
+                      ? tx(
+                          `Slot dibuka kembali ${pkgRemCap.nextMonthOpenLabel} (sisa ${pkgRemCap.monthShortName} ${pkgRemCap.remLiveHours} jam / ${pkgRemCap.remActiveLiveDays} hari aktif)`,
+                          `Reopens ${pkgRemCap.nextMonthOpenLabel} (${pkgRemCap.remLiveHours}h / ${pkgRemCap.remActiveLiveDays} active days left in ${pkgRemCap.monthShortName})`
+                        )
                       : '';
 
                     let basePkgNum = parseRateNumber(pkg.price);
@@ -10292,7 +10435,10 @@ const togglePortfolioVisibility = () => {
                       daysAtMax,
                       paceTickerItems,
                       isAutoSoldOut,
-                      autoSoldOutReason
+                      autoSoldOutReason,
+                      pkgRemCap,
+                      rawBrandCapacity,
+                      rtSlotMeta
                     };
                   };
 
@@ -10310,7 +10456,7 @@ const togglePortfolioVisibility = () => {
                   const evalMap = pkgsList.map(p => evaluateMonthlyPackage(p));
                   const maxPkgDiscPct = evalMap.reduce((mx, ev) => Math.max(mx, Number(ev.discountPct) || 0), 0);
                   const openPkgCount = pkgsList.filter((p, idxP) => !Boolean(p.isSoldOut) && !Boolean(evalMap[idxP]?.isAutoSoldOut)).length;
-                  const isLateMonthPush = curD >= 23 || openPkgCount === 0 || remMonthCap.remActiveLiveDays <= 2;
+                  const isLateMonthPush = curD >= 23 || openPkgCount === 0 || remMonthCapLive.remActiveLiveDays <= 2;
 
                   const promoStyle = portfolioData.packagePromoStyle || 'auto_promo';
                   const customPromoTxt = String(portfolioData.packagePromoCustomText || '').trim();
@@ -10354,12 +10500,12 @@ const togglePortfolioVisibility = () => {
                       )
                     : curD <= curM
                       ? tx(
-                          `🎯 Siap ${doubleDateCode} & Payday • Sisa ${remMonthCap.remActiveLiveDays} Hari Aktif`,
-                          `🎯 Ready for ${doubleDateCode} & Payday • ${remMonthCap.remActiveLiveDays} Open Days`
+                          `🎯 Siap ${doubleDateCode} & Payday • Sisa ${remMonthCapLive.remActiveLiveDays} Hari Aktif`,
+                          `🎯 Ready for ${doubleDateCode} & Payday • ${remMonthCapLive.remActiveLiveDays} Open Days`
                         )
                       : tx(
-                          `📅 Slot ${monthNameId} Terbuka • Sisa ${remMonthCap.remActiveLiveDays} Hari Aktif`,
-                          `📅 ${monthNameEn} Slots Open • ${remMonthCap.remActiveLiveDays} Active Days Left`
+                          `📅 Slot ${monthNameId} Terbuka • Sisa ${remMonthCapLive.remActiveLiveDays} Hari Aktif`,
+                          `📅 ${monthNameEn} Slots Open • ${remMonthCapLive.remActiveLiveDays} Active Days Left`
                         );
 
                   return h('div', { id: 'pf-vip-packages-stage', className: 'pf-vip-stage' },
@@ -10481,8 +10627,9 @@ const togglePortfolioVisibility = () => {
                         const soldOutStampText = isAutoSoldOut
                           ? 'SOLD OUT'
                           : (String(pkg.soldOutLabel || 'SOLD OUT').trim() || 'SOLD OUT');
+                        const cardRemCap = info.pkgRemCap || remMonthCapLive;
                         const soldOutBrandText = isAutoSoldOut
-                          ? `Jadwal ${remMonthCap.monthLabel} Penuh`
+                          ? tx(`Kuota ${cardRemCap.monthLabel} Penuh`, `${cardRemCap.monthLabel} Fully Booked`)
                           : String(pkg.soldOutBrand || '').trim();
                         const soldOutNoteText = isAutoSoldOut
                           ? info.autoSoldOutReason
@@ -10492,9 +10639,14 @@ const togglePortfolioVisibility = () => {
                         const effectivePkgColor = !isSoldOut ? (pkg.cardColor || defaultPkgFillHex) : '';
                         const pkgTheme = effectivePkgColor ? getAutoCardTheme(effectivePkgColor) : null;
                         const isDarkCard = !!(pkgTheme ? pkgTheme.isDark : isVipHero);
+                        const useAutoSlotBadge = autoSoldOutEnabled && pkg.slotBadgeMode !== 'manual';
                         const defaultSlotFallback = i === 0 ? '🔥 Sisa 1 Slot Bulan Ini' : i === 1 ? '⚡ Terbatas 2 Brand / Bulan' : '✨ Slot Tersedia';
-                        const slotBadgeText = pkg.slotBadge !== undefined ? String(pkg.slotBadge).trim() : defaultSlotFallback;
-                        const isUrgentSlot = /sisa\s*1|terbatas|hampir|last|terakhir|penuh/i.test(slotBadgeText);
+                        const slotBadgeText = useAutoSlotBadge
+                          ? tx(info.rtSlotMeta.labelId, info.rtSlotMeta.labelEn)
+                          : (pkg.slotBadge !== undefined ? String(pkg.slotBadge).trim() : defaultSlotFallback);
+                        const slotTone = useAutoSlotBadge
+                          ? info.rtSlotMeta.tone
+                          : (/sisa\s*1|terakhir|penuh|last/i.test(slotBadgeText) ? 'urgent' : /terbatas|hampir|2\s*(slot|brand)/i.test(slotBadgeText) ? 'amber' : 'open');
                         const badgeStyles = [
                           { bg: '#FEF3C7', col: '#92400E', br: '#F59E0B' },
                           { bg: '#DBEAFE', col: '#1E40AF', br: '#60A5FA' },
@@ -10547,26 +10699,37 @@ const togglePortfolioVisibility = () => {
                               }
                             }, pkg.name),
 
-                            // Scarcity Slot Indicator Pill (Hidden when Sold Out)
+                            // Real-Time Slot Quota Indicator Pill (Red: 1 slot, Amber: 2 slots, Emerald: 3+ slots)
                             !isSoldOut && slotBadgeText && h('div', {
                               className: 'pf-slot-scarcity-pill',
-                              style: isUrgentSlot
+                              style: slotTone === 'urgent'
                                 ? {
                                     background: isDarkCard ? 'rgba(239, 68, 68, 0.24)' : '#FEF2F2',
                                     color: isDarkCard ? '#FECACA' : '#B91C1C',
                                     border: `1px solid ${isDarkCard ? '#F87171' : '#FCA5A5'}`
                                   }
-                                : {
-                                    background: isDarkCard ? 'rgba(16, 185, 129, 0.22)' : '#ECFDF5',
-                                    color: isDarkCard ? '#6EE7B7' : '#047857',
-                                    border: `1px solid ${isDarkCard ? '#34D399' : '#86EFAC'}`
-                                  }
+                                : slotTone === 'amber'
+                                  ? {
+                                      background: isDarkCard ? 'rgba(245, 158, 11, 0.24)' : '#FFFBEB',
+                                      color: isDarkCard ? '#FDE68A' : '#B45309',
+                                      border: `1px solid ${isDarkCard ? '#FBBF24' : '#FCD34D'}`
+                                    }
+                                  : {
+                                      background: isDarkCard ? 'rgba(16, 185, 129, 0.22)' : '#ECFDF5',
+                                      color: isDarkCard ? '#6EE7B7' : '#047857',
+                                      border: `1px solid ${isDarkCard ? '#34D399' : '#86EFAC'}`
+                                    }
                             },
                               h('span', {
                                 className: 'pf-slot-dot',
-                                style: { background: isUrgentSlot ? '#EF4444' : '#10B981' }
+                                style: { background: slotTone === 'urgent' ? '#EF4444' : slotTone === 'amber' ? '#F59E0B' : '#10B981' }
                               }),
                               slotBadgeText
+                            ),
+
+                            // Info Diagnostik Kuota Real-Time (Hanya terlihat di Mode Admin!)
+                            isAdmin && !isSoldOut && h('div', { className: 'pf-admin-slot-debug', 'data-no-translate': 'true' },
+                              `👑 Info Admin: Mulai ${formatShortIndoDate(cardRemCap.refStartDate)} • Sisa ${cardRemCap.monthShortName} ${cardRemCap.remLiveHours}j (${cardRemCap.remActiveLiveDays} hari) • Muat real: ${info.rawBrandCapacity} brand (plafon tampil: ${info.rtSlotMeta.displayCap >= 50 ? 'Real' : info.rtSlotMeta.displayCap})`
                             ),
 
                             // Live Rotating & Blinking Daily Pace Pill (2 jam/hari, 4 jam/hari, 6 jam/hari)
@@ -10764,7 +10927,7 @@ const togglePortfolioVisibility = () => {
                             h('div', { className: 'pf-soldout-brand-plate' },
                               h('span', { style: { fontSize: '9.5px', fontWeight: 900, color: '#FCA5A5', letterSpacing: '0.07em', textTransform: 'uppercase' } },
                                 isAutoSoldOut
-                                  ? `🗓️ SLOT ${remMonthCap.monthLabel.toUpperCase()} SUDAH PENUH`
+                                  ? tx(`🗓️ KUOTA ${cardRemCap.monthLabel.toUpperCase()} PENUH`, `🗓️ ${cardRemCap.monthLabel.toUpperCase()} QUOTA FULL`)
                                   : (soldOutBrandText ? '🔒 SLOT DIAMBIL OLEH BRAND' : '🔒 SLOT PAKET SEDANG PENUH')
                               ),
                               h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#FFFFFF', lineHeight: 1.25 } },
@@ -10779,18 +10942,18 @@ const togglePortfolioVisibility = () => {
                                   borderTop: '1px dashed rgba(248, 113, 113, 0.45)',
                                   fontSize: '11px', fontWeight: 700, color: '#FDE047', lineHeight: 1.35
                                 }
-                              }, `⏱️ ${soldOutNoteText}`)
+                              }, `🗓️ ${soldOutNoteText}`)
                             ),
                             h('a', {
                               href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(
                                 isAutoSoldOut
-                                  ? tx(`Halo Kak ${portfolioData.managerName}, saya melihat paket "${pkg.name}" untuk ${remMonthCap.monthLabel} sudah SOLD OUT karena kapasitas sisa bulan ini tidak mencukupi. Saya ingin mengamankan slot paket ini untuk periode bulan depan untuk ${portfolioData.displayName}, boleh dibantu jadwalnya?`, `Hi ${portfolioData.managerName}, I saw the "${translateTextToEN(pkg.name)}" package is fully booked for ${remMonthCap.monthLabel}. I'd like to reserve this package for next month with ${portfolioData.displayName} — could you help arrange the schedule?`)
+                                  ? tx(`Halo Kak ${portfolioData.managerName}, saya melihat paket "${pkg.name}" untuk ${cardRemCap.monthLabel} sudah penuh. Saya ingin mengamankan slot untuk periode ${cardRemCap.nextMonthShortName} bersama ${portfolioData.displayName}, boleh dibantu jadwalnya?`, `Hi ${portfolioData.managerName}, I saw the "${translateTextToEN(pkg.name)}" package is full for ${cardRemCap.monthLabel}. I'd like to reserve a slot for ${cardRemCap.nextMonthShortName} with ${portfolioData.displayName} — could you help arrange the schedule?`)
                                   : waitlistMsg
                               )}`,
                               target: '_blank',
                               rel: 'noopener noreferrer',
                               className: 'pf-soldout-waitlist-btn'
-                            }, isAutoSoldOut ? '📅 Booking untuk Bulan Depan →' : '📩 Masuk Waiting List / Tanya Slot')
+                            }, isAutoSoldOut ? tx(`📅 Booking untuk ${cardRemCap.nextMonthShortName} →`, `📅 Book for ${cardRemCap.nextMonthShortName} →`) : '📩 Masuk Waiting List / Tanya Slot')
                           )
                         );
                       })
@@ -13625,7 +13788,7 @@ const togglePortfolioVisibility = () => {
                     setPortfolioDraft({ ...portfolioDraft, monthlyPackages: pkgs.filter((_, i) => i !== idx) });
                   };
 
-                  const remMonthPreview = evaluateRemainingMonthCapacity(realTodayStr);
+                  const remMonthPreview = evaluateRemainingMonthCapacity(getPackageEffectiveStartDate(true));
                   const autoSoOn = portfolioDraft.autoSoldOutMonthlyByCapacity !== false;
 
                   return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
@@ -13633,9 +13796,9 @@ const togglePortfolioVisibility = () => {
                     h('div', { className: 'pf-editor-card', style: { background: '#F0FDF4', borderColor: '#34D399' } },
                       h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
                         h('div', null,
-                          h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#065F46' } }, '⏱️ Aturan Kapasitas Harian & Auto-Sold Out Paket Bulanan'),
+                          h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#065F46' } }, '⏱️ Mesin Kuota Slot Real-Time & Auto-Sold Out Bulanan'),
                           h('div', { style: { fontSize: '10.5px', fontWeight: 600, color: '#047857', marginTop: '2px' } },
-                            `Sisa kapasitas ${remMonthPreview.monthLabel}: ${remMonthPreview.remActiveLiveDays} hari aktif (${remMonthPreview.remLiveHours} jam live efektif • ${remMonthPreview.remContentCap} slot konten) • Live TikTok & Shopee bersamaan otomatis dihitung 1 jam tayang efektif`
+                            `Mulai ${formatShortIndoDate(remMonthPreview.refStartDate)} s/d akhir ${remMonthPreview.monthLabel}: ${remMonthPreview.remActiveLiveDays} hari aktif (${remMonthPreview.remLiveHours} jam live efektif • ${remMonthPreview.remContentCap} slot konten). Sisa slot & status Sold Out tiap paket otomatis menyesuaikan kalender + estimasi sampel tiba.`
                           )
                         ),
                         h('button', {
@@ -14011,48 +14174,107 @@ const togglePortfolioVisibility = () => {
                           })
                         ),
 
-                        // VIP FEATURED TOGGLE + SCARCITY SLOT BADGE
-                        h('div', { style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '8px', alignItems: 'end', background: '#FFFBEB', border: '1.5px solid #FCD34D', borderRadius: '11px', padding: '9px 11px' } },
-                          h('div', null,
-                            h('label', { className: 'pf-editor-label', style: { color: '#92400E' } }, '🔥 Label Sisa Kuota Slot (Scarcity Badge)'),
-                            h('input', {
-                              type: 'text',
-                              value: pkg.slotBadge !== undefined ? pkg.slotBadge : (idx === 0 ? '🔥 Sisa 1 Slot Bulan Ini' : idx === 1 ? '⚡ Terbatas 2 Brand / Bulan' : '✨ Slot Tersedia'),
-                              placeholder: 'Misal: 🔥 Sisa 1 Slot Bulan Ini (kosongkan jika tidak perlu)',
-                              onChange: e => commitPackageUpdate(idx, p => ({ ...p, slotBadge: e.target.value })),
-                              style: { width: '100%' }
-                            }),
-                            h('div', { className: 'flex items-center gap-1 flex-wrap', style: { marginTop: '5px' } },
-                              ['🔥 Sisa 1 Slot Bulan Ini', '⚡ Terbatas 2 Brand / Bulan', '✨ Slot Tersedia', ''].map(preset => h('button', {
-                                key: preset || 'empty',
-                                type: 'button',
-                                onClick: () => commitPackageUpdate(idx, p => ({ ...p, slotBadge: preset })),
-                                style: {
-                                  padding: '2px 8px', borderRadius: '999px', fontSize: '9.5px', fontWeight: 800,
-                                  background: '#FFFFFF', color: '#78350F', border: '1px solid #F59E0B'
-                                }
-                              }, preset || '✕ Kosongkan'))
-                            )
-                          ),
-                          h('button', {
-                            type: 'button',
-                            className: 'btn',
-                            style: {
-                              padding: '9px 12px', fontSize: '11px', fontWeight: 900,
-                              background: pkg.isFeatured ? '#0F172A' : '#FFFFFF',
-                              color: pkg.isFeatured ? '#FDE047' : '#334155',
-                              borderColor: pkg.isFeatured ? '#F59E0B' : '#CBD5E1'
-                            },
-                            onClick: () => {
-                              const nextVal = !pkg.isFeatured;
-                              const nextPkgs = pkgs.map((pItem, pIdx) => ({
-                                ...pItem,
-                                isFeatured: pIdx === idx ? nextVal : (nextVal ? false : Boolean(pItem.isFeatured))
-                              }));
-                              setPortfolioDraft({ ...portfolioDraft, monthlyPackages: nextPkgs });
-                            }
-                          }, pkg.isFeatured ? '👑 Kartu VIP Hitam-Emas (Aktif)' : '⭐ Jadikan Kartu VIP Hitam-Emas')
-                        ),
+                        // VIP FEATURED TOGGLE + REAL-TIME QUOTA MODE & PLAFON TAMPILAN
+                        (() => {
+                          const isManualSlot = pkg.slotBadgeMode === 'manual';
+                          const curCap = Number(pkg.maxPublicSlots) || 0;
+                          const draftLiveH = (pkg.bundleItems || []).reduce((acc, bi) => {
+                            if (bi.source !== 'live') return acc;
+                            return Math.max(acc, Number(bi.qty) || 0);
+                          }, 0);
+                          const draftCt = (pkg.bundleItems || []).reduce((acc, bi) => bi.source !== 'live' ? acc + (Number(bi.qty) || 0) : acc, 0);
+                          const liveBrandFit = remMonthPreview.countPossibleBrandsUntilMonthEnd(draftLiveH, draftCt, portfolioDraft.maxClientLiveHoursPerDay ?? 6);
+                          const previewSlotMeta = buildRealtimePackageSlotMeta(pkg, liveBrandFit, remMonthPreview, draftLiveH);
+
+                          return h('div', { style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '8px', alignItems: 'end', background: '#FFFBEB', border: '1.5px solid #FCD34D', borderRadius: '11px', padding: '9px 11px' } },
+                            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+                              h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
+                                h('label', { className: 'pf-editor-label', style: { color: '#92400E', marginBottom: 0 } }, '🔥 Kuota Slot Bulanan'),
+                                h('div', { className: 'flex items-center gap-1' },
+                                  [
+                                    { id: 'auto', lbl: '🤖 Real-Time Otomatis' },
+                                    { id: 'manual', lbl: '✏️ Teks Manual' }
+                                  ].map(md => h('button', {
+                                    key: md.id,
+                                    type: 'button',
+                                    onClick: () => commitPackageUpdate(idx, p => ({ ...p, slotBadgeMode: md.id })),
+                                    style: {
+                                      padding: '3px 8px', borderRadius: '7px', fontSize: '9.5px', fontWeight: 900,
+                                      background: (isManualSlot ? 'manual' : 'auto') === md.id ? '#0F172A' : '#FFFFFF',
+                                      color: (isManualSlot ? 'manual' : 'auto') === md.id ? '#FDE047' : '#78350F',
+                                      border: '1px solid #F59E0B'
+                                    }
+                                  }, md.lbl))
+                                )
+                              ),
+                              !isManualSlot
+                                ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px' } },
+                                    h('div', { className: 'flex items-center gap-1 flex-wrap' },
+                                      h('span', { style: { fontSize: '10px', fontWeight: 800, color: '#78350F' } }, 'Plafon Tampilan Maks:'),
+                                      [
+                                        { val: 0, lbl: 'Auto (Default)' },
+                                        { val: 1, lbl: 'Maks 1 Slot' },
+                                        { val: 2, lbl: 'Maks 2 Slot' },
+                                        { val: 3, lbl: 'Maks 3 Slot' },
+                                        { val: 4, lbl: 'Maks 4 Slot' },
+                                        { val: 99, lbl: 'Angka Real' }
+                                      ].map(opt => h('button', {
+                                        key: opt.val,
+                                        type: 'button',
+                                        onClick: () => commitPackageUpdate(idx, p => ({ ...p, maxPublicSlots: opt.val })),
+                                        style: {
+                                          padding: '2.5px 8px', borderRadius: '999px', fontSize: '9.5px', fontWeight: 800,
+                                          background: curCap === opt.val ? '#059669' : '#FFFFFF',
+                                          color: curCap === opt.val ? '#FFFFFF' : '#78350F',
+                                          border: `1px solid ${curCap === opt.val ? '#047857' : '#F59E0B'}`
+                                        }
+                                      }, opt.lbl))
+                                    ),
+                                    h('div', { className: 'font-mono', style: { fontSize: '10px', fontWeight: 800, color: '#065F46', background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '7px', padding: '4px 8px' } },
+                                      `Preview saat ini: ${previewSlotMeta.labelId} • Muat real: ${liveBrandFit} brand (${remMonthPreview.monthShortName})`
+                                    )
+                                  )
+                                : h(React.Fragment, null,
+                                    h('input', {
+                                      type: 'text',
+                                      value: pkg.slotBadge !== undefined ? pkg.slotBadge : (idx === 0 ? '🔥 Sisa 1 Slot Bulan Ini' : idx === 1 ? '⚡ Terbatas 2 Brand / Bulan' : '✨ Slot Tersedia'),
+                                      placeholder: 'Misal: 🔥 Sisa 1 Slot Bulan Ini (kosongkan jika tidak perlu)',
+                                      onChange: e => commitPackageUpdate(idx, p => ({ ...p, slotBadge: e.target.value })),
+                                      style: { width: '100%' }
+                                    }),
+                                    h('div', { className: 'flex items-center gap-1 flex-wrap' },
+                                      ['🔥 Sisa 1 Slot Bulan Ini', '⚡ Terbatas 2 Brand / Bulan', '✨ Slot Tersedia', ''].map(preset => h('button', {
+                                        key: preset || 'empty',
+                                        type: 'button',
+                                        onClick: () => commitPackageUpdate(idx, p => ({ ...p, slotBadge: preset })),
+                                        style: {
+                                          padding: '2px 8px', borderRadius: '999px', fontSize: '9.5px', fontWeight: 800,
+                                          background: '#FFFFFF', color: '#78350F', border: '1px solid #F59E0B'
+                                        }
+                                      }, preset || '✕ Kosongkan'))
+                                    )
+                                  )
+                            ),
+                            h('button', {
+                              type: 'button',
+                              className: 'btn',
+                              style: {
+                                padding: '9px 12px', fontSize: '11px', fontWeight: 900,
+                                background: pkg.isFeatured ? '#0F172A' : '#FFFFFF',
+                                color: pkg.isFeatured ? '#FDE047' : '#334155',
+                                borderColor: pkg.isFeatured ? '#F59E0B' : '#CBD5E1'
+                              },
+                              onClick: () => {
+                                const nextVal = !pkg.isFeatured;
+                                const nextPkgs = pkgs.map((pItem, pIdx) => ({
+                                  ...pItem,
+                                  isFeatured: pIdx === idx ? nextVal : (nextVal ? false : Boolean(pItem.isFeatured))
+                                }));
+                                setPortfolioDraft({ ...portfolioDraft, monthlyPackages: nextPkgs });
+                              }
+                            }, pkg.isFeatured ? '👑 Kartu VIP Hitam-Emas (Aktif)' : '⭐ Jadikan Kartu VIP Hitam-Emas')
+                          );
+                        })(),
 
                         // DYNAMIC BUNDLE BUILDER
                         h('div', {
