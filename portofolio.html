@@ -6574,6 +6574,198 @@ body {
   }
   .pf-admin-kwitansi-fab-wrap { right: 12px; bottom: 14px; }
 }
+
+/* ============================================================================
+   ✦ V27.0-PRECISION: UNIVERSAL RESPONSIVE LAYOUT (PHONE / TABLET / LAPTOP / PC)
+   Clean alignment, zero horizontal overflow, balanced typography & spacing
+   ============================================================================ */
+.pf-hero-identity {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.pf-hero-actions {
+  flex: 0 0 236px;
+  min-width: 220px;
+}
+
+/* Prevent any flex/grid child from ever causing horizontal overflow */
+.lux-main-wrap > *,
+.lux-tab-stage > *,
+.pf-rate-sections-stack > *,
+.pf-plat-col-box,
+.pf-acc-panel,
+.pf-rate-row,
+.pf-vip-card,
+.pf-cap-card,
+.lux-explore-card,
+.pf-studio-panel,
+.pf-snk-card,
+.pf-faq-acc-item {
+  min-width: 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Rate Card Content & Live columns: stack cleanly on portrait tablets (<= 920px) */
+@media (max-width: 920px) {
+  #pf-ratecard-section .pf-content-plat-grid,
+  #pf-ratecard-section .pf-live-compare-grid,
+  #pf-ratecard-section .pf-live-info-strip,
+  .pf-snk-grid,
+  .pf-faq-acc-list,
+  .lux-brand-impact-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .pf-hero-actions {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .pf-hero-actions > a,
+  .pf-hero-actions > button {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+}
+
+/* Tablet Landscape & Compact Laptop (921px – 1180px) */
+@media (min-width: 921px) and (max-width: 1180px) {
+  .pf-hero { padding: 24px 24px !important; }
+  .pf-hero h2 { font-size: 27px !important; }
+  .pf-hero-actions { flex: 0 0 218px !important; min-width: 210px !important; }
+  .lux-services-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 13px !important; }
+  .lux-explore-grid { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)) !important; gap: 13px !important; }
+  .pf-boost-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* Tablet Portrait (701px – 920px) */
+@media (min-width: 701px) and (max-width: 920px) {
+  .pf-hero { padding: 22px 20px !important; }
+  .pf-hero h2 { font-size: 25px !important; }
+  .pf-hero-identity { flex: 1 1 100% !important; }
+  .lux-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .lux-services-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .lux-explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .lux-explore-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pf-rc-trust-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .pf-boost-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #pf-ratecard-section .pf-vip-pkg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px !important; }
+}
+
+/* Smartphones (<= 700px) — Ultra-clean, readable, tap-friendly */
+@media (max-width: 700px) {
+  .pf-hero-identity {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    flex: 1 1 100% !important;
+    gap: 12px !important;
+  }
+  .pf-hero-identity .flex.items-center.gap-1-5.flex-wrap {
+    justify-content: center !important;
+  }
+  .pf-hero-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    width: 100% !important;
+  }
+  .pf-hero-actions > a,
+  .pf-hero-actions > button {
+    padding: 9px 10px !important;
+    font-size: 11.5px !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+  }
+  .pf-hero p {
+    font-size: 12.5px !important;
+    line-height: 1.58 !important;
+    text-align: center !important;
+  }
+  .lux-realtime-ribbon > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .pf-rc-deck-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+  .pf-rc-deck-row > div:last-child {
+    width: 100% !important;
+  }
+  .pf-sample-date-pill,
+  .pf-preset-chip {
+    font-size: 11px !important;
+    padding: 5.5px 9px !important;
+  }
+  .pf-rc-deck-row input[type="date"] {
+    width: 100% !important;
+    max-width: 170px;
+  }
+  .pf-boost-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .lux-tab-cta-strip,
+  .pf-studio-cta-bar {
+    padding: 15px 15px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .lux-tab-cta-strip > div:last-child,
+  .pf-studio-cta-bar > div:last-child {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  .lux-tab-cta-strip > div:last-child > *,
+  .pf-studio-cta-bar > div:last-child > * {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  /* Modals: force any 3-col or 4-col inline grids to stack cleanly on mobile */
+  .modal-box [style*="repeat(3, 1fr)"],
+  .modal-box [style*="repeat(4, 1fr)"],
+  .pf-editor-modal [style*="repeat(3, 1fr)"],
+  .pf-editor-modal [style*="repeat(4, 1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+  /* Prevent floating cart bar & admin kwitansi FAB collision */
+  .pf-floating-cart-bar {
+    bottom: 12px !important;
+    z-index: 64 !important;
+  }
+  .pf-admin-kwitansi-fab-wrap {
+    bottom: 76px !important;
+  }
+}
+
+/* Extra-Narrow Phones (<= 400px, e.g., iPhone SE / Galaxy Mini) */
+@media (max-width: 400px) {
+  .pf-hero-actions,
+  .lux-tab-cta-strip > div:last-child,
+  .pf-studio-cta-bar > div:last-child {
+    grid-template-columns: 1fr !important;
+  }
+  .pf-stat-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+  }
+  .pf-stat-box .font-mono {
+    font-size: 16px !important;
+  }
+  .lux-footer-links-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .pf-client-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -6591,6 +6783,76 @@ body {
     // 🌐 V17.0-PRO: FULL-SITE BILINGUAL ENGINE (ID <-> EN) — NATURAL EXECUTIVE COPY
     const EN_EXACT_MAP = {
       // Navbar, Hero & Real-Time Bar
+      '✨ Simulasi Paket': '✨ Package Simulator',
+      '✕ Tutup Simulasi': '✕ Close Simulator',
+      '📅 Cek Jadwal Kosong': '📅 Check Open Slots',
+      '📅 Jadwal Terstruktur': '📅 Structured Schedule',
+      '🛍️ Shopee Live': '🛍️ Shopee Live',
+      'Total Jam Live': 'Total Live Hours',
+      'Brand Partner': 'Brand Partners',
+      'Pengalaman Live & Konten': 'Live & Content Experience',
+      'Video Review & Konten': 'Product Review & Content',
+      'Pengalaman Lintas Kategori': 'Multi-Category Experience',
+      'Pemandu sesi live interaktif — mencakup penjelasan detail produk, demo real-color, respons tanya jawab audiens, hingga penguatan promo dan voucher. Tersedia untuk akun toko brand maupun @chocoovora.':
+        'Interactive live selling host covering product details, real-color demos, live audience Q&A, and voucher reminders — available for your brand store or @chocoovora.',
+      'Produksi video ulasan produk yang informatif dan tetap natural (pilihan With Face atau No Face), difokuskan untuk memperjelas keunggulan produk bagi calon pembeli.':
+        'Authentic, informative product review videos (With Face or No Face) crafted to highlight key product benefits and build buyer confidence.',
+      "Berpengalaman menangani berbagai kategori brand: Mom & Baby (Mom Uung, Moell), Beauty (Scarlett, Implora, Hanasui, Giime), Fashion (CanaBasic, Dom's Corner), serta Home & Auto Care (AquaPress, Körper Besonders).":
+        "Experienced across Mom & Baby (Mom Uung, Moell), Beauty (Scarlett, Implora, Hanasui, Giime), Fashion (CanaBasic, Dom's Corner), and Home & Auto Care (AquaPress, Körper Besonders).",
+      'Konten & Video Review': 'Content & Video Reviews',
+      'Live Streaming Host (Per Jam)': 'Hourly Live Streaming Host',
+      'Paket Bulanan (Konten & Live)': 'Monthly Retainers (Content & Live)',
+      'Cuplikan Live & Review Produk': 'Live Hosting & Product Review Reels',
+      'Brand Partner & Kolaborasi': 'Brand Partners & Collaborations',
+      'Setup Studio & Ketentuan Kerja Sama': 'Studio Setup & Partnership Terms',
+      'Perlengkapan Studio & Standar Produksi': 'Studio Gear & Production Standards',
+      'Audio Jernih & Stabil': 'Clear, Stable Broadcast Audio',
+      'Riset Produk Pra-Live': 'Pre-Live Product Research',
+      'Sampel Produk All Varian (Maks. H-1)': 'All-Variant Product Samples (Max D-1)',
+      'DP 50% & Pelunasan H-1': '50% Deposit & D-1 Balance',
+      '1x Revisi Ringan & Opsi Spark Ads': '1x Minor Revision & Spark Ads Option',
+      'Perubahan Jadwal Maks. H-2': 'Reschedule Up to D-2',
+      'Siap Diskusi Brief atau Jadwalkan Sesi?': 'Ready to Discuss Your Brief or Book a Slot?',
+      'Hubungi Manager untuk cek ketersediaan slot, konsultasi paket bulanan, atau koordinasi pengiriman sampel.':
+        'Contact our Manager to check open slots, discuss monthly packages, or coordinate sample shipping.',
+      'Cocok untuk brand awareness, visual katalog, serta tautan produk di Story atau Bio.':
+        'Ideal for brand awareness, catalog visuals, and product links in Stories or Bio.',
+      'Video ulasan produk yang jelas dan natural, siap dipasang Keranjang Kuning maupun Spark Ads.':
+        'Clear, natural product review videos ready for Yellow Cart tagging or Spark Ads.',
+      'Video singkat etalase untuk membantu konversi langsung di Shopee.':
+        'Short storefront videos designed to support direct conversions on Shopee.',
+      'Berlangsung di akun resmi toko brand — fokus pada demo produk, interaksi pembeli, dan konversi etalase.':
+        'Hosted on your official brand store account — focused on product demos, buyer Q&A, and storefront conversion.',
+      'Sesi Reguler: tarif standar yang fleksibel untuk kebutuhan live harian maupun promo campaign.':
+        'Standard Session: flexible standard rates for daily broadcasts or campaign bursts.',
+      'Tarif satuan belum termasuk Keranjang Kuning (kecuali bertanda 🛒). Sudah termasuk 1x revisi ringan sesuai brief.':
+        'Unit rates exclude Yellow Cart (unless marked 🛒). Includes 1x minor revision per brief.',
+      'Bonus Performa: Untuk campaign dengan hasil penjualan dan views yang baik, tersedia opsi bonus video tambahan sesuai kesepakatan.':
+        'Performance Bonus: Campaigns with strong sales and views are eligible for bonus videos by agreement.',
+      'Minimal 2 jam per sesi live. Jam tayang menyesuaikan slot kosong di kalender.':
+        'Minimum 2 hours per live session. Broadcast times follow live calendar availability.',
+      'Fokus Sesi Live: Demo produk langsung, penjelasan keunggulan dan promo, serta pengingat klaim voucher secara berkala selama siaran.':
+        'Live Focus: Hands-on product demos, USP & promo highlights, and periodic voucher reminders throughout the stream.',
+      'Lebih hemat dibandingkan pemesanan satuan • Prioritas penjadwalan dan diskusi konsep konten.':
+        'Save more vs. hourly bookings • Priority scheduling and creative concept consultation.',
+      'Jadwal Bulanan: Tanggal tayang disusun bersama sebelum periode dimulai, dengan prioritas perpanjangan slot bagi partner bulanan.':
+        'Monthly Calendar: Dates are planned together in advance, with priority slot renewal for retainer partners.',
+      'Spark Ads: Kode boost dikirimkan setelah video tayang dan masa aktifnya dapat diperpanjang kapan saja.':
+        'Spark Ads: Authorization codes are sent once videos go live and can be extended anytime.',
+      'Prioritas slot Tanggal Kembar & Payday Sale': 'Priority Double-Date & Payday Sale Slots',
+      'Diskusi konsep, hook & alur konten': 'Concept, Hook & Content Flow Consultation',
+      'Harga bundling lebih hemat hingga 15%+': 'Bundle Savings Up to 15%+',
+      'Ringkasan evaluasi performa rutin': 'Regular Performance Summary Reviews',
+      'Contoh pembawaan sesi live, demo detail produk, dan interaksi audiens di berbagai kategori brand.':
+        'Examples of live hosting style, product detail demos, and audience interaction across categories.',
+      'Berbagai brand yang telah bekerja sama di kategori Mom & Baby, Beauty, Fashion, hingga Home & Auto Care.':
+        'Brands we have partnered with across Mom & Baby, Beauty, Fashion, and Home & Auto Care.',
+      'Host Live Streaming & Content Creator di TikTok, Shopee, dan Instagram — membantu brand membangun interaksi audiens dan mendorong konversi penjualan.':
+        'Live Streaming Host & Content Creator across TikTok, Shopee, and Instagram — helping brands engage audiences and drive conversions.',
+      'Cek ketersediaan slot, diskusi brief campaign, paket bulanan, serta koordinasi pengiriman sampel.':
+        'Check slot availability, discuss campaign briefs, monthly packages, and sample shipping coordination.',
+      'Kontak & Booking': 'Contact & Booking',
+      'Menu Cepat': 'Quick Links',
       'Profil': 'Profile',
       'Insight': 'Insights',
       'Showreel': 'Showreel',
@@ -6654,8 +6916,9 @@ body {
       '✨ Rincian paket telah ditambahkan ke Order Summary.': '✨ Package details have been added to your Order Summary.',
 
       // Services Overview
-      '✦ LAYANAN UTAMA': '✨ CORE EXPERTISE & SERVICES',
-      'Yang Bisa Kita Kerjakan Bareng': 'Live Streaming & Content Production Services',
+      'LAYANAN UTAMA': 'CORE SERVICES',
+      'Layanan & Lingkup Kerja Sama': 'Services & Scope of Collaboration',
+      'Live Selling & Content Review': 'Live Selling & Content Review',
       'Host Live Streaming': 'Live Streaming Host',
       'Bawain sesi live yang hidup dan interaktif — tanggap jawab pertanyaan penonton, demo produk real-color, sampai bantu dorong check-out. Bisa di akun resmi toko brand atau di @chocoovora.':
         'Delivering energetic, interactive live sessions with real-time audience Q&A, live product demos, and clear checkout calls-to-action on your official brand store or @chocoovora.',
@@ -6705,7 +6968,7 @@ body {
 
       // Video Showreel
       '🎬 LIVE & VIDEO SHOWREEL • KLIK UNTUK PUTAR': '🎬 LIVE & VIDEO SHOWREEL • CLICK TO PLAY',
-      'Cuplikan Sesi Live & Pembawaan Produk': 'Live Hosting & Product Showcase Reels',
+      'Cuplikan Live & Review Produk': 'Live Hosting & Product Showcase Reels',
       '📂 Buka Folder Lengkap Google Drive ↗': '📂 Open Full Google Drive Portfolio ↗',
       '↗ Buka di Google Drive': '↗ Open in Google Drive',
       'Live Try-On & Detail Outfit (BB 40–100 kg)': 'Live Try-On & Outfit Fit Details (40–100 kg)',
@@ -6814,13 +7077,13 @@ body {
       'Tertarik kerja bareng?': 'Interested in partnering up?',
       'Bisa mulai dari sesi trial 2 jam live atau langsung ambil paket bulanan yang lebih hemat.':
         'Start with a 2-hour trial live session or save more with a monthly retainer.',
-      'Lihat langsung gaya bawain live, cara demo produk, dan interaksi bareng penonton di berbagai kategori brand.':
+      'Contoh pembawaan sesi live, demo detail produk, dan interaksi audiens di berbagai kategori brand.':
         'See live hosting energy, hands-on product demos, and audience Q&A across multiple brand categories.',
-      'Beberapa brand yang sudah pernah kerja bareng — dari Mom & Baby, Beauty, Fashion, sampai Home & Auto Care.':
+      'Berbagai brand yang telah bekerja sama di kategori Mom & Baby, Beauty, Fashion, hingga Home & Auto Care.':
         'Brands we have partnered with — across Mom & Baby, Beauty, Fashion, and Home & Auto Care.',
-      'Live Host & Content Creator untuk TikTok, Shopee, dan Instagram — bantu brand bangun interaksi dan dorong penjualan secara natural.':
+      'Host Live Streaming & Content Creator di TikTok, Shopee, dan Instagram — membantu brand membangun interaksi audiens dan mendorong konversi penjualan.':
         'Live Host & Content Creator for TikTok, Shopee, and Instagram — helping brands build genuine engagement and drive sales naturally.',
-      'Tanya slot kosong, diskusi konsep campaign, paket bulanan, sampai koordinasi kirim sampel.':
+      'Cek ketersediaan slot, diskusi brief campaign, paket bulanan, serta koordinasi pengiriman sampel.':
         'Check open slots, discuss campaign ideas, monthly packages, and sample shipping.',
       'Lipat ▲': 'Collapse ▲',
       '🧭 ALUR KERJA SAMA': '🧭 BOOKING WORKFLOW',
@@ -6865,7 +7128,7 @@ body {
       '🚀 Boost': '🚀 Boost',
 
       // Content Creation Section
-      'Konten & Video Review Produk': 'Product Review & Social Media Content',
+      'Konten & Video Review': 'Product Review & Social Media Content',
       'Instagram • TikTok • Shopee Video': 'Instagram • TikTok • Shopee Video',
       '✨ Semua': '✨ All',
       '🛒 Keranjang / Link': '🛒 With Cart / Link',
@@ -6914,7 +7177,7 @@ body {
       'Catatan Kode Boost (Spark Ads)': 'Spark Ads Authorization Notes',
 
       // Live Streaming Section
-      'Sesi Live Selling (Per Jam)': 'Hourly Live Selling Sessions',
+      'Live Streaming Host (Per Jam)': 'Hourly Live Selling Sessions',
       '🏢 LIVE DI AKUN RESMI BRAND': '🏢 OFFICIAL BRAND ACCOUNT',
       '⭐ LIVE DI AKUN @CHOCOOVORA': '⭐ @CHOCOOVORA CREATOR ACCOUNT',
       '🏢 Akun Resmi Brand': '🏢 Official Brand Account',
@@ -6925,11 +7188,11 @@ body {
         'Minimum 2 hours per live session. Schedule follows real-time calendar availability.',
       '🎙️ Highlight Sesi Live: Host membantu memaksimalkan konversi melalui demo produk langsung, edukasi manfaat, serta pengingat klaim voucher selama siaran berlangsung.':
         '🎙️ Live Highlights: Host drives conversions with live product demos, benefit breakdowns, and timely voucher reminders throughout the stream.',
-      'Fokus bantu dorong check-out, demo produk real-color, dan jawab pertanyaan pembeli langsung di akun toko brand.':
+      'Berlangsung di akun resmi toko brand — fokus pada demo produk, interaksi pembeli, dan konversi etalase.':
         '🎯 Focused on driving GMV, storefront checkouts, and direct buyer engagement on your official brand store.',
       'Sesi Reguler: Tarif standar yang fleksibel untuk kebutuhan live harian maupun campaign.':
         'Standard Session: Flexible standard rates for daily broadcasts or campaign bursts.',
-      'Sesi Reguler: tarif standar yang fleksibel, enak buat kebutuhan live harian maupun promo campaign.':
+      'Sesi Reguler: tarif standar yang fleksibel untuk kebutuhan live harian maupun promo campaign.':
         '🤝 Standard Session: Flexible standard rates for daily broadcasts or campaign bursts.',
       'Proteksi kategori produk sejenis selama masa kontrak — tidak menerima kerja sama dari brand kompetitor.':
         'Category exclusivity throughout your contract — no competing brands in the same product category.',
@@ -6942,7 +7205,7 @@ body {
 
       // VIP Monthly Packages Stage
       '✨ PALING HEMAT UNTUK BRAND': '✨ BEST VALUE FOR BRANDS',
-      'Paket Bulanan Brand (Konten & Live Terpadu)': 'Monthly Brand Retainers (Integrated Content & Live)',
+      'Paket Bulanan (Konten & Live)': 'Monthly Brand Retainers (Integrated Content & Live)',
       'Lebih hemat dibanding pemesanan satuan • Prioritas jadwal tayang & pendampingan konsep konten selama periode kerja sama.':
         'Save more vs. hourly bookings • Priority scheduling and creative concept guidance throughout your retainer.',
       'Paket bulanan lebih hemat dibanding pemesanan satuan • Prioritas penguncian slot jadwal.':
@@ -7120,7 +7383,7 @@ body {
 
       // Brand Collaborations & Descriptions
       '🤝 TRUSTED BY 50+ BRANDS • KLIK LOGO UNTUK ZOOM': '🤝 TRUSTED BY 50+ BRANDS • CLICK ANY LOGO FOR DETAILS',
-      'Brand Collaborations & Clients': 'Brand Collaborations & Partners',
+      'Brand Partner & Kolaborasi': 'Brand Collaborations & Partners',
       'Brand Lainnya': 'More Brands',
       '🎙️ Live & Konten': '🎙️ Live & Content',
       '◀ Brand Sebelumnya': '◀ Previous Brand',
@@ -7803,7 +8066,7 @@ body {
       const DEFAULT_PORTFOLIO_DATA = {
         displayName: 'Lisy',
         roleTagline: 'Live Streaming Host & Content Creator',
-        bio: 'Live Host & Content Creator untuk TikTok, Shopee, dan Instagram. Fokus di pembawaan live yang cair, demo produk yang jelas, dan dorongan check-out yang natural — sudah dipercaya 50+ brand dari Mom & Baby, Beauty, Fashion, sampai Home & Auto Care.',
+        bio: 'Host Live Streaming & Content Creator di TikTok, Shopee, dan Instagram. Fokus pada presentasi produk yang jelas, demo real-color, serta interaksi live yang aktif untuk membantu konversi penjualan. Berpengalaman bekerja sama dengan 50+ brand dari kategori Mom & Baby, Beauty, Fashion, hingga Home & Auto Care.',
         photoUrl: 'img/lisy-profile.jpg',
         tiktokFollowers: '44,5K+',
         brandCount: '50+',
@@ -7812,18 +8075,18 @@ body {
         managerPhone: '085159810102',
         igHandle: '@chocoovora',
         tiktokHandle: '@chocoovora',
-        contentBrandNote: 'Tarif satuan belum termasuk Yellow Cart (kecuali bertanda 🛒). Sudah termasuk 1x revisi minor sesuai brief.',
-        contentFooterNote: '🎁 Bonus Performa: Untuk campaign dengan hasil penjualan & views yang bagus, terbuka bonus video tambahan sesuai kesepakatan.',
-        liveBrandNote: 'Minimal 2 jam per sesi live. Jam tayang mengikuti slot kosong di kalender.',
-        liveFooterNote: '🎙️ Fokus Sesi Live: Demo produk langsung, jelasin keunggulan & promo, plus rutin ingatkan penonton klaim voucher selama live.',
-        packageBrandNote: 'Lebih hemat dari satuan • Prioritas kunci jadwal & bebas diskusi konsep konten bareng.',
-        packageFooterNote: '📅 Jadwal Bulanan: Tanggal tayang kita susun bareng sebelum mulai, dan partner bulanan dapat prioritas perpanjang slot.',
-        boostFooterNote: '🚀 Spark Ads: Kode boost dikirim setelah video tayang dan bisa diperpanjang kapan saja.',
+        contentBrandNote: 'Tarif satuan belum termasuk Keranjang Kuning (kecuali bertanda 🛒). Sudah termasuk 1x revisi ringan sesuai brief.',
+        contentFooterNote: 'Bonus Performa: Untuk campaign dengan hasil penjualan dan views yang baik, tersedia opsi bonus video tambahan sesuai kesepakatan.',
+        liveBrandNote: 'Minimal 2 jam per sesi live. Jam tayang menyesuaikan slot kosong di kalender.',
+        liveFooterNote: 'Fokus Sesi Live: Demo produk langsung, penjelasan keunggulan dan promo, serta pengingat klaim voucher secara berkala selama siaran.',
+        packageBrandNote: 'Lebih hemat dibandingkan pemesanan satuan • Prioritas penjadwalan dan diskusi konsep konten.',
+        packageFooterNote: 'Jadwal Bulanan: Tanggal tayang disusun bersama sebelum periode dimulai, dengan prioritas perpanjangan slot bagi partner bulanan.',
+        boostFooterNote: 'Spark Ads: Kode boost dikirimkan setelah video tayang dan masa aktifnya dapat diperpanjang kapan saja.',
         packageVipPerks: [
-          '🗓️ Prioritas Jadwal Tanggal Kembar & Payday Sale',
-          '💡 Gratis Konsultasi Konsep, Hook & Alur Konten',
-          '💎 Tarif Bundling Lebih Hemat hingga 15%+',
-          '📊 Laporan Ringkas Performa & Evaluasi Rutin'
+          'Prioritas slot Tanggal Kembar & Payday Sale',
+          'Diskusi konsep, hook & alur konten',
+          'Harga bundling lebih hemat hingga 15%+',
+          'Ringkasan evaluasi performa rutin'
         ],
         socialMediaRates: [
           { id: 'sm_ig_feed', name: 'Instagram Feed Post', price: 'Rp 50.000 / post', platform: 'instagram', collabType: 'Take Video Affiliate (TikTok/Shopee)', exclusiveBehavior: 'surcharge_pct', exclusiveCustomPrice: '', note: '' },
@@ -7856,7 +8119,7 @@ body {
         autoSoldOutMonthlyByCapacity: true,
         dpPercent: 50,
         dpMinOrderForSplit: 200000,
-        dpPolicyNote: 'DP mengunci slot resmi di kalender. Pelunasan H-1 sebelum Live atau sebelum file video final dikirim (reschedule maks. H-2).',
+        dpPolicyNote: 'DP mengunci slot di kalender aktif. Pelunasan maksimal H-1 sebelum sesi Live atau sebelum file video final dikirim (reschedule maks. H-2).',
         promoCodes: [
           { code: 'FIRSTBRAND', type: 'percent', value: 10, minSubtotal: 200000, note: 'Diskon kolaborasi perdana 10%', enabled: false }
         ],
@@ -8039,7 +8302,7 @@ body {
             title: 'Promo Bundling & Skincare Bayi / Dewasa',
             category: 'Mom & Baby • Beauty',
             tag: '🎙️ LIVE HOST',
-            desc: 'Pembawaan interaktif menjelaskan paket bundling hemat, manfaat produk, serta dorongan check-out.'
+            desc: 'Presentasi paket bundling, manfaat kandungan produk, dan ajakan check-out secara interaktif.'
           },
           {
             driveId: '1wDdryVeXsFyXlBgaEELhHr3LseH8SDEM',
@@ -8053,38 +8316,38 @@ body {
             title: 'Spill Produk, Voucher & Promo Flash Sale',
             category: 'E-Commerce Live',
             tag: '🎙️ LIVE HOST',
-            desc: 'Penguasaan etalase, penjelasan varian ukuran, dan ajakan klaim voucher secara energik.'
+            desc: 'Navigasi etalase cepat, penjelasan varian ukuran, dan pengingat klaim voucher flash sale.'
           },
           {
             driveId: '1aumdrYYO-F1E_t__lBWgsA4Lv7X48_Xj',
             title: 'Live Demo Teknis & Kalibrasi Produk Elektronik',
             category: 'Gadget & Tech Demo',
             tag: '🎙️ LIVE HOST',
-            desc: 'Menjelaskan spesifikasi teknis, garansi, hingga demo langsung cara pemakaian produk secara runtut.'
+            desc: 'Penjelasan spesifikasi teknis, informasi garansi, serta demo langsung cara penggunaan produk.'
           }
         ],
         studioGuide: {
-          heroBadge: '🎬 PRODUCTION STANDARD & PARTNERSHIP TERMS',
-          heroTitle: 'Setup Studio & Aturan Kerja Sama',
-          heroSubtitle: 'Detail peralatan studio yang dipakai biar produk brand tampil maksimal, plus aturan main soal sampel, DP, dan revisi.',
+          heroBadge: 'STUDIO & KETENTUAN KERJA SAMA',
+          heroTitle: 'Setup Studio & Ketentuan Kerja Sama',
+          heroSubtitle: 'Standar perlengkapan produksi di studio serta panduan pengiriman sampel, pembayaran DP, dan penjadwalan.',
           showStudioSection: true,
-          studioTitle: 'Setup Studio & Standar Produksi',
-          studioSubtitle: 'Lighting real-color, audio bersih, dan setup rapi supaya warna serta detail produk terlihat akurat di kamera.',
+          studioTitle: 'Perlengkapan Studio & Standar Produksi',
+          studioSubtitle: 'Pencahayaan real-color, audio jernih, dan setup rapi agar detail serta warna produk tampil akurat di kamera.',
           studioPhotos: [],
           studioSpecs: [
-            { id: 'sp_1', icon: '💡', title: 'Lighting Real-Color (High CRI)', desc: 'Cahaya studio merata supaya warna baju, shade makeup, dan tekstur skincare tampil sesuai aslinya di layar.' },
-            { id: 'sp_2', icon: '🎙️', title: 'Audio Bersih & Jelas', desc: 'Pakai mic khusus live streaming supaya suara tetap jernih, nggak pecah, dan nyaman didengar sampai sesi selesai.' },
-            { id: 'sp_3', icon: '📱', title: 'Kamera HD & Internet Stabil', desc: 'Tampilan tajam 1080p dengan koneksi stabil plus perangkat cadangan biar live jalan mulus tanpa putus.' },
-            { id: 'sp_4', icon: '📋', title: 'Riset Produk Sebelum Live', desc: 'Selalu pelajari detail produk, USP, dan promo sebelum mulai biar jawab pertanyaan penonton tetap akurat.' }
+            { id: 'sp_1', icon: '💡', title: 'Lighting Real-Color (High CRI)', desc: 'Pencahayaan studio merata agar warna kain, shade makeup, dan tekstur skincare tampil sesuai aslinya di layar.' },
+            { id: 'sp_2', icon: '🎙️', title: 'Audio Jernih & Stabil', desc: 'Menggunakan mikrofon khusus live streaming agar suara host terdengar jelas dan nyaman diikuti sepanjang sesi.' },
+            { id: 'sp_3', icon: '📱', title: 'Kamera HD & Koneksi Stabil', desc: 'Resolusi 1080p dengan koneksi internet stabil serta perangkat cadangan untuk menjaga kelancaran siaran.' },
+            { id: 'sp_4', icon: '📋', title: 'Riset Produk Pra-Live', desc: 'Mempelajari detail produk, USP, dan mekanisme promo sebelum sesi dimulai agar sesi tanya jawab tetap akurat.' }
           ],
           showTermsSection: true,
           termsTitle: 'Ketentuan Kerja Sama',
-          termsSubtitle: 'Aturan main yang jelas biar kerja sama berjalan enak dan lancar dari awal booking sampai selesai.',
+          termsSubtitle: 'Panduan ringkas terkait pengiriman sampel, pembayaran, revisi, dan perubahan jadwal.',
           termsCards: [
-            { id: 'tc_1', icon: '📦', tag: 'SAMPEL PRODUK', title: 'Kirim Sampel All Varian (Tiba Maks. H-1)', desc: 'Supaya warna asli (real color) dan detail produk bisa ditunjukkan langsung saat live atau review, mohon kirim sampel semua varian warna maksimal H-1 sebelum tayang.', theme: 'gold' },
-            { id: 'tc_2', icon: '💳', tag: 'DP & PELUNASAN', title: 'DP 50% Kunci Slot & Pelunasan H-1', desc: 'Jadwal resmi dikunci setelah DP 50% diterima (di bawah batas minimal berlaku bayar penuh di awal). Pelunasan maksimal H-1 sebelum Live atau sebelum file video final dikirim.', theme: 'emerald' },
-            { id: 'tc_3', icon: '🎬', tag: 'REVISI & ADS', title: '1x Revisi Minor & Opsi Spark Ads', desc: 'Video konten sudah termasuk 1x revisi minor (teks, hook, atau potongan ringan sesuai brief). Butuh iklan berbayar di TikTok Ads? Tinggal tambah add-on Kode Boost (Spark Ads).', theme: 'gold' },
-            { id: 'tc_4', icon: '🗓️', tag: 'RESCHEDULE', title: 'Ubah Jadwal Maks. H-2', desc: 'Reschedule bisa diajukan maksimal H-2 menyesuaikan slot kosong yang tersedia. Pembatalan sepihak setelah jadwal dikunci membuat DP hangus.', theme: 'emerald' }
+            { id: 'tc_1', icon: '📦', tag: 'SAMPEL PRODUK', title: 'Sampel Produk All Varian (Maks. H-1)', desc: 'Untuk menampilkan warna asli (real color) dan detail produk saat live atau review, kirimkan sampel semua varian warna maksimal H-1 sebelum jadwal tayang.', theme: 'gold' },
+            { id: 'tc_2', icon: '💳', tag: 'DP & PELUNASAN', title: 'DP 50% & Pelunasan H-1', desc: 'Slot jadwal dikunci setelah DP 50% diterima (di bawah batas minimal berlaku pembayaran penuh di awal). Pelunasan dilakukan maksimal H-1 sebelum sesi Live atau pengiriman file final.', theme: 'emerald' },
+            { id: 'tc_3', icon: '🎬', tag: 'REVISI & ADS', title: '1x Revisi Ringan & Opsi Spark Ads', desc: 'Setiap video konten mencakup 1x revisi ringan (teks, hook, atau potongan minor sesuai brief). Tersedia add-on Kode Boost (Spark Ads) untuk kebutuhan iklan berbayar.', theme: 'gold' },
+            { id: 'tc_4', icon: '🗓️', tag: 'RESCHEDULE', title: 'Perubahan Jadwal Maks. H-2', desc: 'Pengajuan reschedule dapat dilakukan maksimal H-2 menyesuaikan slot kosong di kalender. Pembatalan sepihak setelah jadwal dikunci membuat DP hangus.', theme: 'emerald' }
           ],
           showFaqSection: true,
           faqTitle: 'Pertanyaan Umum Kerja Sama (FAQ)',
@@ -8095,8 +8358,8 @@ body {
             { id: 'fq_4', q: 'Apa manfaat memilih skema Eksklusif (Proteksi Kategori)?', a: 'Selama periode kontrak Eksklusif berlangsung, host berkomitmen tidak menerima kerja sama dari brand kompetitor pada kategori produk yang sama sehingga fokus promosi brand Anda terjaga penuh.' },
             { id: 'fq_5', q: 'Berapa lama estimasi pengerjaan video konten hingga siap tayang?', a: 'Estimasi produksi normal adalah 3–5 hari kerja setelah sampel produk diterima dan brief disepakati. Untuk kebutuhan mendesak atau campaign tanggal kembar, silakan koordinasikan langsung dengan Manager.' }
           ],
-          bottomCtaTitle: 'Mau Diskusi Brief atau Kunci Jadwal?',
-          bottomCtaDesc: 'Langsung chat Manager untuk tanya slot kosong, request paket bulanan, atau koordinasi kirim sampel.'
+          bottomCtaTitle: 'Siap Diskusi Brief atau Jadwalkan Sesi?',
+          bottomCtaDesc: 'Hubungi Manager untuk cek ketersediaan slot, konsultasi paket bulanan, atau koordinasi pengiriman sampel.'
         }
       };
       const [portfolioData, setPortfolioData] = useState(DEFAULT_PORTFOLIO_DATA);
@@ -9536,51 +9799,101 @@ const resolvePortfolioImageUrl = (rawUrl) => {
           : [];
         const LEGACY_TEXT_UPGRADES = {
           bio: {
-            old: 'Membawakan sesi live selling yang interaktif, persuasif, dan hangat agar penonton betah berinteraksi hingga check-out, sekaligus memproduksi video review produk yang natural dan meyakinkan. Berpengalaman menangani beragam kategori brand mulai dari Mom & Baby, Beauty & Haircare, Fashion, hingga Home & Auto Care.',
+            olds: [
+              'Membawakan sesi live selling yang interaktif, persuasif, dan hangat agar penonton betah berinteraksi hingga check-out, sekaligus memproduksi video review produk yang natural dan meyakinkan. Berpengalaman menangani beragam kategori brand mulai dari Mom & Baby, Beauty & Haircare, Fashion, hingga Home & Auto Care.',
+              'Live Host & Content Creator untuk TikTok, Shopee, dan Instagram. Fokus di pembawaan live yang cair, demo produk yang jelas, dan dorongan check-out yang natural — sudah dipercaya 50+ brand dari Mom & Baby, Beauty, Fashion, sampai Home & Auto Care.'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.bio
           },
           contentBrandNote: {
-            old: 'Harga satuan belum termasuk Keranjang Kuning (kecuali bertanda 🛒). Revisi minor maksimal 1x.',
+            olds: [
+              'Harga satuan belum termasuk Keranjang Kuning (kecuali bertanda 🛒). Revisi minor maksimal 1x.',
+              'Tarif satuan belum termasuk Yellow Cart (kecuali bertanda 🛒). Sudah termasuk 1x revisi minor sesuai brief.',
+              'Tarif satuan belum termasuk tautan Keranjang Kuning (kecuali bertanda 🛒). Termasuk 1x revisi minor sesuai brief.'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.contentBrandNote
           },
           contentFooterNote: {
-            old: '💡 Bonus Performa Konten: Jika performa video & penjualan bagus, kreator terbuka membuatkan video tambahan untuk brand sesuai kesepakatan.',
+            olds: [
+              '💡 Bonus Performa Konten: Jika performa video & penjualan bagus, kreator terbuka membuatkan video tambahan untuk brand sesuai kesepakatan.',
+              '🎁 Bonus Performa: Untuk campaign dengan hasil penjualan & views yang bagus, terbuka bonus video tambahan sesuai kesepakatan.'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.contentFooterNote
           },
           liveBrandNote: {
-            old: 'Minimal booking 2 jam per sesi live. Jadwal menyesuaikan slot kosong pada kalender.',
+            olds: [
+              'Minimal booking 2 jam per sesi live. Jadwal menyesuaikan slot kosong pada kalender.',
+              'Minimal 2 jam per sesi live. Jam tayang mengikuti slot kosong di kalender.'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.liveBrandNote
           },
           liveFooterNote: {
-            old: '💡 Catatan Sesi Live: Host siap bantu highlight promo, voucher, dan demo produk langsung secara interaktif selama sesi berlangsung.',
+            olds: [
+              '💡 Catatan Sesi Live: Host siap bantu highlight promo, voucher, dan demo produk langsung secara interaktif selama sesi berlangsung.',
+              '🎙️ Fokus Sesi Live: Demo produk langsung, jelasin keunggulan & promo, plus rutin ingatkan penonton klaim voucher selama live.'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.liveFooterNote
           },
           packageBrandNote: {
-            old: 'Paket bulanan lebih hemat dibanding pemesanan satuan • Prioritas penguncian slot jadwal & strategi konten.',
+            olds: [
+              'Paket bulanan lebih hemat dibanding pemesanan satuan • Prioritas penguncian slot jadwal & strategi konten.',
+              'Lebih hemat dari satuan • Prioritas kunci jadwal & bebas diskusi konsep konten bareng.'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.packageBrandNote
           },
           packageFooterNote: {
-            old: '💡 Catatan Paket Bulanan: Jadwal sesi disusun bersama sebelum periode dimulai. Brand dengan performa bagus mendapat prioritas perpanjangan slot.',
+            olds: [
+              '💡 Catatan Paket Bulanan: Jadwal sesi disusun bersama sebelum periode dimulai. Brand dengan performa bagus mendapat prioritas perpanjangan slot.',
+              '📅 Jadwal Bulanan: Tanggal tayang kita susun bareng sebelum mulai, dan partner bulanan dapat prioritas perpanjang slot.'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.packageFooterNote
           },
           boostFooterNote: {
-            old: '💡 Catatan Spark Ads: Kode boost dikirim setelah video tayang & dapat diperpanjang kapan saja sebelum masa aktif berakhir.',
+            olds: [
+              '💡 Catatan Spark Ads: Kode boost dikirim setelah video tayang & dapat diperpanjang kapan saja sebelum masa aktif berakhir.',
+              '🚀 Spark Ads: Kode boost dikirim setelah video tayang dan bisa diperpanjang kapan saja.'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.boostFooterNote
           },
           exclusiveSummaryNote: {
-            old: 'Lock kategori produk sejenis selama periode kontrak agar tidak menerima brand kompetitor.',
+            olds: [
+              'Lock kategori produk sejenis selama periode kontrak agar tidak menerima brand kompetitor.'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.exclusiveSummaryNote
           },
           dpPolicyNote: {
-            old: 'DP mengunci slot jadwal resmi di kalender. Sisa pelunasan dibayarkan H-1 sebelum sesi Live / sebelum file video final dikirim. Reschedule maksimal H-2.',
+            olds: [
+              'DP mengunci slot jadwal resmi di kalender. Sisa pelunasan dibayarkan H-1 sebelum sesi Live / sebelum file video final dikirim. Reschedule maksimal H-2.',
+              'DP mengunci slot resmi di kalender. Pelunasan H-1 sebelum Live atau sebelum file video final dikirim (reschedule maks. H-2).'
+            ],
             next: DEFAULT_PORTFOLIO_DATA.dpPolicyNote
           }
         };
         const upgradedTextFields = {};
         Object.entries(LEGACY_TEXT_UPGRADES).forEach(([k, rule]) => {
-          if (pfObj[k] === rule.old) upgradedTextFields[k] = rule.next;
+          if (rule.olds.includes(pfObj[k])) upgradedTextFields[k] = rule.next;
         });
-        return { ...pfObj, ...upgradedTextFields, socialMediaRates: sm, liveSellingRates: lv, monthlyPackages: pkgs };
+        let nextStudioGuide = pfObj.studioGuide;
+        if (nextStudioGuide && typeof nextStudioGuide === 'object') {
+          if (nextStudioGuide.heroTitle === 'Setup Studio & Aturan Kerja Sama' || nextStudioGuide.termsSubtitle === 'Aturan main yang jelas biar kerja sama berjalan enak dan lancar dari awal booking sampai selesai.') {
+            nextStudioGuide = {
+              ...DEFAULT_PORTFOLIO_DATA.studioGuide,
+              ...nextStudioGuide,
+              heroBadge: DEFAULT_PORTFOLIO_DATA.studioGuide.heroBadge,
+              heroTitle: DEFAULT_PORTFOLIO_DATA.studioGuide.heroTitle,
+              heroSubtitle: DEFAULT_PORTFOLIO_DATA.studioGuide.heroSubtitle,
+              studioTitle: DEFAULT_PORTFOLIO_DATA.studioGuide.studioTitle,
+              studioSubtitle: DEFAULT_PORTFOLIO_DATA.studioGuide.studioSubtitle,
+              studioSpecs: DEFAULT_PORTFOLIO_DATA.studioGuide.studioSpecs,
+              termsTitle: DEFAULT_PORTFOLIO_DATA.studioGuide.termsTitle,
+              termsSubtitle: DEFAULT_PORTFOLIO_DATA.studioGuide.termsSubtitle,
+              termsCards: DEFAULT_PORTFOLIO_DATA.studioGuide.termsCards,
+              bottomCtaTitle: DEFAULT_PORTFOLIO_DATA.studioGuide.bottomCtaTitle,
+              bottomCtaDesc: DEFAULT_PORTFOLIO_DATA.studioGuide.bottomCtaDesc
+            };
+          }
+        }
+        return { ...pfObj, ...upgradedTextFields, studioGuide: nextStudioGuide, socialMediaRates: sm, liveSellingRates: lv, monthlyPackages: pkgs };
       };
 
       const normalizePackageBundleItems = (pkg, smList, lvList) => {
@@ -11085,7 +11398,7 @@ const togglePortfolioVisibility = () => {
         isAdmin && h('div', { className: 'lux-admin-strip' },
           h('div', { className: 'lux-admin-strip-inner' },
             h('div', { className: 'flex items-center gap-2 flex-wrap' },
-              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V26.0'),
+              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V27.0'),
               h('span', { style: { fontSize: '11.5px', color: '#E2E8F0', fontWeight: 700 } }, tx('Mode Admin Aktif', 'Admin Mode Active'))
             ),
             h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -11264,7 +11577,7 @@ const togglePortfolioVisibility = () => {
               h('div', { className: 'pf-hero-orb-1' }),
               h('div', { className: 'pf-hero-orb-2' }),
               h('div', { className: 'flex flex-wrap items-center justify-between gap-4', style: { position: 'relative', zIndex: 1 } },
-                h('div', { className: 'flex items-center gap-3', style: { flex: 1, minWidth: '260px' } },
+                h('div', { className: 'pf-hero-identity flex items-center gap-3' },
                   h('div', { className: 'pf-avatar-ring' },
                    h('div', { className: 'pf-avatar-inner' },
                       h('img', {
@@ -11310,39 +11623,39 @@ const togglePortfolioVisibility = () => {
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap', style: { marginTop: '10px' } },
                       h('span', { className: 'pf-glass-pill' }, `🎵 TikTok ${portfolioData.tiktokHandle}`),
                       h('span', { className: 'pf-glass-pill' }, `📸 IG ${portfolioData.igHandle}`),
-                      h('span', { className: 'pf-glass-pill' }, '🛍️ Shopee Live Ready'),
-                      h('span', { className: 'pf-glass-pill' }, '⚡ Respon Cepat & Terjadwal')
+                      h('span', { className: 'pf-glass-pill' }, '🛍️ Shopee Live'),
+                      h('span', { className: 'pf-glass-pill' }, '📅 Jadwal Terstruktur')
                     )
                   )
                 ),
 
                 // Tombol Aksi Cepat Klien & Admin Edit
-                h('div', { className: 'flex flex-col gap-2', style: { minWidth: displayMode === 'mobile' ? '100%' : '235px' } },
+                h('div', { className: 'pf-hero-actions flex flex-col gap-2' },
                   h('button', {
                     type: 'button',
                     className: 'btn btn-emerald',
                     style: { padding: '11px 16px', fontSize: '12.5px' },
                     onClick: () => goToWorkSchedule('agenda')
-                  }, '📅 Cek Jadwal & Slot Kosong'),
+                  }, '📅 Cek Jadwal Kosong'),
                   h('a', {
                     href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(tx(`Halo Kak ${portfolioData.managerName}, saya tertarik untuk kerja sama / booking jadwal live & konten dengan ${portfolioData.displayName}.`, `Hi ${portfolioData.managerName}, I'm interested in collaborating and booking a live/content schedule with ${portfolioData.displayName}.`))}`,
                     target: '_blank',
                     rel: 'noopener noreferrer',
                     className: 'btn btn-header',
                     style: { padding: '9px 14px', fontSize: '12px', textDecoration: 'none' }
-                  }, `📲 Chat Manager (${portfolioData.managerName})`),
+                  }, `📲 Hubungi Manager (${portfolioData.managerName})`),
                   showRateCardPublic && h('button', {
                     type: 'button',
                     className: 'btn btn-gold',
                     style: { padding: '9px 14px', fontSize: '12px' },
                     onClick: () => switchSection('ratecard')
-                  }, '💳 Lihat Rate Card & Paket'),
+                  }, '💳 Lihat Rate Card'),
                   showRateCardPublic && h('button', {
                     type: 'button',
                     className: 'btn btn-advisor-hero',
                     style: { padding: '10px 15px', fontSize: '12px' },
                     onClick: () => setBrandQuizOpen(v => !v)
-                  }, brandQuizOpen ? '✕ Tutup Rekomendasi Paket' : '✨ Rekomendasi Paket Kolaborasi'),
+                  }, brandQuizOpen ? '✕ Tutup Simulasi' : '✨ Simulasi Paket'),
                   isAdmin && h('button', {
                     type: 'button',
                     className: `btn ${showRateCardPublic ? 'btn-emerald' : 'btn-soft'}`,
@@ -11371,10 +11684,10 @@ const togglePortfolioVisibility = () => {
               // 4 Angka Pencapaian Utama (Glassmorphism Cards)
               h('div', { className: 'pf-stat-grid' },
                 [
-                  { icon: '📱', val: portfolioData.tiktokFollowers, lbl: `TikTok Selling (${portfolioData.tiktokHandle})` },
-                  { icon: '🤝', val: portfolioData.brandCount, lbl: 'Brand Partnerships' },
-                  { icon: '🏆', val: portfolioData.experienceYears, lbl: 'Live & Content Experience' },
-                  { icon: '⏱️', val: `${broadcastMetrics.totalHours}+ Jam`, lbl: 'Total Jam Live Terverifikasi' }
+                  { icon: '📱', val: portfolioData.tiktokFollowers, lbl: `Followers TikTok (${portfolioData.tiktokHandle})` },
+                  { icon: '🤝', val: portfolioData.brandCount, lbl: 'Brand Partner' },
+                  { icon: '🏆', val: portfolioData.experienceYears, lbl: 'Pengalaman Live & Konten' },
+                  { icon: '⏱️', val: `${broadcastMetrics.totalHours}+ Jam`, lbl: 'Total Jam Live' }
                 ].map((st, idx) => h('div', { key: idx, className: 'pf-stat-box' },
                   h('div', { style: { fontSize: '11px', color: '#CBD5E1', fontWeight: 800 } }, `${st.icon} ${st.lbl}`),
                   h('div', { className: 'font-mono', style: { fontSize: displayMode === 'mobile' ? '19px' : '24px', fontWeight: 900, color: '#FDE047', marginTop: '3px' } }, st.val)
@@ -11924,10 +12237,10 @@ const togglePortfolioVisibility = () => {
             activeSection === 'profil' && h('div', { className: 'exec-card lux-services-shell' },
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '14px' } },
                 h('div', null,
-                  h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#B45309', textTransform: 'uppercase', letterSpacing: '0.07em' } }, '✦ LAYANAN UTAMA'),
-                  h('h3', { style: { fontSize: '21px', fontWeight: 800, color: '#11151E', marginTop: '2px' } }, 'Yang Bisa Kita Kerjakan Bareng')
+                  h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#B45309', textTransform: 'uppercase', letterSpacing: '0.07em' } }, 'LAYANAN UTAMA'),
+                  h('h3', { style: { fontSize: '21px', fontWeight: 800, color: '#11151E', marginTop: '2px' } }, 'Layanan & Lingkup Kerja Sama')
                 ),
-                h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: '#4A3B22', background: '#F4EFE6', padding: '5px 12px', borderRadius: '999px', border: '1px solid #DFD3BC' } }, '🎯 Live Selling & Content Review')
+                h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: '#4A3B22', background: '#F4EFE6', padding: '5px 12px', borderRadius: '999px', border: '1px solid #DFD3BC' } }, 'Live Selling & Content Review')
               ),
               h('div', { className: 'lux-services-grid' },
                 [
@@ -11935,19 +12248,19 @@ const togglePortfolioVisibility = () => {
                     icon: '🎙️',
                     title: 'Host Live Streaming',
                     badge: 'TikTok & Shopee Live',
-                    desc: 'Bawain sesi live yang hidup dan interaktif — tanggap jawab pertanyaan penonton, demo produk real-color, sampai bantu dorong check-out. Bisa di akun resmi toko brand atau di @chocoovora.'
+                    desc: 'Pemandu sesi live interaktif — mencakup penjelasan detail produk, demo real-color, respons tanya jawab audiens, hingga penguatan promo dan voucher. Tersedia untuk akun toko brand maupun @chocoovora.'
                   },
                   {
                     icon: '🎬',
-                    title: 'Konten Video & Review Produk',
+                    title: 'Video Review & Konten',
                     badge: 'TikTok • Reels • Affiliate',
-                    desc: 'Video review yang natural dan nggak kerasa jualan kaku (tersedia With Face & No Face). Fokus jelasin keunggulan produk biar calon pembeli langsung yakin.'
+                    desc: 'Produksi video ulasan produk yang informatif dan tetap natural (pilihan With Face atau No Face), difokuskan untuk memperjelas keunggulan produk bagi calon pembeli.'
                   },
                   {
                     icon: '🤝',
-                    title: 'Berpengalaman Lintas Kategori',
+                    title: 'Pengalaman Lintas Kategori',
                     badge: '50+ Brand Partner',
-                    desc: "Sudah biasa pegang berbagai kategori: Mom & Baby (Mom Uung, Moell), Beauty (Scarlett, Implora, Hanasui, Giime), Fashion (CanaBasic, Dom's Corner), hingga Home & Auto Care (AquaPress, Körper Besonders)."
+                    desc: "Berpengalaman menangani berbagai kategori brand: Mom & Baby (Mom Uung, Moell), Beauty (Scarlett, Implora, Hanasui, Giime), Fashion (CanaBasic, Dom's Corner), serta Home & Auto Care (AquaPress, Körper Besonders)."
                   }
                 ].map((cap, idx) => h('div', {
                   key: idx,
@@ -11998,8 +12311,8 @@ const togglePortfolioVisibility = () => {
                   icon: '💳',
                   tag: tx('POPULER', 'POPULAR'),
                   title: tx('Rate Card & Paket Bulanan', 'Rate Card & Monthly Retainers'),
-                  desc: tx('Cek harga konten, live per jam, paket bulanan hemat, sampai hitungan DP langsung di sini.', 'Explore content rates, hourly live, value monthly packages & instant deposit estimates.'),
-                  cta: tx('Buka Rate Card →', 'Open Rate Card →'),
+                  desc: tx('Daftar tarif konten, sesi live per jam, paket bulanan, serta simulasi total biaya dan DP.', 'Explore content rates, hourly live, monthly packages & instant deposit quotes.'),
+                  cta: tx('Lihat Rate Card →', 'View Rate Card →'),
                   accent: 'gold'
                 },
                 showEngagementPublic && {
@@ -12015,17 +12328,17 @@ const togglePortfolioVisibility = () => {
                   sec: 'showreel',
                   icon: '🎬',
                   tag: tx('VIDEO', 'SHOWREEL'),
-                  title: tx('Showreel Live & Review Produk', 'Live Hosting & Review Reels'),
-                  desc: tx('Lihat langsung gaya bawain live, cara demo produk, dan interaksi bareng penonton.', 'Watch live hosting energy, real product demos & audience Q&A clips.'),
-                  cta: tx('Putar Showreel →', 'Watch Showreel →'),
+                  title: tx('Showreel Live & Review', 'Live Hosting & Review Reels'),
+                  desc: tx('Cuplikan sesi live, demo produk langsung, dan gaya interaksi bersama audiens.', 'Watch live hosting style, real product demos & audience interaction clips.'),
+                  cta: tx('Tonton Showreel →', 'Watch Showreel →'),
                   accent: 'indigo'
                 },
                 {
                   sec: 'studio',
                   icon: '🎙️',
                   tag: tx('STANDAR & S&K', 'STUDIO & T&C'),
-                  title: tx('Setup Studio, S&K & FAQ Brand', 'Studio Setup, Terms & Brand FAQ'),
-                  desc: tx('Info setup studio, alur kirim sampel produk, dan aturan main kerja sama yang jelas.', 'Studio setup details, sample shipping flow & straightforward partnership terms.'),
+                  title: tx('Studio, Ketentuan & FAQ', 'Studio Setup, Terms & FAQ'),
+                  desc: tx('Detail perlengkapan studio, alur pengiriman sampel produk, serta ketentuan kerja sama.', 'Studio production gear, sample shipping flow & partnership terms.'),
                   cta: tx('Lihat Studio & S&K →', 'View Studio & T&C →'),
                   accent: 'emerald'
                 }
@@ -12439,10 +12752,10 @@ const togglePortfolioVisibility = () => {
                 h('div', { className: 'lux-tab-cta-strip' },
                   h('div', null,
                     h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#FDE68A' } },
-                      tx('Cocok dengan gaya pembawaannya?', '🚀 Want Your Brand Products Showcased Like This?')
+                      tx('Tertarik dengan gaya pembawaannya?', 'Want Your Brand Products Showcased Like This?')
                     ),
                     h('div', { style: { fontSize: '12px', color: '#D1E3E0', fontWeight: 600, marginTop: '2px' } },
-                      tx('Cek tarif di Rate Card atau langsung chat Manager buat atur jadwal.', 'Explore hourly & monthly packages or share your product brief directly with our Manager.')
+                      tx('Lihat rincian tarif di Rate Card atau hubungi Manager untuk penjadwalan.', 'Explore hourly & monthly packages or share your product brief directly with our Manager.')
                     )
                   ),
                   h('div', { className: 'flex items-center gap-2 flex-wrap' },
@@ -13301,7 +13614,7 @@ const togglePortfolioVisibility = () => {
                     ),
                     h('p', { style: { fontSize: '13px', color: '#D5DBE6', fontWeight: 500, lineHeight: 1.48 } },
                       tx(
-                        'Semua estimasi jadwal & waktu pengerjaan terhubung real-time ke kalender dan dihitung mulai saat sampel produk tiba di studio.',
+                        'Estimasi waktu pengerjaan dan slot live mengikuti kalender aktif, dihitung sejak sampel produk diterima di studio.',
                         'All timelines sync in real time with our live calendar and begin once your product samples arrive at the studio.'
                       )
                     )
@@ -13318,7 +13631,7 @@ const togglePortfolioVisibility = () => {
                       className: 'btn btn-gold',
                       style: { padding: '9px 14px', fontSize: '12px' },
                       onClick: () => { setBrandQuizOpen(v => !v); window.scrollTo({ top: 140, behavior: 'smooth' }); }
-                    }, brandQuizOpen ? tx('✕ Tutup Rekomendasi', '✕ Close Advisor') : tx('✨ Bantu Pilih Paket', '✨ Package Advisor')),
+                    }, brandQuizOpen ? tx('✕ Tutup Rekomendasi', '✕ Close Advisor') : tx('✨ Simulasi Paket', '✨ Package Advisor')),
                     h('button', {
                       type: 'button',
                       className: 'pf-rc-png-btn',
@@ -13425,7 +13738,7 @@ const togglePortfolioVisibility = () => {
                       h('div', { className: 'flex items-center gap-2 flex-wrap' },
                         h('span', { className: 'pf-deck-tag' }, tx('📦 SAMPEL TIBA', '📦 SAMPLE ARRIVAL')),
                         h('span', { style: { fontSize: '12.5px', fontWeight: 700, color: '#11151E' } },
-                          tx('Perkiraan sampel sampai di studio:', 'Estimated sample arrival at studio:')
+                          tx('Estimasi sampel tiba di studio:', 'Estimated sample arrival at studio:')
                         )
                       ),
                       h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -13464,9 +13777,9 @@ const togglePortfolioVisibility = () => {
                     // Baris 2: Simulasi Cepat 1-Klik
                     h('div', { className: 'pf-rc-deck-row is-subtle' },
                       h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                        h('span', { className: 'pf-deck-tag is-gold' }, tx('⚡ SIMULASI CEPAT', '⚡ QUICK QUOTE')),
-                        h('span', { style: { fontSize: '12px', fontWeight: 700, color: '#3B4252' } },
-                          tx('Mau cepat? Coba contoh paket:', 'Need a quick quote? Try a preset:')
+                        h('span', { className: 'pf-deck-tag is-gold' }, tx('CONTOH PAKET', 'QUICK PRESETS')),
+                        h('span', { style: { fontSize: '12px', fontWeight: 600, color: '#3B4252' } },
+                          tx('Simulasi cepat berdasarkan kebutuhan:', 'Instant 1-click estimate:')
                         )
                       ),
                       h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -13544,7 +13857,7 @@ const togglePortfolioVisibility = () => {
                           hdrCls: 'plat-hdr-ig',
                           title: `📸 INSTAGRAM (${portfolioData.igHandle || '@chocoovora'})`,
                           sub: 'Feed • Story • Reels',
-                          desc: 'Cocok untuk brand awareness, tampilan estetis & tautan produk di Story/Bio.',
+                          desc: 'Cocok untuk brand awareness, visual katalog, serta tautan produk di Story atau Bio.',
                           accent: '#BE185D',
                           list: igFiltered
                         },
@@ -13554,7 +13867,7 @@ const togglePortfolioVisibility = () => {
                           hdrCls: 'plat-hdr-tt',
                           title: '🎵 TIKTOK AFFILIATE & REVIEW',
                           sub: 'With / No Face • FYP',
-                          desc: 'Video review natural siap konversi langsung lewat Keranjang Kuning maupun Spark Ads.',
+                          desc: 'Video ulasan produk yang jelas dan natural, siap dipasang Keranjang Kuning maupun Spark Ads.',
                           accent: '#0F172A',
                           list: ttFiltered
                         },
@@ -13564,7 +13877,7 @@ const togglePortfolioVisibility = () => {
                           hdrCls: 'plat-hdr-sp',
                           title: '🛍️ SHOPEE VIDEO',
                           sub: 'Keranjang Oranye',
-                          desc: 'Konten etalase pendek yang mendorong pembeli check-out langsung di Shopee.',
+                          desc: 'Video singkat etalase untuk membantu konversi langsung di Shopee.',
                           accent: '#C2410C',
                           list: spFiltered
                         }
@@ -13781,7 +14094,7 @@ const togglePortfolioVisibility = () => {
                             h('span', { style: { fontSize: '9.5px', opacity: 0.94 } }, 'Akun Kreator')
                           ),
                           h('div', { className: 'pf-acc-panel-desc' },
-                            `Live di akun @chocoovora (${portfolioData.tiktokFollowers || '44,5K+'} followers) buat kenalin produk ke audiens baru secara organik.`
+                            `Berlangsung di akun @chocoovora (${portfolioData.tiktokFollowers || '44,5K+'} followers) — cocok untuk memperluas jangkauan ke audiens organik baru.`
                           ),
                           h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 } },
                             creatorAccLiveList.map(rt => renderServiceRow(rt, `lv_${rt._idx}`, '#6D28D9', true, true))
@@ -14416,18 +14729,18 @@ const togglePortfolioVisibility = () => {
                   [
                     {
                       icon: '📦',
-                      title: tx('Dikerjakan Pas Sampel Tiba', 'Starts When Samples Arrive'),
-                      desc: tx('Estimasi hari kerja & jadwal live otomatis mengikuti kalender real-time sejak tanggal sampel sampai.', 'Timelines adjust automatically to our live calendar starting from your sample arrival date.')
+                      title: tx('Mulai Saat Sampel Tiba', 'Starts When Samples Arrive'),
+                      desc: tx('Estimasi hari kerja dan jadwal live otomatis menyesuaikan kalender aktif sejak sampel diterima.', 'Timelines adjust automatically to our live calendar starting from your sample arrival date.')
                     },
                     {
                       icon: '💡',
-                      title: tx('Studio Real-Color & 1x Revisi', 'Real-Color Studio & 1x Revision'),
-                      desc: tx('Lighting CRI tinggi biar warna produk akurat di layar, plus 1x revisi minor sesuai brief.', 'High-CRI lighting for true-to-life swatches, plus 1x minor revision per brief.')
+                      title: tx('Lighting Real-Color & 1x Revisi', 'Real-Color Studio & 1x Revision'),
+                      desc: tx('Pencahayaan CRI tinggi menjaga akurasi warna produk di kamera, termasuk 1x revisi ringan sesuai brief.', 'High-CRI lighting for true-to-life swatches, plus 1x minor revision per brief.')
                     },
                     {
                       icon: '🔒',
-                      title: tx('DP 50% Kunci Slot Kalender', '50% Deposit Locks Your Slot'),
-                      desc: tx('Jadwal langsung tercatat anti-bentrok di kalender real-time setelah konfirmasi DP.', 'Confirmed slots are locked on our live calendar with zero double-booking.')
+                      title: tx('DP 50% Mengunci Slot', '50% Deposit Locks Your Slot'),
+                      desc: tx('Jadwal langsung tercatat di kalender real-time setelah konfirmasi DP untuk mencegah bentrok.', 'Confirmed slots are locked on our live calendar with zero double-booking.')
                     }
                   ].map((tr, ti) => h('div', { key: ti, className: 'pf-rc-trust-item' },
                     h('span', { className: 'pf-rc-trust-icon' }, tr.icon),
@@ -15210,10 +15523,10 @@ const togglePortfolioVisibility = () => {
                 h('div', { className: 'lux-tab-cta-strip' },
                   h('div', null,
                     h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#FDE68A' } },
-                      tx('Tertarik kerja bareng?', '🤝 Ready to Launch Your Next Brand Campaign?')
+                      tx('Ingin menjadwalkan kerja sama brand?', 'Ready to Launch Your Next Brand Campaign?')
                     ),
                     h('div', { style: { fontSize: '12px', color: '#D1E3E0', fontWeight: 600, marginTop: '2px' } },
-                      tx('Bisa mulai dari sesi trial 2 jam live atau langsung ambil paket bulanan yang lebih hemat.', 'Start with a 2-hour trial live session or lock in a monthly retainer with priority calendar slots.')
+                      tx('Mulai dari sesi trial 2 jam live atau pilih paket bulanan dengan jadwal prioritas.', 'Start with a 2-hour trial live session or lock in a monthly retainer with priority calendar slots.')
                     )
                   ),
                   h('div', { className: 'flex items-center gap-2 flex-wrap' },
@@ -15638,7 +15951,7 @@ const togglePortfolioVisibility = () => {
 
               // Column 3: Official Booking & Live Schedule Desk
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
-                h('div', { className: 'lux-footer-col-title', style: { marginBottom: '2px' } }, tx('Ngobrol & Booking Jadwal', 'Booking & Inquiries')),
+                h('div', { className: 'lux-footer-col-title', style: { marginBottom: '2px' } }, tx('Kontak & Booking', 'Booking & Inquiries')),
                 h('div', { style: { background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(253,230,138,0.28)', borderRadius: '14px', padding: '12px 14px' } },
                   h('div', { style: { fontSize: '13.5px', fontWeight: 900, color: '#FFFFFF' } },
                     tx(`Manager ${portfolioData.managerName}`, `Manager ${portfolioData.managerName}`)
@@ -15678,7 +15991,7 @@ const togglePortfolioVisibility = () => {
               )),
               h('span', { className: 'flex items-center gap-2' },
                 h('span', { className: 'pf-live-beacon' }),
-                tx(`Jadwal Live Update Otomatis • ${liveClockString} WIB`, `Live Calendar Synced • ${liveClockString} WIB`)
+                tx(`Kalender Tersinkron Real-Time • ${liveClockString} WIB`, `Live Calendar Synced • ${liveClockString} WIB`)
               )
             )
           )
