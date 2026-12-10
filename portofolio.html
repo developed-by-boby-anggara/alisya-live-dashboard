@@ -10155,6 +10155,9 @@ const resolvePortfolioImageUrl = (rawUrl) => {
               || (bi.rateIdx !== undefined && pool[Number(bi.rateIdx)])
               || pool[0]
               || null;
+            const behMatched = matched ? getEffectiveExclBehavior(matched, isLive ? 'live' : 'social') : 'surcharge_pct';
+            const fixedExcl = behMatched === 'already_exclusive' || behMatched === 'exclusive_only';
+            const regOnly = behMatched === 'non_exclusive_only';
             return {
               id: bi.id || `bi_${idx}_${matched?.id || 'item'}`,
               source: isLive ? 'live' : 'social',
@@ -10162,7 +10165,8 @@ const resolvePortfolioImageUrl = (rawUrl) => {
               rateName: matched ? matched.name : (bi.rateName || ''),
               rateIdx: matched ? pool.indexOf(matched) : (Number(bi.rateIdx) || 0),
               qty: Math.max(0, Number(bi.qty) || 0),
-              includeYellowCart: !isLive && Boolean(bi.includeYellowCart)
+              includeYellowCart: !isLive && Boolean(bi.includeYellowCart),
+              useExclusive: regOnly ? false : (fixedExcl ? true : Boolean(bi.useExclusive))
             };
           });
         }
@@ -10197,10 +10201,42 @@ const resolvePortfolioImageUrl = (rawUrl) => {
         return migrated;
       };
 
-      const computeBundleNormalTotal = (bundleItems, smList, lvList, yellowFee = 10000) => {
+      const resolveBundleRateOption = (rateObj, isLive, useExclusive = false, exclPct = 30) => {
+        const baseUnit = rateObj ? parseRateUnitRp(rateObj.price) : 0;
+        const beh = rateObj ? getEffectiveExclBehavior(rateObj, isLive ? 'live' : 'social') : 'surcharge_pct';
+        const isFixedExcl = beh === 'already_exclusive' || beh === 'exclusive_only';
+        const isRegOnly = beh === 'non_exclusive_only';
+        const customExclRp = rateObj ? parseRateUnitRp(rateObj.exclusiveCustomPrice) : 0;
+        const pct = Math.max(0, Number(exclPct) || 0);
+        const exclUnit = isFixedExcl
+          ? baseUnit
+          : beh === 'custom_price'
+            ? (customExclRp > 0 ? customExclRp : baseUnit)
+            : (pct > 0 && baseUnit > 0 ? Math.round((baseUnit * (1 + pct / 100)) / 1000) * 1000 : baseUnit);
+        const effectiveExcl = !isRegOnly && (isFixedExcl || Boolean(useExclusive));
+        const unitBeforeYellow = effectiveExcl ? exclUnit : baseUnit;
+        const unitSuffix = isLive
+          ? '/ jam'
+          : (String(rateObj?.price || '').match(/\/\s*([^\s)]+)/)?.[0] || '/ konten');
+        return {
+          beh,
+          baseUnit,
+          exclUnit,
+          unitBeforeYellow,
+          effectiveExcl,
+          isFixedExcl,
+          isRegOnly,
+          exclPriceLabel: `${formatPackageRpLabel(exclUnit)} ${unitSuffix}`.trim()
+        };
+      };
+
+      const computeBundleNormalTotal = (bundleItems, smList, lvList, yellowFee = 10000, exclPct = 30) => {
         const allSm = Array.isArray(smList) ? smList : [];
         const allLv = Array.isArray(lvList) ? lvList : [];
         let total = 0;
+        let regularPortionTotal = 0;
+        let hasExclusiveItem = false;
+        let hasRegularItem = false;
         const lines = [];
 
         (bundleItems || []).forEach(bi => {
@@ -10210,27 +10246,37 @@ const resolvePortfolioImageUrl = (rawUrl) => {
             || (bi.rateName && pool.find(r => String(r.name || '').trim().toLowerCase() === String(bi.rateName || '').trim().toLowerCase()))
             || pool[Number(bi.rateIdx)]
             || pool[0];
-          const baseUnit = rateObj ? parseRateUnitRp(rateObj.price) : 0;
+          const res = resolveBundleRateOption(rateObj, isLive, Boolean(bi.useExclusive), exclPct);
           const alreadyYellow = rateObj && (rateObj.yellowCart === true || /keranjang kuning|yellow cart/i.test(rateObj.name || ''));
-          const addYellow = (!isLive && bi.includeYellowCart && !alreadyYellow && baseUnit > 0) ? (Number(yellowFee) || 0) : 0;
-          const effectiveUnit = baseUnit + addYellow;
+          const addYellow = (!isLive && bi.includeYellowCart && !alreadyYellow && res.unitBeforeYellow > 0) ? (Number(yellowFee) || 0) : 0;
+          const effectiveUnit = res.unitBeforeYellow + addYellow;
           const qty = Math.max(0, Number(bi.qty) || 0);
           const subtotal = qty * effectiveUnit;
           total += subtotal;
+          if (qty > 0) {
+            if (res.effectiveExcl) hasExclusiveItem = true;
+            else {
+              hasRegularItem = true;
+              regularPortionTotal += subtotal;
+            }
+          }
           if (qty > 0 && rateObj) {
+            const rawName = String(rateObj.name || '');
+            const alreadyNamedExcl = /exclusive|eksklusif/i.test(rawName);
             lines.push({
               source: bi.source,
-              plat: rateObj.platform || (/instagram|\big\b/i.test(rateObj.name) ? 'instagram' : /shopee/i.test(rateObj.name) ? 'shopee' : 'tiktok'),
-              name: rateObj.name,
+              plat: rateObj.platform || (/instagram|\big\b/i.test(rawName) ? 'instagram' : /shopee/i.test(rawName) ? 'shopee' : 'tiktok'),
+              name: (res.effectiveExcl && !alreadyNamedExcl) ? `${rawName} (Eksklusif)` : rawName,
               qty,
               effectiveUnit,
               subtotal,
+              isExclusive: res.effectiveExcl,
               hasYellowCart: !isLive && (bi.includeYellowCart || alreadyYellow)
             });
           }
         });
 
-        return { total, lines };
+        return { total, lines, hasExclusiveItem, allExclusiveItems: hasExclusiveItem && !hasRegularItem, regularPortionTotal };
       };
 
       // 🔄 OTOMATIS SINKRONISASI PAKET BULANAN SAAT TARIF KONTEN / LIVE / KERANJANG KUNING DIUBAH DI EDITOR
@@ -10242,6 +10288,7 @@ const resolvePortfolioImageUrl = (rawUrl) => {
         const smList = portfolioDraft.socialMediaRates || [];
         const lvList = portfolioDraft.liveSellingRates || [];
         const yFee = Number(portfolioDraft.yellowCartAddFee ?? 10000) || 0;
+        const exPct = Number(portfolioDraft.exclusiveSurchargePct ?? portfolioData.exclusiveSurchargePct ?? 30) || 0;
         let changed = false;
 
         const nextPkgs = pkgs.map(pkg => {
@@ -10252,7 +10299,7 @@ const resolvePortfolioImageUrl = (rawUrl) => {
             nextPkg = { ...nextPkg, bundleItems: normBundle };
           }
           if (nextPkg.priceSyncMode === 'discount_pct') {
-            const { total: normalTotal } = computeBundleNormalTotal(normBundle, smList, lvList, yFee);
+            const { total: normalTotal } = computeBundleNormalTotal(normBundle, smList, lvList, yFee, exPct);
             const discPct = Math.min(100, Math.max(0, Number(nextPkg.discountPct) || 0));
             if (normalTotal > 0) {
               const expectedFinal = Math.max(0, Math.round((normalTotal * (1 - discPct / 100)) / 1000) * 1000);
@@ -14436,7 +14483,7 @@ const togglePortfolioVisibility = () => {
 
                   const evaluateMonthlyPackage = (pkg) => {
                     const normBundle = normalizePackageBundleItems(pkg, allSmLive, allLvLive);
-                    const { total: baseNormal, lines } = computeBundleNormalTotal(normBundle, allSmLive, allLvLive, yellowCartFee);
+                    const { total: baseNormal, lines, allExclusiveItems } = computeBundleNormalTotal(normBundle, allSmLive, allLvLive, yellowCartFee, exclPct);
                     const pkgBeh = getEffectiveExclBehavior(pkg, 'package');
 
                     // ⚡ V31.0-SIMULCAST: Live multi-platform (TikTok + Shopee) berjalan bersamaan memakai 2 device,
@@ -14555,10 +14602,10 @@ const togglePortfolioVisibility = () => {
                       if (pkgBeh === 'custom_price') {
                         const cPkg = parseRateNumber(pkg.exclusiveCustomPrice);
                         if (cPkg > 0) finalPkgNum = cPkg;
-                        normalPrice = (exclPct > 0 && baseNormal > 0)
+                        normalPrice = (!allExclusiveItems && exclPct > 0 && baseNormal > 0)
                           ? Math.round((baseNormal * (1 + exclPct / 100)) / 1000) * 1000
                           : baseNormal;
-                      } else if (pkgBeh === 'surcharge_pct' && exclPct > 0) {
+                      } else if (pkgBeh === 'surcharge_pct' && exclPct > 0 && !allExclusiveItems) {
                         if (baseNormal > 0) normalPrice = Math.round((baseNormal * (1 + exclPct / 100)) / 1000) * 1000;
                         if (basePkgNum > 0) finalPkgNum = Math.round((basePkgNum * (1 + exclPct / 100)) / 1000) * 1000;
                       }
@@ -14835,8 +14882,8 @@ const togglePortfolioVisibility = () => {
                                   }
                                 },
                                   h('span', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-                                    h('span', { style: { width: '7px', height: '7px', borderRadius: '999px', background: dotCol, flexShrink: 0 } }),
-                                    `${ln.qty}${ln.source === 'live' ? ' Jam' : 'x'} ${ln.name}${ln.hasYellowCart ? ' 🛒' : ''}`
+                                    h('span', { style: { width: '7px', height: '7px', borderRadius: '999px', background: ln.isExclusive ? '#F59E0B' : dotCol, flexShrink: 0 } }),
+                                    `${ln.qty}${ln.source === 'live' ? ' Jam' : 'x'} ${ln.name}${ln.hasYellowCart ? ' 🛒' : ''}${ln.isExclusive ? ' 👑' : ''}`
                                   ),
                                   h('span', {
                                     className: 'font-mono',
@@ -16942,11 +16989,12 @@ const togglePortfolioVisibility = () => {
                     const nextSm = isSocial ? nextItems : (portfolioDraft.socialMediaRates || []);
                     const nextLv = !isSocial ? nextItems : (portfolioDraft.liveSellingRates || []);
                     const yFee = overrideYellowFee !== null ? overrideYellowFee : (Number(portfolioDraft.yellowCartAddFee ?? 10000) || 0);
+                    const exPct = Number(portfolioDraft.exclusiveSurchargePct ?? portfolioData.exclusiveSurchargePct ?? 30) || 0;
 
                     const syncedPackages = (portfolioDraft.monthlyPackages || []).map(pk => {
                       const normBundle = normalizePackageBundleItems(pk, nextSm, nextLv);
                       if (pk.priceSyncMode === 'discount_pct') {
-                        const { total: normalTotal } = computeBundleNormalTotal(normBundle, nextSm, nextLv, yFee);
+                        const { total: normalTotal } = computeBundleNormalTotal(normBundle, nextSm, nextLv, yFee, exPct);
                         const pct = Math.min(100, Math.max(0, Number(pk.discountPct) || 0));
                         const finalNum = normalTotal > 0
                           ? Math.max(0, Math.round((normalTotal * (1 - pct / 100)) / 1000) * 1000)
@@ -17422,7 +17470,7 @@ const togglePortfolioVisibility = () => {
                       const baseBundle = normalizePackageBundleItems(pk, allSm, allLv);
                       const updated = mutatorFn({ ...pk, bundleItems: baseBundle });
                       const mode = updated.priceSyncMode || 'locked';
-                      const { total: normalTotal } = computeBundleNormalTotal(updated.bundleItems, allSm, allLv, yellowFee);
+                      const { total: normalTotal } = computeBundleNormalTotal(updated.bundleItems, allSm, allLv, yellowFee, exclPct);
                       if (mode === 'discount_pct') {
                         const pct = Math.min(100, Math.max(0, Number(updated.discountPct) || 0));
                         const finalNum = normalTotal > 0
@@ -17469,6 +17517,7 @@ const togglePortfolioVisibility = () => {
 
                   const PACKAGE_BADGE_PRESETS = [
                     '👑 PILIHAN TERBAIK',
+                    '👑 PAKET EKSKLUSIF',
                     '💸 PAKET HEMAT',
                     '🔥 BEST VALUE',
                     '⭐ FAVORIT BRAND',
@@ -17573,7 +17622,7 @@ const togglePortfolioVisibility = () => {
 
                     const tpl = templates[tplKey] || templates.custom;
                     const initItems = tpl.items;
-                    const { total: initNormal } = computeBundleNormalTotal(initItems, allSm, allLv, yellowFee);
+                    const { total: initNormal } = computeBundleNormalTotal(initItems, allSm, allLv, yellowFee, exclPct);
                     const discMult = 1 - ((Number(tpl.discountPct) || 12) / 100);
                     const initPrice = initNormal > 0 ? Math.round((initNormal * discMult) / 1000) * 1000 : 1500000;
                     const nextBase = tpl.isFeatured
@@ -17780,7 +17829,7 @@ const togglePortfolioVisibility = () => {
 
                     pkgs.map((pkg, idx) => {
                       const bundleItems = normalizePackageBundleItems(pkg, allSm, allLv);
-                      const { total: normalNonExcl } = computeBundleNormalTotal(bundleItems, allSm, allLv, yellowFee);
+                      const { total: normalNonExcl, hasExclusiveItem, allExclusiveItems } = computeBundleNormalTotal(bundleItems, allSm, allLv, yellowFee, exclPct);
                       const isAutoPct = pkg.priceSyncMode === 'discount_pct';
                       const currentPkgNum = parseRateUnitRp(pkg.price);
                       const discPct = isAutoPct
@@ -17798,12 +17847,19 @@ const togglePortfolioVisibility = () => {
                         : currentPkgNum;
                       const exclSavings = Math.max(0, normalExcl - exclFinal);
 
-                      const addBundleRow = (source) => {
+                      const addBundleRow = (source, forceExclusive = false) => {
                         const pool = source === 'live' ? allLv : allSm;
                         if (!pool.length) {
                           notify(source === 'live' ? '⚠️ Daftar tarif Live masih kosong!' : '⚠️ Daftar tarif Konten masih kosong!');
                           return;
                         }
+                        const pickedItem = forceExclusive
+                          ? (pool.find(r => getEffectiveExclBehavior(r, source) !== 'non_exclusive_only') || pool[0])
+                          : (pool.find(r => getEffectiveExclBehavior(r, source) !== 'exclusive_only') || pool[0]);
+                        const pickedBeh = getEffectiveExclBehavior(pickedItem, source);
+                        const initExcl = forceExclusive
+                          ? (pickedBeh !== 'non_exclusive_only')
+                          : (pickedBeh === 'already_exclusive' || pickedBeh === 'exclusive_only');
                         commitPackageUpdate(idx, prevPk => ({
                           ...prevPk,
                           bundleItems: [
@@ -17811,11 +17867,12 @@ const togglePortfolioVisibility = () => {
                             {
                               id: 'bi_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                               source,
-                              rateId: pool[0].id,
-                              rateName: pool[0].name,
-                              rateIdx: 0,
+                              rateId: pickedItem.id,
+                              rateName: pickedItem.name,
+                              rateIdx: pool.indexOf(pickedItem),
                               qty: source === 'live' ? 10 : 5,
-                              includeYellowCart: false
+                              includeYellowCart: false,
+                              useExclusive: initExcl
                             }
                           ]
                         }));
@@ -18029,30 +18086,60 @@ const togglePortfolioVisibility = () => {
                             const isLiveRow = bi.source === 'live';
                             const pool = isLiveRow ? allLv : allSm;
                             const activeRate = (bi.rateId && pool.find(r => r.id === bi.rateId)) || pool[Number(bi.rateIdx)] || pool[0];
+                            const resolvedRow = resolveBundleRateOption(activeRate, isLiveRow, Boolean(bi.useExclusive), exclPct);
                             const alreadyYellow = activeRate && (activeRate.yellowCart === true || /keranjang kuning|yellow cart/i.test(activeRate.name || ''));
-                            const baseUnitRp = activeRate ? parseRateUnitRp(activeRate.price) : 0;
-                            const addYRp = (!isLiveRow && bi.includeYellowCart && !alreadyYellow && baseUnitRp > 0) ? yellowFee : 0;
-                            const rowSubtotal = Math.max(0, Number(bi.qty) || 0) * (baseUnitRp + addYRp);
+                            const addYRp = (!isLiveRow && bi.includeYellowCart && !alreadyYellow && resolvedRow.unitBeforeYellow > 0) ? yellowFee : 0;
+                            const rowSubtotal = Math.max(0, Number(bi.qty) || 0) * (resolvedRow.unitBeforeYellow + addYRp);
+
+                            const regOptions = pool.filter(svc => {
+                              const b = getEffectiveExclBehavior(svc, isLiveRow ? 'live' : 'social');
+                              return b !== 'exclusive_only' && b !== 'already_exclusive';
+                            });
+                            const exclOptions = pool.filter(svc => {
+                              const b = getEffectiveExclBehavior(svc, isLiveRow ? 'live' : 'social');
+                              return b !== 'non_exclusive_only';
+                            });
+                            const selectVal = activeRate
+                              ? `${activeRate.id}__${resolvedRow.effectiveExcl ? 'EXCL' : 'REG'}`
+                              : '';
 
                             return h('div', {
                               key: bi.id || bIdx,
                               style: {
-                                background: '#FFFFFF',
-                                border: '1.5px solid #CBD5E1',
-                                borderLeft: `4px solid ${isLiveRow ? '#2563EB' : '#4F46E5'}`,
+                                background: resolvedRow.effectiveExcl ? '#FFFDF5' : '#FFFFFF',
+                                border: `1.5px solid ${resolvedRow.effectiveExcl ? '#F59E0B' : '#CBD5E1'}`,
+                                borderLeft: `4px solid ${resolvedRow.effectiveExcl ? '#D97706' : (isLiveRow ? '#2563EB' : '#4F46E5')}`,
                                 borderRadius: '10px', padding: '9px',
                                 display: 'flex', flexDirection: 'column', gap: '6px'
                               }
                             },
                               h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 78px auto', gap: '7px', alignItems: 'center' } },
                                 h('select', {
-                                  value: activeRate ? activeRate.id : '',
-                                  onChange: e => updateBundleRow(bIdx, { rateId: e.target.value }),
+                                  value: selectVal,
+                                  onChange: e => {
+                                    const raw = String(e.target.value || '');
+                                    const sepIdx = raw.lastIndexOf('__');
+                                    const pickedId = sepIdx > -1 ? raw.slice(0, sepIdx) : raw;
+                                    const pickedMode = sepIdx > -1 ? raw.slice(sepIdx + 2) : 'REG';
+                                    updateBundleRow(bIdx, { rateId: pickedId, useExclusive: pickedMode === 'EXCL' });
+                                  },
                                   style: { width: '100%' }
                                 },
-                                  pool.map((svc, sI) => h('option', { key: svc.id || sI, value: svc.id },
-                                    `${isLiveRow ? '🎙️' : '🎬'} ${svc.name} (${svc.price})`
-                                  ))
+                                  regOptions.length > 0 && h('optgroup', { label: isLiveRow ? '🤝 Live Reguler (Non-Eksklusif)' : '🤝 Konten Reguler (Non-Eksklusif)' },
+                                    regOptions.map((svc, sI) => h('option', { key: `${svc.id || sI}_reg`, value: `${svc.id}__REG` },
+                                      `${isLiveRow ? '🎙️' : '🎬'} ${svc.name} (${svc.price})`
+                                    ))
+                                  ),
+                                  exclOptions.length > 0 && h('optgroup', { label: isLiveRow ? '👑 Live Eksklusif (Proteksi Kategori)' : '👑 Konten Eksklusif (Proteksi Kategori)' },
+                                    exclOptions.map((svc, sI) => {
+                                      const optRes = resolveBundleRateOption(svc, isLiveRow, true, exclPct);
+                                      const hasExclWord = /exclusive|eksklusif/i.test(String(svc.name || ''));
+                                      const optLabel = hasExclWord
+                                        ? `👑 ${svc.name} (${optRes.isFixedExcl ? svc.price : optRes.exclPriceLabel})`
+                                        : `👑 ${svc.name} — Eksklusif (${optRes.exclPriceLabel})`;
+                                      return h('option', { key: `${svc.id || sI}_excl`, value: `${svc.id}__EXCL` }, optLabel);
+                                    })
+                                  )
                                 ),
                                 h('input', {
                                   type: 'number', min: 1, step: 1,
@@ -18068,22 +18155,45 @@ const togglePortfolioVisibility = () => {
                               ),
 
                               h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
-                                !isLiveRow
-                                  ? h('button', {
-                                      type: 'button',
-                                      disabled: !!alreadyYellow,
-                                      style: {
-                                        padding: '4px 9px', borderRadius: '7px', fontSize: '10px', fontWeight: 800,
-                                        background: (bi.includeYellowCart || alreadyYellow) ? '#FEF08A' : '#F1F5F9',
-                                        color: (bi.includeYellowCart || alreadyYellow) ? '#854D0E' : '#334155',
-                                        border: `1px solid ${(bi.includeYellowCart || alreadyYellow) ? '#EAB308' : '#CBD5E1'}`
-                                      },
-                                      onClick: () => updateBundleRow(bIdx, { includeYellowCart: !bi.includeYellowCart })
-                                    }, alreadyYellow
-                                      ? '🛒 Sudah Keranjang Kuning'
-                                      : `${bi.includeYellowCart ? '✅' : '⬜'} + Keranjang Kuning (+${formatPackageRpLabel(yellowFee)})`
-                                    )
-                                  : h('span', { style: { fontSize: '10.5px', fontWeight: 700, color: '#1D4ED8' } }, `⏱️ ${bi.qty || 0} Jam Sesi Live`),
+                                h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                                  !isLiveRow
+                                    ? h('button', {
+                                        type: 'button',
+                                        disabled: !!alreadyYellow,
+                                        style: {
+                                          padding: '4px 9px', borderRadius: '7px', fontSize: '10px', fontWeight: 800,
+                                          background: (bi.includeYellowCart || alreadyYellow) ? '#FEF08A' : '#F1F5F9',
+                                          color: (bi.includeYellowCart || alreadyYellow) ? '#854D0E' : '#334155',
+                                          border: `1px solid ${(bi.includeYellowCart || alreadyYellow) ? '#EAB308' : '#CBD5E1'}`
+                                        },
+                                        onClick: () => updateBundleRow(bIdx, { includeYellowCart: !bi.includeYellowCart })
+                                      }, alreadyYellow
+                                        ? '🛒 Sudah Keranjang Kuning'
+                                        : `${bi.includeYellowCart ? '✅' : '⬜'} + Keranjang Kuning (+${formatPackageRpLabel(yellowFee)})`
+                                      )
+                                    : h('span', { style: { fontSize: '10.5px', fontWeight: 700, color: '#1D4ED8' } }, `⏱️ ${bi.qty || 0} Jam Sesi Live`),
+
+                                  resolvedRow.isFixedExcl
+                                    ? h('span', {
+                                        style: {
+                                          padding: '3.5px 8px', borderRadius: '7px', fontSize: '10px', fontWeight: 900,
+                                          background: '#0F172A', color: '#FDE047', border: '1px solid #F59E0B'
+                                        }
+                                      }, '👑 Layanan Eksklusif')
+                                    : (!resolvedRow.isRegOnly && h('button', {
+                                        type: 'button',
+                                        onClick: () => updateBundleRow(bIdx, { useExclusive: !resolvedRow.effectiveExcl }),
+                                        style: {
+                                          padding: '4px 9px', borderRadius: '7px', fontSize: '10px', fontWeight: 800,
+                                          background: resolvedRow.effectiveExcl ? '#0F172A' : '#F1F5F9',
+                                          color: resolvedRow.effectiveExcl ? '#FDE047' : '#334155',
+                                          border: `1px solid ${resolvedRow.effectiveExcl ? '#F59E0B' : '#CBD5E1'}`
+                                        }
+                                      }, resolvedRow.effectiveExcl
+                                        ? `👑 Pakai Tarif Eksklusif (${formatPackageRpLabel(resolvedRow.exclUnit)})`
+                                        : `🤝 Reguler → Klik untuk Eksklusif (${formatPackageRpLabel(resolvedRow.exclUnit)})`
+                                      ))
+                                ),
                                 h('span', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 900, color: '#0F172A' } },
                                   `= ${formatPackageRpLabel(rowSubtotal)}`
                                 )
@@ -18091,19 +18201,25 @@ const togglePortfolioVisibility = () => {
                             );
                           }),
 
-                          h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
+                          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '7px' } },
                             h('button', {
                               type: 'button',
                               className: 'btn',
-                              style: { fontSize: '11px', padding: '8px', background: '#EEF2FF', color: '#3730A3', borderColor: '#A5B4FC' },
-                              onClick: () => addBundleRow('social')
-                            }, '+ Tambah Item Konten'),
+                              style: { fontSize: '10.5px', padding: '8px 6px', background: '#EEF2FF', color: '#3730A3', borderColor: '#A5B4FC' },
+                              onClick: () => addBundleRow('social', false)
+                            }, '+ Item Konten'),
                             h('button', {
                               type: 'button',
                               className: 'btn',
-                              style: { fontSize: '11px', padding: '8px', background: '#ECFDF5', color: '#065F46', borderColor: '#6EE7B7' },
-                              onClick: () => addBundleRow('live')
-                            }, '+ Tambah Item Live Selling')
+                              style: { fontSize: '10.5px', padding: '8px 6px', background: '#ECFDF5', color: '#065F46', borderColor: '#6EE7B7' },
+                              onClick: () => addBundleRow('live', false)
+                            }, '+ Live Reguler'),
+                            h('button', {
+                              type: 'button',
+                              className: 'btn',
+                              style: { fontSize: '10.5px', padding: '8px 6px', background: '#0F172A', color: '#FDE047', borderColor: '#F59E0B' },
+                              onClick: () => addBundleRow('live', true)
+                            }, '👑 + Live Eksklusif')
                           )
                         ),
 
@@ -18191,12 +18307,12 @@ const togglePortfolioVisibility = () => {
                           (() => {
                             const pkgBehEd = getEffectiveExclBehavior(pkg, 'package');
                             const customExclRp = parseRateUnitRp(pkg.exclusiveCustomPrice);
-                            const previewExclFinal = (pkgBehEd === 'already_exclusive' || pkgBehEd === 'exclusive_only' || pkgBehEd === 'non_exclusive_only')
+                            const previewExclFinal = (pkgBehEd === 'already_exclusive' || pkgBehEd === 'exclusive_only' || pkgBehEd === 'non_exclusive_only' || allExclusiveItems)
                               ? currentPkgNum
                               : pkgBehEd === 'custom_price'
                                 ? (customExclRp || currentPkgNum)
                                 : exclFinal;
-                            const previewExclNormal = (pkgBehEd === 'already_exclusive' || pkgBehEd === 'exclusive_only' || pkgBehEd === 'non_exclusive_only')
+                            const previewExclNormal = (pkgBehEd === 'already_exclusive' || pkgBehEd === 'exclusive_only' || pkgBehEd === 'non_exclusive_only' || allExclusiveItems)
                               ? normalNonExcl
                               : normalExcl;
                             const previewExclSave = Math.max(0, previewExclNormal - previewExclFinal);
