@@ -6871,7 +6871,7 @@ const togglePortfolioVisibility = () => {
         isAdmin && h('div', { className: 'lux-admin-strip' },
           h('div', { className: 'lux-admin-strip-inner' },
             h('div', { className: 'flex items-center gap-2 flex-wrap' },
-              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V40.0'),
+              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V40.1'),
               h('span', { style: { fontSize: '11.5px', color: '#E2E8F0', fontWeight: 700 } }, tx('Mode Admin Aktif', 'Admin Mode Active'))
             ),
             h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -7013,8 +7013,8 @@ const togglePortfolioVisibility = () => {
             )
           ),
 
-          // 🤝 RUNNING BRAND PARTNERS MARQUEE — TOP ON PROFIL/BRAND, PLACED BELOW CONTENT ON RATECARD SO PRICING APPEARS IMMEDIATELY!
-          activeSection !== 'ratecard' && h('div', { className: 'brand-marquee-bar' },
+          // 🤝 V40.1: RUNNING BRAND PARTNERS MARQUEE — SELALU TAMPIL DI ATAS (TERMASUK SAAT MASUK RATE CARD) UNTUK SOCIAL PROOF INSTAN
+          h('div', { className: 'brand-marquee-bar' },
             h('span', { className: 'brand-marquee-badge' },
               h('span', null, '🤝 BRAND PARTNERS'),
               h('span', {
@@ -7032,7 +7032,7 @@ const togglePortfolioVisibility = () => {
                   h('img', {
                     src: bItem.src,
                     alt: bItem.name,
-                    loading: 'lazy',
+                    loading: 'eager',
                     onError: e => {
                       if (bItem.fallbackSrc && !e.currentTarget.dataset.triedFallback) {
                         e.currentTarget.dataset.triedFallback = '1';
@@ -12076,39 +12076,6 @@ const togglePortfolioVisibility = () => {
               )
             );
           })(),
-
-          activeSection === 'ratecard' && h('div', { className: 'brand-marquee-bar' },
-            h('span', { className: 'brand-marquee-badge' },
-              h('span', null, '🤝 BRAND PARTNERS'),
-              h('span', {
-                style: { background: 'rgba(232,192,111,0.2)', color: '#E8C06F', padding: '1px 7px', borderRadius: '999px', fontSize: '9.5px' }
-              }, '50+')
-            ),
-            h('div', { className: 'brand-marquee-viewport' },
-              [1, 2].map(loop => h('div', { key: loop, className: 'brand-logo-group', 'aria-hidden': loop === 2 ? 'true' : undefined },
-                COLLAB_BRAND_SHOWCASE.map((bItem, idx) => h('div', {
-                  key: `rcm_${loop}_${idx}`,
-                  className: 'brand-logo-box',
-                  title: `Klik untuk detail: ${bItem.name} (${bItem.roleBadge})`,
-                  onClick: () => setZoomedBrandIdx(idx)
-                },
-                  h('img', {
-                    src: bItem.src,
-                    alt: bItem.name,
-                    loading: 'lazy',
-                    onError: e => {
-                      if (bItem.fallbackSrc && !e.currentTarget.dataset.triedFallback) {
-                        e.currentTarget.dataset.triedFallback = '1';
-                        e.currentTarget.src = bItem.fallbackSrc;
-                      } else {
-                        e.currentTarget.parentElement.style.display = 'none';
-                      }
-                    }
-                  })
-                ))
-              ))
-            )
-          ),
 
           // 🧭 V18.0-PRO: EXECUTIVE PREV / NEXT TAB PAGER STRIP (PITCH-DECK FLOW)
           (() => {
