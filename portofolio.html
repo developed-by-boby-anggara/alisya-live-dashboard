@@ -2464,31 +2464,73 @@
   0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.38); }
   50%      { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.08); }
 }
-@keyframes paceTextFadeIn {
-  0%   { opacity: 0; transform: translateY(3px); }
-  100% { opacity: 1; transform: translateY(0); }
+@keyframes paceMarqueeRTL {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 #pf-ratecard-section .pf-pace-ticker-box {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   padding: 7px 11px;
   border-radius: 11px;
   font-size: 11px;
   font-weight: 800;
   line-height: 1.32;
+  overflow: hidden;
   transition: background 0.25s ease, border-color 0.25s ease;
 }
 #pf-ratecard-section .pf-pace-ticker-box.is-ready {
-  animation: pacePillPulse 2s ease-in-out infinite;
+  animation: pacePillPulse 2.4s ease-in-out infinite;
 }
 #pf-ratecard-section .pf-pace-ticker-box.is-limited {
-  animation: pacePillAmberPulse 2s ease-in-out infinite;
+  animation: pacePillAmberPulse 2.4s ease-in-out infinite;
 }
-#pf-ratecard-section .pf-pace-ticker-text {
-  display: inline-block;
-  animation: paceTextFadeIn 0.32s ease;
+#pf-ratecard-section .pf-pace-marquee-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+#pf-ratecard-section .pf-pace-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+  animation: paceMarqueeRTL var(--pace-dur, 20s) linear infinite;
+}
+#pf-ratecard-section .pf-pace-ticker-box:hover .pf-pace-marquee-track,
+#pf-ratecard-section .pf-pace-ticker-box.is-paused .pf-pace-marquee-track {
+  animation-play-state: paused;
+}
+#pf-ratecard-section .pf-pace-marquee-group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+#pf-ratecard-section .pf-pace-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 22px;
+}
+#pf-ratecard-section .pf-pace-marquee-sep {
+  opacity: 0.45;
+  margin-left: 14px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  #pf-ratecard-section .pf-pace-marquee-track {
+    animation: none !important;
+  }
+  #pf-ratecard-section .pf-pace-marquee-viewport {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
 }
 
 /* Scarcity Slot Quota Pill */
@@ -8081,23 +8123,14 @@ body {
       return hRaw('span', { className, style }, `${prefix}${hms}${suffix}`);
     };
 
-    // 🔄 V30.0-PACE-TICKER: ROTATING & BLINKING DAILY PACE STATUS ON EVERY MONTHLY PACKAGE CARD
+    // 🔄 V31.1-PACE-MARQUEE: TEKS BERJALAN HALUS KANAN KE KIRI (MUDAH DIBACA & PAUSE SAAT DIARAHKAN/KLIK)
     const PackagePaceTicker = ({ items = [], isDarkCard = false, isEn = false }) => {
-      const [idx, setIdx] = useState(0);
-      const safeLen = Array.isArray(items) ? items.length : 0;
-      useEffect(() => {
-        if (safeLen <= 1) return;
-        const timer = setInterval(() => {
-          setIdx(prev => (prev + 1) % safeLen);
-        }, 2600);
-        return () => clearInterval(timer);
-      }, [safeLen]);
+      const [paused, setPaused] = useState(false);
+      const list = Array.isArray(items) ? items.filter(Boolean) : [];
+      if (list.length === 0) return null;
 
-      if (safeLen === 0) return null;
-      const cur = items[idx % safeLen] || items[0];
-      const ok = cur.available !== false;
-
-      const boxStyle = ok
+      const hasReady = list.some(it => it.available !== false);
+      const boxStyle = hasReady
         ? (isDarkCard
             ? { background: 'rgba(16, 185, 129, 0.2)', color: '#6EE7B7', border: '1px solid rgba(52, 211, 153, 0.55)' }
             : { background: '#ECFDF5', color: '#065F46', border: '1px solid #6EE7B7' })
@@ -8105,30 +8138,60 @@ body {
             ? { background: 'rgba(245, 158, 11, 0.2)', color: '#FDE68A', border: '1px solid rgba(251, 191, 36, 0.55)' }
             : { background: '#FFFBEB', color: '#92400E', border: '1px solid #FCD34D' });
 
-      const dotColor = ok ? '#10B981' : '#F59E0B';
+      const leadDotColor = hasReady ? '#10B981' : '#F59E0B';
+      const totalChars = list.reduce((sum, it) => sum + String(isEn ? it.enText : it.idText).length, 0);
+      // Kecepatan nyaman dibaca (~0.22 detik/karakter, minimal 16 detik per putaran penuh)
+      const durSec = Math.max(16, Math.min(44, Math.round(totalChars * 0.22)));
+
+      const renderGroup = (copyIdx) => hRaw('div', {
+        key: `g_${copyIdx}`,
+        className: 'pf-pace-marquee-group',
+        'aria-hidden': copyIdx === 1 ? 'true' : undefined
+      },
+        list.map((it, i) => {
+          const itemOk = it.available !== false;
+          const itemTextColor = itemOk
+            ? (isDarkCard ? '#6EE7B7' : '#065F46')
+            : (isDarkCard ? '#FDE68A' : '#B45309');
+          const itemDot = itemOk ? '#10B981' : '#F59E0B';
+          return hRaw('span', {
+            key: `it_${copyIdx}_${i}`,
+            className: 'pf-pace-marquee-item',
+            style: { color: itemTextColor }
+          },
+            hRaw('span', {
+              style: {
+                width: '6.5px', height: '6.5px', borderRadius: '999px',
+                background: itemDot, flexShrink: 0, display: 'inline-block'
+              }
+            }),
+            hRaw('span', null, isEn ? it.enText : it.idText),
+            hRaw('span', { className: 'pf-pace-marquee-sep' }, '✦')
+          );
+        })
+      );
 
       return hRaw('div', {
-        className: `pf-pace-ticker-box ${ok ? 'is-ready' : 'is-limited'}`,
-        style: boxStyle
+        className: `pf-pace-ticker-box ${hasReady ? 'is-ready' : 'is-limited'} ${paused ? 'is-paused' : ''}`,
+        style: { ...boxStyle, cursor: 'pointer' },
+        title: isEn
+          ? (paused ? 'Tap to resume scrolling' : 'Hover or tap to pause')
+          : (paused ? 'Ketuk untuk melanjutkan teks berjalan' : 'Arahkan kursor atau ketuk untuk jeda membaca'),
+        onClick: () => setPaused(p => !p)
       },
-        hRaw('div', { style: { display: 'flex', alignItems: 'center', gap: '7px', minWidth: 0, flex: 1 } },
-          hRaw('span', {
-            className: 'pf-slot-dot',
-            style: { background: dotColor, width: '8px', height: '8px' }
-          }),
-          hRaw('span', {
-            key: `${idx}_${cur.idText}`,
-            className: 'pf-pace-ticker-text'
-          }, isEn ? cur.enText : cur.idText)
-        ),
-        safeLen > 1 && hRaw('span', {
-          className: 'font-mono',
-          style: {
-            fontSize: '9.5px', fontWeight: 800, opacity: 0.85, flexShrink: 0,
-            padding: '1.5px 6px', borderRadius: '999px',
-            background: isDarkCard ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.85)'
-          }
-        }, `${(idx % safeLen) + 1}/${safeLen}`)
+        hRaw('span', {
+          className: 'pf-slot-dot',
+          style: { background: leadDotColor, width: '8px', height: '8px' }
+        }),
+        hRaw('div', { className: 'pf-pace-marquee-viewport' },
+          hRaw('div', {
+            className: 'pf-pace-marquee-track',
+            style: { '--pace-dur': `${durSec}s` }
+          },
+            renderGroup(0),
+            renderGroup(1)
+          )
+        )
       );
     };
 
