@@ -5138,6 +5138,105 @@ body {
   .lux-sched-cta { padding: 6px 8px !important; font-size: 10.5px !important; }
 }
 
+
+/* ============================================================================
+   ✦ V21.0-CONVERSION: SAMPLE-ARRIVAL REAL-TIME CONTROL DECK & CLEANER SPACING
+   ============================================================================ */
+.pf-rc-control-deck {
+  background: #FFFFFF;
+  border: 1.5px solid #DFD5C3;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 18px rgba(17, 21, 30, 0.045);
+}
+.pf-rc-deck-row {
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FFFFFF;
+}
+.pf-rc-deck-row.is-subtle {
+  background: #F6F2EA;
+  border-top: 1px solid #E7DEC9;
+}
+.pf-deck-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #11151E;
+  color: #E8C06F;
+  white-space: nowrap;
+}
+.pf-deck-tag.is-gold {
+  background: linear-gradient(135deg, #C99132 0%, #E8C06F 100%);
+  color: #11151E;
+}
+.pf-sample-date-pill {
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #FBF9F4;
+  color: #1B2130;
+  border: 1.5px solid #DDD3C0;
+  transition: all 0.15s ease;
+}
+.pf-sample-date-pill:hover {
+  border-color: #C99132;
+  color: #11151E;
+}
+.pf-sample-date-pill.active {
+  background: #0F766E !important;
+  color: #FFFFFF !important;
+  border-color: #0F766E !important;
+  box-shadow: 0 3px 10px rgba(15, 118, 110, 0.24);
+}
+
+/* Rate Card Trust Assurance Strip */
+.pf-rc-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.pf-rc-trust-item {
+  background: #FFFFFF;
+  border: 1.5px solid #E3DACB;
+  border-left: 3.5px solid #C99132;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pf-rc-trust-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #F6EFE1;
+  color: #8F6014;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1023px) {
+  .pf-rc-deck-row { padding: 10px 12px; }
+  .pf-rc-trust-grid { grid-template-columns: 1fr; gap: 9px; }
+}
+
   </style>
 </head>
 <body>
@@ -6951,6 +7050,7 @@ body {
           setSelectedDate(realTodayStr);
           setRcPrefDate(d => (d === prevDay ? realTodayStr : d));
           setRcMonthlyStartDate(d => (d === prevDay ? realTodayStr : d));
+          setSampleArrivalDate(d => (d < realTodayStr ? addDaysToDateStr(realTodayStr, 2) : d));
         }
       }, [realTodayStr]);
       const [rcMonthlyShiftPref, setRcMonthlyShiftPref] = useState('Fleksibel (Pagi / Siang / Malam)');
@@ -6982,7 +7082,9 @@ body {
       const [pkgExclusivityMode, setPkgExclusivityMode] = useState('non-exclusive');
       const [brandQuizOpen, setBrandQuizOpen] = useState(false);
       const [contentYellowFilter, setContentYellowFilter] = useState('all'); // 'all' | 'yellow' | 'no_yellow'
-      const [rcMobileSection, setRcMobileSection] = useState('content'); // 'content' | 'live' | 'packages' | 'boost'
+      const [rcMobileSection, setRcMobileSection] = useState('all'); // 'all' | 'content' | 'live' | 'packages' | 'boost'
+      const [sampleArrivalDate, setSampleArrivalDate] = useState(() => addDaysToDateStr(realTodayStr, 2));
+      const [sampleAtStudio, setSampleAtStudio] = useState(false);
       const [quizFocus, setQuizFocus] = useState('bundle');      // 'live_only' | 'content_only' | 'bundle'
       const [quizAccount, setQuizAccount] = useState('brand');   // 'brand' | 'creator' | 'both'
       const [quizDuration, setQuizDuration] = useState('trial'); // 'trial' | 'monthly'
@@ -8315,15 +8417,24 @@ const togglePortfolioVisibility = () => {
         return new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d));
       };
 
-      const estimateDeliverablesTimeline = ({ liveHours = 0, contentCount = 0, startFromDate = realTodayStr, includeSampleLead = true }) => {
+      const estimateDeliverablesTimeline = ({ liveHours = 0, contentCount = 0, startFromDate = null, includeSampleLead = true, arrivalDate = null, alreadyAtStudio = null }) => {
         const minLiveDay = Math.max(1, Math.min(6, Number(portfolioData.minClientLiveHoursPerDay ?? 2) || 2));
         const maxLiveDay = Math.max(minLiveDay, Math.min(8, Number(portfolioData.maxClientLiveHoursPerDay ?? 4) || 4));
-        const baseStart = (startFromDate && startFromDate >= realTodayStr) ? startFromDate : realTodayStr;
+        const isAtStudio = alreadyAtStudio !== null ? Boolean(alreadyAtStudio) : Boolean(sampleAtStudio);
+        const rawArrival = arrivalDate || sampleArrivalDate || addDaysToDateStr(realTodayStr, 2);
+        const clampedArrival = rawArrival >= realTodayStr ? rawArrival : realTodayStr;
 
-        // Jika mulai hari ini dan butuh pengiriman sampel H-1, estimasi aktif mulai besok
-        const effectiveStart = (includeSampleLead && baseStart === realTodayStr && (contentCount > 0 || liveHours > 0))
-          ? addDaysToDateStr(realTodayStr, 1)
-          : baseStart;
+        // Pengerjaan dimulai pas sampel tiba di studio (atau langsung dari slot kosong terdekat jika produk sudah di studio)
+        // Khusus Live, sesuai S&K ideal sampel tiba H-1 sebelum tayang agar host sempat cek detail & real-color
+        const minContentStart = isAtStudio ? realTodayStr : clampedArrival;
+        const minLiveStart = isAtStudio ? realTodayStr : (includeSampleLead ? addDaysToDateStr(clampedArrival, 1) : clampedArrival);
+
+        const reqStart = (startFromDate && startFromDate >= realTodayStr) ? startFromDate : realTodayStr;
+        const contentStart = reqStart > minContentStart ? reqStart : minContentStart;
+        const liveStart = reqStart > minLiveStart ? reqStart : minLiveStart;
+        const scanStart = contentCount > 0 && liveHours > 0
+          ? (contentStart < liveStart ? contentStart : liveStart)
+          : (liveHours > 0 ? liveStart : contentStart);
 
         let remLive = Math.max(0, Number(liveHours) || 0);
         let remContent = Math.max(0, Number(contentCount) || 0);
@@ -8332,16 +8443,16 @@ const togglePortfolioVisibility = () => {
         let activeWorkDaysUsed = 0;
 
         for (let i = 0; i < 90 && (remLive > 0 || remContent > 0); i++) {
-          const dStr = addDaysToDateStr(effectiveStart, i);
+          const dStr = addDaysToDateStr(scanStart, i);
           const cap = getDailyWorkloadCapacity(dStr);
           let usedToday = false;
 
-          if (remLive > 0 && cap.clientLiveCapHours > 0) {
+          if (remLive > 0 && dStr >= liveStart && cap.clientLiveCapHours > 0) {
             const allocLive = Math.min(remLive, cap.clientLiveCapHours);
             remLive -= allocLive;
             usedToday = true;
           }
-          if (remContent > 0 && cap.clientContentCapCount > 0) {
+          if (remContent > 0 && dStr >= contentStart && cap.clientContentCapCount > 0) {
             const availContentToday = usedToday ? Math.max(1, cap.clientContentCapCount - 1) : cap.clientContentCapCount;
             const allocCt = Math.min(remContent, availContentToday);
             remContent -= allocCt;
@@ -8359,8 +8470,10 @@ const togglePortfolioVisibility = () => {
         const maxDaysLive = liveHours > 0 ? Math.ceil(liveHours / minLiveDay) : 0;
 
         return {
-          firstActiveDate: firstActiveDate || effectiveStart,
-          lastActiveDate: lastActiveDate || effectiveStart,
+          arrivalDate: clampedArrival,
+          isAtStudio,
+          firstActiveDate: firstActiveDate || scanStart,
+          lastActiveDate: lastActiveDate || scanStart,
           activeWorkDaysUsed: Math.max(1, activeWorkDaysUsed),
           minDaysLive,
           maxDaysLive,
@@ -8927,7 +9040,7 @@ const togglePortfolioVisibility = () => {
         isAdmin && h('div', { className: 'lux-admin-strip' },
           h('div', { className: 'lux-admin-strip-inner' },
             h('div', { className: 'flex items-center gap-2 flex-wrap' },
-              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN STUDIO • V20.0'),
+              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN STUDIO • V21.0'),
               h('span', { style: { fontSize: '11.5px', color: '#E2E8F0', fontWeight: 700 } }, tx('Tersinkron otomatis secara real-time dengan Kalender Jadwal', 'Auto-synced in real time with Live Schedule'))
             ),
             h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -9046,8 +9159,8 @@ const togglePortfolioVisibility = () => {
             )
           ),
 
-          // 🤝 RUNNING BRAND PARTNERS MARQUEE — ALWAYS VISIBLE ON EVERY TAB!
-          h('div', { className: 'brand-marquee-bar' },
+          // 🤝 RUNNING BRAND PARTNERS MARQUEE — TOP ON PROFIL/BRAND, PLACED BELOW CONTENT ON RATECARD SO PRICING APPEARS IMMEDIATELY!
+          activeSection !== 'ratecard' && h('div', { className: 'brand-marquee-bar' },
             h('span', { className: 'brand-marquee-badge' },
               h('span', null, '🤝 BRAND PARTNERS'),
               h('span', {
@@ -9742,14 +9855,14 @@ const togglePortfolioVisibility = () => {
               );
             })(),
 
-            // 2A. KEUNGGULAN PROFESIONAL & LINGKUP KOLABORASI (TAB: PROFIL — COLOR-CODED EXECUTIVE SHELL)
+            // 2A. KEUNGGULAN PROFESIONAL & LINGKUP KOLABORASI (TAB: PROFIL)
             activeSection === 'profil' && h('div', { className: 'exec-card lux-services-shell' },
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '14px' } },
                 h('div', null,
-                  h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#B45309', textTransform: 'uppercase', letterSpacing: '0.06em' } }, '✨ PENGALAMAN & FOKUS KERJA'),
-                  h('h3', { style: { fontSize: '18px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Layanan Live Streaming & Pembuatan Konten')
+                  h('span', { style: { fontSize: '10.5px', fontWeight: 900, color: '#B45309', textTransform: 'uppercase', letterSpacing: '0.07em' } }, '✦ LAYANAN UTAMA'),
+                  h('h3', { style: { fontSize: '21px', fontWeight: 800, color: '#11151E', marginTop: '2px' } }, 'Yang Bisa Kita Kerjakan Bareng')
                 ),
-                h('span', { style: { fontSize: '11px', fontWeight: 800, color: '#0F172A', background: '#FAF7F2', padding: '5px 12px', borderRadius: '999px', border: '1px solid #D9CBB5' } }, '🎯 Conversion-Focused Live & Content')
+                h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: '#4A3B22', background: '#F4EFE6', padding: '5px 12px', borderRadius: '999px', border: '1px solid #DFD3BC' } }, '🎯 Live Selling & Content Review')
               ),
               h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(3, 1fr)', gap: '14px' } },
                 [
@@ -9757,19 +9870,19 @@ const togglePortfolioVisibility = () => {
                     icon: '🎙️',
                     title: 'Host Live Streaming',
                     badge: 'TikTok & Shopee Live',
-                    desc: 'Membawakan sesi live secara interaktif, menjawab pertanyaan penonton dengan cepat, demo produk langsung, dan mengarahkan audiens untuk segera check-out (bisa di akun resmi brand maupun akun @chocoovora).'
+                    desc: 'Bawain sesi live yang hidup dan interaktif — tanggap jawab pertanyaan penonton, demo produk real-color, sampai bantu dorong check-out. Bisa di akun resmi toko brand atau di @chocoovora.'
                   },
                   {
                     icon: '🎬',
                     title: 'Konten Video & Review Produk',
                     badge: 'TikTok • Reels • Affiliate',
-                    desc: 'Membuat video ulasan produk yang natural dan enak ditonton (tersedia opsi With Face maupun No Face), lengkap dengan detail keunggulan produk agar calon pembeli lebih yakin.'
+                    desc: 'Video review yang natural dan nggak kerasa jualan kaku (tersedia With Face & No Face). Fokus jelasin keunggulan produk biar calon pembeli langsung yakin.'
                   },
                   {
                     icon: '🤝',
-                    title: 'Terbiasa dengan Banyak Kategori',
+                    title: 'Berpengalaman Lintas Kategori',
                     badge: '50+ Brand Partner',
-                    desc: "Sudah dipercaya puluhan brand dari berbagai kategori: Mom & Baby (Mom Uung, Moell), Beauty & Haircare (Scarlett, Implora, Hanasui, Giime), Fashion (CanaBasic, Dom's Corner), hingga Home & Auto Care (AquaPress, Körper Besonders)."
+                    desc: "Sudah biasa pegang berbagai kategori: Mom & Baby (Mom Uung, Moell), Beauty (Scarlett, Implora, Hanasui, Giime), Fashion (CanaBasic, Dom's Corner), hingga Home & Auto Care (AquaPress, Körper Besonders)."
                   }
                 ].map((cap, idx) => h('div', {
                   key: idx,
@@ -10573,27 +10686,40 @@ const togglePortfolioVisibility = () => {
                       const est = isLiveItem
                         ? estimateDeliverablesTimeline({ liveHours: activeQty, contentCount: 0, includeSampleLead: true })
                         : estimateDeliverablesTimeline({ liveHours: 0, contentCount: activeQty, includeSampleLead: true });
+                      const arrLbl = formatShortIndoDate(est.arrivalDate);
                       const estText = isLiveItem
                         ? (qty > 0
-                            ? `Estimasi ${qty} jam: ${est.activeWorkDaysUsed} hari siaran (${est.minLiveDay}–${est.maxLiveDay} jam/hari) • Selesai ± ${formatShortIndoDate(est.lastActiveDate)}`
-                            : `Kapasitas ${est.minLiveDay}–${est.maxLiveDay} jam/hari • Slot terdekat ${formatShortIndoDate(est.firstActiveDate)}`)
+                            ? tx(
+                                `${est.isAtStudio ? 'Produk siap' : `Sampel tiba ${arrLbl}`} → mulai ${formatShortIndoDate(est.firstActiveDate)} (${est.activeWorkDaysUsed} hari • selesai ± ${formatShortIndoDate(est.lastActiveDate)})`,
+                                `${est.isAtStudio ? 'Samples ready' : `Sample arrives ${arrLbl}`} → starts ${formatShortIndoDate(est.firstActiveDate)} (${est.activeWorkDaysUsed}d • done ~${formatShortIndoDate(est.lastActiveDate)})`
+                              )
+                            : tx(
+                                `${est.isAtStudio ? 'Slot live terdekat' : `Pasca sampel tiba ${arrLbl}`}: mulai ${formatShortIndoDate(est.firstActiveDate)} (${est.minLiveDay}–${est.maxLiveDay} jam/hari)`,
+                                `${est.isAtStudio ? 'Earliest live slot' : `After sample (${arrLbl})`}: from ${formatShortIndoDate(est.firstActiveDate)} (${est.minLiveDay}–${est.maxLiveDay} hrs/day)`
+                              ))
                         : (qty > 0
-                            ? `Estimasi ${qty} konten: ± ${est.activeWorkDaysUsed} hari kerja • Selesai ± ${formatShortIndoDate(est.lastActiveDate)}`
-                            : `Estimasi selesai: ± ${Math.max(2, est.activeWorkDaysUsed)}–${Math.max(3, est.activeWorkDaysUsed + 1)} hari kerja • Mulai ${formatShortIndoDate(est.firstActiveDate)}`);
+                            ? tx(
+                                `${est.isAtStudio ? 'Produk siap' : `Pasca sampel tiba ${arrLbl}`} → ${qty} video (± ${est.activeWorkDaysUsed} hari kerja, selesai ${formatShortIndoDate(est.lastActiveDate)})`,
+                                `${est.isAtStudio ? 'Samples ready' : `After sample (${arrLbl})`} → ${qty} videos (~${est.activeWorkDaysUsed}d, done ${formatShortIndoDate(est.lastActiveDate)})`
+                              )
+                            : tx(
+                                `${est.isAtStudio ? 'Dikerjakan mulai' : `Dikerjakan saat sampel tiba (${arrLbl})`} → ± ${Math.max(2, est.activeWorkDaysUsed)}–${Math.max(3, est.activeWorkDaysUsed + 1)} hari kerja`,
+                                `${est.isAtStudio ? 'Starts' : `Production starts when sample arrives (${arrLbl})`} → ~${Math.max(2, est.activeWorkDaysUsed)}–${Math.max(3, est.activeWorkDaysUsed + 1)} business days`
+                              ));
 
                       return h('div', {
                         style: {
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '5px',
-                          fontSize: '10.5px',
-                          fontWeight: 800,
-                          color: customTheme ? customTheme.textSecondary : (isLiveItem ? '#065F46' : '#3730A3'),
-                          background: customTheme ? customTheme.innerBg : (isLiveItem ? 'rgba(16, 185, 129, 0.11)' : 'rgba(79, 70, 229, 0.09)'),
-                          border: `1px solid ${customTheme ? customTheme.innerBorder : (isLiveItem ? 'rgba(16, 185, 129, 0.32)' : 'rgba(99, 102, 241, 0.28)')}`,
-                          borderRadius: '8px',
-                          padding: '5px 8px',
-                          lineHeight: 1.35
+                          gap: '6px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: customTheme ? customTheme.textSecondary : (isLiveItem ? '#0F5132' : '#4A3B22'),
+                          background: customTheme ? customTheme.innerBg : (isLiveItem ? '#F2FBF8' : '#F8F4EC'),
+                          border: `1px solid ${customTheme ? customTheme.innerBorder : (isLiveItem ? '#BCE6D6' : '#E5DAC5')}`,
+                          borderRadius: '9px',
+                          padding: '6px 9px',
+                          lineHeight: 1.38
                         }
                       },
                         h('span', { style: { flexShrink: 0 } }, '⏱️'),
@@ -10810,7 +10936,7 @@ const togglePortfolioVisibility = () => {
                     : `• *Full Payment (100%): IDR ${finalCartTotal.toLocaleString('id-ID')}*`) +
                   `\n────────────────────────\n` +
                   `*Product Samples:*\n` +
-                  `${translateTextToEN(sampleShortNote)}\n` +
+                  `${clientSamplesEnabled ? `• Est. Studio Arrival: ${formatPrettyDate(sampleArrivalDate)} (production starts on arrival)\n` : ''}${translateTextToEN(sampleShortNote)}\n` +
                   `────────────────────────\n` +
                   `Manager Contact (${portfolioData.managerName}): wa.me/${formatWaPhone(portfolioData.managerPhone)}`
                 : `*OFFICIAL QUOTATION & RINGKASAN PESANAN — ${portfolioData.displayName.toUpperCase()} (${portfolioData.igHandle})*\n` +
@@ -10827,7 +10953,7 @@ const togglePortfolioVisibility = () => {
                   `${paymentTermsText}\n` +
                   `────────────────────────\n` +
                   `*Rincian Sampel Produk:*\n` +
-                  `${sampleSummaryLines}\n` +
+                  `${clientSamplesEnabled ? `• Estimasi Sampel Tiba di Studio : *${formatPrettyDate(sampleArrivalDate)}* (pengerjaan mulai setelah sampel tiba)\n` : ''}${sampleSummaryLines}\n` +
                   `────────────────────────\n` +
                   `Kontak Manager (${portfolioData.managerName}): wa.me/${formatWaPhone(portfolioData.managerPhone)}`;
 
@@ -10846,7 +10972,7 @@ const togglePortfolioVisibility = () => {
                 `${paymentTermsText}\n` +
                 `────────────────────────\n` +
                 `*Daftar Sampel Produk:*\n` +
-                `${sampleSummaryLines}\n\n` +
+                `${clientSamplesEnabled ? `• Estimasi Sampel Tiba di Studio : *${formatPrettyDate(sampleArrivalDate)}* (pengerjaan mulai pas sampel sampai)\n` : ''}${sampleSummaryLines}\n\n` +
                 (hasMonthlyPkgInCart
                   ? `Mohon dibantu diskusi penjadwalan bulanan & alamat pengiriman sampelnya ya Kak. Terima kasih!`
                   : rcSlotIsBlocked
@@ -10928,7 +11054,7 @@ const togglePortfolioVisibility = () => {
                           h('div', null, `✅ Data Spreadsheet Real-Time (30 hari sejak ${getHariNama(rcMonthlyStartDate)}, ${rcMonthlyStartDate}): tersedia ${rcMonthlyCap.openDays} hari aktif dengan ${rcMonthlyCap.totalFreeSlots30} slot terbuka untuk pembagian sesi bulanan Anda.`),
                           h('div', { className: 'flex items-center gap-2 flex-wrap' },
                             h('a', {
-                              href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(isEn ? `Hi ${portfolioData.managerName}, I would like to request a collaboration with *${portfolioData.displayName}* (${portfolioData.igHandle}):\n\n*OFFICIAL QUOTATION (ORDER SUMMARY)*\n────────────────────────\n${cartEntries.map((it, idx) => `${idx + 1}. ${it.qty}x ${translateTextToEN(it.name)} @ ${translateTextToEN(it.priceLabel)} = IDR ${(it.unitPrice * it.qty).toLocaleString('id-ID')}`).join('\n')}\n────────────────────────\n• Subtotal: IDR ${subtotalCartPrice.toLocaleString('id-ID')}\n${discountAmount > 0 ? `• Discount: - IDR ${discountAmount.toLocaleString('id-ID')}\n` : ''}• *Final Estimated Total: IDR ${finalCartTotal.toLocaleString('id-ID')}*\n• ${isSplitDp ? `Min. ${dpPct}% Deposit: IDR ${dpAmount.toLocaleString('id-ID')} | Remaining Balance: IDR ${remainingAmount.toLocaleString('id-ID')}` : `Full Payment (100%): IDR ${finalCartTotal.toLocaleString('id-ID')}`}\n• Preferred Schedule: ${hasMonthlyPkgInCart ? `Monthly Start ${rcMonthlyStartDate} (${translateTextToEN(rcMonthlyShiftPref)})` : `${formatPrettyDate(rcPrefDate, true)}, ${rcPrefStart}–${rcPrefEnd} WIB`}\n• Samples: ${translateTextToEN(sampleShortNote)}\n\nCould you please confirm slot availability and studio shipping details? Thank you!` : formattedManagerWaText)}`,
+                              href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone)}?text=${encodeURIComponent(isEn ? `Hi ${portfolioData.managerName}, I would like to request a collaboration with *${portfolioData.displayName}* (${portfolioData.igHandle}):\n\n*OFFICIAL QUOTATION (ORDER SUMMARY)*\n────────────────────────\n${cartEntries.map((it, idx) => `${idx + 1}. ${it.qty}x ${translateTextToEN(it.name)} @ ${translateTextToEN(it.priceLabel)} = IDR ${(it.unitPrice * it.qty).toLocaleString('id-ID')}`).join('\n')}\n────────────────────────\n• Subtotal: IDR ${subtotalCartPrice.toLocaleString('id-ID')}\n${discountAmount > 0 ? `• Discount: - IDR ${discountAmount.toLocaleString('id-ID')}\n` : ''}• *Final Estimated Total: IDR ${finalCartTotal.toLocaleString('id-ID')}*\n• ${isSplitDp ? `Min. ${dpPct}% Deposit: IDR ${dpAmount.toLocaleString('id-ID')} | Remaining Balance: IDR ${remainingAmount.toLocaleString('id-ID')}` : `Full Payment (100%): IDR ${finalCartTotal.toLocaleString('id-ID')}`}\n• Preferred Schedule: ${hasMonthlyPkgInCart ? `Monthly Start ${rcMonthlyStartDate} (${translateTextToEN(rcMonthlyShiftPref)})` : `${formatPrettyDate(rcPrefDate, true)}, ${rcPrefStart}–${rcPrefEnd} WIB`}\n• Samples: ${clientSamplesEnabled ? `Est. Arrival ${formatPrettyDate(sampleArrivalDate)} — ` : ''}${translateTextToEN(sampleShortNote)}\n\nCould you please confirm slot availability and studio shipping details? Thank you!` : formattedManagerWaText)}`,
                               target: '_blank',
                               rel: 'noopener noreferrer',
                               className: 'pf-wa-ask-mgr-btn'
@@ -11096,78 +11222,54 @@ const togglePortfolioVisibility = () => {
 
               return h(React.Fragment, null,
                 isRateCardTabActive && h('div', { id: 'pf-ratecard-section', className: 'exec-card pf-rate-showcase-shell' },
-                // EXECUTIVE MIDNIGHT NAVY HEADER
+                // ✦ V21.0-CONVERSION: STREAMLINED EXECUTIVE RATE CARD HEADER + QUICK ACTIONS
                 h('div', { className: 'pf-rc-hero-header' },
-                  h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+                  h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '660px' } },
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                       h('span', { className: 'pf-rc-gold-badge' }, '✦ OFFICIAL RATE CARD'),
                       renderPlatformPill('instagram'),
                       renderPlatformPill('tiktok'),
                       renderPlatformPill('shopee')
                     ),
-                    h('h3', { style: { fontSize: isMobileView ? '17px' : '22px', fontWeight: 900, color: '#FFFFFF', letterSpacing: '-0.015em', lineHeight: 1.2 } },
-                      'Layanan Konten, Live Streaming & Paket Retainer Brand'
+                    h('h3', { style: { fontSize: isMobileView ? '20px' : '26px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.18 } },
+                      tx('Rate Card & Paket Kerja Sama', 'Rate Card & Collaboration Packages')
                     ),
-                    h('p', { style: { fontSize: '12px', color: '#CBD5E1', fontWeight: 600 } },
-                      'Pilih layanan untuk melihat simulasi biaya dan skema DP secara otomatis, atau ajukan jadwal langsung sesuai slot tersedia.'
+                    h('p', { style: { fontSize: '13px', color: '#D5DBE6', fontWeight: 500, lineHeight: 1.48 } },
+                      tx(
+                        'Semua estimasi jadwal & waktu pengerjaan terhubung real-time ke kalender dan dihitung mulai saat sampel produk tiba di studio.',
+                        'All timelines sync in real time with our live calendar and begin once your product samples arrive at the studio.'
+                      )
                     )
                   ),
                   h('div', { className: 'flex items-center gap-2 flex-wrap' },
                     h('button', {
                       type: 'button',
+                      className: 'btn btn-emerald',
+                      style: { padding: '9px 14px', fontSize: '12px' },
+                      onClick: () => setRcSlotCheckerOpen(v => !v)
+                    }, rcSlotCheckerOpen ? tx('✕ Tutup Cek Slot', '✕ Close Slot Checker') : tx('🗓️ Cek Slot Jam', '🗓️ Check Open Hours')),
+                    h('button', {
+                      type: 'button',
                       className: 'btn btn-gold',
-                      style: { padding: '8.5px 14px', fontSize: '12px' },
+                      style: { padding: '9px 14px', fontSize: '12px' },
                       onClick: () => { setBrandQuizOpen(v => !v); window.scrollTo({ top: 140, behavior: 'smooth' }); }
-                    }, brandQuizOpen ? tx('✕ Tutup Rekomendasi', '✕ Close Advisor') : '✨ Bantu Pilihkan Paket'),
+                    }, brandQuizOpen ? tx('✕ Tutup Rekomendasi', '✕ Close Advisor') : tx('✨ Bantu Pilih Paket', '✨ Package Advisor')),
+                    h('button', {
+                      type: 'button',
+                      className: 'pf-rc-png-btn',
+                      onClick: () => setRcTutorialModalOpen(true)
+                    }, tx('❓ Alur & FAQ', '❓ Guide & FAQ')),
                     h('button', {
                       type: 'button',
                       className: 'pf-rc-png-btn',
                       onClick: () => exportElementAsPNG('pf-ratecard-section', 'RateCard')
-                    }, '📸 Simpan PNG')
+                    }, tx('📸 PNG', '📸 PNG'))
                   )
                 ),
 
-                // 🟢 V14.0-PRO: BILAH STATUS JADWAL REAL-TIME SPREADSHEET + CEK JAM CEPAT
-                h('div', { className: 'pf-rt-avail-strip' },
-                  h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                    h('span', { style: { fontSize: '11px', fontWeight: 900, color: '#065F46', display: 'inline-flex', alignItems: 'center', gap: '5px' } },
-                      h('span', { className: 'pf-live-beacon' }),
-                      'KETERSEDIAAN KALENDER LIVE:'
-                    ),
-                    h('span', { className: `pf-rt-pill ${todayFreeCount > 0 ? 'is-open' : 'is-busy'}` },
-                      todayFreeCount > 0 ? `🟢 Hari Ini: ${todayFreeCount} Slot Tersedia` : '🔒 Hari Ini: Penuh'
-                    ),
-                    h('span', { className: `pf-rt-pill ${tomorrowFreeCount > 0 ? 'is-open' : 'is-busy'}` },
-                      tomorrowFreeCount > 0 ? `📅 Besok: ${tomorrowFreeCount} Slot Tersedia` : '🔒 Besok: Penuh'
-                    ),
-                    h('span', { className: 'pf-rt-pill is-open' }, `📆 7 Hari ke Depan: ${broadcastMetrics.freeSlots} Slot Terbuka`)
-                  ),
-                  h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                    h('button', {
-                      type: 'button',
-                      className: `pf-rt-cta-btn ${rcSlotCheckerOpen ? 'is-open-mode' : ''}`,
-                      onClick: () => setRcSlotCheckerOpen(v => !v),
-                      style: {
-                        padding: '7px 13px', borderRadius: '10px', fontSize: '11px', fontWeight: 900,
-                        background: rcSlotCheckerOpen ? '#0F172A' : 'linear-gradient(135deg, #047857 0%, #065F46 100%)',
-                        color: rcSlotCheckerOpen ? '#FDE047' : '#FFFFFF',
-                        border: `1.5px solid ${rcSlotCheckerOpen ? '#F59E0B' : '#34D399'}`
-                      }
-                    }, rcSlotCheckerOpen ? '✕ Tutup Cek Jadwal' : '🗓️ Cek Slot Jam Saya'),
-                    h('button', {
-                      type: 'button',
-                      onClick: () => goToWorkSchedule('calendar'),
-                      style: {
-                        padding: '6px 11px', borderRadius: '10px', fontSize: '11px', fontWeight: 800,
-                        background: '#FFFFFF', color: '#0F172A', border: '1.5px solid #CBD5E1'
-                      }
-                    }, '📊 Kalender Lengkap')
-                  )
-                ),
+                rcSlotCheckerOpen && h('div', { style: { marginBottom: '16px' } }, renderLiveSlotPickerUI(true)),
 
-                rcSlotCheckerOpen && h('div', { style: { marginBottom: '14px' } }, renderLiveSlotPickerUI(true)),
-
-                // ⚡ SIMULASI CEPAT TUJUAN CAMPAIGN (1-KLIK ISI KERANJANG SESUAI TUJUAN BRAND)
+                // 📦 + ⚡ V21.0: UNIFIED REAL-TIME SAMPLE ARRIVAL & QUICK CAMPAIGN PRESETS BAR (CLEAN, HIGH-CONTRAST)
                 (() => {
                   const applyGoalPreset = (presetId) => {
                     const smPool = (portfolioData.socialMediaRates || []).filter(r => isItemAvailableInExclMode(r, isContentExclMode, 'social'));
@@ -11248,83 +11350,100 @@ const togglePortfolioVisibility = () => {
                     notify('✨ Simulasi anggaran siap! Silakan sesuaikan jumlah, sampel & jadwal.');
                   };
 
-                  return h('div', { className: 'pf-simulasi-strip' },
-                    h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                      h('span', { style: { fontSize: '10px', fontWeight: 900, background: 'linear-gradient(135deg, #F59E0B, #FDE047)', color: '#081C1B', padding: '4px 10px', borderRadius: '999px', letterSpacing: '0.04em' } }, '⚡ SIMULASI CEPAT'),
-                      h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#E2E8F0' } }, 'Pilih tujuan campaign untuk hitung estimasi otomatis:')
+                  const dPlus1 = addDaysToDateStr(realTodayStr, 1);
+                  const dPlus2 = addDaysToDateStr(realTodayStr, 2);
+                  const dPlus3 = addDaysToDateStr(realTodayStr, 3);
+
+                  return h('div', { className: 'pf-rc-control-deck' },
+                    // Baris 1: Estimasi Tanggal Sampel Sampai di Studio (Real-Time Recalculation!)
+                    h('div', { className: 'pf-rc-deck-row' },
+                      h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                        h('span', { className: 'pf-deck-tag' }, tx('📦 SAMPEL TIBA', '📦 SAMPLE ARRIVAL')),
+                        h('span', { style: { fontSize: '12.5px', fontWeight: 700, color: '#11151E' } },
+                          tx('Kapan sampel produk sampai di studio?', 'When will your samples arrive at our studio?')
+                        )
+                      ),
+                      h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                        h('button', {
+                          type: 'button',
+                          className: `pf-sample-date-pill ${sampleAtStudio ? 'active' : ''}`,
+                          onClick: () => { setSampleAtStudio(true); setClientSamplesEnabled(false); }
+                        }, tx('✓ Sudah di Studio', '✓ Already at Studio')),
+                        [
+                          { d: dPlus1, lbl: tx(`Besok (${formatShortIndoDate(dPlus1)})`, `Tomorrow (${formatShortIndoDate(dPlus1)})`) },
+                          { d: dPlus2, lbl: tx(`+2 Hari (${formatShortIndoDate(dPlus2)})`, `+2 Days (${formatShortIndoDate(dPlus2)})`) },
+                          { d: dPlus3, lbl: tx(`+3 Hari (${formatShortIndoDate(dPlus3)})`, `+3 Days (${formatShortIndoDate(dPlus3)})`) }
+                        ].map(opt => h('button', {
+                          key: opt.d,
+                          type: 'button',
+                          className: `pf-sample-date-pill ${(!sampleAtStudio && sampleArrivalDate === opt.d) ? 'active' : ''}`,
+                          onClick: () => { setSampleAtStudio(false); setClientSamplesEnabled(true); setSampleArrivalDate(opt.d); }
+                        }, opt.lbl)),
+                        h('input', {
+                          type: 'date',
+                          min: realTodayStr,
+                          value: sampleArrivalDate,
+                          title: tx('Pilih tanggal perkiraan sampel tiba', 'Select estimated sample arrival date'),
+                          onChange: e => {
+                            if (e.target.value) {
+                              setSampleAtStudio(false);
+                              setClientSamplesEnabled(true);
+                              setSampleArrivalDate(e.target.value);
+                            }
+                          },
+                          style: { padding: '5px 9px', fontSize: '11.5px', borderRadius: '9px', border: '1.5px solid #D8CEBC', background: '#FFFFFF', color: '#11151E' }
+                        })
+                      )
                     ),
-                    h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                      [
-                        { id: 'trial', label: '🎯 Uji Coba Produk (1 Video + 2 Jam Live)', tone: 'teal' },
-                        { id: 'payday', label: '🔥 Push Payday / Tanggal Kembar', tone: 'gold' },
-                        { id: 'live_focus', label: '🎙️ Fokus Live Toko (4 Jam)', tone: 'emerald' },
-                        { id: 'ads_stock', label: '🚀 Stok Konten + Spark Ads', tone: 'indigo' }
-                      ].map(pr => h('button', {
-                        key: pr.id,
-                        type: 'button',
-                        className: `pf-preset-chip tone-${pr.tone}`,
-                        onClick: () => applyGoalPreset(pr.id)
-                      }, pr.label))
+
+                    // Baris 2: Simulasi Cepat 1-Klik
+                    h('div', { className: 'pf-rc-deck-row is-subtle' },
+                      h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                        h('span', { className: 'pf-deck-tag is-gold' }, tx('⚡ SIMULASI CEPAT', '⚡ QUICK QUOTE')),
+                        h('span', { style: { fontSize: '12px', fontWeight: 700, color: '#3B4252' } },
+                          tx('Coba hitung estimasi langsung:', 'Instant 1-click estimate:')
+                        )
+                      ),
+                      h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                        [
+                          { id: 'trial', label: tx('🎯 Trial (1 Video + 2 Jam Live)', '🎯 Trial (1 Video + 2h Live)') },
+                          { id: 'live_focus', label: tx('🎙️ Fokus Live (4 Jam)', '🎙️ Live Focus (4 Hrs)') },
+                          { id: 'payday', label: tx('🔥 Push Payday / Double Date', '🔥 Payday / Double-Date') },
+                          { id: 'ads_stock', label: tx('🚀 5 Konten + Spark Ads', '🚀 5 Videos + Spark Ads') }
+                        ].map(pr => h('button', {
+                          key: pr.id,
+                          type: 'button',
+                          className: 'pf-preset-chip',
+                          onClick: () => applyGoalPreset(pr.id)
+                        }, pr.label))
+                      )
                     )
                   );
                 })(),
 
-                // 🧭 STRIP ALUR BOOKING 4 LANGKAH UNTUK KLIEN (RINGKAS & BISA DILIPAT)
-                h('div', { className: 'pf-tutorial-wrap' },
-                  h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
-                    h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                      h('span', { style: { background: '#DBEAFE', color: '#1E40AF', fontSize: '9.5px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '🧭 ALUR KERJA SAMA'),
-                      h('span', { style: { fontSize: '12.5px', fontWeight: 900, color: '#0F172A' } }, `Alur Booking Simpel (${dpMinOrder > 0 ? `DP ${dpPct}% mulai Rp ${dpMinOrder.toLocaleString('id-ID')}` : `DP ${dpPct}% Kunci Slot`})`)
-                    ),
-                    h('div', { className: 'flex items-center gap-1-5' },
-                      h('button', {
-                        type: 'button',
-                        onClick: () => setRcTutorialModalOpen(true),
-                        style: { background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', padding: '4px 10px', borderRadius: '8px', fontSize: '10.5px', fontWeight: 800 }
-                      }, '❓ Tanya Jawab (FAQ)'),
-                      h('button', {
-                        type: 'button',
-                        onClick: () => setShowRcSteps(v => !v),
-                        style: { background: '#F1F5F9', color: '#334155', border: '1px solid #CBD5E1', padding: '4px 10px', borderRadius: '8px', fontSize: '10.5px', fontWeight: 800 }
-                      }, showRcSteps ? 'Lipat ▲' : 'Buka ▼')
-                    )
-                  ),
-                  showRcSteps && h('div', { className: 'pf-tutorial-grid' },
+                // ✦ V21.0: 5 SUB-TAB RATE CARD — "📋 Semua Tarif" DI POSISI PERTAMA & DEFAULT!
+                (() => {
+                  const totalAllRates = smList.length + lvList.length + (portfolioData.monthlyPackages || []).length + boostList.length;
+                  return h('div', { className: 'pf-rc-tab-bar pf-rc-tab-bar-5', role: 'tablist', 'aria-label': 'Rate Card Categories' },
                     [
-                      { n: '1', title: 'Pilih Layanan', desc: 'Klik (+) buat gabung beberapa layanan, atau klik Pilih → kalau mau booking 1 layanan aja.' },
-                      { n: '2', title: 'Cek Estimasi & Sampel', desc: `Buka keranjang di bawah buat isi daftar sampel dan lihat total + DP ${dpPct}% otomatis.` },
-                      { n: '3', title: 'Pilih Tanggal & Jam', desc: 'Cek jam kosong langsung di kalender real-time, lalu kirim pengajuan ke Manager.' },
-                      { n: '4', title: 'Kunci Slot & Kirim Sampel', desc: 'Slot resmi aman setelah DP masuk. Alamat kirim sampel dibagikan via WA (usahakan sampai H-1).' }
-                    ].map(st => h('div', { key: st.n, className: 'pf-tut-step' },
-                      h('div', { className: 'flex items-center gap-1-5' },
-                        h('span', { className: 'pf-tut-num' }, st.n),
-                        h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#0F172A' } }, st.title)
-                      ),
-                      h('p', { style: { fontSize: '11px', color: '#475569', lineHeight: 1.42, fontWeight: 600 } }, st.desc)
+                      { id: 'all', label: tx('📋 Semua Tarif', '📋 All Rates'), count: totalAllRates },
+                      { id: 'content', label: tx('🎬 Konten', '🎬 Content'), count: smList.length },
+                      { id: 'live', label: tx('🎙️ Live Host', '🎙️ Live Host'), count: lvList.length },
+                      { id: 'packages', label: tx('👑 Paket VIP', '👑 VIP Packages'), count: (portfolioData.monthlyPackages || []).length },
+                      { id: 'boost', label: tx('🚀 Kode Boost', '🚀 Spark Ads'), count: boostList.length }
+                    ].map(tab => h('button', {
+                      key: tab.id,
+                      type: 'button',
+                      role: 'tab',
+                      'aria-selected': rcMobileSection === tab.id,
+                      onClick: () => setRcMobileSection(tab.id),
+                      className: `pf-rc-tab-btn ${rcMobileSection === tab.id ? 'active' : ''}`
+                    },
+                      h('span', null, tab.label),
+                      tab.count !== null && h('span', { className: 'pf-rc-tab-cnt' }, tab.count)
                     ))
-                  )
-                ),
-
-                // ✨ V19.0-PRO: COLOR-CODED 5 SUB-TAB RATE CARD (DISTINCT COLOR PER CATEGORY!)
-                h('div', { className: 'pf-rc-tab-bar pf-rc-tab-bar-5', role: 'tablist', 'aria-label': 'Rate Card Categories' },
-                  [
-                    { id: 'content', label: tx('🎬 Konten', '🎬 Content'), count: smList.length, tone: 'indigo' },
-                    { id: 'live', label: tx('🎙️ Live Host', '🎙️ Live Host'), count: lvList.length, tone: 'emerald' },
-                    { id: 'packages', label: tx('👑 Paket VIP', '👑 VIP Retainers'), count: (portfolioData.monthlyPackages || []).length, tone: 'gold' },
-                    { id: 'boost', label: tx('🚀 Kode Boost', '🚀 Spark Ads'), count: boostList.length, tone: 'sky' },
-                    { id: 'all', label: tx('📋 Semua Tarif', '📋 View All'), count: null, tone: 'slate' }
-                  ].map(tab => h('button', {
-                    key: tab.id,
-                    type: 'button',
-                    role: 'tab',
-                    'aria-selected': rcMobileSection === tab.id,
-                    onClick: () => setRcMobileSection(tab.id),
-                    className: `pf-rc-tab-btn tone-${tab.tone} ${rcMobileSection === tab.id ? 'active' : ''}`
-                  },
-                    h('span', null, tab.label),
-                    tab.count !== null && h('span', { className: 'pf-rc-tab-cnt' }, tab.count)
-                  ))
-                ),
+                  );
+                })(),
 
                 (() => {
                   const contentFooterText = portfolioData.contentFooterNote !== undefined
@@ -11641,7 +11760,10 @@ const togglePortfolioVisibility = () => {
                     ? portfolioData.packageVipPerks.filter(x => String(x || '').trim())
                     : DEFAULT_PORTFOLIO_DATA.packageVipPerks;
 
-                  const remMonthCap = evaluateRemainingMonthCapacity(realTodayStr);
+                  const pkgCapacityRefDate = sampleAtStudio
+                    ? realTodayStr
+                    : (sampleArrivalDate >= realTodayStr ? sampleArrivalDate : realTodayStr);
+                  const remMonthCap = evaluateRemainingMonthCapacity(pkgCapacityRefDate);
                   const autoSoldOutEnabled = portfolioData.autoSoldOutMonthlyByCapacity !== false;
 
                   const evaluateMonthlyPackage = (pkg) => {
@@ -11660,7 +11782,6 @@ const togglePortfolioVisibility = () => {
                     const timeline = estimateDeliverablesTimeline({
                       liveHours: totalLiveHours,
                       contentCount: totalContentCount,
-                      startFromDate: realTodayStr,
                       includeSampleLead: true
                     });
 
@@ -11986,9 +12107,12 @@ const togglePortfolioVisibility = () => {
                                   fontWeight: 900,
                                   letterSpacing: '0.04em',
                                   textTransform: 'uppercase',
-                                  color: isDarkCard ? '#7DD3FC' : '#1E40AF'
+                                  color: isDarkCard ? '#E8C06F' : '#8F6014'
                                 }
-                              }, '🗓️ Estimasi Pembagian Hari & Kalender'),
+                              }, info.timeline.isAtStudio
+                                ? tx('🗓️ Proyeksi Real-Time (Sampel Siap di Studio)', '🗓️ Real-Time Timeline (Samples Ready)')
+                                : tx(`🗓️ Proyeksi Real-Time (Sampel Tiba ${formatShortIndoDate(info.timeline.arrivalDate)})`, `🗓️ Real-Time Timeline (Sample Arrives ${formatShortIndoDate(info.timeline.arrivalDate)})`)
+                              ),
                               info.totalLiveHours > 0 && h('div', {
                                 style: {
                                   fontSize: '11px',
@@ -12013,7 +12137,10 @@ const togglePortfolioVisibility = () => {
                                   color: isDarkCard ? '#6EE7B7' : '#047857',
                                   marginTop: '1px'
                                 }
-                              }, `✓ Proyeksi selesai mengikuti kalender: ± ${formatShortIndoDate(info.timeline.lastActiveDate)} (${info.timeline.activeWorkDaysUsed} hari aktif)`)
+                              }, tx(
+                                `✓ Mulai ${formatShortIndoDate(info.timeline.firstActiveDate)} → selesai ± ${formatShortIndoDate(info.timeline.lastActiveDate)} (${info.timeline.activeWorkDaysUsed} hari aktif)`,
+                                `✓ Starts ${formatShortIndoDate(info.timeline.firstActiveDate)} → est. done ${formatShortIndoDate(info.timeline.lastActiveDate)} (${info.timeline.activeWorkDaysUsed} active days)`
+                              ))
                             ),
 
                             pkg.note && h('div', {
@@ -12217,6 +12344,33 @@ const togglePortfolioVisibility = () => {
                       }, '✏️ Edit Catatan')
                     );
                   })()
+                ),
+
+                // ✦ V21.0: 3-CARD BRAND TRUST ASSURANCE STRIP (MENUTUP RATE CARD DENGAN YAKIN)
+                h('div', { className: 'pf-rc-trust-grid' },
+                  [
+                    {
+                      icon: '📦',
+                      title: tx('Dikerjakan Pas Sampel Tiba', 'Starts When Samples Arrive'),
+                      desc: tx('Estimasi hari kerja & jadwal live otomatis mengikuti kalender real-time sejak tanggal sampel sampai.', 'Timelines adjust automatically to our live calendar starting from your sample arrival date.')
+                    },
+                    {
+                      icon: '💡',
+                      title: tx('Studio Real-Color & 1x Revisi', 'Real-Color Studio & 1x Revision'),
+                      desc: tx('Lighting CRI tinggi biar warna produk akurat di layar, plus 1x revisi minor sesuai brief.', 'High-CRI lighting for true-to-life swatches, plus 1x minor revision per brief.')
+                    },
+                    {
+                      icon: '🔒',
+                      title: tx('DP 50% Kunci Slot Kalender', '50% Deposit Locks Your Slot'),
+                      desc: tx('Jadwal langsung tercatat anti-bentrok di kalender real-time setelah konfirmasi DP.', 'Confirmed slots are locked on our live calendar with zero double-booking.')
+                    }
+                  ].map((tr, ti) => h('div', { key: ti, className: 'pf-rc-trust-item' },
+                    h('span', { className: 'pf-rc-trust-icon' }, tr.icon),
+                    h('div', null,
+                      h('div', { style: { fontSize: '12.5px', fontWeight: 800, color: '#11151E' } }, tr.title),
+                      h('div', { style: { fontSize: '11px', fontWeight: 500, color: '#5A6273', lineHeight: 1.42, marginTop: '2px' } }, tr.desc)
+                    )
+                  ))
                 )
                 ),
 
@@ -12318,7 +12472,8 @@ const togglePortfolioVisibility = () => {
                             liveHours: estLiveHours,
                             contentCount: estContentCount,
                             startFromDate: hasMonthlyPkgInCart ? rcMonthlyStartDate : rcPrefDate,
-                            includeSampleLead: true
+                            includeSampleLead: true,
+                            alreadyAtStudio: !clientSamplesEnabled
                           });
 
                           const turnaroundText = hasMonthlyPkgInCart
@@ -12375,28 +12530,45 @@ const togglePortfolioVisibility = () => {
                           h('div', { className: 'flex items-center gap-1' },
                             h('button', {
                               type: 'button',
-                              onClick: () => setClientSamplesEnabled(true),
+                              onClick: () => { setClientSamplesEnabled(true); setSampleAtStudio(false); },
                               style: {
                                 padding: '5px 10px', borderRadius: '8px', fontSize: '10.5px', fontWeight: 800,
-                                background: clientSamplesEnabled ? '#2563EB' : '#F1F5F9',
+                                background: clientSamplesEnabled ? '#0F766E' : '#F1F5F9',
                                 color: clientSamplesEnabled ? '#FFFFFF' : '#475569',
-                                border: `1px solid ${clientSamplesEnabled ? '#1D4ED8' : '#CBD5E1'}`
+                                border: `1px solid ${clientSamplesEnabled ? '#0F766E' : '#CBD5E1'}`
                               }
                             }, '📦 Kirim Sampel'),
                             h('button', {
                               type: 'button',
-                              onClick: () => setClientSamplesEnabled(false),
+                              onClick: () => { setClientSamplesEnabled(false); setSampleAtStudio(true); },
                               style: {
                                 padding: '5px 10px', borderRadius: '8px', fontSize: '10.5px', fontWeight: 800,
-                                background: !clientSamplesEnabled ? '#0F172A' : '#F1F5F9',
-                                color: !clientSamplesEnabled ? '#FDE047' : '#475569',
-                                border: `1px solid ${!clientSamplesEnabled ? '#0F172A' : '#CBD5E1'}`
+                                background: !clientSamplesEnabled ? '#11151E' : '#F1F5F9',
+                                color: !clientSamplesEnabled ? '#E8C06F' : '#475569',
+                                border: `1px solid ${!clientSamplesEnabled ? '#11151E' : '#CBD5E1'}`
                               }
-                            }, '⚡ Tanpa Sampel')
+                            }, '⚡ Sudah di Studio / Tanpa Sampel')
                           )
                         ),
 
                         clientSamplesEnabled && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                          h('div', {
+                            style: {
+                              display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px',
+                              background: '#F8F4EC', border: '1px solid #DFD3BC', borderRadius: '10px', padding: '8px 11px'
+                            }
+                          },
+                            h('div', { style: { fontSize: '11.5px', fontWeight: 800, color: '#11151E' } },
+                              tx('📅 Perkiraan Tanggal Sampel Tiba di Studio (mulai dikerjakan pas tiba):', '📅 Estimated Sample Arrival at Studio (production starts on arrival):')
+                            ),
+                            h('input', {
+                              type: 'date',
+                              min: realTodayStr,
+                              value: sampleArrivalDate,
+                              onChange: e => { if (e.target.value) setSampleArrivalDate(e.target.value); },
+                              style: { padding: '5px 9px', fontSize: '11.5px', borderRadius: '8px', border: '1.5px solid #C99132', background: '#FFFFFF', color: '#11151E' }
+                            })
+                          ),
                           clientSampleList.map((smp, sIdx) => h('div', {
                             key: smp.id || sIdx,
                             style: { display: 'grid', gridTemplateColumns: '1fr 82px auto', gap: '7px', alignItems: 'center' }
@@ -13247,6 +13419,39 @@ const togglePortfolioVisibility = () => {
               )
             );
           })(),
+
+          activeSection === 'ratecard' && h('div', { className: 'brand-marquee-bar' },
+            h('span', { className: 'brand-marquee-badge' },
+              h('span', null, '🤝 BRAND PARTNERS'),
+              h('span', {
+                style: { background: 'rgba(232,192,111,0.2)', color: '#E8C06F', padding: '1px 7px', borderRadius: '999px', fontSize: '9.5px' }
+              }, '50+')
+            ),
+            h('div', { className: 'brand-marquee-viewport' },
+              [1, 2].map(loop => h('div', { key: loop, className: 'brand-logo-group', 'aria-hidden': loop === 2 ? 'true' : undefined },
+                COLLAB_BRAND_SHOWCASE.map((bItem, idx) => h('div', {
+                  key: `rcm_${loop}_${idx}`,
+                  className: 'brand-logo-box',
+                  title: `Klik untuk detail: ${bItem.name} (${bItem.roleBadge})`,
+                  onClick: () => setZoomedBrandIdx(idx)
+                },
+                  h('img', {
+                    src: bItem.src,
+                    alt: bItem.name,
+                    loading: 'lazy',
+                    onError: e => {
+                      if (bItem.fallbackSrc && !e.currentTarget.dataset.triedFallback) {
+                        e.currentTarget.dataset.triedFallback = '1';
+                        e.currentTarget.src = bItem.fallbackSrc;
+                      } else {
+                        e.currentTarget.parentElement.style.display = 'none';
+                      }
+                    }
+                  })
+                ))
+              ))
+            )
+          ),
 
           // 🧭 V18.0-PRO: EXECUTIVE PREV / NEXT TAB PAGER STRIP (PITCH-DECK FLOW)
           (() => {
