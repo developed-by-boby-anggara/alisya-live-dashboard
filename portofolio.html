@@ -8318,6 +8318,8 @@ body {
         contentFooterNote: 'Bonus Performa: Campaign dengan penjualan dan views yang bagus bisa dapat bonus video tambahan sesuai kesepakatan.',
         liveBrandNote: 'Minimal 2 jam per sesi live. Jam tayang menyesuaikan slot kosong di kalender aktif.',
         liveFooterNote: 'Di tiap sesi, host fokus pada demo produk langsung, jelasin promo dengan jelas, dan rutin ingatkan penonton klaim voucher.',
+        packagePromoStyle: 'auto_promo',
+        packagePromoCustomText: '',
         packageBrandNote: 'Lebih hemat dibanding order satuan • Dapat prioritas jadwal tayang, diskusi konsep konten, dan dukungan live multi-platform.',
         packageFooterNote: 'Jadwal Fleksibel: Tanggal tayang kita atur bareng sebelum periode jalan, plus prioritas perpanjang slot buat partner bulanan.',
         boostFooterNote: 'Kode Boost (Spark Ads) dikirim begitu video tayang dan masa aktifnya bisa diperpanjang kapan saja.',
@@ -10072,6 +10074,7 @@ const resolvePortfolioImageUrl = (rawUrl) => {
           },
           packageBrandNote: {
             olds: [
+              'Paket bulanan lebih hemat dibanding pemesanan satuan • Prioritas penguncian slot jadwal.',
               'Paket bulanan lebih hemat dibanding pemesanan satuan • Prioritas penguncian slot jadwal & strategi konten.',
               'Lebih hemat dari satuan • Prioritas kunci jadwal & bebas diskusi konsep konten bareng.',
               'Lebih hemat dibandingkan pemesanan satuan • Prioritas penjadwalan dan diskusi konsep konten.',
@@ -14649,6 +14652,72 @@ const togglePortfolioVisibility = () => {
                     };
                   };
 
+                  // ✨ V32.0-DYNAMIC-PROMO: Label promo otomatis mengikuti bulan berjalan + momen Tanggal Kembar / Payday & sisa slot real-time
+                  const [curY, curM, curD] = realTodayStr.split('-').map(Number);
+                  const curMonthDate = new Date(curY, curM - 1, 1);
+                  const nextMonthDate = new Date(curY, curM, 1);
+                  const monthNameId = new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(curMonthDate);
+                  const monthNameEn = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(curMonthDate);
+                  const nextMonthNameId = new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(nextMonthDate);
+                  const nextMonthNameEn = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(nextMonthDate);
+                  const nextMonthYear = nextMonthDate.getFullYear();
+                  const doubleDateCode = `${curM}.${curM}`;
+
+                  const evalMap = pkgsList.map(p => evaluateMonthlyPackage(p));
+                  const maxPkgDiscPct = evalMap.reduce((mx, ev) => Math.max(mx, Number(ev.discountPct) || 0), 0);
+                  const openPkgCount = pkgsList.filter((p, idxP) => !Boolean(p.isSoldOut) && !Boolean(evalMap[idxP]?.isAutoSoldOut)).length;
+                  const isLateMonthPush = curD >= 23 || openPkgCount === 0 || remMonthCap.remActiveLiveDays <= 2;
+
+                  const promoStyle = portfolioData.packagePromoStyle || 'auto_promo';
+                  const customPromoTxt = String(portfolioData.packagePromoCustomText || '').trim();
+
+                  // Judul utama (h4) otomatis mengikuti bulan berjalan & momen e-commerce (tanpa perlu edit manual tiap ganti bulan)
+                  let headlineAccent = tx(`Promo ${monthNameId} ${curY}`, `${monthNameEn} ${curY} Promo`);
+                  let headlineTail = tx(' — Paket Bulanan Brand', ' — Monthly Brand Packages');
+                  let headlineIsCustomOnly = false;
+
+                  if (promoStyle === 'custom' && customPromoTxt) {
+                    headlineAccent = customPromoTxt;
+                    headlineTail = '';
+                    headlineIsCustomOnly = true;
+                  } else if (promoStyle === 'auto_moment') {
+                    if (curD <= curM) {
+                      headlineAccent = tx(`Promo ${doubleDateCode} & ${monthNameId}`, `${doubleDateCode} & ${monthNameEn} Sale`);
+                      headlineTail = tx(' — Paket Bulanan Brand', ' — Monthly Brand Packages');
+                    } else if (curD >= 22) {
+                      headlineAccent = tx(`Payday ${monthNameId} & Booking ${nextMonthNameId}`, `${monthNameEn} Payday & ${nextMonthNameEn} Booking`);
+                      headlineTail = tx(' — Paket Bulanan', ' — Monthly Packages');
+                    } else {
+                      headlineAccent = tx(`Promo Spesial ${monthNameId} ${curY}`, `${monthNameEn} ${curY} Special Promo`);
+                      headlineTail = tx(' — Paket Bulanan Brand', ' — Monthly Brand Packages');
+                    }
+                  } else if (promoStyle === 'auto_retainer') {
+                    headlineAccent = tx(`Paket Bulanan Brand`, `Monthly Brand Packages`);
+                    headlineTail = tx(` — Edisi ${monthNameId} ${curY}`, ` — ${monthNameEn} ${curY} Edition`);
+                  } else if (promoStyle === 'auto_slot') {
+                    headlineAccent = tx(`Open Slot ${monthNameId} ${curY}`, `${monthNameEn} ${curY} Open Slots`);
+                    headlineTail = tx(' — Paket Konten & Live', ' — Content & Live Retainers');
+                  }
+
+                  const savingsPillLabel = maxPkgDiscPct > 0
+                    ? tx(`✨ HEMAT HINGGA ${maxPkgDiscPct}%`, `✨ SAVE UP TO ${maxPkgDiscPct}%`)
+                    : tx('✨ PALING HEMAT UNTUK BRAND', '✨ BEST VALUE FOR BRANDS');
+
+                  const liveMomentPillLabel = isLateMonthPush
+                    ? tx(
+                        `🚀 Early Booking ${nextMonthNameId} ${nextMonthYear} Dibuka`,
+                        `🚀 ${nextMonthNameEn} ${nextMonthYear} Early Booking Open`
+                      )
+                    : curD <= curM
+                      ? tx(
+                          `🎯 Siap ${doubleDateCode} & Payday • Sisa ${remMonthCap.remActiveLiveDays} Hari Aktif`,
+                          `🎯 Ready for ${doubleDateCode} & Payday • ${remMonthCap.remActiveLiveDays} Open Days`
+                        )
+                      : tx(
+                          `📅 Slot ${monthNameId} Terbuka • Sisa ${remMonthCap.remActiveLiveDays} Hari Aktif`,
+                          `📅 ${monthNameEn} Slots Open • ${remMonthCap.remActiveLiveDays} Active Days Left`
+                        );
+
                   return h('div', { id: 'pf-vip-packages-stage', className: 'pf-vip-stage' },
                     // VIP STAGE HEADER + REGULER / EKSKLUSIF TOGGLE
                     h('div', { className: 'pf-vip-stage-head' },
@@ -14659,12 +14728,37 @@ const togglePortfolioVisibility = () => {
                             style: {
                               background: 'rgba(16, 185, 129, 0.2)', color: '#6EE7B7',
                               border: '1px solid rgba(52, 211, 153, 0.45)',
-                              fontSize: '10px', fontWeight: 900, padding: '3px 10px', borderRadius: '999px'
+                              fontSize: '10px', fontWeight: 900, padding: '3.5px 10px', borderRadius: '999px'
                             }
-                          }, '✨ PALING HEMAT UNTUK BRAND')
+                          }, savingsPillLabel),
+                          h('span', {
+                            style: {
+                              display: 'inline-flex', alignItems: 'center', gap: '5px',
+                              background: isLateMonthPush ? 'rgba(245, 158, 11, 0.2)' : 'rgba(56, 189, 248, 0.18)',
+                              color: isLateMonthPush ? '#FDE68A' : '#BAE6FD',
+                              border: `1px solid ${isLateMonthPush ? 'rgba(251, 191, 36, 0.45)' : 'rgba(56, 189, 248, 0.42)'}`,
+                              fontSize: '10px', fontWeight: 800, padding: '3.5px 10px', borderRadius: '999px'
+                            }
+                          },
+                            h('span', {
+                              className: 'pf-slot-dot',
+                              style: { background: isLateMonthPush ? '#FBBF24' : '#38BDF8', width: '6.5px', height: '6.5px' }
+                            }),
+                            liveMomentPillLabel
+                          )
                         ),
-                        h('h4', { style: { fontSize: isMobileView ? '19px' : '25px', fontWeight: 900, color: '#FFFFFF', letterSpacing: '-0.02em', lineHeight: 1.18 } },
-                          tx('Paket Bulanan Brand (Konten & Live)', 'Monthly Brand Packages (Content & Live)')
+                        h('h4', { style: { fontSize: isMobileView ? '19px' : '25px', fontWeight: 900, color: '#FFFFFF', letterSpacing: '-0.02em', lineHeight: 1.2 } },
+                          headlineIsCustomOnly
+                            ? headlineAccent
+                            : (promoStyle === 'auto_retainer'
+                                ? hRaw(React.Fragment, null,
+                                    headlineAccent,
+                                    hRaw('span', { style: { color: '#FDE047' } }, headlineTail)
+                                  )
+                                : hRaw(React.Fragment, null,
+                                    hRaw('span', { style: { color: '#FDE047' } }, headlineAccent),
+                                    headlineTail
+                                  ))
                         ),
                         h('p', { style: { fontSize: '12px', color: '#CBD5E1', fontWeight: 600, lineHeight: 1.48 } },
                           portfolioData.packageBrandNote || tx('Lebih hemat dibanding order satuan • Dapat prioritas jadwal tayang, diskusi konsep konten, dan dukungan live multi-platform.', 'Save more vs. hourly rates • Priority scheduling, concept consultation, and multi-platform live support.')
@@ -14718,7 +14812,7 @@ const togglePortfolioVisibility = () => {
                         : undefined
                     },
                       pkgsList.map((pkg, i) => {
-                        const info = evaluateMonthlyPackage(pkg);
+                        const info = evalMap[i] || evaluateMonthlyPackage(pkg);
                         const pkgBeh = info.pkgBeh;
                         const isPkgAlreadyExcl = pkgBeh === 'already_exclusive';
                         const isPkgExclOnly = pkgBeh === 'exclusive_only';
@@ -17753,6 +17847,41 @@ const togglePortfolioVisibility = () => {
                     ),
 
                     h('div', { className: 'pf-editor-card', style: { background: '#EFF6FF', borderColor: '#93C5FD' } },
+                      (() => {
+                        const curStyle = portfolioDraft.packagePromoStyle || 'auto_promo';
+                        const [ey, em] = realTodayStr.split('-').map(Number);
+                        const mId = new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(new Date(ey, em - 1, 1));
+                        const styleOptions = [
+                          { id: 'auto_promo', label: `🔥 Promo ${mId} ${ey} — Paket Bulanan Brand (Otomatis)` },
+                          { id: 'auto_moment', label: `🎯 Promo ${em}.${em} / Payday ${mId} (Otomatis ikut momen)` },
+                          { id: 'auto_retainer', label: `👑 Paket Bulanan Brand — Edisi ${mId} ${ey} (Otomatis)` },
+                          { id: 'auto_slot', label: `⚡ Open Slot ${mId} ${ey} — Paket Konten & Live (Otomatis)` },
+                          { id: 'custom', label: '✏️ Judul Promo Custom (Manual)' }
+                        ];
+                        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '7px', paddingBottom: '10px', marginBottom: '4px', borderBottom: '1px dashed #93C5FD' } },
+                          h('label', { className: 'pf-editor-label', style: { color: '#92400E', marginBottom: 0 } }, '🔥 Judul Utama Seksi Paket Bulanan (Otomatis Mengikuti Bulan Berjalan)'),
+                          h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                            styleOptions.map(opt => h('button', {
+                              key: opt.id,
+                              type: 'button',
+                              onClick: () => setPortfolioDraft({ ...portfolioDraft, packagePromoStyle: opt.id }),
+                              style: {
+                                padding: '5px 10px', borderRadius: '9px', fontSize: '10.5px', fontWeight: 800,
+                                background: curStyle === opt.id ? '#0F172A' : '#FFFFFF',
+                                color: curStyle === opt.id ? '#FDE047' : '#1E3A8A',
+                                border: `1.5px solid ${curStyle === opt.id ? '#F59E0B' : '#93C5FD'}`
+                              }
+                            }, opt.label))
+                          ),
+                          curStyle === 'custom' && h('input', {
+                            type: 'text',
+                            placeholder: 'Misal: 🌙 PROMO RAMADAN SPESIAL atau 🎉 ANNIVERSARY SALE',
+                            value: portfolioDraft.packagePromoCustomText || '',
+                            onChange: e => setPortfolioDraft({ ...portfolioDraft, packagePromoCustomText: e.target.value }),
+                            style: { width: '100%' }
+                          })
+                        );
+                      })(),
                       h('label', { className: 'pf-editor-label', style: { color: '#1E40AF' } }, '📝 Catatan Umum Seksi VIP Paket Bulanan untuk Brand'),
                       h('input', {
                         type: 'text',
