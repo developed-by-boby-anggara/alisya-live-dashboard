@@ -4118,12 +4118,14 @@ const [pinInputModal, setPinInputModal] = useState(false);
         if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
           throw new Error('Modul PDF gagal dimuat, periksa koneksi internet Anda.');
         }
+        const invImgMap = await prepareExportImageMap(el);
         const canvas = await html2canvas(el, {
           scale: 2.5,
           useCORS: true,
           backgroundColor: '#FFFFFF',
           windowWidth: 840,
-          logging: false
+          logging: false,
+          onclone: (clonedDoc) => applyExportImageMapToClone(clonedDoc, 'pf-invoice-printable-sheet', invImgMap)
         });
         const imgData = canvas.toDataURL('image/jpeg', 0.96);
         const { jsPDF } = window.jspdf;
@@ -5650,6 +5652,226 @@ const togglePortfolioVisibility = () => {
       };
 
 
+      // 🖼️ V38.1-EXPORT-IMAGE-ENGINE: KONVERSI FOTO GOOGLE DRIVE / EKSTERNAL KE BASE64 + PRESISI OBJECT-FIT (ANTI-KOSONG DI JPG/PNG/PDF)
+      const fetchImageBlobWithTimeout = async (url, timeoutMs = 4500) => {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const resp = await fetch(url, { mode: 'cors', credentials: 'omit', signal: ctrl.signal });
+          clearTimeout(tid);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const blob = await resp.blob();
+          if (!blob || blob.size < 64) throw new Error('Empty blob');
+          if (blob.type && !blob.type.startsWith('image/') && !blob.type.includes('octet-stream')) {
+            throw new Error('Non-image MIME: ' + blob.type);
+          }
+          return blob;
+        } catch (err) {
+          clearTimeout(tid);
+          throw err;
+        }
+      };
+
+      const loadImageElementFromUrl = (url, useCors = false, timeoutMs = 4500) => new Promise((resolve, reject) => {
+        const img = new Image();
+        if (useCors) img.crossOrigin = 'anonymous';
+        img.referrerPolicy = 'no-referrer';
+        const tid = setTimeout(() => { img.src = ''; reject(new Error('Image timeout')); }, timeoutMs);
+        img.onload = () => {
+          clearTimeout(tid);
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) resolve(img);
+          else reject(new Error('Zero dimension image'));
+        };
+        img.onerror = () => { clearTimeout(tid); reject(new Error('Image load error')); };
+        img.src = url;
+      });
+
+      const renderCroppedDataUrl = (imgEl, targetW, targetH, fitMode = 'cover') => {
+        const w = Math.max(32, Math.round(targetW));
+        const h = Math.max(32, Math.round(targetH));
+        const cvs = document.createElement('canvas');
+        cvs.width = w;
+        cvs.height = h;
+        const ctx = cvs.getContext('2d');
+        if (!ctx) return null;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        const nw = imgEl.naturalWidth || w;
+        const nh = imgEl.naturalHeight || h;
+        if (fitMode === 'contain') {
+          const scale = Math.min(w / nw, h / nh);
+          const dw = nw * scale;
+          const dh = nh * scale;
+          ctx.drawImage(imgEl, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        } else {
+          const scale = Math.max(w / nw, h / nh);
+          const sw = w / scale;
+          const sh = h / scale;
+          const sx = (nw - sw) / 2;
+          const sy = (nh - sh) / 2;
+          ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, w, h);
+        }
+        return cvs.toDataURL('image/png');
+      };
+
+      const resolveImageToCleanDataUrl = async (rawSrc, targetW, targetH, fitMode = 'cover') => {
+        const cleanSrc = String(rawSrc || '').trim();
+        if (!cleanSrc) return null;
+
+        // 1. Jika sudah inline data: URL -> langsung render crop presisi
+        if (cleanSrc.startsWith('data:')) {
+          try {
+            const loaded = await loadImageElementFromUrl(cleanSrc, false, 3000);
+            return renderCroppedDataUrl(loaded, targetW, targetH, fitMode) || cleanSrc;
+          } catch (e) {
+            return cleanSrc;
+          }
+        }
+
+        let absUrl = cleanSrc;
+        try { absUrl = new URL(cleanSrc, window.location.href).href; } catch (e) {}
+        const isSameOrigin = (() => {
+          try { return new URL(absUrl).origin === window.location.origin; } catch (e) { return false; }
+        })();
+
+        // Bangun daftar kandidat URL (prioritas: same-origin -> direct lh3/CORS -> CDN proxy CORS-friendly)
+        const candidates = [];
+        if (isSameOrigin) {
+          candidates.push(absUrl);
+        } else {
+          const drvId = extractGoogleDriveFileId(absUrl);
+          if (drvId) {
+            const lh3Url = `https://lh3.googleusercontent.com/d/${drvId}=w1000`;
+            const driveUcUrl = `https://drive.google.com/uc?export=view&id=${drvId}`;
+            const thumbUrl = `https://drive.google.com/thumbnail?id=${drvId}&sz=w1000`;
+            candidates.push(lh3Url);
+            candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(lh3Url)}&w=1000&q=92&output=png`);
+            candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(driveUcUrl)}&w=1000&q=92&output=png`);
+            candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(thumbUrl)}&w=1000&q=92&output=png`);
+            candidates.push(`https://images.weserv.nl/?url=${encodeURIComponent(lh3Url)}&w=1000&q=92&output=png`);
+            candidates.push(`https://corsproxy.io/?${encodeURIComponent(lh3Url)}`);
+          } else {
+            candidates.push(absUrl);
+            candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(absUrl)}&w=1000&q=92&output=png`);
+            candidates.push(`https://images.weserv.nl/?url=${encodeURIComponent(absUrl)}&w=1000&q=92&output=png`);
+            candidates.push(`https://corsproxy.io/?${encodeURIComponent(absUrl)}`);
+          }
+        }
+
+        for (const candUrl of candidates) {
+          try {
+            const blob = await fetchImageBlobWithTimeout(candUrl, 4500);
+            const objUrl = URL.createObjectURL(blob);
+            try {
+              const loadedImg = await loadImageElementFromUrl(objUrl, false, 4000);
+              const baked = renderCroppedDataUrl(loadedImg, targetW, targetH, fitMode);
+              URL.revokeObjectURL(objUrl);
+              if (baked) return baked;
+            } catch (imgErr) {
+              URL.revokeObjectURL(objUrl);
+            }
+          } catch (fetchErr) {
+            // Coba via <img crossOrigin="anonymous"> untuk kandidat langsung
+            if (candUrl === candidates[0]) {
+              try {
+                const loadedDirect = await loadImageElementFromUrl(candUrl, true, 3500);
+                const baked = renderCroppedDataUrl(loadedDirect, targetW, targetH, fitMode);
+                if (baked) return baked;
+              } catch (e2) {}
+            }
+          }
+        }
+        return null;
+      };
+
+      const prepareExportImageMap = async (rootEl) => {
+        const imgMap = {};
+        if (!rootEl) return imgMap;
+        const imgs = Array.from(rootEl.querySelectorAll('img'));
+        await Promise.all(imgs.map(async (imgNode, idx) => {
+          imgNode.setAttribute('data-exp-idx', String(idx));
+          const styleObj = window.getComputedStyle(imgNode);
+          if (styleObj.display === 'none' || styleObj.visibility === 'hidden') return;
+          const rawSrc = imgNode.getAttribute('data-raw-src') || imgNode.currentSrc || imgNode.getAttribute('src') || '';
+          if (!rawSrc) return;
+
+          const rect = imgNode.getBoundingClientRect();
+          let targetW = Math.max(120, Math.round((rect.width || 240) * 2.4));
+          let targetH = Math.max(120, Math.round((rect.height || 240) * 2.4));
+          let fitMode = styleObj.objectFit === 'contain' ? 'contain' : 'cover';
+
+          // Pastikan rasio foto poster selalu presisi 4 : 4.3 meski diekspor dari layar HP
+          if (imgNode.closest('.pf-rc-poster-photo-frame')) {
+            targetW = 640;
+            targetH = 688;
+            fitMode = 'cover';
+          } else if (imgNode.closest('.pf-rc-poster-brand-mini')) {
+            targetW = 160;
+            targetH = 160;
+            fitMode = 'contain';
+          }
+
+          const baked = await resolveImageToCleanDataUrl(rawSrc, targetW, targetH, fitMode);
+          if (baked) {
+            imgMap[String(idx)] = { dataUrl: baked, fitMode };
+          }
+        }));
+        return imgMap;
+      };
+
+      const applyExportImageMapToClone = (clonedDoc, rootId, imgMap) => {
+        if (!clonedDoc || !imgMap) return;
+        const rootClone = rootId ? clonedDoc.getElementById(rootId) : clonedDoc;
+        if (!rootClone) return;
+        const clonedImgs = rootClone.querySelectorAll('img[data-exp-idx]');
+        clonedImgs.forEach(imgEl => {
+          const idx = imgEl.getAttribute('data-exp-idx');
+          const entry = imgMap[idx];
+          imgEl.removeAttribute('loading');
+          imgEl.removeAttribute('srcset');
+          if (entry && entry.dataUrl) {
+            imgEl.setAttribute('src', entry.dataUrl);
+            imgEl.style.objectFit = 'fill';
+            imgEl.style.width = '100%';
+            imgEl.style.height = '100%';
+            imgEl.style.display = 'block';
+          }
+        });
+      };
+
+      // 📤 V38.1: UPLOAD FOTO PROFIL LANGSUNG DARI HP/PC -> KOMPRES OTOMATIS BASE64 (ANTI-BLOKIR CORS!)
+      const handleProfilePhotoFileUpload = (fileObj) => {
+        if (!fileObj) return;
+        if (!fileObj.type || !fileObj.type.startsWith('image/')) {
+          notify('⚠️ Pilih file gambar (JPG / PNG / WebP).');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 760;
+            const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+            const cw = Math.max(1, Math.round((img.naturalWidth || maxDim) * scale));
+            const ch = Math.max(1, Math.round((img.naturalHeight || maxDim) * scale));
+            const cvs = document.createElement('canvas');
+            cvs.width = cw;
+            cvs.height = ch;
+            const ctx = cvs.getContext('2d');
+            if (!ctx) return;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, cw, ch);
+            const dataUrl = cvs.toDataURL('image/jpeg', 0.86);
+            setPortfolioDraft(prev => prev ? { ...prev, photoUrl: dataUrl } : prev);
+            notify('✅ Foto profil siap! Klik Simpan Perubahan agar foto selalu tampil saat diunduh.');
+          };
+          img.onerror = () => notify('⚠️ File gambar tidak dapat dibaca.');
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(fileObj);
+      };
+
       const exportElementAsPNG = async (elementId, filenameLabel) => {
         const el = document.getElementById(elementId);
         if (!el) { notify('⚠️ Area tampilan tidak ditemukan.'); return; }
@@ -5662,7 +5884,13 @@ const togglePortfolioVisibility = () => {
         }
         if (typeof html2canvas === 'undefined') { notify('⚠️ Modul gambar tidak tersedia.'); return; }
         try {
-          const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#F3F6F5' });
+          const imgMap = await prepareExportImageMap(el);
+          const canvas = await html2canvas(el, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#F3F6F5',
+            onclone: (clonedDoc) => applyExportImageMapToClone(clonedDoc, elementId, imgMap)
+          });
           const link = document.createElement('a');
           link.download = `Lisy_MediaKit_${filenameLabel}.png`;
           link.href = canvas.toDataURL('image/png');
@@ -5671,19 +5899,22 @@ const togglePortfolioVisibility = () => {
         } catch (err) { notify('⚠️ Gagal mengunduh gambar.'); }
       };
 
-      // ✨ V38.0: EKSPOR RINGKASAN RATE CARD POSTER SEBAGAI JPG / PNG / PDF A4 (SELALU AUTO-SYNC!)
+      // ✨ V38.1: EKSPOR RINGKASAN RATE CARD POSTER SEBAGAI JPG / PNG / PDF A4 (FOTO + LOGO 100% IKUT TERUNDUH!)
       const exportRateCardPoster = async (format = 'jpg') => {
         if (!posterExpanded) {
           setPosterExpanded(true);
-          await new Promise(r => setTimeout(r, 180));
+          await new Promise(r => setTimeout(r, 200));
         }
         const el = document.getElementById('pf-rc-editorial-sheet');
         if (!el) { notify('⚠️ Lembar Ringkasan Rate Card tidak ditemukan.'); return; }
         const needPdf = format === 'pdf';
         setPosterExporting(true);
-        notify(needPdf ? '📄 Membuat dokumen Rate Card PDF siap kirim...' : `🖼️ Memproses poster Rate Card (${format.toUpperCase()}) kualitas HD...`);
+        notify(needPdf ? '📄 Menyiapkan foto & dokumen Rate Card PDF...' : `🖼️ Menyiapkan foto & poster Rate Card (${format.toUpperCase()})...`);
         try {
-          await ensureExportLibs(needPdf);
+          const [, imgMap] = await Promise.all([
+            ensureExportLibs(needPdf),
+            prepareExportImageMap(el)
+          ]);
           if (typeof html2canvas === 'undefined' || (needPdf && (!window.jspdf || !window.jspdf.jsPDF))) {
             throw new Error('Modul ekspor belum siap.');
           }
@@ -5692,7 +5923,16 @@ const togglePortfolioVisibility = () => {
             useCORS: true,
             backgroundColor: '#FFFFFF',
             windowWidth: Math.max(1140, el.scrollWidth || 1140),
-            logging: false
+            logging: false,
+            onclone: (clonedDoc) => {
+              applyExportImageMapToClone(clonedDoc, 'pf-rc-editorial-sheet', imgMap);
+              const sheetClone = clonedDoc.getElementById('pf-rc-editorial-sheet');
+              if (sheetClone) {
+                sheetClone.style.width = '1120px';
+                sheetClone.style.maxWidth = '1120px';
+                sheetClone.style.gridTemplateColumns = '315px minmax(0, 1fr)';
+              }
+            }
           });
           const modeSuffix = posterViewMode === 'exclusive' ? 'Eksklusif' : 'Reguler';
           const safeName = String(portfolioData.displayName || 'Lisy').replace(/[^a-zA-Z0-9_-]+/g, '_');
@@ -5722,7 +5962,7 @@ const togglePortfolioVisibility = () => {
             notify(`✅ Poster Rate Card (.${format.toUpperCase()}) berhasil diunduh!`);
           }
         } catch (err) {
-          console.warn('[V38] Gagal ekspor Rate Card poster:', err);
+          console.warn('[V38.1] Gagal ekspor Rate Card poster:', err);
           notify('⚠️ Gagal membuat file ekspor, periksa koneksi internet.');
         } finally {
           setPosterExporting(false);
@@ -6304,7 +6544,7 @@ const togglePortfolioVisibility = () => {
         isAdmin && h('div', { className: 'lux-admin-strip' },
           h('div', { className: 'lux-admin-strip-inner' },
             h('div', { className: 'flex items-center gap-2 flex-wrap' },
-              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V38.0'),
+              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN • V38.1'),
               h('span', { style: { fontSize: '11.5px', color: '#E2E8F0', fontWeight: 700 } }, tx('Mode Admin Aktif', 'Admin Mode Active'))
             ),
             h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -8766,6 +9006,7 @@ const togglePortfolioVisibility = () => {
                           h('div', { className: 'pf-rc-poster-photo-frame' },
                             h('img', {
                               src: resolvePortfolioImageUrl(portfolioData.photoUrl),
+                              'data-raw-src': portfolioData.photoUrl || '',
                               alt: portfolioData.displayName,
                               referrerPolicy: 'no-referrer',
                               onError: e => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = '1'; e.currentTarget.src = DEFAULT_AVATAR_SVG; } }
@@ -8809,7 +9050,7 @@ const togglePortfolioVisibility = () => {
                                 h('img', {
                                   src: bItem.src,
                                   alt: bItem.name,
-                                  loading: 'lazy',
+                                  loading: 'eager',
                                   onError: e => {
                                     if (bItem.fallbackSrc && !e.currentTarget.dataset.triedFb) {
                                       e.currentTarget.dataset.triedFb = '1';
@@ -11962,14 +12203,33 @@ const togglePortfolioVisibility = () => {
                       })
                     ),
                     h('div', null,
-                      h('label', { className: 'pf-editor-label' }, 'Path / URL Foto Profil'),
-                      h('input', {
-                        type: 'text',
-                        placeholder: 'img/lisy-profile.jpg',
-                        value: portfolioDraft.photoUrl || '',
-                        onChange: e => setPortfolioDraft({ ...portfolioDraft, photoUrl: e.target.value }),
-                        style: { width: '100%' }
-                      })
+                      h('label', { className: 'pf-editor-label' }, 'Path / URL Foto Profil (atau Upload Langsung)'),
+                      h('div', { className: 'flex items-center gap-1-5' },
+                        h('input', {
+                          type: 'text',
+                          placeholder: 'URL Google Drive / img/lisy-profile.jpg',
+                          value: portfolioDraft.photoUrl || '',
+                          onChange: e => setPortfolioDraft({ ...portfolioDraft, photoUrl: e.target.value }),
+                          style: { flex: 1, minWidth: 0 }
+                        }),
+                        h('label', {
+                          className: 'btn btn-soft',
+                          style: { padding: '7px 10px', fontSize: '11px', cursor: 'pointer', flexShrink: 0 },
+                          title: 'Upload foto langsung dari HP/PC agar 100% cepat & selalu ikut saat unduh PDF/JPG'
+                        },
+                          '📤 Upload',
+                          h('input', {
+                            type: 'file',
+                            accept: 'image/*',
+                            style: { display: 'none' },
+                            onChange: e => {
+                              const f = e.target.files && e.target.files[0];
+                              if (f) handleProfilePhotoFileUpload(f);
+                              e.target.value = '';
+                            }
+                          })
+                        )
+                      )
                     )
                   ),
                   h('div', null,
