@@ -5237,6 +5237,190 @@ body {
   .pf-rc-trust-grid { grid-template-columns: 1fr; gap: 9px; }
 }
 
+
+/* ============================================================================
+   🧾 V22.0-BILLING-PRO: ADMIN BILLING HUB & LUXURY PRINTABLE INVOICE/KWITANSI
+   ============================================================================ */
+.pf-billing-modal {
+  max-width: 960px !important;
+}
+.pf-bill-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.pf-bill-kpi-card {
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+}
+.pf-bill-kpi-card.tone-emerald { background: #ECFDF5; border: 1.5px solid #6EE7B7; color: #064E3B; }
+.pf-bill-kpi-card.tone-gold    { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #78350F; }
+.pf-bill-kpi-card.tone-dark    { background: #11151E; border: 1.5px solid #C99132; color: #F6E6C2; }
+.pf-bill-kpi-card.tone-soft    { background: #FFFFFF; border: 1.5px solid #CBD5E1; color: #11151E; }
+
+/* Fixed-Proportion Official Invoice / Kwitansi Sheet (Sharp JPG & Clean A4 PDF!) */
+.pf-inv-sheet {
+  width: 780px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 2px solid #11151E;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #11151E;
+  box-shadow: 0 18px 42px rgba(17, 21, 30, 0.14);
+}
+.pf-inv-header {
+  background: linear-gradient(135deg, #0E121B 0%, #192030 60%, #222B3F 100%);
+  border-bottom: 3.5px solid #C99132;
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pf-inv-body {
+  padding: 22px 26px 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.pf-inv-stamp {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  padding: 5px 15px;
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 1;
+}
+.pf-inv-meta-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+  position: relative;
+  z-index: 2;
+}
+.pf-inv-info-box {
+  background: #FFFFFF;
+  border: 1.5px solid #E3DACB;
+  border-radius: 13px;
+  padding: 13px 15px;
+}
+.pf-inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  position: relative;
+  z-index: 2;
+}
+.pf-inv-table thead th {
+  background: #11151E;
+  color: #F6E6C2;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 10px 11px;
+  border-bottom: 2px solid #C99132;
+}
+.pf-inv-table thead th:first-child { border-top-left-radius: 10px; }
+.pf-inv-table thead th:last-child  { border-top-right-radius: 10px; }
+.pf-inv-table tbody td {
+  padding: 10px 11px;
+  border-bottom: 1px solid #EAE2D3;
+  vertical-align: top;
+}
+.pf-inv-table tbody tr:nth-child(even) td {
+  background: #FCFBF8;
+}
+.pf-inv-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 16px;
+  align-items: start;
+  position: relative;
+  z-index: 2;
+}
+.pf-inv-totals-box {
+  background: #FBF9F4;
+  border: 1.5px solid #DFD5C3;
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pf-inv-tot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+.pf-inv-grand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #11151E;
+  color: #FFFFFF;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-top: 4px;
+}
+.pf-inv-highlight-box {
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin-top: 3px;
+}
+.pf-inv-highlight-box.tone-gold  { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #78350F; }
+.pf-inv-highlight-box.tone-blue  { background: #EFF6FF; border: 1.5px solid #60A5FA; color: #1E3A8A; }
+.pf-inv-highlight-box.tone-green { background: #DCFCE7; border: 1.5px solid #34D399; color: #065F46; }
+
+.pf-inv-sign-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1.5px solid #E5DCCB;
+  position: relative;
+  z-index: 2;
+}
+.pf-inv-seal {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  border: 2px solid #C99132;
+  outline: 1.5px dashed #C99132;
+  outline-offset: -5px;
+  background: #FBF6E8;
+  color: #8F6014;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  flex-shrink: 0;
+  transform: rotate(-10deg);
+}
+
+@media (max-width: 768px) {
+  .pf-bill-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .pf-bill-kpi-grid { grid-template-columns: 1fr; }
+}
+
   </style>
 </head>
 <body>
@@ -7094,6 +7278,44 @@ body {
       const [quizSampleMode, setQuizSampleMode] = useState('brand_send'); // 'brand_send' | 'free_sample' | 'host_buy_reimburse'
 
       const [isAdmin, setIsAdmin] = useState(false);
+
+      // 🧾 V22.0-BILLING-PRO: ADMIN INVOICE, BILL & KWITANSI SYSTEM (FIREBASE CLOUD)
+      const DEFAULT_BILLING_SETTINGS = {
+        issuerName: 'Lisy (@chocoovora) Management',
+        issuerSub: 'Live Streaming Host & Content Creator',
+        issuerCity: 'Surabaya, Indonesia',
+        signatoryName: 'Manager Zy',
+        signatoryRole: 'Talent & Brand Partnership Manager',
+        bankName: 'Bank BCA',
+        bankAccountNo: 'Isi Nomor Rekening di Menu Atur Rekening',
+        bankAccountHolder: 'A/N Pemilik Rekening',
+        bank2Name: '',
+        bank2AccountNo: '',
+        bank2AccountHolder: '',
+        footerTerms: '• Sampel produk all varian ideal tiba di studio maks. H-1 sebelum tayang.\n• Produksi video konten sudah termasuk 1x revisi minor sesuai brief awal.\n• Pengajuan reschedule maksimal H-2 menyesuaikan slot kosong kalender real-time.'
+      };
+      const [invoices, setInvoices] = useState(() => {
+        try {
+          const cached = localStorage.getItem('alisya_invoices_cache');
+          return cached ? JSON.parse(cached) : [];
+        } catch (e) { return []; }
+      });
+      const [billingSettings, setBillingSettings] = useState(() => {
+        try {
+          const cached = localStorage.getItem('alisya_billing_cfg_cache');
+          return cached ? { ...DEFAULT_BILLING_SETTINGS, ...JSON.parse(cached) } : DEFAULT_BILLING_SETTINGS;
+        } catch (e) { return DEFAULT_BILLING_SETTINGS; }
+      });
+      const [billingModalOpen, setBillingModalOpen] = useState(false);
+      const [billingTab, setBillingTab] = useState('list'); // 'list' | 'edit' | 'preview' | 'settings'
+      const [billingSearch, setBillingSearch] = useState('');
+      const [billingStatusFilter, setBillingStatusFilter] = useState('ALL'); // 'ALL' | 'UNPAID' | 'DP_PAID' | 'PAID' | 'CANCELLED'
+      const [activeInvoiceDraft, setActiveInvoiceDraft] = useState(null);
+      const [previewInvoiceId, setPreviewInvoiceId] = useState('');
+      const [billingSettingsDraft, setBillingSettingsDraft] = useState(DEFAULT_BILLING_SETTINGS);
+      const [billingExporting, setBillingExporting] = useState(false);
+      const [billingQuickRatePick, setBillingQuickRatePick] = useState('');
+      const pendingBookingInvoiceRef = useRef(null);
 const [adminSessionPin, setAdminSessionPin] = useState('');
 const [pinInputModal, setPinInputModal] = useState(false);
       const [enteredPin, setEnteredPin] = useState('');
@@ -7371,7 +7593,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         return () => { refSch.off(); refBrands.off(); refPortfolio.off(); refShowPf.off(); refShowRc.off(); refShowEng.off(); refTravelCol.off(); };
       }, []);
 
-      // 🔒 LISTENER KONFIGURASI BOT ADMIN HANYA AKTIF SAAT LOGIN ADMIN
+      // 🔒 LISTENER KONFIGURASI BOT, INVOICE & REKENING ADMIN (HANYA AKTIF SAAT LOGIN ADMIN)
       useEffect(() => {
         if (!firebaseDb || !isAdmin) return;
         const refRemCfg = firebaseDb.ref('alisya_departure_reminder_cfg');
@@ -7381,7 +7603,30 @@ const [pinInputModal, setPinInputModal] = useState(false);
             setDepartureReminderCfg(prev => ({ ...prev, ...val }));
           }
         });
-        return () => { refRemCfg.off(); };
+        const refInvoices = firebaseDb.ref('alisya_invoices_v1');
+        refInvoices.on('value', snap => {
+          const val = snap.val();
+          if (Array.isArray(val)) {
+            setInvoices(val);
+            try { localStorage.setItem('alisya_invoices_cache', JSON.stringify(val)); } catch (e) {}
+          } else if (val && typeof val === 'object') {
+            const arr = Object.values(val).filter(Boolean).sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
+            setInvoices(arr);
+            try { localStorage.setItem('alisya_invoices_cache', JSON.stringify(arr)); } catch (e) {}
+          } else {
+            setInvoices([]);
+          }
+        });
+        const refBillCfg = firebaseDb.ref('alisya_billing_settings_v1');
+        refBillCfg.on('value', snap => {
+          const val = snap.val();
+          if (val && typeof val === 'object') {
+            const merged = { ...DEFAULT_BILLING_SETTINGS, ...val };
+            setBillingSettings(merged);
+            try { localStorage.setItem('alisya_billing_cfg_cache', JSON.stringify(merged)); } catch (e) {}
+          }
+        });
+        return () => { refRemCfg.off(); refInvoices.off(); refBillCfg.off(); };
       }, [isAdmin]);
 
       useEffect(() => {
@@ -7472,6 +7717,332 @@ const resolvePortfolioImageUrl = (rawUrl) => {
           bottomCtaDesc: src.bottomCtaDesc !== undefined ? src.bottomCtaDesc : def.bottomCtaDesc
         };
       };
+      // 🧾 V22.0-BILLING-PRO: HELPER KALKULASI, PENOMORAN, SIMPAN CLOUD & EKSPOR JPG/PNG/PDF
+      const saveInvoicesToCloud = (nextList) => {
+        const sorted = [...nextList].sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
+        setInvoices(sorted);
+        try { localStorage.setItem('alisya_invoices_cache', JSON.stringify(sorted)); } catch (e) {}
+        if (firebaseDb) firebaseDb.ref('alisya_invoices_v1').set(sorted);
+      };
+
+      const saveBillingSettingsToCloud = (nextCfg) => {
+        const merged = { ...DEFAULT_BILLING_SETTINGS, ...nextCfg };
+        setBillingSettings(merged);
+        try { localStorage.setItem('alisya_billing_cfg_cache', JSON.stringify(merged)); } catch (e) {}
+        if (firebaseDb) firebaseDb.ref('alisya_billing_settings_v1').set(merged);
+      };
+
+      const generateNextInvoiceNumber = (existingList = invoices, refDateStr = realTodayStr) => {
+        const ym = String(refDateStr || realTodayStr).slice(0, 7).replace('-', '');
+        const prefix = `INV/CHOCO/${ym}/`;
+        let maxSeq = 0;
+        (existingList || []).forEach(inv => {
+          const no = String(inv?.invoiceNo || '');
+          if (no.startsWith(prefix)) {
+            const num = parseInt(no.slice(prefix.length), 10);
+            if (!isNaN(num) && num > maxSeq) maxSeq = num;
+          }
+        });
+        return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+      };
+
+      const computeInvoiceTotals = (inv) => {
+        if (!inv) return { subtotal: 0, discountAmt: 0, extraFee: 0, taxPct: 0, taxAmt: 0, grandTotal: 0, dpPct: 50, dpAmt: 0, effectiveDpPaid: 0, paidAmt: 0, remainingAmt: 0 };
+        const items = Array.isArray(inv.items) ? inv.items : [];
+        const subtotal = items.reduce((sum, it) => sum + (Math.max(0, Number(it.qty) || 0) * Math.max(0, Number(it.unitPrice) || 0)), 0);
+        const discVal = Math.max(0, Number(inv.discountValue) || 0);
+        const discountAmt = inv.discountType === 'percent'
+          ? Math.min(subtotal, Math.round(subtotal * (Math.min(100, discVal) / 100)))
+          : Math.min(subtotal, discVal);
+        const extraFee = Math.max(0, Number(inv.extraFeeAmount) || 0);
+        const taxableBase = Math.max(0, subtotal - discountAmt + extraFee);
+        const taxPct = Math.max(0, Math.min(30, Number(inv.taxPct) || 0));
+        const taxAmt = taxPct > 0 ? Math.round(taxableBase * (taxPct / 100)) : 0;
+        const grandTotal = taxableBase + taxAmt;
+        const dpPct = Math.max(0, Math.min(100, Number(inv.dpPercent ?? portfolioData.dpPercent ?? 50)));
+        const calcDp = dpPct >= 100 ? grandTotal : Math.round((grandTotal * dpPct) / 100);
+        const dpAmt = (inv.dpPaidAmount !== undefined && inv.dpPaidAmount !== '' && Number(inv.dpPaidAmount) > 0)
+          ? Math.min(grandTotal, Number(inv.dpPaidAmount))
+          : calcDp;
+        const paidAmt = inv.status === 'PAID'
+          ? grandTotal
+          : inv.status === 'DP_PAID'
+            ? dpAmt
+            : 0;
+        const remainingAmt = inv.status === 'CANCELLED' ? 0 : Math.max(0, grandTotal - paidAmt);
+        return { subtotal, discountAmt, extraFee, taxPct, taxAmt, grandTotal, dpPct, dpAmt: calcDp, effectiveDpPaid: dpAmt, paidAmt, remainingAmt };
+      };
+
+      const appendInvoiceToCloudSafe = async (newInvObj) => {
+        try {
+          if (!firebaseDb) {
+            saveInvoicesToCloud([newInvObj, ...invoices]);
+            return newInvObj;
+          }
+          const refInv = firebaseDb.ref('alisya_invoices_v1');
+          const snap = await refInv.once('value');
+          const curVal = snap.val();
+          const existing = Array.isArray(curVal)
+            ? curVal.filter(Boolean)
+            : (curVal && typeof curVal === 'object' ? Object.values(curVal).filter(Boolean) : []);
+          const finalInv = {
+            ...newInvObj,
+            invoiceNo: newInvObj.invoiceNo || generateNextInvoiceNumber(existing, newInvObj.createdAt || realTodayStr)
+          };
+          const nextList = [finalInv, ...existing];
+          await refInv.set(nextList);
+          if (isAdmin) {
+            setInvoices(nextList);
+            try { localStorage.setItem('alisya_invoices_cache', JSON.stringify(nextList)); } catch (e) {}
+          }
+          return finalInv;
+        } catch (err) {
+          return newInvObj;
+        }
+      };
+
+      const createBlankInvoiceDraft = (prefillFromCart = false) => {
+        const dpDef = Math.max(10, Math.min(100, Number(portfolioData.dpPercent ?? 50) || 50));
+        const itemsFromCart = prefillFromCart
+          ? Object.values(rateCardCart).filter(it => it && Number(it.qty) > 0).map((it, idx) => ({
+              id: `bi_${Date.now()}_${idx}`,
+              name: it.name || 'Layanan',
+              unitLabel: String(it.priceLabel || '').includes('/ jam') ? 'Jam' : 'Paket / Item',
+              qty: Math.max(1, Number(it.qty) || 1),
+              unitPrice: Math.max(0, Number(it.unitPrice) || 0)
+            }))
+          : [];
+
+        return {
+          id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          createdTs: Date.now(),
+          invoiceNo: generateNextInvoiceNumber(invoices, realTodayStr),
+          createdAt: realTodayStr,
+          dueDate: addDaysToDateStr(realTodayStr, 1),
+          brandName: '',
+          clientPic: '',
+          clientPhone: '',
+          source: prefillFromCart ? 'admin_cart' : 'manual',
+          scheduleSummary: '',
+          sampleInfo: sampleAtStudio
+            ? 'Sampel sudah tersedia di studio'
+            : `Estimasi sampel tiba di studio: ${formatPrettyDate(sampleArrivalDate, false)}`,
+          items: itemsFromCart.length > 0
+            ? itemsFromCart
+            : [{ id: 'bi_init_1', name: 'TikTok Live — Akun Brand (With Face)', unitLabel: 'Jam', qty: 2, unitPrice: 50000 }],
+          discountType: 'nominal',
+          discountValue: 0,
+          discountNote: '',
+          extraFeeLabel: '',
+          extraFeeAmount: 0,
+          taxPct: 0,
+          dpPercent: dpDef,
+          status: 'UNPAID',
+          dpPaidAt: '',
+          dpPaidAmount: '',
+          paidAt: '',
+          notes: ''
+        };
+      };
+
+      const exportInvoiceImage = async (inv, format = 'jpg') => {
+        const el = document.getElementById('pf-invoice-printable-sheet');
+        if (!el || typeof html2canvas === 'undefined') {
+          notify('⚠️ Modul ekspor gambar belum siap, coba beberapa detik lagi.');
+          return;
+        }
+        setBillingExporting(true);
+        notify(`📸 Menyiapkan file ${format.toUpperCase()} resolusi tinggi...`);
+        try {
+          const canvas = await html2canvas(el, {
+            scale: 2.2,
+            useCORS: true,
+            backgroundColor: '#FFFFFF',
+            windowWidth: 860
+          });
+          const safeBrand = String(inv?.brandName || 'Client').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 28);
+          const safeNo = String(inv?.invoiceNo || 'INV').replace(/[^a-zA-Z0-9_-]+/g, '-');
+          const docPrefix = inv?.status === 'PAID' ? 'Kwitansi_Lunas' : inv?.status === 'DP_PAID' ? 'Bukti_DP' : 'Invoice';
+          const link = document.createElement('a');
+          if (format === 'jpg') {
+            link.download = `${docPrefix}_${safeBrand}_${safeNo}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.96);
+          } else {
+            link.download = `${docPrefix}_${safeBrand}_${safeNo}.png`;
+            link.href = canvas.toDataURL('image/png');
+          }
+          link.click();
+          notify(`✅ File .${format.toUpperCase()} berhasil diunduh & siap kirim ke Seller!`);
+        } catch (err) {
+          notify('⚠️ Gagal membuat gambar. Coba gunakan opsi Simpan PDF.');
+        } finally {
+          setBillingExporting(false);
+        }
+      };
+
+      const printInvoiceToPDF = (inv) => {
+        const el = document.getElementById('pf-invoice-printable-sheet');
+        if (!el) return;
+        const safeNo = String(inv?.invoiceNo || 'Invoice').replace(/[^\w/-]+/g, '');
+        const safeBrand = String(inv?.brandName || 'Client');
+        const docPrefix = inv?.status === 'PAID' ? 'Kwitansi Lunas' : inv?.status === 'DP_PAID' ? 'Bukti DP' : 'Official Invoice';
+        const sheetHtml = el.outerHTML;
+
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentWindow.document;
+        doc.open();
+        doc.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>${docPrefix} - ${safeBrand} (${safeNo})</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { margin: 0; padding: 0; background: #FFFFFF; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; color: #11151E; }
+    .font-display { font-family: 'Fraunces', Georgia, serif !important; }
+    .font-mono { font-family: 'JetBrains Mono', monospace !important; }
+    #pf-invoice-printable-sheet { width: 100% !important; max-width: 100% !important; margin: 0 !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; }
+    .pf-inv-header { background: linear-gradient(135deg, #0E121B 0%, #192030 60%, #222B3F 100%); border-bottom: 3.5px solid #C99132; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .pf-inv-body { padding: 20px 24px 22px; position: relative; display: flex; flex-direction: column; gap: 16px; }
+    .pf-inv-stamp { position: absolute; top: 22px; right: 26px; padding: 5px 15px; border: 3px solid currentColor; border-radius: 10px; font-size: 13px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; transform: rotate(-8deg); opacity: 0.22; pointer-events: none; z-index: 1; }
+    .pf-inv-meta-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; position: relative; z-index: 2; }
+    .pf-inv-info-box { background: #FFFFFF; border: 1.5px solid #E3DACB; border-radius: 13px; padding: 13px 15px; }
+    .pf-inv-table { width: 100%; border-collapse: collapse; font-size: 12px; position: relative; z-index: 2; }
+    .pf-inv-table thead th { background: #11151E; color: #F6E6C2; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; padding: 10px 11px; border-bottom: 2px solid #C99132; }
+    .pf-inv-table tbody td { padding: 10px 11px; border-bottom: 1px solid #EAE2D3; vertical-align: top; }
+    .pf-inv-table tbody tr:nth-child(even) td { background: #FCFBF8; }
+    .pf-inv-bottom-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 16px; align-items: start; position: relative; z-index: 2; }
+    .pf-inv-totals-box { background: #FBF9F4; border: 1.5px solid #DFD5C3; border-radius: 14px; padding: 13px 15px; display: flex; flex-direction: column; gap: 7px; }
+    .pf-inv-tot-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: #334155; }
+    .pf-inv-grand-row { display: flex; justify-content: space-between; align-items: center; background: #11151E; color: #FFFFFF; padding: 10px 12px; border-radius: 10px; margin-top: 4px; }
+    .pf-inv-highlight-box { border-radius: 10px; padding: 9px 11px; margin-top: 3px; }
+    .pf-inv-highlight-box.tone-gold { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #78350F; }
+    .pf-inv-highlight-box.tone-blue { background: #EFF6FF; border: 1.5px solid #60A5FA; color: #1E3A8A; }
+    .pf-inv-highlight-box.tone-green { background: #DCFCE7; border: 1.5px solid #34D399; color: #065F46; }
+    .pf-inv-sign-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1.5px solid #E5DCCB; position: relative; z-index: 2; }
+    .pf-inv-seal { width: 60px; height: 60px; border-radius: 999px; border: 2px solid #C99132; outline: 1.5px dashed #C99132; outline-offset: -5px; background: #FBF6E8; color: #8F6014; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex-shrink: 0; transform: rotate(-10deg); }
+  </style>
+</head>
+<body>${sheetHtml}</body>
+</html>`);
+        doc.close();
+
+        notify('📄 Membuka dialog Simpan PDF (pilih "Save as PDF" / "Simpan sebagai PDF")...');
+        setTimeout(() => {
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          } catch (e) {
+            window.print();
+          }
+          setTimeout(() => { try { document.body.removeChild(iframe); } catch (e) {} }, 2500);
+        }, 650);
+      };
+
+      const buildInvoiceWaMessage = (inv, mode = 'auto') => {
+        const calc = computeInvoiceTotals(inv);
+        const cfg = billingSettings;
+        const brandLabel = inv.brandName || 'Partner Brand';
+        const picGreeting = inv.clientPic ? `Kak *${inv.clientPic}* (${brandLabel})` : `tim *${brandLabel}*`;
+        const itemLines = (inv.items || []).map((it, idx) =>
+          `${idx + 1}. ${it.qty}x ${it.name} @ Rp ${(Number(it.unitPrice) || 0).toLocaleString('id-ID')} = Rp ${((Number(it.qty) || 0) * (Number(it.unitPrice) || 0)).toLocaleString('id-ID')}`
+        ).join('\n');
+
+        const bankLines =
+          `• *${cfg.bankName || 'Bank'}* : ${cfg.bankAccountNo || '-'}\n` +
+          `• Atas Nama : *${cfg.bankAccountHolder || '-'}*` +
+          (cfg.bank2Name && cfg.bank2AccountNo ? `\n• *${cfg.bank2Name}* : ${cfg.bank2AccountNo} (${cfg.bank2AccountHolder || '-'})` : '');
+
+        if (mode === 'reminder_h1') {
+          return (
+            `*PENGINGAT PELUNASAN & JADWAL (H-1)*\n` +
+            `────────────────────────\n` +
+            `Halo ${picGreeting}, izin mengingatkan besok/segera masuk jadwal kolaborasi bersama *${portfolioData.displayName} (${portfolioData.igHandle})*.\n\n` +
+            `• No. Invoice : *${inv.invoiceNo}*\n` +
+            (inv.scheduleSummary ? `• Jadwal : ${inv.scheduleSummary}\n` : '') +
+            `• Total Tagihan : Rp ${calc.grandTotal.toLocaleString('id-ID')}\n` +
+            `• Sudah Dibayar (DP) : Rp ${calc.paidAmt.toLocaleString('id-ID')}\n` +
+            `• *Sisa Pelunasan : Rp ${calc.remainingAmt.toLocaleString('id-ID')}*\n` +
+            `────────────────────────\n` +
+            `*Rekening Pembayaran:*\n${bankLines}\n\n` +
+            `Mohon konfirmasi bukti transfer pelunasannya ya Kak agar sesi/pengiriman file berjalan lancar. Terima kasih! 🙏`
+          );
+        }
+
+        if (inv.status === 'PAID') {
+          return (
+            `*KWITANSI RESMI (LUNAS) — ${cfg.issuerName.toUpperCase()}*\n` +
+            `────────────────────────\n` +
+            `Halo ${picGreeting}, terima kasih atas pembayarannya! Berikut konfirmasi *KWITANSI LUNAS* untuk arsip:\n\n` +
+            `• No. Kwitansi : *${inv.invoiceNo}*\n` +
+            `• Brand : *${brandLabel}*\n` +
+            `• Status : *✅ LUNAS (PAID)*${inv.paidAt ? ` (${formatPrettyDate(inv.paidAt, false)})` : ''}\n` +
+            (inv.scheduleSummary ? `• Jadwal : ${inv.scheduleSummary}\n` : '') +
+            `────────────────────────\n` +
+            `*Rincian Layanan:*\n${itemLines}\n` +
+            `────────────────────────\n` +
+            `• *Total Dibayar : Rp ${calc.grandTotal.toLocaleString('id-ID')}*\n\n` +
+            `Bukti kwitansi versi JPG/PDF resmi saya lampirkan setelah pesan ini ya Kak. Terima kasih sudah berkolaborasi bersama ${portfolioData.displayName}! ✨`
+          );
+        }
+
+        if (inv.status === 'DP_PAID') {
+          return (
+            `*BUKTI DP DITERIMA & TAGIHAN PELUNASAN*\n` +
+            `────────────────────────\n` +
+            `Halo ${picGreeting}, terima kasih! Pembayaran DP telah kami terima dan *slot jadwal resmi sudah dikunci* di kalender.\n\n` +
+            `• No. Invoice : *${inv.invoiceNo}*\n` +
+            `• Brand : *${brandLabel}*\n` +
+            `• Status : *✅ DP DITERIMA*${inv.dpPaidAt ? ` (${formatPrettyDate(inv.dpPaidAt, false)})` : ''}\n` +
+            (inv.scheduleSummary ? `• Jadwal : ${inv.scheduleSummary}\n` : '') +
+            (inv.sampleInfo ? `• Sampel : ${inv.sampleInfo}\n` : '') +
+            `────────────────────────\n` +
+            `*Rincian Layanan:*\n${itemLines}\n` +
+            `────────────────────────\n` +
+            `• Total Tagihan : Rp ${calc.grandTotal.toLocaleString('id-ID')}\n` +
+            `• DP Diterima : Rp ${calc.paidAmt.toLocaleString('id-ID')}\n` +
+            `• *Sisa Pelunasan (H-1) : Rp ${calc.remainingAmt.toLocaleString('id-ID')}*\n\n` +
+            `*Rekening Pelunasan:*\n${bankLines}\n\n` +
+            `Bukti penerimaan DP (JPG/PDF) saya lampirkan menyusul ya Kak. Terima kasih! 🙏`
+          );
+        }
+
+        return (
+          `*OFFICIAL INVOICE — ${cfg.issuerName.toUpperCase()}*\n` +
+          `────────────────────────\n` +
+          `Halo ${picGreeting}, berikut rincian tagihan resmi kerja sama bersama *${portfolioData.displayName} (${portfolioData.igHandle})*:\n\n` +
+          `• No. Invoice : *${inv.invoiceNo}*\n` +
+          `• Brand : *${brandLabel}*\n` +
+          `• Jatuh Tempo DP : ${inv.dueDate ? formatPrettyDate(inv.dueDate, false) : 'Segera (untuk kunci slot)'}\n` +
+          (inv.scheduleSummary ? `• Jadwal : ${inv.scheduleSummary}\n` : '') +
+          (inv.sampleInfo ? `• Sampel : ${inv.sampleInfo}\n` : '') +
+          `────────────────────────\n` +
+          `*Rincian Layanan:*\n${itemLines}\n` +
+          `────────────────────────\n` +
+          `• Subtotal : Rp ${calc.subtotal.toLocaleString('id-ID')}\n` +
+          (calc.discountAmt > 0 ? `• Diskon${inv.discountNote ? ` (${inv.discountNote})` : ''} : - Rp ${calc.discountAmt.toLocaleString('id-ID')}\n` : '') +
+          (calc.extraFee > 0 ? `• ${inv.extraFeeLabel || 'Biaya Tambahan'} : Rp ${calc.extraFee.toLocaleString('id-ID')}\n` : '') +
+          (calc.taxAmt > 0 ? `• Pajak (${calc.taxPct}%) : Rp ${calc.taxAmt.toLocaleString('id-ID')}\n` : '') +
+          `• *Total Tagihan : Rp ${calc.grandTotal.toLocaleString('id-ID')}*\n` +
+          (calc.dpPct < 100
+            ? `• *DP ${calc.dpPct}% (Kunci Slot) : Rp ${calc.dpAmt.toLocaleString('id-ID')}*\n• Sisa Pelunasan (H-1) : Rp ${Math.max(0, calc.grandTotal - calc.dpAmt).toLocaleString('id-ID')}\n`
+            : `• *Pembayaran Penuh (100%) : Rp ${calc.grandTotal.toLocaleString('id-ID')}*\n`) +
+          `────────────────────────\n` +
+          `*Rekening Pembayaran:*\n${bankLines}\n\n` +
+          `File Invoice resmi (JPG/PDF) saya kirimkan juga ya Kak. Mohon kirim bukti transfer setelah pembayaran agar slot langsung kami kunci. Terima kasih! ✨`
+        );
+      };
+
       const savePortfolioToCloud = (nextPortfolio) => {
         const normalizedPf = ensurePortfolioRateIds(nextPortfolio);
         setPortfolioData(normalizedPf);
@@ -7889,7 +8460,22 @@ const togglePortfolioVisibility = () => {
      if (firebaseDb) firebaseDb.ref('alisya_show_engagement').set(nextVal);
      notify(nextVal ? '📊 Bagian Engagement & History Live DITAMPILKAN ke Brand!' : '🙈 Bagian Engagement & History Live DISEMBUNYIKAN dari Klien.');
    };
-      const handleBookFromPortfolio = (serviceName, priceLabel, collabType = 'Live Streaming Session', extraDetailNotes = '', preferredSlot = null) => {
+      const handleBookFromPortfolio = (serviceName, priceLabel, collabType = 'Live Streaming Session', extraDetailNotes = '', preferredSlot = null, invoiceSnapshot = null) => {
+        const fallbackUnit = parseRateUnitRp(priceLabel);
+        pendingBookingInvoiceRef.current = invoiceSnapshot || {
+          items: [{
+            id: 'bi_bk_' + Date.now(),
+            name: serviceName || 'Layanan Kolaborasi',
+            unitLabel: /\/\s*jam/i.test(String(priceLabel || '')) ? 'Jam' : 'Paket / Layanan',
+            qty: 1,
+            unitPrice: fallbackUnit
+          }],
+          discountType: 'nominal',
+          discountValue: 0,
+          discountNote: '',
+          dpPercent: Math.max(10, Math.min(100, Number(portfolioData.dpPercent ?? 50) || 50)),
+          sampleInfo: sampleAtStudio ? 'Sampel sudah di studio' : `Estimasi sampel tiba: ${formatPrettyDate(sampleArrivalDate, false)}`
+        };
         let chosenDate = (preferredSlot && preferredSlot.date) ? preferredSlot.date : selectedDate;
         let chosenSlot = null;
 
@@ -8806,6 +9392,39 @@ const togglePortfolioVisibility = () => {
         };
 
         saveSchedulesToCloud([...schedules, pendingItem]);
+
+        // 🧾 V22.0: OTOMATIS MASUKKAN DRAFT BILL / INVOICE KE MENU ADMIN!
+        const snapInv = pendingBookingInvoiceRef.current;
+        const autoInvDraft = {
+          id: 'inv_' + pendingCreatedTs,
+          createdTs: pendingCreatedTs,
+          invoiceNo: '',
+          createdAt: realTodayStr,
+          dueDate: addDaysToDateStr(realTodayStr, 1),
+          brandName: brandText,
+          clientPic: contactPolicy.pic || '',
+          clientPhone: contactPolicy.skipPhone ? '' : (bookingData.clientPhone || phoneClean || ''),
+          source: 'auto_booking',
+          scheduleSummary: `${hari}, ${formatPrettyDate(bookingData.date, false)} • ${bookingData.start_time}–${bookingData.end_time} WIB`,
+          sampleInfo: snapInv?.sampleInfo || (sampleAtStudio ? 'Sampel sudah di studio' : `Estimasi sampel tiba: ${formatPrettyDate(sampleArrivalDate, false)}`),
+          items: (snapInv && Array.isArray(snapInv.items) && snapInv.items.length > 0)
+            ? snapInv.items
+            : [{ id: 'bi_auto_1', name: `${bookingData.collabType}`, unitLabel: 'Sesi', qty: 1, unitPrice: 0 }],
+          discountType: snapInv?.discountType || 'nominal',
+          discountValue: Number(snapInv?.discountValue) || 0,
+          discountNote: snapInv?.discountNote || '',
+          extraFeeLabel: '',
+          extraFeeAmount: 0,
+          taxPct: 0,
+          dpPercent: Number(snapInv?.dpPercent ?? portfolioData.dpPercent ?? 50),
+          status: 'UNPAID',
+          dpPaidAt: '',
+          dpPaidAmount: '',
+          paidAt: '',
+          notes: noteText !== '-' ? noteText : ''
+        };
+        appendInvoiceToCloudSafe(autoInvDraft);
+        pendingBookingInvoiceRef.current = null;
         setBookingModalOpen(false);
         setBotSending(true);
         notify('🤖 Mengirim pengajuan booking via BOT Notifikasi...');
@@ -9040,13 +9659,22 @@ const togglePortfolioVisibility = () => {
         isAdmin && h('div', { className: 'lux-admin-strip' },
           h('div', { className: 'lux-admin-strip-inner' },
             h('div', { className: 'flex items-center gap-2 flex-wrap' },
-              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN STUDIO • V21.0'),
+              h('span', { style: { background: '#FDE047', color: '#0F172A', fontSize: '10px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '👑 ADMIN STUDIO • V22.0'),
               h('span', { style: { fontSize: '11.5px', color: '#E2E8F0', fontWeight: 700 } }, tx('Tersinkron otomatis secara real-time dengan Kalender Jadwal', 'Auto-synced in real time with Live Schedule'))
             ),
             h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
               h('button', {
                 type: 'button',
                 className: 'btn btn-gold',
+                style: { padding: '6px 12px', fontSize: '11px' },
+                onClick: () => {
+                  setBillingTab('list');
+                  setBillingModalOpen(true);
+                }
+              }, `🧾 Bill & Kwitansi (${invoices.length})`),
+              h('button', {
+                type: 'button',
+                className: 'btn btn-header',
                 style: { padding: '6px 12px', fontSize: '11px' },
                 onClick: () => {
                   setPortfolioDraft(ensurePortfolioRateIds(JSON.parse(JSON.stringify(portfolioData))));
@@ -12859,7 +13487,22 @@ const togglePortfolioVisibility = () => {
                           const prefObj = hasMonthlyPkgInCart
                             ? { date: rcMonthlyStartDate, start: '10:00', end: '12:00' }
                             : { date: rcPrefDate, start: rcPrefStart, end: rcPrefEnd };
-                          handleBookFromPortfolio(bookingLabel, `Rp ${finalCartTotal.toLocaleString('id-ID')}`, 'Event / Brand Campaign', bookingExtraNotes, prefObj);
+                          handleBookFromPortfolio(bookingLabel, `Rp ${finalCartTotal.toLocaleString('id-ID')}`, 'Event / Brand Campaign', bookingExtraNotes, prefObj, {
+                            items: cartEntries.map((it, idx) => ({
+                              id: `bi_c_${Date.now()}_${idx}`,
+                              name: it.name,
+                              unitLabel: /\/\s*jam/i.test(String(it.priceLabel || '')) ? 'Jam' : 'Item',
+                              qty: Math.max(1, Number(it.qty) || 1),
+                              unitPrice: Math.max(0, Number(it.unitPrice) || 0)
+                            })),
+                            discountType: 'nominal',
+                            discountValue: discountAmount,
+                            discountNote: discountLabelDetail || '',
+                            dpPercent: isSplitDp ? dpPct : 100,
+                            sampleInfo: clientSamplesEnabled
+                              ? `Sampel tiba: ${formatPrettyDate(sampleArrivalDate, false)} • ${sampleShortNote}`
+                              : 'Tanpa kirim sampel / sudah di studio'
+                          });
                         }
                       }, (!hasMonthlyPkgInCart && rcSlotIsBlocked) ? '🔒 Pilih Jam Pengganti (Terisi)' : '📅 Ajukan Jadwal Ini')
                     )
@@ -16791,6 +17434,943 @@ const togglePortfolioVisibility = () => {
           );
         })(),
 
+        // 🧾 V22.0-BILLING-PRO: ADMIN BILL, INVOICE & KWITANSI HUB (JPG / PNG / PDF A4 / WA SELLER)
+        isAdmin && billingModalOpen && (() => {
+          const allCatalogOptions = [
+            ...(portfolioData.socialMediaRates || []).map(r => ({ group: 'Konten', name: r.name, unitPrice: parseRateUnitRp(r.price), unitLabel: 'Video' })),
+            ...(portfolioData.liveSellingRates || []).map(r => ({ group: 'Live Host', name: r.name, unitPrice: parseRateUnitRp(r.price), unitLabel: 'Jam' })),
+            ...(portfolioData.monthlyPackages || []).map(p => ({ group: 'Paket VIP', name: p.name, unitPrice: parseRateUnitRp(p.price), unitLabel: 'Paket' })),
+            ...(portfolioData.sparkAdsRates || []).map(b => ({ group: 'Kode Boost', name: b.name, unitPrice: parseRateUnitRp(b.price), unitLabel: 'Kode' }))
+          ];
+
+          const nowYm = realTodayStr.slice(0, 7);
+          const stats = invoices.reduce((acc, inv) => {
+            if (!inv) return acc;
+            const c = computeInvoiceTotals(inv);
+            if (inv.status === 'UNPAID') { acc.unpaidCount++; acc.receivable += c.remainingAmt; }
+            else if (inv.status === 'DP_PAID') { acc.dpCount++; acc.paidIn += c.paidAmt; acc.receivable += c.remainingAmt; }
+            else if (inv.status === 'PAID') { acc.paidCount++; acc.paidIn += c.grandTotal; }
+            if (String(inv.createdAt || '').startsWith(nowYm) && inv.status !== 'CANCELLED') {
+              acc.monthPaidIn += c.paidAmt;
+            }
+            return acc;
+          }, { paidIn: 0, monthPaidIn: 0, receivable: 0, unpaidCount: 0, dpCount: 0, paidCount: 0 });
+
+          const filteredInvoices = invoices.filter(inv => {
+            if (!inv) return false;
+            if (billingStatusFilter !== 'ALL' && inv.status !== billingStatusFilter) return false;
+            const q = billingSearch.trim().toLowerCase();
+            if (!q) return true;
+            return `${inv.invoiceNo || ''} ${inv.brandName || ''} ${inv.clientPic || ''} ${inv.clientPhone || ''}`.toLowerCase().includes(q);
+          });
+
+          const statusMeta = (st) => {
+            if (st === 'PAID') return { label: '✅ LUNAS (KWITANSI)', bg: '#DCFCE7', col: '#065F46', br: '#34D399', docTitle: 'KWITANSI RESMI', docSub: 'OFFICIAL PAYMENT RECEIPT', stamp: 'LUNAS • PAID', stampCol: '#047857' };
+            if (st === 'DP_PAID') return { label: '💎 DP DITERIMA', bg: '#DBEAFE', col: '#1E40AF', br: '#60A5FA', docTitle: 'BUKTI DP & PELUNASAN', docSub: 'DEPOSIT RECEIPT & BALANCE DUE', stamp: 'DP RECEIVED', stampCol: '#1D4ED8' };
+            if (st === 'CANCELLED') return { label: '✕ DIBATALKAN', bg: '#FEE2E2', col: '#991B1B', br: '#FCA5A5', docTitle: 'INVOICE DIBATALKAN', docSub: 'CANCELLED INVOICE', stamp: 'DIBATALKAN', stampCol: '#DC2626' };
+            return { label: '⏳ MENUNGGU DP', bg: '#FEF3C7', col: '#92400E', br: '#F59E0B', docTitle: 'OFFICIAL INVOICE', docSub: 'TAGIHAN DP & KONFIRMASI SLOT', stamp: 'MENUNGGU DP', stampCol: '#B45309' };
+          };
+
+          const handleSaveDraftInvoice = (goToPreview = true) => {
+            if (!activeInvoiceDraft) return;
+            const cleanBrand = String(activeInvoiceDraft.brandName || '').trim();
+            if (!cleanBrand) {
+              notify('⚠️ Nama Brand yang booking wajib diisi terlebih dahulu.');
+              return;
+            }
+            const cleanedItems = (activeInvoiceDraft.items || []).filter(it => String(it.name || '').trim());
+            if (cleanedItems.length === 0) {
+              notify('⚠️ Tambahkan minimal 1 item layanan pada tagihan.');
+              return;
+            }
+            const toSave = {
+              ...activeInvoiceDraft,
+              brandName: cleanBrand,
+              invoiceNo: String(activeInvoiceDraft.invoiceNo || '').trim() || generateNextInvoiceNumber(invoices, activeInvoiceDraft.createdAt || realTodayStr),
+              items: cleanedItems
+            };
+            const exists = invoices.some(x => x.id === toSave.id);
+            const nextList = exists
+              ? invoices.map(x => x.id === toSave.id ? toSave : x)
+              : [toSave, ...invoices];
+            saveInvoicesToCloud(nextList);
+            setActiveInvoiceDraft(toSave);
+            setPreviewInvoiceId(toSave.id);
+            notify('✅ Data Bill / Kwitansi tersimpan ke Cloud!');
+            if (goToPreview) setBillingTab('preview');
+          };
+
+          const handleQuickUpdateStatus = (invId, nextStatus) => {
+            const nextList = invoices.map(inv => {
+              if (inv.id !== invId) return inv;
+              const calc = computeInvoiceTotals(inv);
+              const patched = { ...inv, status: nextStatus };
+              if (nextStatus === 'DP_PAID') {
+                patched.dpPaidAt = inv.dpPaidAt || realTodayStr;
+                if (!patched.dpPaidAmount) patched.dpPaidAmount = calc.dpAmt;
+              } else if (nextStatus === 'PAID') {
+                patched.dpPaidAt = inv.dpPaidAt || realTodayStr;
+                patched.paidAt = realTodayStr;
+              }
+              return patched;
+            });
+            saveInvoicesToCloud(nextList);
+            const updatedObj = nextList.find(x => x.id === invId);
+            if (updatedObj && activeInvoiceDraft && activeInvoiceDraft.id === invId) {
+              setActiveInvoiceDraft(updatedObj);
+            }
+            notify(nextStatus === 'PAID' ? '✅ Status diubah ke LUNAS — Kwitansi Resmi siap kirim!' : nextStatus === 'DP_PAID' ? '💎 DP Diterima — Bukti DP & Tagihan Pelunasan siap kirim!' : '🔄 Status tagihan diperbarui.');
+          };
+
+          const handleDeleteInvoice = (invId) => {
+            if (!confirm('Hapus tagihan / kwitansi ini permanen?')) return;
+            const nextList = invoices.filter(x => x.id !== invId);
+            saveInvoicesToCloud(nextList);
+            if (previewInvoiceId === invId) {
+              setPreviewInvoiceId('');
+              setBillingTab('list');
+            }
+            notify('🗑️ Tagihan berhasil dihapus.');
+          };
+
+          const previewInv = invoices.find(x => x.id === previewInvoiceId) || activeInvoiceDraft || invoices[0] || null;
+
+          return h('div', {
+            className: 'modal-overlay',
+            style: { zIndex: 86 },
+            'data-no-translate': 'true',
+            onClick: e => { if (e.target === e.currentTarget) setBillingModalOpen(false); }
+          },
+            h('div', { className: 'pf-editor-modal pf-billing-modal' },
+              // HEADER
+              h('div', { className: 'pf-editor-header' },
+                h('div', null,
+                  h('div', { style: { fontSize: '10px', fontWeight: 900, color: '#E8C06F', letterSpacing: '0.07em', textTransform: 'uppercase' } }, '🧾 ADMIN BILLING & KWITANSI STUDIO'),
+                  h('h3', { className: 'font-display', style: { fontSize: '18px', fontWeight: 800, color: '#FFFFFF', marginTop: '2px' } }, 'Kelola Tagihan, Bukti DP & Kwitansi Lunas')
+                ),
+                h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                  h('button', {
+                    type: 'button',
+                    className: 'btn btn-gold',
+                    style: { padding: '7px 12px', fontSize: '11.5px' },
+                    onClick: () => {
+                      const draft = createBlankInvoiceDraft(false);
+                      setActiveInvoiceDraft(draft);
+                      setBillingTab('edit');
+                    }
+                  }, '+ Buat Bill Baru'),
+                  Object.keys(rateCardCart).length > 0 && h('button', {
+                    type: 'button',
+                    className: 'btn btn-emerald',
+                    style: { padding: '7px 11px', fontSize: '11px' },
+                    onClick: () => {
+                      const draft = createBlankInvoiceDraft(true);
+                      setActiveInvoiceDraft(draft);
+                      setBillingTab('edit');
+                      notify('📥 Item dari keranjang aktif dimuat ke draft Bill!');
+                    }
+                  }, '📥 Dari Keranjang'),
+                  h('button', {
+                    type: 'button',
+                    onClick: () => setBillingModalOpen(false),
+                    style: { width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(255,255,255,0.14)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.28)', fontSize: '14px', fontWeight: 900 }
+                  }, '✕')
+                )
+              ),
+
+              // TABS
+              h('div', { className: 'pf-editor-tabs' },
+                [
+                  { id: 'list', label: `📋 Daftar Bill (${invoices.length})` },
+                  activeInvoiceDraft && { id: 'edit', label: `✏️ Editor (${activeInvoiceDraft.brandName || 'Draft Baru'})` },
+                  previewInv && { id: 'preview', label: `🧾 Preview & Ekspor PDF/JPG` },
+                  { id: 'settings', label: '🏦 Rekening & Stempel' }
+                ].filter(Boolean).map(tb => h('button', {
+                  key: tb.id,
+                  type: 'button',
+                  className: `pf-editor-tab-btn ${billingTab === tb.id ? 'active' : ''}`,
+                  onClick: () => {
+                    if (tb.id === 'settings') setBillingSettingsDraft({ ...DEFAULT_BILLING_SETTINGS, ...billingSettings });
+                    setBillingTab(tb.id);
+                  }
+                }, tb.label))
+              ),
+
+              // BODY
+              h('div', { className: 'pf-editor-body' },
+                // =============================================================
+                // TAB 1: DAFTAR TAGIHAN & REKAP KEUANGAN
+                // =============================================================
+                billingTab === 'list' && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
+                  // Rekap Keuangan 4 Kartu
+                  h('div', { className: 'pf-bill-kpi-grid' },
+                    [
+                      { icon: '💰', lbl: 'Total Uang Masuk', val: `Rp ${stats.paidIn.toLocaleString('id-ID')}`, sub: `Bulan ini: Rp ${stats.monthPaidIn.toLocaleString('id-ID')}`, tone: 'emerald' },
+                      { icon: '⏳', lbl: 'Menunggu Pembayaran / Sisa', val: `Rp ${stats.receivable.toLocaleString('id-ID')}`, sub: `${stats.unpaidCount} tunggu DP • ${stats.dpCount} tunggu lunas`, tone: 'gold' },
+                      { icon: '✅', lbl: 'Transaksi Lunas', val: `${stats.paidCount} Kwitansi`, sub: 'Dokumen resmi siap arsip', tone: 'dark' },
+                      { icon: '🏦', lbl: 'Rekening Aktif', val: billingSettings.bankName || 'Belum diatur', sub: billingSettings.bankAccountNo || 'Atur di tab Rekening', tone: 'soft' }
+                    ].map((k, ki) => h('div', { key: ki, className: `pf-bill-kpi-card tone-${k.tone}` },
+                      h('div', { style: { fontSize: '10.5px', fontWeight: 800, opacity: 0.82 } }, `${k.icon} ${k.lbl}`),
+                      h('div', { className: 'font-mono', style: { fontSize: '16px', fontWeight: 900, marginTop: '3px', wordBreak: 'break-word' } }, k.val),
+                      h('div', { style: { fontSize: '10.5px', fontWeight: 600, opacity: 0.78, marginTop: '2px' } }, k.sub)
+                    ))
+                  ),
+
+                  // Search & Filter Status
+                  h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+                    h('input', {
+                      type: 'text',
+                      value: billingSearch,
+                      onChange: e => setBillingSearch(e.target.value),
+                      placeholder: '🔍 Cari nama brand, PIC, no. HP seller, atau no. invoice...',
+                      style: { flex: 1, minWidth: '220px' }
+                    }),
+                    h('div', { className: 'flex items-center gap-1 flex-wrap' },
+                      [
+                        { id: 'ALL', lbl: 'Semua' },
+                        { id: 'UNPAID', lbl: '⏳ Tunggu DP' },
+                        { id: 'DP_PAID', lbl: '💎 DP Masuk' },
+                        { id: 'PAID', lbl: '✅ Lunas' }
+                      ].map(f => h('button', {
+                        key: f.id,
+                        type: 'button',
+                        className: `pf-editor-tab-btn ${billingStatusFilter === f.id ? 'active' : ''}`,
+                        style: { padding: '6px 10px', fontSize: '11px' },
+                        onClick: () => setBillingStatusFilter(f.id)
+                      }, f.lbl))
+                    )
+                  ),
+
+                  // Daftar Kartu Tagihan
+                  filteredInvoices.length === 0
+                    ? h('div', { className: 'pf-editor-card', style: { textAlign: 'center', padding: '28px 18px', alignItems: 'center' } },
+                        h('div', { style: { fontSize: '30px' } }, '🧾'),
+                        h('div', { style: { fontSize: '14px', fontWeight: 900, color: '#11151E' } }, 'Belum Ada Tagihan / Kwitansi'),
+                        h('div', { style: { fontSize: '12px', color: '#475569', maxWidth: '420px', lineHeight: 1.5 } },
+                          'Setiap booking dari Rate Card akan otomatis masuk ke sini. Anda juga bisa klik "+ Buat Bill Baru" untuk membuat tagihan & kwitansi manual.'
+                        ),
+                        h('button', {
+                          type: 'button',
+                          className: 'btn btn-gold',
+                          style: { marginTop: '6px', padding: '9px 16px' },
+                          onClick: () => {
+                            setActiveInvoiceDraft(createBlankInvoiceDraft(false));
+                            setBillingTab('edit');
+                          }
+                        }, '+ Buat Bill / Kwitansi Pertama')
+                      )
+                    : h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
+                        filteredInvoices.map(inv => {
+                          const calc = computeInvoiceTotals(inv);
+                          const meta = statusMeta(inv.status);
+                          return h('div', { key: inv.id, className: 'pf-editor-card', style: { borderLeft: `5px solid ${meta.stampCol}` } },
+                            h('div', { className: 'flex items-start justify-between flex-wrap gap-2' },
+                              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px' } },
+                                h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                                  h('span', { className: 'font-mono', style: { fontSize: '11px', fontWeight: 900, color: '#11151E', background: '#F1F5F9', padding: '2px 8px', borderRadius: '7px' } }, inv.invoiceNo),
+                                  h('span', { style: { fontSize: '10px', fontWeight: 900, background: meta.bg, color: meta.col, border: `1px solid ${meta.br}`, padding: '2px 8px', borderRadius: '999px' } }, meta.label),
+                                  inv.source === 'auto_booking' && h('span', { style: { fontSize: '9.5px', fontWeight: 800, background: '#EFF6FF', color: '#1D4ED8', padding: '2px 7px', borderRadius: '999px' } }, '⚡ Auto Booking')
+                                ),
+                                h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#11151E', marginTop: '2px' } },
+                                  inv.brandName || 'Tanpa Nama Brand',
+                                  inv.clientPic && h('span', { style: { fontSize: '12px', fontWeight: 600, color: '#475569' } }, ` • PIC: ${inv.clientPic}`)
+                                ),
+                                h('div', { style: { fontSize: '11.5px', color: '#475569', fontWeight: 600 } },
+                                  `📱 WA Seller: ${inv.clientPhone || '(belum diisi — klik Edit)'}`,
+                                  inv.scheduleSummary ? `  •  🗓️ ${inv.scheduleSummary}` : ''
+                                )
+                              ),
+                              h('div', { style: { textAlign: 'right' } },
+                                h('div', { className: 'font-mono', style: { fontSize: '16px', fontWeight: 900, color: '#11151E' } }, `Rp ${calc.grandTotal.toLocaleString('id-ID')}`),
+                                h('div', { className: 'font-mono', style: { fontSize: '11px', fontWeight: 800, color: inv.status === 'PAID' ? '#047857' : '#B45309' } },
+                                  inv.status === 'PAID'
+                                    ? `Lunas ${inv.paidAt ? formatPrettyDate(inv.paidAt, false) : ''}`
+                                    : inv.status === 'DP_PAID'
+                                      ? `DP Masuk Rp ${calc.paidAmt.toLocaleString('id-ID')} • Sisa Rp ${calc.remainingAmt.toLocaleString('id-ID')}`
+                                      : `DP ${calc.dpPct}%: Rp ${calc.dpAmt.toLocaleString('id-ID')}`
+                                )
+                              )
+                            ),
+
+                            h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { paddingTop: '8px', borderTop: '1px dashed #CBD5E1' } },
+                              h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                                h('button', {
+                                  type: 'button',
+                                  className: 'btn btn-pink',
+                                  style: { padding: '6px 11px', fontSize: '11px' },
+                                  onClick: () => {
+                                    setPreviewInvoiceId(inv.id);
+                                    setActiveInvoiceDraft(JSON.parse(JSON.stringify(inv)));
+                                    setBillingTab('preview');
+                                  }
+                                }, '🧾 Lihat & Ekspor PDF / JPG'),
+                                h('button', {
+                                  type: 'button',
+                                  className: 'btn btn-soft',
+                                  style: { padding: '6px 10px', fontSize: '11px' },
+                                  onClick: () => {
+                                    setActiveInvoiceDraft(JSON.parse(JSON.stringify(inv)));
+                                    setPreviewInvoiceId(inv.id);
+                                    setBillingTab('edit');
+                                  }
+                                }, '✏️ Edit / No. Seller'),
+                                inv.status === 'UNPAID' && h('button', {
+                                  type: 'button',
+                                  className: 'pf-editor-icon-btn',
+                                  style: { background: '#DBEAFE', color: '#1E40AF', borderColor: '#93C5FD' },
+                                  onClick: () => handleQuickUpdateStatus(inv.id, 'DP_PAID')
+                                }, '💎 Konfirmasi DP Masuk'),
+                                (inv.status === 'UNPAID' || inv.status === 'DP_PAID') && h('button', {
+                                  type: 'button',
+                                  className: 'pf-editor-icon-btn',
+                                  style: { background: '#DCFCE7', color: '#065F46', borderColor: '#86EFAC' },
+                                  onClick: () => handleQuickUpdateStatus(inv.id, 'PAID')
+                                }, '✅ Tandai LUNAS')
+                              ),
+                              h('button', {
+                                type: 'button',
+                                className: 'pf-editor-icon-btn danger',
+                                onClick: () => handleDeleteInvoice(inv.id)
+                              }, '🗑️')
+                            )
+                          );
+                        })
+                      )
+                ),
+
+                // =============================================================
+                // TAB 2: EDITOR BILL / KWITANSI (NAMA BRAND, NO WA SELLER, ITEM, DP)
+                // =============================================================
+                billingTab === 'edit' && activeInvoiceDraft && (() => {
+                  const d = activeInvoiceDraft;
+                  const calc = computeInvoiceTotals(d);
+                  const upd = (patch) => setActiveInvoiceDraft(prev => ({ ...prev, ...patch }));
+                  const updItem = (idx, field, val) => setActiveInvoiceDraft(prev => ({
+                    ...prev,
+                    items: (prev.items || []).map((it, i) => i === idx ? { ...it, [field]: val } : it)
+                  }));
+
+                  return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
+                    // Identitas Dokumen & Brand/Seller
+                    h('div', { className: 'pf-editor-card' },
+                      h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#11151E' } }, '1. Identitas Brand, Nomor Seller & Status Pembayaran'),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1.15fr 1fr 1fr', gap: '10px' } },
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Nama Brand yang Booking *'),
+                          h('input', {
+                            type: 'text', value: d.brandName || '',
+                            placeholder: 'Contoh: Mom Uung / Celve Official',
+                            onChange: e => upd({ brandName: e.target.value }),
+                            style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Nama Seller / PIC Brand'),
+                          h('input', {
+                            type: 'text', value: d.clientPic || '',
+                            placeholder: 'Contoh: Kak Rina (Tim Marketing)',
+                            onChange: e => upd({ clientPic: e.target.value }),
+                            style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Nomor WA Seller / Klien'),
+                          h('input', {
+                            type: 'tel', value: d.clientPhone || '',
+                            placeholder: '0812xxxxxxxx / 62812xxxx',
+                            onChange: e => upd({ clientPhone: e.target.value }),
+                            style: { width: '100%' }
+                          })
+                        )
+                      ),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1.2fr 0.9fr 0.9fr 1fr', gap: '10px' } },
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Nomor Invoice / Kwitansi'),
+                          h('input', {
+                            type: 'text', value: d.invoiceNo || '',
+                            className: 'font-mono',
+                            onChange: e => upd({ invoiceNo: e.target.value }),
+                            style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Tanggal Terbit'),
+                          h('input', { type: 'date', value: d.createdAt || realTodayStr, onChange: e => upd({ createdAt: e.target.value }), style: { width: '100%' } })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Jatuh Tempo DP'),
+                          h('input', { type: 'date', value: d.dueDate || '', onChange: e => upd({ dueDate: e.target.value }), style: { width: '100%' } })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Status Dokumen'),
+                          h('select', {
+                            value: d.status || 'UNPAID',
+                            onChange: e => {
+                              const ns = e.target.value;
+                              const patch = { status: ns };
+                              if (ns === 'DP_PAID' && !d.dpPaidAt) patch.dpPaidAt = realTodayStr;
+                              if (ns === 'PAID') { patch.paidAt = d.paidAt || realTodayStr; patch.dpPaidAt = d.dpPaidAt || realTodayStr; }
+                              upd(patch);
+                            },
+                            style: { width: '100%' }
+                          },
+                            h('option', { value: 'UNPAID' }, '⏳ Menunggu DP (Invoice)'),
+                            h('option', { value: 'DP_PAID' }, '💎 DP Diterima (Bukti DP + Sisa)'),
+                            h('option', { value: 'PAID' }, '✅ LUNAS (Kwitansi Resmi)'),
+                            h('option', { value: 'CANCELLED' }, '✕ Dibatalkan')
+                          )
+                        )
+                      ),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1fr 1fr', gap: '10px' } },
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Jadwal Tayang / Periode Campaign'),
+                          h('input', {
+                            type: 'text', value: d.scheduleSummary || '',
+                            placeholder: 'Mis. Jumat, 12 Des 2026 • 14:00–16:00 WIB',
+                            onChange: e => upd({ scheduleSummary: e.target.value }),
+                            style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Info Sampel Produk'),
+                          h('input', {
+                            type: 'text', value: d.sampleInfo || '',
+                            placeholder: 'Mis. Sampel All Varian tiba maks. H-1',
+                            onChange: e => upd({ sampleInfo: e.target.value }),
+                            style: { width: '100%' }
+                          })
+                        )
+                      )
+                    ),
+
+                    // Item Layanan
+                    h('div', { className: 'pf-editor-card' },
+                      h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+                        h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#11151E' } }, '2. Rincian Paket / Layanan'),
+                        h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                          h('select', {
+                            value: billingQuickRatePick,
+                            onChange: e => {
+                              const idx = Number(e.target.value);
+                              setBillingQuickRatePick('');
+                              const picked = allCatalogOptions[idx];
+                              if (!picked) return;
+                              upd({
+                                items: [...(d.items || []), {
+                                  id: 'bi_cat_' + Date.now(),
+                                  name: picked.name,
+                                  unitLabel: picked.unitLabel,
+                                  qty: picked.unitLabel === 'Jam' ? 2 : 1,
+                                  unitPrice: picked.unitPrice
+                                }]
+                              });
+                            },
+                            style: { maxWidth: '250px' }
+                          },
+                            h('option', { value: '' }, '+ Tambah dari Rate Card...'),
+                            allCatalogOptions.map((op, oi) => h('option', { key: oi, value: oi }, `[${op.group}] ${op.name} (Rp ${op.unitPrice.toLocaleString('id-ID')})`))
+                          ),
+                          h('button', {
+                            type: 'button',
+                            className: 'btn btn-soft',
+                            style: { padding: '6px 10px', fontSize: '11px' },
+                            onClick: () => upd({ items: [...(d.items || []), { id: 'bi_cus_' + Date.now(), name: '', unitLabel: 'Item', qty: 1, unitPrice: 0 }] })
+                          }, '+ Item Custom')
+                        )
+                      ),
+                      (d.items || []).map((it, idx) => h('div', {
+                        key: it.id || idx,
+                        style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1.8fr 0.65fr 0.5fr 0.9fr auto', gap: '7px', alignItems: 'center', background: '#F8FAFC', padding: '8px', borderRadius: '10px', border: '1px solid #E2E8F0' }
+                      },
+                        h('input', { type: 'text', placeholder: 'Nama layanan / paket...', value: it.name || '', onChange: e => updItem(idx, 'name', e.target.value), style: { width: '100%' } }),
+                        h('input', { type: 'text', placeholder: 'Satuan', value: it.unitLabel || '', onChange: e => updItem(idx, 'unitLabel', e.target.value), style: { width: '100%' } }),
+                        h('input', { type: 'number', min: 1, value: it.qty ?? 1, onChange: e => updItem(idx, 'qty', Math.max(1, Number(e.target.value) || 1)), className: 'font-mono', style: { width: '100%', textAlign: 'center' }, title: 'Qty' }),
+                        h('input', { type: 'number', min: 0, step: 5000, value: it.unitPrice ?? 0, onChange: e => updItem(idx, 'unitPrice', Math.max(0, Number(e.target.value) || 0)), className: 'font-mono', style: { width: '100%' }, title: 'Harga Satuan (Rp)' }),
+                        h('button', {
+                          type: 'button',
+                          className: 'pf-editor-icon-btn danger',
+                          onClick: () => upd({ items: (d.items || []).filter((_, i) => i !== idx) })
+                        }, '🗑️')
+                      ))
+                    ),
+
+                    // Diskon, Biaya Tambahan, Pajak, DP & Catatan
+                    h('div', { className: 'pf-editor-card' },
+                      h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#11151E' } }, '3. Diskon, DP 50%, Tanggal Bayar & Catatan'),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '0.8fr 0.9fr 1.3fr', gap: '10px' } },
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Tipe Diskon'),
+                          h('select', { value: d.discountType || 'nominal', onChange: e => upd({ discountType: e.target.value }), style: { width: '100%' } },
+                            h('option', { value: 'nominal' }, 'Nominal (Rp)'),
+                            h('option', { value: 'percent' }, 'Persen (%)')
+                          )
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Nilai Diskon'),
+                          h('input', { type: 'number', min: 0, value: d.discountValue ?? 0, onChange: e => upd({ discountValue: Math.max(0, Number(e.target.value) || 0) }), className: 'font-mono', style: { width: '100%' } })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Keterangan Diskon (Opsional)'),
+                          h('input', { type: 'text', placeholder: 'Mis. Diskon Repeat Brand', value: d.discountNote || '', onChange: e => upd({ discountNote: e.target.value }), style: { width: '100%' } })
+                        )
+                      ),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1.1fr 0.9fr 0.7fr 0.8fr', gap: '10px' } },
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Biaya Tambahan (Opsional)'),
+                          h('input', { type: 'text', placeholder: 'Mis. Express / Rush Order', value: d.extraFeeLabel || '', onChange: e => upd({ extraFeeLabel: e.target.value }), style: { width: '100%' } })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Nominal Tambahan (Rp)'),
+                          h('input', { type: 'number', min: 0, value: d.extraFeeAmount ?? 0, onChange: e => upd({ extraFeeAmount: Math.max(0, Number(e.target.value) || 0) }), className: 'font-mono', style: { width: '100%' } })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Pajak (%)'),
+                          h('input', { type: 'number', min: 0, max: 30, step: 0.5, value: d.taxPct ?? 0, onChange: e => upd({ taxPct: Math.max(0, Number(e.target.value) || 0) }), className: 'font-mono', style: { width: '100%' } })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'DP (%)'),
+                          h('input', { type: 'number', min: 0, max: 100, value: d.dpPercent ?? 50, onChange: e => upd({ dpPercent: Math.max(0, Math.min(100, Number(e.target.value) || 0)) }), className: 'font-mono', style: { width: '100%' } })
+                        )
+                      ),
+                      (d.status === 'DP_PAID' || d.status === 'PAID') && h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1fr 1fr 1fr', gap: '10px', background: '#F0FDF4', padding: '10px', borderRadius: '11px', border: '1px solid #86EFAC' } },
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Nominal DP Masuk (Rp)'),
+                          h('input', { type: 'number', min: 0, placeholder: String(calc.dpAmt), value: d.dpPaidAmount ?? '', onChange: e => upd({ dpPaidAmount: e.target.value }), className: 'font-mono', style: { width: '100%' } })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Tanggal Bayar DP'),
+                          h('input', { type: 'date', value: d.dpPaidAt || '', onChange: e => upd({ dpPaidAt: e.target.value }), style: { width: '100%' } })
+                        ),
+                        d.status === 'PAID' && h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Tanggal Lunas'),
+                          h('input', { type: 'date', value: d.paidAt || '', onChange: e => upd({ paidAt: e.target.value }), style: { width: '100%' } })
+                        )
+                      ),
+                      h('div', null,
+                        h('label', { className: 'pf-editor-label' }, 'Catatan Khusus di Nota (Opsional)'),
+                        h('textarea', {
+                          rows: 2, value: d.notes || '',
+                          placeholder: 'Mis. Fokus highlight varian baru & link Yellow Cart saat live.',
+                          onChange: e => upd({ notes: e.target.value }),
+                          style: { width: '100%' }
+                        })
+                      ),
+                      // Ringkasan live di editor
+                      h('div', {
+                        style: {
+                          background: '#11151E', color: '#FFFFFF', borderRadius: '12px', padding: '11px 14px',
+                          display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px'
+                        }
+                      },
+                        h('span', { style: { fontSize: '12px', fontWeight: 700, color: '#CBD5E1' } },
+                          `Subtotal: Rp ${calc.subtotal.toLocaleString('id-ID')}${calc.discountAmt > 0 ? ` • Diskon: -Rp ${calc.discountAmt.toLocaleString('id-ID')}` : ''}`
+                        ),
+                        h('div', { className: 'flex items-center gap-3 flex-wrap font-mono' },
+                          h('span', { style: { fontSize: '14px', fontWeight: 900, color: '#E8C06F' } }, `Total: Rp ${calc.grandTotal.toLocaleString('id-ID')}`),
+                          h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#6EE7B7' } },
+                            d.status === 'PAID'
+                              ? '✅ LUNAS'
+                              : d.status === 'DP_PAID'
+                                ? `Sisa: Rp ${calc.remainingAmt.toLocaleString('id-ID')}`
+                                : `DP ${calc.dpPct}%: Rp ${calc.dpAmt.toLocaleString('id-ID')}`
+                          )
+                        )
+                      )
+                    )
+                  );
+                })(),
+
+                // =============================================================
+                // TAB 3: PREVIEW KWITANSI / INVOICE RESMI + EKSPOR JPG / PNG / PDF A4 / WA
+                // =============================================================
+                billingTab === 'preview' && previewInv && (() => {
+                  const inv = previewInv;
+                  const calc = computeInvoiceTotals(inv);
+                  const meta = statusMeta(inv.status);
+                  const cfg = billingSettings;
+                  const waPhoneFmt = formatWaPhone(inv.clientPhone);
+                  const waAutoMsg = buildInvoiceWaMessage(inv, 'auto');
+                  const waReminderMsg = buildInvoiceWaMessage(inv, 'reminder_h1');
+                  const buildWaHref = (msg) => waPhoneFmt
+                    ? `https://wa.me/${waPhoneFmt}?text=${encodeURIComponent(msg)}`
+                    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+
+                  return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
+                    // Action Toolbar
+                    h('div', { className: 'pf-editor-card', style: { background: '#11151E', borderColor: '#C99132', color: '#FFFFFF' } },
+                      h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+                        h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                          h('button', {
+                            type: 'button',
+                            className: 'btn btn-gold',
+                            disabled: billingExporting,
+                            onClick: () => exportInvoiceImage(inv, 'jpg')
+                          }, '📸 Unduh JPG (Kirim WA)'),
+                          h('button', {
+                            type: 'button',
+                            className: 'btn btn-emerald',
+                            onClick: () => printInvoiceToPDF(inv)
+                          }, '📄 Simpan / Cetak PDF (A4)'),
+                          h('button', {
+                            type: 'button',
+                            className: 'btn btn-header',
+                            disabled: billingExporting,
+                            onClick: () => exportInvoiceImage(inv, 'png')
+                          }, '🖼️ PNG HD'),
+                          h('a', {
+                            href: buildWaHref(waAutoMsg),
+                            target: '_blank', rel: 'noopener noreferrer',
+                            className: 'btn btn-emerald',
+                            style: { textDecoration: 'none' }
+                          }, waPhoneFmt ? `📲 Kirim WA Seller (${inv.clientPhone})` : '📲 Share Teks ke WA'),
+                          inv.status === 'DP_PAID' && h('a', {
+                            href: buildWaHref(waReminderMsg),
+                            target: '_blank', rel: 'noopener noreferrer',
+                            className: 'btn btn-header',
+                            style: { textDecoration: 'none', borderColor: '#E8C06F', color: '#F6E6C2' }
+                          }, '🔔 Pengingat Pelunasan H-1')
+                        ),
+                        h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                          inv.status !== 'DP_PAID' && inv.status !== 'PAID' && h('button', {
+                            type: 'button',
+                            className: 'pf-editor-icon-btn',
+                            style: { background: '#DBEAFE', color: '#1E40AF', borderColor: '#60A5FA' },
+                            onClick: () => handleQuickUpdateStatus(inv.id, 'DP_PAID')
+                          }, '💎 Set DP Masuk'),
+                          inv.status !== 'PAID' && h('button', {
+                            type: 'button',
+                            className: 'pf-editor-icon-btn',
+                            style: { background: '#DCFCE7', color: '#065F46', borderColor: '#34D399' },
+                            onClick: () => handleQuickUpdateStatus(inv.id, 'PAID')
+                          }, '✅ Set LUNAS'),
+                          h('button', {
+                            type: 'button',
+                            className: 'pf-editor-icon-btn',
+                            onClick: () => { setActiveInvoiceDraft(JSON.parse(JSON.stringify(inv))); setBillingTab('edit'); }
+                          }, '✏️ Edit Data')
+                        )
+                      )
+                    ),
+
+                    // =========================================================
+                    // DOKUMEN RESMI (SIAP EKSPOR JPG / PNG / PDF A4)
+                    // =========================================================
+                    h('div', { style: { overflowX: 'auto', paddingBottom: '6px' } },
+                      h('div', { id: 'pf-invoice-printable-sheet', className: 'pf-inv-sheet' },
+                        // 1. HEADER OBSIDIAN + CHAMPAGNE GOLD
+                        h('div', { className: 'pf-inv-header' },
+                          h('div', { style: { display: 'flex', alignItems: 'center', gap: '14px' } },
+                            h('div', {
+                              style: {
+                                width: '50px', height: '50px', borderRadius: '14px',
+                                background: 'linear-gradient(135deg, #C99132 0%, #E8C06F 100%)',
+                                color: '#11151E', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                fontSize: '24px', fontWeight: 900, flexShrink: 0, boxShadow: '0 6px 16px rgba(201,145,50,0.35)'
+                              }
+                            }, '✦'),
+                            h('div', null,
+                              h('div', { className: 'font-display', style: { fontSize: '20px', fontWeight: 900, color: '#FFFFFF', lineHeight: 1.15 } }, cfg.issuerName || 'Lisy (@chocoovora) Management'),
+                              h('div', { style: { fontSize: '11.5px', color: '#E8C06F', fontWeight: 700, marginTop: '3px', letterSpacing: '0.02em' } }, cfg.issuerSub || 'Live Streaming Host & Content Creator'),
+                              h('div', { style: { fontSize: '10.5px', color: '#CBD5E1', marginTop: '2px' } }, `${cfg.issuerCity || 'Surabaya, Indonesia'} • WA Manager: ${portfolioData.managerPhone}`)
+                            )
+                          ),
+                          h('div', { style: { textAlign: 'right' } },
+                            h('div', {
+                              style: {
+                                display: 'inline-block', padding: '4px 12px', borderRadius: '999px',
+                                background: meta.bg, color: meta.col, border: `1.5px solid ${meta.br}`,
+                                fontSize: '10px', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase'
+                              }
+                            }, meta.docSub),
+                            h('div', { className: 'font-display', style: { fontSize: '23px', fontWeight: 900, color: '#FFFFFF', marginTop: '6px', letterSpacing: '-0.02em' } }, meta.docTitle),
+                            h('div', { className: 'font-mono', style: { fontSize: '12px', fontWeight: 800, color: '#E8C06F', marginTop: '2px' } }, inv.invoiceNo)
+                          )
+                        ),
+
+                        // 2. BODY DOKUMEN
+                        h('div', { className: 'pf-inv-body' },
+                          // Watermark Stamp Diagonal Resmi
+                          h('div', {
+                            className: 'pf-inv-stamp font-mono',
+                            style: { color: meta.stampCol, borderColor: meta.stampCol }
+                          }, meta.stamp),
+
+                          // Info 2 Kolom (Billed To & Document Meta)
+                          h('div', { className: 'pf-inv-meta-grid' },
+                            h('div', { className: 'pf-inv-info-box' },
+                              h('div', { style: { fontSize: '9.5px', fontWeight: 900, color: '#B67D20', letterSpacing: '0.08em', textTransform: 'uppercase' } },
+                                inv.status === 'PAID' ? 'DITERIMA DARI / RECEIVED FROM' : 'DITAGIHKAN KEPADA / BILLED TO'
+                              ),
+                              h('div', { className: 'font-display', style: { fontSize: '19px', fontWeight: 800, color: '#11151E', marginTop: '4px', lineHeight: 1.2 } }, inv.brandName || '-'),
+                              inv.clientPic && h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#334155', marginTop: '3px' } }, `PIC / Seller: ${inv.clientPic}`),
+                              h('div', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 700, color: '#0F766E', marginTop: '3px' } },
+                                `WhatsApp: ${inv.clientPhone || '-'}`
+                              ),
+                              inv.scheduleSummary && h('div', { style: { fontSize: '11px', fontWeight: 700, color: '#1E293B', marginTop: '7px', paddingTop: '6px', borderTop: '1px dashed #DFD5C3' } },
+                                `🗓️ Jadwal: ${inv.scheduleSummary}`
+                              ),
+                              inv.sampleInfo && h('div', { style: { fontSize: '11px', fontWeight: 600, color: '#475569', marginTop: '2px' } },
+                                `📦 ${inv.sampleInfo}`
+                              )
+                            ),
+                            h('div', { className: 'pf-inv-info-box', style: { background: '#FBF9F4' } },
+                              h('div', { style: { fontSize: '9.5px', fontWeight: 900, color: '#B67D20', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '6px' } }, 'DETAIL TRANSAKSI'),
+                              [
+                                { k: 'Nomor Dokumen', v: inv.invoiceNo, mono: true },
+                                { k: 'Tanggal Terbit', v: formatPrettyDate(inv.createdAt || realTodayStr, false) },
+                                inv.status === 'UNPAID' && inv.dueDate && { k: 'Jatuh Tempo DP', v: formatPrettyDate(inv.dueDate, false), highlight: true },
+                                inv.dpPaidAt && { k: 'Tanggal Bayar DP', v: formatPrettyDate(inv.dpPaidAt, false) },
+                                inv.status === 'PAID' && inv.paidAt && { k: 'Tanggal Lunas', v: formatPrettyDate(inv.paidAt, false), green: true },
+                                { k: 'Status', v: meta.stamp, badge: true }
+                              ].filter(Boolean).map((row, ri) => h('div', {
+                                key: ri,
+                                style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '3.5px 0', fontSize: '11.5px', borderBottom: '1px dotted #E5DCCB' }
+                              },
+                                h('span', { style: { color: '#5A6273', fontWeight: 600 } }, row.k),
+                                row.badge
+                                  ? h('span', { style: { fontSize: '10px', fontWeight: 900, background: meta.bg, color: meta.col, padding: '1.5px 8px', borderRadius: '999px', border: `1px solid ${meta.br}` } }, row.v)
+                                  : h('span', { className: row.mono ? 'font-mono' : '', style: { fontWeight: 800, color: row.green ? '#047857' : row.highlight ? '#B45309' : '#11151E' } }, row.v)
+                              ))
+                            )
+                          ),
+
+                          // Tabel Rincian Layanan
+                          h('table', { className: 'pf-inv-table' },
+                            h('thead', null,
+                              h('tr', null,
+                                h('th', { style: { width: '36px', textAlign: 'center' } }, '#'),
+                                h('th', { style: { textAlign: 'left' } }, 'DESKRIPSI LAYANAN / PAKET'),
+                                h('th', { style: { width: '80px', textAlign: 'center' } }, 'QTY'),
+                                h('th', { style: { width: '130px', textAlign: 'right' } }, 'HARGA SATUAN'),
+                                h('th', { style: { width: '140px', textAlign: 'right' } }, 'SUBTOTAL')
+                              )
+                            ),
+                            h('tbody', null,
+                              (inv.items || []).map((it, idx) => {
+                                const rowTot = (Number(it.qty) || 0) * (Number(it.unitPrice) || 0);
+                                return h('tr', { key: it.id || idx },
+                                  h('td', { className: 'font-mono', style: { textAlign: 'center', color: '#64748B', fontWeight: 700 } }, idx + 1),
+                                  h('td', { style: { fontWeight: 800, color: '#11151E' } }, it.name),
+                                  h('td', { className: 'font-mono', style: { textAlign: 'center', fontWeight: 700 } }, `${it.qty} ${it.unitLabel || ''}`),
+                                  h('td', { className: 'font-mono', style: { textAlign: 'right', color: '#334155' } }, `Rp ${(Number(it.unitPrice) || 0).toLocaleString('id-ID')}`),
+                                  h('td', { className: 'font-mono', style: { textAlign: 'right', fontWeight: 800, color: '#11151E' } }, `Rp ${rowTot.toLocaleString('id-ID')}`)
+                                );
+                              })
+                            )
+                          ),
+
+                          // Ringkasan Keuangan & Info Rekening (2 Kolom)
+                          h('div', { className: 'pf-inv-bottom-grid' },
+                            // Kolom Kiri: Rekening Pembayaran & Ketentuan
+                            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
+                              inv.status === 'PAID'
+                                ? h('div', {
+                                    style: {
+                                      background: '#ECFDF5', border: '1.5px solid #34D399', borderLeft: '4px solid #047857',
+                                      borderRadius: '12px', padding: '11px 13px'
+                                    }
+                                  },
+                                    h('div', { style: { fontSize: '11px', fontWeight: 900, color: '#065F46', letterSpacing: '0.04em' } }, '✅ PEMBAYARAN LUNAS DITERIMA'),
+                                    h('div', { style: { fontSize: '11.5px', color: '#0F5132', fontWeight: 600, marginTop: '3px', lineHeight: 1.45 } },
+                                      `Terima kasih, pembayaran sebesar Rp ${calc.grandTotal.toLocaleString('id-ID')} telah kami terima penuh${inv.paidAt ? ` pada ${formatPrettyDate(inv.paidAt, false)}` : ''}. Dokumen ini berlaku sebagai kwitansi sah.`
+                                    )
+                                  )
+                                : h('div', {
+                                    style: {
+                                      background: '#FBF9F4', border: '1.5px solid #DEC491', borderLeft: '4px solid #C99132',
+                                      borderRadius: '12px', padding: '11px 13px'
+                                    }
+                                  },
+                                    h('div', { style: { fontSize: '10px', fontWeight: 900, color: '#8F6014', letterSpacing: '0.07em', textTransform: 'uppercase' } }, '🏦 REKENING PEMBAYARAN RESMI'),
+                                    h('div', { style: { fontSize: '13px', fontWeight: 900, color: '#11151E', marginTop: '4px' } }, cfg.bankName || 'Bank Transfer'),
+                                    h('div', { className: 'font-mono', style: { fontSize: '15px', fontWeight: 900, color: '#0F766E', marginTop: '2px', letterSpacing: '0.04em' } }, cfg.bankAccountNo || '-'),
+                                    h('div', { style: { fontSize: '11.5px', fontWeight: 700, color: '#334155', marginTop: '2px' } }, cfg.bankAccountHolder || '-'),
+                                    cfg.bank2Name && cfg.bank2AccountNo && h('div', { style: { marginTop: '7px', paddingTop: '7px', borderTop: '1px dashed #DFD5C3', fontSize: '11.5px', color: '#334155', fontWeight: 700 } },
+                                      `${cfg.bank2Name}: ${cfg.bank2AccountNo} (${cfg.bank2AccountHolder || '-'})`
+                                    )
+                                  ),
+
+                              inv.notes && h('div', { style: { background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '9px 11px', fontSize: '11px', color: '#334155', lineHeight: 1.45 } },
+                                h('strong', { style: { color: '#11151E' } }, 'Catatan: '),
+                                inv.notes
+                              ),
+
+                              h('div', { style: { fontSize: '10px', color: '#5A6273', lineHeight: 1.5, whiteSpace: 'pre-line' } },
+                                cfg.footerTerms || DEFAULT_BILLING_SETTINGS.footerTerms
+                              )
+                            ),
+
+                            // Kolom Kanan: Kalkulasi Total, DP & Sisa Pelunasan
+                            h('div', { className: 'pf-inv-totals-box' },
+                              h('div', { className: 'pf-inv-tot-row' },
+                                h('span', null, 'Subtotal'),
+                                h('span', { className: 'font-mono', style: { fontWeight: 800 } }, `Rp ${calc.subtotal.toLocaleString('id-ID')}`)
+                              ),
+                              calc.discountAmt > 0 && h('div', { className: 'pf-inv-tot-row', style: { color: '#047857' } },
+                                h('span', null, `Diskon${inv.discountNote ? ` (${inv.discountNote})` : ''}`),
+                                h('span', { className: 'font-mono', style: { fontWeight: 800 } }, `- Rp ${calc.discountAmt.toLocaleString('id-ID')}`)
+                              ),
+                              calc.extraFee > 0 && h('div', { className: 'pf-inv-tot-row' },
+                                h('span', null, inv.extraFeeLabel || 'Biaya Tambahan'),
+                                h('span', { className: 'font-mono', style: { fontWeight: 800 } }, `Rp ${calc.extraFee.toLocaleString('id-ID')}`)
+                              ),
+                              calc.taxAmt > 0 && h('div', { className: 'pf-inv-tot-row' },
+                                h('span', null, `Pajak (${calc.taxPct}%)`),
+                                h('span', { className: 'font-mono', style: { fontWeight: 800 } }, `Rp ${calc.taxAmt.toLocaleString('id-ID')}`)
+                              ),
+                              h('div', { className: 'pf-inv-grand-row' },
+                                h('span', { style: { fontSize: '12px', fontWeight: 900, letterSpacing: '0.03em' } }, 'TOTAL TAGIHAN'),
+                                h('span', { className: 'font-mono', style: { fontSize: '17px', fontWeight: 900, color: '#E8C06F' } }, `Rp ${calc.grandTotal.toLocaleString('id-ID')}`)
+                              ),
+
+                              inv.status === 'UNPAID' && h('div', { className: 'pf-inv-highlight-box tone-gold' },
+                                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', fontWeight: 900 } },
+                                  h('span', null, calc.dpPct < 100 ? `DP ${calc.dpPct}% (KUNCI SLOT)` : 'PEMBAYARAN PENUH (100%)'),
+                                  h('span', { className: 'font-mono', style: { fontSize: '14.5px' } }, `Rp ${calc.dpAmt.toLocaleString('id-ID')}`)
+                                ),
+                                calc.dpPct < 100 && h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10.5px', fontWeight: 700, marginTop: '4px', opacity: 0.85 } },
+                                  h('span', null, `Sisa Pelunasan (${100 - calc.dpPct}% • H-1)`),
+                                  h('span', { className: 'font-mono' }, `Rp ${Math.max(0, calc.grandTotal - calc.dpAmt).toLocaleString('id-ID')}`)
+                                )
+                              ),
+
+                              inv.status === 'DP_PAID' && h('div', { className: 'pf-inv-highlight-box tone-blue' },
+                                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', fontWeight: 800, color: '#047857' } },
+                                  h('span', null, '✓ DP Diterima'),
+                                  h('span', { className: 'font-mono' }, `- Rp ${calc.paidAmt.toLocaleString('id-ID')}`)
+                                ),
+                                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12.5px', fontWeight: 900, marginTop: '5px', paddingTop: '5px', borderTop: '1px dashed #93C5FD', color: '#1E3A8A' } },
+                                  h('span', null, 'SISA PELUNASAN (H-1)'),
+                                  h('span', { className: 'font-mono', style: { fontSize: '15px' } }, `Rp ${calc.remainingAmt.toLocaleString('id-ID')}`)
+                                )
+                              ),
+
+                              inv.status === 'PAID' && h('div', { className: 'pf-inv-highlight-box tone-green' },
+                                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', fontWeight: 900 } },
+                                  h('span', null, '✓ TOTAL DIBAYAR'),
+                                  h('span', { className: 'font-mono', style: { fontSize: '14.5px' } }, `Rp ${calc.grandTotal.toLocaleString('id-ID')}`)
+                                ),
+                                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10.5px', fontWeight: 800, marginTop: '3px' } },
+                                  h('span', null, 'Sisa Tagihan'),
+                                  h('span', { className: 'font-mono' }, 'Rp 0 (LUNAS)')
+                                )
+                              )
+                            )
+                          ),
+
+                          // 3. FOOTER PENGESAHAN & STEMPEL DIGITAL
+                          h('div', { className: 'pf-inv-sign-row' },
+                            h('div', { style: { fontSize: '10.5px', color: '#64748B', fontWeight: 600, maxWidth: '380px', lineHeight: 1.45 } },
+                              'Dokumen ini diterbitkan secara elektronik oleh sistem resmi ',
+                              h('strong', { style: { color: '#11151E' } }, cfg.issuerName),
+                              ' dan sah tanpa memerlukan tanda tangan basah.'
+                            ),
+                            h('div', { style: { textAlign: 'right', display: 'flex', alignItems: 'center', gap: '14px' } },
+                              h('div', { className: 'pf-inv-seal' },
+                                h('span', { style: { fontSize: '7.5px', fontWeight: 900, letterSpacing: '0.08em' } }, 'OFFICIAL'),
+                                h('span', { style: { fontSize: '13px', lineHeight: 1 } }, '✦'),
+                                h('span', { style: { fontSize: '7px', fontWeight: 900 } }, '@CHOCOOVORA')
+                              ),
+                              h('div', null,
+                                h('div', { style: { fontSize: '10px', color: '#64748B', fontWeight: 700 } }, `${cfg.issuerCity || 'Surabaya'}, ${formatPrettyDate(inv.paidAt || inv.dpPaidAt || inv.createdAt || realTodayStr, false)}`),
+                                h('div', { className: 'font-display', style: { fontSize: '17px', fontWeight: 800, fontStyle: 'italic', color: '#11151E', margin: '4px 0 2px' } }, cfg.signatoryName || 'Manager Zy'),
+                                h('div', { style: { fontSize: '10px', fontWeight: 800, color: '#8F6014' } }, cfg.signatoryRole || 'Brand Partnership Manager')
+                              )
+                            )
+                          )
+                        )
+                      )
+                    )
+                  );
+                })(),
+
+                // =============================================================
+                // TAB 4: PENGATURAN REKENING & PROFIL PENERBIT (KHUSUS ADMIN)
+                // =============================================================
+                billingTab === 'settings' && h('div', { className: 'pf-editor-card' },
+                  h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#11151E' } }, '🏦 Pengaturan Rekening Pembayaran & Kop Kwitansi'),
+                  h('div', { style: { fontSize: '11.5px', color: '#475569', fontWeight: 600 } },
+                    'Data rekening ini hanya tersimpan untuk Admin & hanya tampil pada dokumen Invoice/Kwitansi yang Anda terbitkan — tidak pernah tampil di halaman publik.'
+                  ),
+                  h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1fr 1fr', gap: '10px' } },
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'Nama Manajemen / Kop Kwitansi'),
+                      h('input', { type: 'text', value: billingSettingsDraft.issuerName || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, issuerName: e.target.value })), style: { width: '100%' } })
+                    ),
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'Tagline Kop'),
+                      h('input', { type: 'text', value: billingSettingsDraft.issuerSub || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, issuerSub: e.target.value })), style: { width: '100%' } })
+                    ),
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'Kota Penerbit'),
+                      h('input', { type: 'text', value: billingSettingsDraft.issuerCity || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, issuerCity: e.target.value })), style: { width: '100%' } })
+                    ),
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'Nama Penandatangan di Stempel'),
+                      h('input', { type: 'text', value: billingSettingsDraft.signatoryName || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, signatoryName: e.target.value })), style: { width: '100%' } })
+                    )
+                  ),
+                  h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1fr 1fr 1fr', gap: '10px', paddingTop: '6px', borderTop: '1px dashed #CBD5E1' } },
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'Bank Utama / E-Wallet'),
+                      h('input', { type: 'text', placeholder: 'Mis. Bank BCA', value: billingSettingsDraft.bankName || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, bankName: e.target.value })), style: { width: '100%' } })
+                    ),
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'Nomor Rekening Utama'),
+                      h('input', { type: 'text', className: 'font-mono', placeholder: '1234567890', value: billingSettingsDraft.bankAccountNo || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, bankAccountNo: e.target.value })), style: { width: '100%' } })
+                    ),
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'Atas Nama Rekening'),
+                      h('input', { type: 'text', placeholder: 'A/N ...', value: billingSettingsDraft.bankAccountHolder || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, bankAccountHolder: e.target.value })), style: { width: '100%' } })
+                    )
+                  ),
+                  h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1fr 1fr 1fr', gap: '10px' } },
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'Bank / E-Wallet Cadangan (Opsional)'),
+                      h('input', { type: 'text', placeholder: 'Mis. Bank Mandiri / SeaBank', value: billingSettingsDraft.bank2Name || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, bank2Name: e.target.value })), style: { width: '100%' } })
+                    ),
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'No. Rekening Cadangan'),
+                      h('input', { type: 'text', className: 'font-mono', value: billingSettingsDraft.bank2AccountNo || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, bank2AccountNo: e.target.value })), style: { width: '100%' } })
+                    ),
+                    h('div', null,
+                      h('label', { className: 'pf-editor-label' }, 'Atas Nama Cadangan'),
+                      h('input', { type: 'text', value: billingSettingsDraft.bank2AccountHolder || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, bank2AccountHolder: e.target.value })), style: { width: '100%' } })
+                    )
+                  ),
+                  h('div', null,
+                    h('label', { className: 'pf-editor-label' }, 'Ketentuan Singkat di Kaki Kwitansi'),
+                    h('textarea', { rows: 3, value: billingSettingsDraft.footerTerms || '', onChange: e => setBillingSettingsDraft(p => ({ ...p, footerTerms: e.target.value })), style: { width: '100%' } })
+                  )
+                )
+              ),
+
+              // STICKY FOOTER
+              h('div', { className: 'pf-editor-footer' },
+                billingTab === 'edit' && h(React.Fragment, null,
+                  h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setBillingTab('list') }, '← Kembali ke Daftar'),
+                  h('button', { type: 'button', className: 'btn btn-gold', onClick: () => handleSaveDraftInvoice(true) }, '💾 Simpan & Lihat Preview Kwitansi →')
+                ),
+                billingTab === 'settings' && h(React.Fragment, null,
+                  h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setBillingTab('list') }, 'Batal'),
+                  h('button', {
+                    type: 'button', className: 'btn btn-emerald',
+                    onClick: () => {
+                      saveBillingSettingsToCloud(billingSettingsDraft);
+                      notify('✅ Pengaturan Rekening & Kop Kwitansi berhasil disimpan!');
+                      setBillingTab('list');
+                    }
+                  }, '💾 Simpan Pengaturan Rekening')
+                ),
+                (billingTab === 'list' || billingTab === 'preview') && h('button', {
+                  type: 'button', className: 'btn btn-soft',
+                  onClick: () => setBillingModalOpen(false)
+                }, 'Tutup')
+              )
+            )
+          );
+        })(),
+
         // MODAL PIN ADMIN
         pinInputModal && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { maxWidth: '320px', textAlign: 'center' } },
@@ -16815,7 +18395,7 @@ const togglePortfolioVisibility = () => {
     }
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(React.createElement(WorkApp));
-    
+
   </script>
 </body>
 </html>
