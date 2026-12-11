@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-  <title>Lemurian Sanctuary V3.2 — Hardened Grand Arcade & Portraits 🌊</title>
+  <title>Lemurian Sanctuary V4.1 — Juicy Match-3 & Mobile Ultimate Arcade 🌊</title>
   <meta name="theme-color" content="#040B17">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -327,7 +327,7 @@
     .water-cup.filled { background: linear-gradient(180deg, #0EA5E9 0%, #0D9488 100%); border-color: #7DD3FC; color: #FFFFFF; box-shadow: 0 0 10px rgba(14, 165, 233, 0.45); }
 
     /* ================= ARCADE HUB (6 GAMES) ================= */
-    .arcade-selector { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .arcade-selector { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .arcade-tab-card {
       padding: 11px 9px; border-radius: 16px; background: rgba(8, 22, 40, 0.9);
       border: 1.5px solid rgba(66, 214, 197, 0.28); text-align: left;
@@ -604,6 +604,104 @@
     .hud-pill.is-sync-on { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.6); color: #6EE7B7; }
     .hud-pill.is-sync-off { background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.35); color: #CBD5E1; }
 
+    
+    /* ================= V4.0 MOBILE-FIRST UX, FOCUS MODE, PORTRAIT GAMES & RHYTHM PADS ================= */
+    .game-canvas-box.is-portrait {
+      max-width: min(100%, 430px, 56dvh);
+      aspect-ratio: 420 / 475;
+    }
+    .arcade-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .arcade-carousel-hint {
+      font-size: 10.5px; font-weight: 700; color: #94A3B8; display: none;
+    }
+    .arcade-new-tag {
+      display: inline-block; font-size: 8.5px; font-weight: 800; padding: 1.5px 5.5px; border-radius: 999px;
+      background: linear-gradient(135deg, #F59E0B, #EC4899); color: #FFFFFF; letter-spacing: 0.04em;
+      margin-left: auto; flex-shrink: 0;
+    }
+    .rhythm-pads {
+      width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+    }
+    .rhythm-pad {
+      min-height: 64px; border-radius: 16px; font-size: 16px; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      border: 2px solid rgba(66, 214, 197, 0.55); background: rgba(10, 26, 48, 0.94); color: #FFFFFF;
+      touch-action: none; transition: transform 0.06s ease, background 0.08s ease;
+    }
+    .rhythm-pad.lane-0 { border-color: #38BDF8; box-shadow: inset 0 0 16px rgba(56, 189, 248, 0.2); }
+    .rhythm-pad.lane-1 { border-color: #42D6C5; box-shadow: inset 0 0 16px rgba(66, 214, 197, 0.2); }
+    .rhythm-pad.lane-2 { border-color: #C084FC; box-shadow: inset 0 0 16px rgba(192, 132, 252, 0.2); }
+    .rhythm-pad.lane-3 { border-color: #FDE047; box-shadow: inset 0 0 16px rgba(253, 224, 71, 0.2); }
+    .rhythm-pad:active:not(:disabled) { transform: scale(0.93); filter: brightness(1.35); }
+    .suika-evo-bar {
+      width: 100%; max-width: 440px; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 10px; border-radius: 12px; background: rgba(6, 17, 32, 0.85);
+      border: 1px solid rgba(66, 214, 197, 0.28); font-size: 14px; overflow-x: auto; gap: 4px; scrollbar-width: none;
+    }
+    .suika-evo-bar::-webkit-scrollbar { display: none; }
+    .chest-btn {
+      width: 100%; padding: 11px 13px; border-radius: 15px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(168, 85, 247, 0.22));
+      border: 1.5px solid rgba(253, 224, 71, 0.65);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
+    }
+    .chest-btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .chest-btn.is-opened {
+      background: rgba(6, 17, 32, 0.72); border-color: rgba(52, 211, 153, 0.35); opacity: 0.78;
+    }
+
+    /* FULL-SCREEN MOBILE FOCUS MODE FOR ARCADE */
+    .app-shell.is-focus-mode { padding-bottom: calc(14px + env(safe-area-inset-bottom)) !important; }
+    .app-shell.is-focus-mode .top-hud,
+    .app-shell.is-focus-mode .desktop-nav,
+    .app-shell.is-focus-mode .mobile-dock { display: none !important; }
+    .app-shell.is-focus-mode .main-wrap {
+      padding: calc(8px + env(safe-area-inset-top)) 8px 14px !important;
+      gap: 8px !important;
+      max-width: 640px;
+    }
+    .focus-exit-bar {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 14px;
+      background: rgba(6, 18, 36, 0.95); border: 1.5px solid rgba(66, 214, 197, 0.5);
+    }
+
+    
+    /* ================= V4.1 JUICY MATCH-3 CANVAS & CARD BATTLE HIT FX ================= */
+    .m3-canvas-box {
+      position: relative;
+      width: min(100%, 420px, 62dvh);
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(66, 214, 197, 0.62);
+      background: #040B16;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68), 0 0 26px rgba(66, 214, 197, 0.18);
+      touch-action: none;
+    }
+    @keyframes rpgHitShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1.5deg); }
+      40% { transform: translateX(7px) rotate(1.5deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes rpgFloatNum {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      30% { opacity: 1; transform: translate(-50%, -14px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(1.0); }
+    }
+    .is-hit-shake { animation: rpgHitShake 0.34s ease; }
+    .rpg-float-badge {
+      position: absolute; left: 50%; top: 4px; z-index: 12; pointer-events: none;
+      font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+      animation: rpgFloatNum 0.85s ease-out forwards;
+    }
+
     /* ================= RESPONSIVE BREAKPOINTS ================= */
     @media (max-width: 1024px) {
       .arcade-selector { grid-template-columns: repeat(3, 1fr); }
@@ -630,7 +728,15 @@
       .glass-card { padding: 14px 12px; border-radius: 18px; }
       .companion-stage { padding: 16px 13px; border-radius: 20px; gap: 11px; }
       .companion-portrait-box { width: 158px; height: 158px; }
-      .arcade-selector { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .arcade-carousel-hint { display: inline-flex; }
+      .arcade-selector {
+        display: flex !important; overflow-x: auto; gap: 7px; padding-bottom: 4px;
+        scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      }
+      .arcade-selector::-webkit-scrollbar { display: none; }
+      .arcade-selector .arcade-tab-card {
+        flex: 0 0 auto; min-width: 118px; scroll-snap-align: start; padding: 9px 10px;
+      }
       .water-grid { grid-template-columns: repeat(4, 1fr); }
       .rpg-hand { grid-template-columns: repeat(2, 1fr); gap: 7px; }
       .rpg-card { min-height: 98px; }
@@ -645,7 +751,6 @@
       .hud-brand-title { font-size: 12.5px !important; }
       .hud-pill { padding: 4px 6.5px; font-size: 10.5px; }
       .mood-voice-grid { grid-template-columns: repeat(2, 1fr); }
-      .arcade-selector { grid-template-columns: repeat(2, 1fr); }
       .portal-door-row { grid-template-columns: 1fr; }
     }
   </style>
@@ -654,7 +759,7 @@
   <div id="root">
     <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#040B17;color:#42D6C5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center;padding:24px;gap:10px;">
       <div style="font-size:38px;">🌊</div>
-      <div style="font-weight:800;font-size:15px;letter-spacing:0.12em;">LEMURIAN SANCTUARY V3.2</div>
+      <div style="font-weight:800;font-size:15px;letter-spacing:0.12em;">LEMURIAN SANCTUARY V4.1</div>
     </div>
   </div>
 
@@ -771,6 +876,17 @@
         canvas.width = Math.round(logicalW * dpr);
         canvas.height = Math.round(logicalH * dpr);
         const ctx = canvas.getContext('2d');
+        if (ctx && !ctx.roundRect) {
+          ctx.roundRect = function (x, y, w, h, r) {
+            const rad = Math.min(Number(r) || 0, w / 2, h / 2);
+            this.moveTo(x + rad, y);
+            this.arcTo(x + w, y, x + w, y + h, rad);
+            this.arcTo(x + w, y + h, x, y + h, rad);
+            this.arcTo(x, y + h, x, y, rad);
+            this.arcTo(x, y, x + w, y, rad);
+            this.closePath();
+          };
+        }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         return { ctx, dpr };
       };
@@ -1184,7 +1300,8 @@
         { id: 'feverBoost', icon: '🔥', name: 'Evol Fever Charger', maxLv: 5, baseCost: 150, stepCost: 120, desc: 'Mengisi bar Resonance, Brush Blast & Rainbow Fever 18% lebih cepat.' },
         { id: 'pearlBonus', icon: '💎', name: 'Lemurian Pearl Magnet', maxLv: 5, baseCost: 180, stepCost: 140, desc: 'Bonus permanen +15% Pearls dari semua mini-game (maks +75%!).' },
         { id: 'extraShield', icon: '🛡️', name: 'Tidal Barrier Armor', maxLv: 3, baseCost: 220, stepCost: 180, desc: 'Mulai dengan ekstra +1 Nyawa / Shield di Combat, Slice & Mekel Dash.' },
-        { id: 'extraMoves', icon: '🧩', name: 'Hourglass of Lemuria', maxLv: 4, baseCost: 170, stepCost: 130, desc: 'Tambah +2 Langkah di setiap Stage Lemurian Match-3 Puzzle.' }
+        { id: 'extraMoves', icon: '🧩', name: 'Hourglass of Lemuria', maxLv: 4, baseCost: 170, stepCost: 130, desc: 'Tambah +2 Langkah di setiap Stage Lemurian Match-3 Puzzle.' },
+        { id: 'arcadeOverdrive', icon: '⚡', name: 'Atelier Arcade Overdrive', maxLv: 4, baseCost: 190, stepCost: 150, desc: 'Tambah +1 Shake Wave (Suika), Paddle lebih lebar (Breaker) & timing Perfect lebih lega (Rhythm).' }
       ];
 
       const ACHIEVEMENTS = [
@@ -1200,6 +1317,10 @@
         { id: 'ach_new_10', icon: '✨', title: 'Abyssal Portrait Collector', desc: 'Buka 10/19 Foto Baru Rafayel', pearls: 240, tickets: 2, check: (g) => (g.unlockedStickers || []).filter(id => String(id).startsWith('baru-rafael-')).length >= 10 },
         { id: 'ach_stickers_15', icon: '🖼️', title: 'Atelier Archivist', desc: 'Buka 25/46 Total Foto & Stiker', pearls: 300, tickets: 2, check: (g) => (g.unlockedStickers || []).length >= 25 },
         { id: 'ach_upgrade', icon: '🏪', title: 'Evol Engineer', desc: 'Beli 3 Upgrade di Atelier Shop', pearls: 170, tickets: 1, check: (g) => Object.values(g.upgrades || {}).reduce((a, b) => a + (Number(b) || 0), 0) >= 3 },
+        { id: 'ach_suika', icon: '🍉', title: 'Suika Pearl Alchemist', desc: 'Raih skor 1.200+ di Pearl Merge Suika', pearls: 220, tickets: 2, check: (g) => (g.bestScores.suika || 0) >= 1200 },
+        { id: 'ach_rhythm', icon: '🎵', title: 'Tide Beat Virtuoso', desc: 'Raih skor 1.500+ di Atelier Rhythm', pearls: 220, tickets: 2, check: (g) => (g.bestScores.rhythm || 0) >= 1500 },
+        { id: 'ach_breaker', icon: '🧱', title: 'Multi-Ball Sovereign', desc: 'Raih skor 800+ di Tidal Breaker', pearls: 220, tickets: 2, check: (g) => (g.bestScores.breaker || 0) >= 800 },
+        { id: 'ach_grand_arcade', icon: '👑', title: 'Grand Arcade Legend', desc: 'Mainkan semua 9 mini-game (skor > 0 di min. 6 game)', pearls: 380, tickets: 3, check: (g) => ['match3','abyss','pigment','mekel','suika','rhythm','breaker'].filter(k => (g.bestScores[k] || 0) > 0).length >= 6 },
         { id: 'ach_affinity', icon: '💖', title: 'Lemurian Devotion', desc: 'Capai Affinity Lv. 65', pearls: 300, tickets: 2, check: (g) => (55 + Math.floor((g.affinityExp || 0) / 100)) >= 65 }
       ];
 
@@ -1256,7 +1377,10 @@
         ssr: () => { [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => playTone(f, 0.4, 'triangle', 0.095, i * 0.08)); haptic([24, 28, 24, 28, 48]); },
         water: () => { playTone(440, 0.13, 'sine', 0.085, 0, 920); playTone(560, 0.17, 'sine', 0.085, 0.11, 1180); haptic(11); },
         meow: () => { playTone(520, 0.13, 'triangle', 0.085, 0, 860); playTone(860, 0.2, 'triangle', 0.075, 0.12, 600); haptic(12); },
-        ring: () => { haptic([130, 80, 130]); [783.99, 987.77, 1479.98].forEach((f, i) => playTone(f, 0.5, 'sine', 0.07, i * 0.1)); }
+        ring: () => { haptic([130, 80, 130]); [783.99, 987.77, 1479.98].forEach((f, i) => playTone(f, 0.5, 'sine', 0.07, i * 0.1)); },
+        note: (freq, vol = 0.09) => { playTone(freq, 0.24, 'triangle', vol, 0); playTone(freq * 2, 0.12, 'sine', vol * 0.35, 0.01); haptic(9); },
+        merge: (tier = 1) => { const f = Math.min(1320, 320 + tier * 95); playTone(f, 0.16, 'sine', 0.09, 0, f * 1.35); playTone(f * 1.5, 0.2, 'triangle', 0.075, 0.05); haptic(12 + Math.min(20, tier * 3)); },
+        brick: (combo = 1) => { playTone(Math.min(1400, 420 + combo * 55), 0.08, 'triangle', 0.075, 0, Math.min(1700, 640 + combo * 60)); haptic(8); }
       };
 
       // 🛡️ FIXED VOICE BUS: Respects bubbleDismissed so ✕ & Swipe NEVER pop back up!
@@ -1470,9 +1594,9 @@
         unlockedStickers: ['baru-rafael-1', 'baru-rafael-2', 'baru-rafael-3', 'rafael1', 'chibi', 'stiker1', 'stiker2', 'stiker3', 'stiker4'],
         plushies: [],
         vouchers: [],
-        upgrades: { clawGrip: 0, feverBoost: 0, pearlBonus: 0, extraShield: 0, extraMoves: 0 },
+        upgrades: { clawGrip: 0, feverBoost: 0, pearlBonus: 0, extraShield: 0, extraMoves: 0, arcadeOverdrive: 0 },
         claimedAchievements: [],
-        bestScores: { match3: 0, match3Stage: 1, abyss: 0, pigment: 0, mekel: 0, memoryMoves: 0, duelWins: 0, gauntletClears: 0, clawCatches: 0 },
+        bestScores: { match3: 0, match3Stage: 1, abyss: 0, pigment: 0, mekel: 0, suika: 0, rhythm: 0, breaker: 0, memoryMoves: 0, duelWins: 0, gauntletClears: 0, clawCatches: 0 },
         daily: {},
         updatedAt: 0
       };
@@ -1497,43 +1621,40 @@
       };
 
       /* =====================================================================
-         5. MINI-GAME 1 (NEW!): 💎 LEMURIAN GEMS — 6x6 MATCH-3 PUZZLE
-            Swipe OR Tap Swap • Cascades • Line Blasters • Sea God Prism • Ice!
+         5. MINI-GAME 1 (V4.1 REBUILD!): 💎 LEMURIAN GEMS — JUICY CANVAS MATCH-3
+            Live Finger-Follow Drag • Smooth Swap & Elastic Bounce-Back • Gravity
+            Drop & Land Bounce • Laser Beams • Prism Lightning • Smart Auto-Hint!
          ===================================================================== */
       const M3_SIZE = 6;
+      const M3_CANVAS = 420;
+      const M3_PAD = 12;
+      const M3_CELL = (M3_CANVAS - M3_PAD * 2) / M3_SIZE; // 66px per tile
       const M3_GEMS = [
-        { type: 0, emoji: '🌊', bg: 'rgba(14, 165, 233, 0.22)', br: '#38BDF8' },
-        { type: 1, emoji: '🔮', bg: 'rgba(168, 85, 247, 0.24)', br: '#C084FC' },
-        { type: 2, emoji: '🌟', bg: 'rgba(234, 179, 8, 0.24)', br: '#FDE047' },
-        { type: 3, emoji: '🐚', bg: 'rgba(20, 184, 166, 0.24)', br: '#42D6C5' },
-        { type: 4, emoji: '🌺', bg: 'rgba(244, 63, 94, 0.24)', br: '#FB7185' }
+        { type: 0, emoji: '🌊', bg: '#0EA5E9', dark: '#073654', br: '#7DD3FC' },
+        { type: 1, emoji: '🔮', bg: '#A855F7', dark: '#361357', br: '#E9D5FF' },
+        { type: 2, emoji: '🌟', bg: '#EAB308', dark: '#543C05', br: '#FEF08A' },
+        { type: 3, emoji: '🐚', bg: '#14B8A6', dark: '#083D38', br: '#99F6E4' },
+        { type: 4, emoji: '🌺', bg: '#F43F5E', dark: '#520E20', br: '#FECDD3' }
       ];
-      let m3UidSeq = 1;
-      const makeGem = (type, special = null, ice = false) => ({ uid: `g_${m3UidSeq++}`, type, special, ice });
+      const m3CellXY = (r, c) => ({
+        x: M3_PAD + c * M3_CELL + M3_CELL / 2,
+        y: M3_PAD + r * M3_CELL + M3_CELL / 2
+      });
+      const m3EaseOutCubic = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
 
-      const createInitialM3Board = (stage) => {
-        const board = [];
-        for (let r = 0; r < M3_SIZE; r++) {
-          const row = [];
-          for (let c = 0; c < M3_SIZE; c++) {
-            let t = Math.floor(Math.random() * M3_GEMS.length);
-            while (
-              (c >= 2 && row[c - 1].type === t && row[c - 2].type === t) ||
-              (r >= 2 && board[r - 1][c].type === t && board[r - 2][c].type === t)
-            ) {
-              t = (t + 1) % M3_GEMS.length;
-            }
-            const hasIce = stage >= 2 && r >= 2 && r <= 4 && c >= 1 && c <= 4 && Math.random() < Math.min(0.65, 0.22 + stage * 0.08);
-            row.push(makeGem(t, null, hasIce));
-          }
-          board.push(row);
-        }
-        return board;
+      let m3UidSeq = 1;
+      const makeM3Gem = (type, r, c, special = null, ice = false, startY = null) => {
+        const pos = m3CellXY(r, c);
+        return {
+          uid: `g_${m3UidSeq++}`, type, special, ice,
+          x: pos.x, y: startY !== null ? startY : pos.y,
+          tx: pos.x, ty: pos.y, vy: 0,
+          scale: 1, squash: 0, alpha: 1
+        };
       };
 
       const findM3Matches = (board) => {
         const runs = [];
-        // Horizontal runs
         for (let r = 0; r < M3_SIZE; r++) {
           let c = 0;
           while (c < M3_SIZE) {
@@ -1549,7 +1670,6 @@
             c = end;
           }
         }
-        // Vertical runs
         for (let c = 0; c < M3_SIZE; c++) {
           let r = 0;
           while (r < M3_SIZE) {
@@ -1568,379 +1688,907 @@
         return runs;
       };
 
-      // Check if at least 1 valid swap (or prism swap) exists on the board
-      const hasPossibleM3Move = (board) => {
+      // Returns an actual playable swap [r1, c1, r2, c2] (prioritizing specials & longer matches!) or null
+      const findBestM3Move = (board) => {
+        let best = null;
+        let bestWeight = -1;
+        const testPair = (r1, c1, r2, c2) => {
+          const a = board[r1][c1], b = board[r2][c2];
+          if (!a || !b) return;
+          if (a.special === 'prism' || b.special === 'prism') {
+            const w = (a.special === 'prism' && b.special === 'prism') ? 100 : 40;
+            if (w > bestWeight) { bestWeight = w; best = [r1, c1, r2, c2]; }
+            return;
+          }
+          if (a.type === b.type) return;
+          const copy = board.map(row => [...row]);
+          copy[r1][c1] = b; copy[r2][c2] = a;
+          const runs = findM3Matches(copy);
+          if (runs.length > 0) {
+            const w = runs.reduce((acc, rn) => acc + rn.coords.length * (rn.coords.length >= 4 ? 3 : 1), 0);
+            if (w > bestWeight) { bestWeight = w; best = [r1, c1, r2, c2]; }
+          }
+        };
         for (let r = 0; r < M3_SIZE; r++) {
           for (let c = 0; c < M3_SIZE; c++) {
-            const cur = board[r][c];
-            if (!cur) continue;
-            if (cur.special === 'prism') return true;
-            // Try swap right
-            if (c + 1 < M3_SIZE && board[r][c + 1]) {
-              const b = board[r][c + 1];
-              if (b.special === 'prism') return true;
-              const copy = board.map(row => [...row]);
-              copy[r][c] = b; copy[r][c + 1] = cur;
-              if (findM3Matches(copy).length > 0) return true;
-            }
-            // Try swap down
-            if (r + 1 < M3_SIZE && board[r + 1][c]) {
-              const b = board[r + 1][c];
-              if (b.special === 'prism') return true;
-              const copy = board.map(row => [...row]);
-              copy[r][c] = b; copy[r + 1][c] = cur;
-              if (findM3Matches(copy).length > 0) return true;
-            }
+            if (c + 1 < M3_SIZE) testPair(r, c, r, c + 1);
+            if (r + 1 < M3_SIZE) testPair(r, c, r + 1, c);
           }
         }
-        return false;
+        return best;
       };
 
-      // Reshuffle gem types while preserving ice layers and special gems until playable
-      const reshuffleM3Board = (board) => {
-        for (let attempt = 0; attempt < 25; attempt++) {
-          const next = board.map(row => row.map(c => ({
-            ...makeGem(Math.floor(Math.random() * M3_GEMS.length), c.special, c.ice)
-          })));
-          if (findM3Matches(next).length === 0 && hasPossibleM3Move(next)) return next;
+      const createInitialM3Board = (stage) => {
+        for (let tries = 0; tries < 20; tries++) {
+          const board = [];
+          for (let r = 0; r < M3_SIZE; r++) {
+            const row = [];
+            for (let c = 0; c < M3_SIZE; c++) {
+              let t = Math.floor(Math.random() * M3_GEMS.length);
+              while (
+                (c >= 2 && row[c - 1].type === t && row[c - 2].type === t) ||
+                (r >= 2 && board[r - 1][c].type === t && board[r - 2][c].type === t)
+              ) {
+                t = (t + 1) % M3_GEMS.length;
+              }
+              const hasIce = stage >= 2 && r >= 2 && r <= 4 && c >= 1 && c <= 4 && Math.random() < Math.min(0.6, 0.22 + stage * 0.08);
+              const startY = m3CellXY(r, c).y - (M3_SIZE - r) * 34 - c * 14;
+              row.push(makeM3Gem(t, r, c, null, hasIce, startY));
+            }
+            board.push(row);
+          }
+          if (findBestM3Move(board)) return board;
         }
-        return createInitialM3Board(1).map((row, r) => row.map((c, col) => ({
-          ...c, ice: !!(board[r][col] && board[r][col].ice), special: board[r][col] ? board[r][col].special : null
-        })));
+        // Fallback guaranteed playable board
+        const b = [];
+        for (let r = 0; r < M3_SIZE; r++) {
+          const row = [];
+          for (let c = 0; c < M3_SIZE; c++) row.push(makeM3Gem((r * 2 + c) % M3_GEMS.length, r, c));
+          b.push(row);
+        }
+        b[0][0].type = 0; b[0][1].type = 0; b[1][2].type = 0;
+        return b;
+      };
+
+      const reshuffleM3Board = (board) => {
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const next = board.map((row, r) => row.map((cell, c) =>
+            makeM3Gem(Math.floor(Math.random() * M3_GEMS.length), r, c, cell.special, cell.ice, m3CellXY(r, c).y - 60)
+          ));
+          if (findM3Matches(next).length === 0 && findBestM3Move(next)) return next;
+        }
+        return createInitialM3Board(1);
       };
 
       const LemurianMatch3Game = memo(function LemurianMatch3Game({ bestScore, bestStage, upgrades, onStageClear, onRunEnd }) {
-        const extraMoves = (upgrades?.extraMoves || 0) * 2;
-        const feverMult = 1 + (upgrades?.feverBoost || 0) * 0.18;
+        const canvasRef = useRef(null);
+        const stRef = useRef(null);
+        const rafRef = useRef(null);
+        const onStageClearRef = useRef(onStageClear);
+        const onRunEndRef = useRef(onRunEnd);
+        const upgradesRef = useRef(upgrades);
+        onStageClearRef.current = onStageClear;
+        onRunEndRef.current = onRunEnd;
+        upgradesRef.current = upgrades;
 
-        const [stage, setStage] = useState(1);
-        const [board, setBoard] = useState(() => createInitialM3Board(1));
-        const [score, setScore] = useState(0);
-        const [moves, setMoves] = useState(16 + extraMoves);
-        const [target, setTarget] = useState(650);
-        const [brushCharge, setBrushCharge] = useState(0); // 0..100
-        const [brushMode, setBrushMode] = useState(false);
-        const [selected, setSelected] = useState(null);
-        const [busy, setBusy] = useState(false);
-        const [statusMsg, setStatusMsg] = useState('Geser (swipe) atau tap 2 permata bersebelahan! Cocokkan 4 = ⚡ Blaster, 5 = 🌈 Prism!');
-        const [modalState, setModalState] = useState(null); // null | { kind: 'win'|'lose', score, stage, pearls }
-        const swipeStartRef = useRef(null);
-        const cascadeTimersRef = useRef([]);
-        const clearCascadeTimers = useCallback(() => {
-          cascadeTimersRef.current.forEach(id => clearTimeout(id));
-          cascadeTimersRef.current = [];
+        const [hud, setHud] = useState({
+          stage: 1, score: 0, target: 650, moves: 16 + (upgrades?.extraMoves || 0) * 2,
+          iceLeft: 0, brushCharge: 0, brushMode: false,
+          statusMsg: '👆 Geser (drag) permata pakai 1 jari — permata langsung ikut bergerak halus!'
+        });
+        const [modalState, setModalState] = useState(null);
+
+        const syncHud = useCallback((st) => {
+          if (!st) return;
+          const iceLeft = st.board.flat().filter(c => c && c.ice).length;
+          setHud({
+            stage: st.stage, score: st.score, target: st.target, moves: st.moves,
+            iceLeft, brushCharge: Math.min(100, Math.round(st.brushCharge)),
+            brushMode: st.brushMode, statusMsg: st.statusMsg
+          });
         }, []);
-        useEffect(() => () => clearCascadeTimers(), [clearCascadeTimers]);
 
         const startStage = useCallback((nextSt, carryScore = 0) => {
-          clearCascadeTimers();
           SFX.tap();
+          const extraMoves = (upgradesRef.current?.extraMoves || 0) * 2;
           const tgt = 550 + nextSt * 320 + (nextSt - 1) * 140;
           const mv = Math.max(13, 18 - Math.floor(nextSt / 3)) + extraMoves;
-          setStage(nextSt);
-          setBoard(createInitialM3Board(nextSt));
-          setScore(carryScore);
-          setMoves(mv);
-          setTarget(tgt);
-          setSelected(null);
-          setBrushMode(false);
-          setBusy(false);
-          setModalState(null);
-          setStatusMsg(nextSt >= 2
+          const board = createInitialM3Board(nextSt);
+          const msg = nextSt >= 2
             ? `❄️ Stage ${nextSt}: Pecahkan es biru & capai ${tgt} poin dalam ${mv} langkah!`
-            : `💎 Stage 1: Capai ${tgt} poin dalam ${mv} langkah! Geser permata untuk combo!`
-          );
-        }, [extraMoves]);
+            : `💎 Stage 1: Geser permata langsung! Match 4 = ⚡ Laser • Match 5 = 🌈 Prism!`;
 
-        const applyCascadeAndScore = useCallback((startBoard, initScore, initMoves, initBrush, swapFocus = null) => {
-          setBusy(true);
-          let curBoard = startBoard.map(row => row.map(c => c ? { ...c } : null));
-          let accScore = initScore;
-          let accBrush = initBrush;
-          let chain = 0;
+          stRef.current = {
+            stage: nextSt, score: carryScore, target: tgt, moves: mv,
+            brushCharge: nextSt === 1 ? 0 : (stRef.current ? stRef.current.brushCharge : 0),
+            brushMode: false, brushHover: null,
+            board, phase: 'falling', // idle | swapping | popping | falling | over
+            selected: null, drag: null, swap: null, popData: null,
+            chain: 0, idleSecs: 0, hintPair: null,
+            shake: 0, statusMsg: msg,
+            particles: [], rings: [], beams: [], bolts: [], pops: [],
+            lastTs: performance.now()
+          };
+          setModalState(null);
+          syncHud(stRef.current);
+        }, [syncHud]);
 
-          const stepLoop = () => {
-            const runs = findM3Matches(curBoard);
-            if (runs.length === 0) {
-              let finalBoard = curBoard;
-              if (!hasPossibleM3Move(finalBoard)) {
-                finalBoard = reshuffleM3Board(finalBoard);
-                setStatusMsg('🔀 Papan buntu terdeteksi — otomatis diacak ulang gratis!');
-              }
-              setBoard(finalBoard);
-              setScore(accScore);
-              setBrushCharge(Math.min(100, Math.round(accBrush)));
-              setBusy(false);
+        useEffect(() => { startStage(1, 0); }, [startStage]);
 
-              const iceLeft = curBoard.flat().filter(c => c && c.ice).length;
-              if (accScore >= target && iceLeft === 0) {
-                const pearls = 85 + stage * 30;
-                SFX.ssr();
-                onStageClear(stage, accScore, pearls);
-                setModalState({ kind: 'win', score: accScore, stage, pearls });
-              } else if (initMoves <= 0) {
-                const pearls = Math.max(25, Math.min(180, Math.round(accScore * 0.08)));
-                SFX.bad();
-                onRunEnd(stage, accScore, pearls);
-                setModalState({ kind: 'lose', score: accScore, stage, pearls });
-              }
-              return;
-            }
+        const triggerHint = () => {
+          const st = stRef.current;
+          if (!st || st.phase !== 'idle') return;
+          const mv = findBestM3Move(st.board);
+          if (mv) {
+            st.hintPair = mv;
+            st.idleSecs = 4;
+            SFX.tap();
+            st.statusMsg = '💡 Ikuti dua permata yang berkedip & bergoyang di papan!';
+            syncHud(st);
+          }
+        };
 
-            chain++;
-            SFX.match(chain);
-            const toClear = new Set();
-            const spawnSpecials = [];
+        const toggleBrushMode = () => {
+          const st = stRef.current;
+          if (!st || st.phase !== 'idle' || st.brushCharge < 100) return;
+          SFX.tap();
+          st.brushMode = !st.brushMode;
+          st.selected = null; st.drag = null; st.brushHover = null;
+          st.statusMsg = st.brushMode
+            ? '🎨 TAP kotak mana saja di papan untuk ledakkan area 3×3!'
+            : 'Mode Brush dibatalkan.';
+          syncHud(st);
+        };
 
-            runs.forEach(run => {
-              run.coords.forEach(([r, c]) => toClear.add(`${r},${c}`));
-              if (run.coords.length >= 4) {
-                const anchor = (swapFocus && run.coords.some(([r, c]) => r === swapFocus[0] && c === swapFocus[1]))
-                  ? swapFocus : run.coords[1];
-                spawnSpecials.push({
-                  r: anchor[0], c: anchor[1],
-                  type: run.type,
-                  special: run.coords.length >= 5 ? 'prism' : 'line'
-                });
-              }
-            });
+        // Helper: spawn colorful shatter particles & shockwave ring
+        const addBurst = (st, x, y, color, count = 10, ring = true) => {
+          for (let i = 0; i < count; i++) {
+            const ang = (Math.PI * 2 * i) / count + Math.random() * 0.45;
+            const spd = 75 + Math.random() * 145;
+            st.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2.5 + Math.random() * 3.5, color, life: 0.42, maxLife: 0.42 });
+          }
+          if (ring) st.rings.push({ x, y, r: 10, maxR: 46, color, life: 0.28, maxLife: 0.28 });
+        };
 
-            // Trigger any existing Line Blasters inside toClear
-            const expanded = new Set(toClear);
-            toClear.forEach(key => {
+        // Begin popping matched cells with full visual FX (lasers, lightning, particles)
+        const beginPop = useCallback((st, clearSet, spawnSpecials, customPopText = null) => {
+          const expanded = new Set(clearSet);
+          // Chain-detonate Line Blasters!
+          let foundLaser = true;
+          const firedLasers = new Set();
+          while (foundLaser) {
+            foundLaser = false;
+            Array.from(expanded).forEach(key => {
+              if (firedLasers.has(key)) return;
               const [r, c] = key.split(',').map(Number);
-              const cell = curBoard[r][c];
+              const cell = st.board[r][c];
               if (cell && cell.special === 'line') {
+                firedLasers.add(key);
+                foundLaser = true;
                 SFX.blast();
+                const pos = m3CellXY(r, c);
+                st.beams.push({ dir: 'h', y: pos.y, life: 0.34, maxLife: 0.34, color: '#5EEAD4' });
+                st.beams.push({ dir: 'v', x: pos.x, life: 0.34, maxLife: 0.34, color: '#FDE047' });
+                st.shake = Math.max(st.shake, 9);
                 for (let k = 0; k < M3_SIZE; k++) {
                   expanded.add(`${r},${k}`);
                   expanded.add(`${k},${c}`);
                 }
               }
             });
+          }
 
-            let clearedCount = 0;
-            expanded.forEach(key => {
-              const [r, c] = key.split(',').map(Number);
-              const cell = curBoard[r][c];
-              if (!cell) return;
-              if (cell.ice) {
-                curBoard[r][c] = { ...cell, ice: false };
-                clearedCount++;
-              } else {
-                curBoard[r][c] = null;
-                clearedCount++;
-              }
-            });
+          const list = Array.from(expanded).map(k => k.split(',').map(Number));
+          let sumX = 0, sumY = 0;
+          list.forEach(([r, c]) => {
+            const cell = st.board[r][c];
+            if (!cell) return;
+            const pos = m3CellXY(r, c);
+            sumX += pos.x; sumY += pos.y;
+            const col = cell.ice ? '#7DD3FC' : (M3_GEMS[cell.type]?.br || '#FDE047');
+            addBurst(st, pos.x, pos.y, col, cell.special ? 14 : 7, !!cell.special || list.length >= 4);
+          });
 
-            // Place newly forged special gems
-            spawnSpecials.forEach(sp => {
-              curBoard[sp.r][sp.c] = makeGem(sp.type, sp.special, false);
-            });
+          const feverMult = 1 + (upgradesRef.current?.feverBoost || 0) * 0.18;
+          const chainMult = Math.max(1, st.chain);
+          const pts = list.length * 24 * chainMult;
+          st.score += pts;
+          st.brushCharge = Math.min(100, st.brushCharge + list.length * 4.4 * feverMult);
+          if (list.length >= 4 || chainMult >= 2) st.shake = Math.max(st.shake, Math.min(11, 3 + chainMult * 2.5));
 
-            const gained = clearedCount * 22 * chain;
-            accScore += gained;
-            accBrush = Math.min(100, accBrush + clearedCount * 4.2 * feverMult);
-            setStatusMsg(chain >= 2 ? `🔥 CASCADE COMBO x${chain}! +${gained} poin!` : `✨ Match +${gained} poin!`);
+          const cx = list.length ? sumX / list.length : M3_CANVAS / 2;
+          const cy = list.length ? sumY / list.length : M3_CANVAS / 2;
+          const label = customPopText || (chainMult >= 2 ? `🔥 COMBO x${chainMult}! +${pts}` : `+${pts}`);
+          st.pops.push({ x: Math.max(66, Math.min(M3_CANVAS - 66, cx)), y: Math.max(40, cy - 8), text: label, color: chainMult >= 2 ? '#FDE047' : '#99F6E4', life: 0.88, maxLife: 0.88 });
+          st.statusMsg = chainMult >= 2 ? `🔥 CASCADE COMBO x${chainMult}! +${pts} poin!` : `✨ Match mantap! +${pts} poin!`;
 
-            // Gravity drop & refill
-            for (let c = 0; c < M3_SIZE; c++) {
-              const colGems = [];
-              for (let r = M3_SIZE - 1; r >= 0; r--) {
-                if (curBoard[r][c]) colGems.push(curBoard[r][c]);
-              }
-              while (colGems.length < M3_SIZE) {
-                colGems.push(makeGem(Math.floor(Math.random() * M3_GEMS.length), null, false));
-              }
-              for (let r = M3_SIZE - 1; r >= 0; r--) {
-                curBoard[r][c] = colGems[M3_SIZE - 1 - r];
-              }
-            }
+          st.popData = { coords: list, spawnSpecials, t: 0, dur: 0.19 };
+          st.phase = 'popping';
+          syncHud(st);
+        }, [syncHud]);
 
-            setBoard(curBoard.map(row => [...row]));
-            setScore(accScore);
-            setBrushCharge(Math.min(100, Math.round(accBrush)));
-            cascadeTimersRef.current.push(setTimeout(stepLoop, 220));
+        // Start a swap between two adjacent tiles
+        const startSwap = useCallback((st, r1, c1, r2, c2) => {
+          if (st.phase !== 'idle') return;
+          if (r2 < 0 || r2 >= M3_SIZE || c2 < 0 || c2 >= M3_SIZE) return;
+          if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+          const a = st.board[r1][c1], b = st.board[r2][c2];
+          if (!a || !b) return;
+
+          st.selected = null;
+          st.drag = null;
+          st.hintPair = null;
+          st.idleSecs = 0;
+          SFX.swap();
+
+          let valid = false;
+          let isPrism = a.special === 'prism' || b.special === 'prism';
+          if (isPrism) {
+            valid = true;
+          } else {
+            const copy = st.board.map(row => [...row]);
+            copy[r1][c1] = b; copy[r2][c2] = a;
+            valid = findM3Matches(copy).length > 0;
+          }
+
+          st.swap = {
+            r1, c1, r2, c2,
+            ax0: a.x, ay0: a.y, bx0: b.x, by0: b.y,
+            valid, isPrism, reverse: false,
+            t: 0, dur: valid ? 0.14 : 0.125
           };
+          st.phase = 'swapping';
+        }, []);
 
-          cascadeTimersRef.current.push(setTimeout(stepLoop, 120));
-        }, [target, stage, feverMult, onStageClear, onRunEnd]);
-
-        const triggerBrushBlast = (r0, c0) => {
-          if (busy || !brushMode || brushCharge < 100) return;
-          setBrushMode(false);
+        // Execute Rafayel 3x3 Brush Blast at (r0, c0)
+        const executeBrushAt = useCallback((st, r0, c0) => {
+          st.brushMode = false;
+          st.brushHover = null;
+          st.brushCharge = 0;
+          st.chain = 1;
+          st.shake = 12;
           SFX.ult();
           VoiceBus.playByKey('boost', 'bubble');
-          const nextB = board.map(row => row.map(c => c ? { ...c } : null));
-          let blasted = 0;
+          const clearSet = new Set();
           for (let dr = -1; dr <= 1; dr++) {
             for (let dc = -1; dc <= 1; dc++) {
               const r = r0 + dr, c = c0 + dc;
-              if (r >= 0 && r < M3_SIZE && c >= 0 && c < M3_SIZE && nextB[r][c]) {
-                nextB[r][c] = null; blasted++;
+              if (r >= 0 && r < M3_SIZE && c >= 0 && c < M3_SIZE && st.board[r][c]) {
+                clearSet.add(`${r},${c}`);
               }
             }
           }
-          for (let c = 0; c < M3_SIZE; c++) {
-            const col = [];
-            for (let r = M3_SIZE - 1; r >= 0; r--) if (nextB[r][c]) col.push(nextB[r][c]);
-            while (col.length < M3_SIZE) col.push(makeGem(Math.floor(Math.random() * M3_GEMS.length), null, false));
-            for (let r = M3_SIZE - 1; r >= 0; r--) nextB[r][c] = col[M3_SIZE - 1 - r];
-          }
-          const pts = blasted * 35;
-          setStatusMsg(`🎨 RAFAYEL BRUSH BLAST! 3×3 hancur +${pts} poin!`);
-          applyCascadeAndScore(nextB, score + pts, moves, 0, null);
+          beginPop(st, clearSet, [], '🎨 BRUSH BLAST 3×3!');
+        }, [beginPop]);
+
+        // Pointer coords helper
+        const pointerToBoard = (e) => {
+          const canvas = canvasRef.current;
+          if (!canvas) return null;
+          const rect = canvas.getBoundingClientRect();
+          const x = (e.clientX - rect.left) * (M3_CANVAS / rect.width);
+          const y = (e.clientY - rect.top) * (M3_CANVAS / rect.height);
+          const c = Math.floor((x - M3_PAD) / M3_CELL);
+          const r = Math.floor((y - M3_PAD) / M3_CELL);
+          return { x, y, r, c, inBounds: r >= 0 && r < M3_SIZE && c >= 0 && c < M3_SIZE };
         };
 
-        const attemptSwap = useCallback((r1, c1, r2, c2) => {
-          if (busy || modalState) return;
-          if (r2 < 0 || r2 >= M3_SIZE || c2 < 0 || c2 >= M3_SIZE) return;
-          if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+        const handlePointerDown = (e) => {
+          const st = stRef.current;
+          if (!st || st.phase !== 'idle') return;
+          e.preventDefault();
+          const pt = pointerToBoard(e);
+          if (!pt || !pt.inBounds) return;
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+          st.idleSecs = 0;
+          st.hintPair = null;
 
-          const a = board[r1][c1], b = board[r2][c2];
-          if (!a || !b) return;
-          SFX.swap();
-          setSelected(null);
+          if (st.brushMode) {
+            st.brushHover = [pt.r, pt.c];
+            executeBrushAt(st, pt.r, pt.c);
+            return;
+          }
 
-          // Special Prism Combo! (Double Prism clears ENTIRE board; Single Prism clears 1 color!)
-          if (a.special === 'prism' || b.special === 'prism') {
-            const isDoublePrism = a.special === 'prism' && b.special === 'prism';
-            const targetType = a.special === 'prism' ? b.type : a.type;
-            const nextB = board.map(row => row.map(c => c ? { ...c } : null));
-            nextB[r1][c1] = null; nextB[r2][c2] = null;
-            let cnt = 2;
-            for (let r = 0; r < M3_SIZE; r++) {
-              for (let c = 0; c < M3_SIZE; c++) {
-                if (nextB[r][c] && (isDoublePrism || nextB[r][c].type === targetType)) {
-                  nextB[r][c] = null; cnt++;
+          st.drag = { r: pt.r, c: pt.c, startX: pt.x, startY: pt.y, dx: 0, dy: 0, axis: null, targetR: pt.r, targetC: pt.c };
+          haptic(7);
+        };
+
+        const handlePointerMove = (e) => {
+          const st = stRef.current;
+          if (!st || st.phase !== 'idle') return;
+          const pt = pointerToBoard(e);
+          if (!pt) return;
+          if (st.brushMode) {
+            st.brushHover = pt.inBounds ? [pt.r, pt.c] : null;
+            return;
+          }
+          if (!st.drag) return;
+          e.preventDefault();
+
+          const rawDx = pt.x - st.drag.startX;
+          const rawDy = pt.y - st.drag.startY;
+          const dist = Math.hypot(rawDx, rawDy);
+          if (dist < 5) return;
+
+          // Lock dominant axis smoothly for crisp 4-way feel
+          const axis = Math.abs(rawDx) >= Math.abs(rawDy) ? 'h' : 'v';
+          const dir = axis === 'h' ? Math.sign(rawDx) : Math.sign(rawDy);
+          const nr = st.drag.r + (axis === 'v' ? dir : 0);
+          const nc = st.drag.c + (axis === 'h' ? dir : 0);
+
+          // Reset previous neighbor back cleanly if direction changed
+          if (st.drag.targetR !== st.drag.r || st.drag.targetC !== st.drag.c) {
+            const oldNb = st.board[st.drag.targetR]?.[st.drag.targetC];
+            if (oldNb) { const p = m3CellXY(st.drag.targetR, st.drag.targetC); oldNb.x = p.x; oldNb.y = p.y; }
+          }
+
+          const draggedGem = st.board[st.drag.r]?.[st.drag.c];
+          if (!draggedGem) return;
+          const origin = m3CellXY(st.drag.r, st.drag.c);
+
+          if (nr < 0 || nr >= M3_SIZE || nc < 0 || nc >= M3_SIZE) {
+            // Subtle rubber-band against outer edge
+            const clamp = Math.min(10, dist * 0.25);
+            draggedGem.x = origin.x + (axis === 'h' ? dir * clamp : 0);
+            draggedGem.y = origin.y + (axis === 'v' ? dir * clamp : 0);
+            st.drag.targetR = st.drag.r; st.drag.targetC = st.drag.c;
+            return;
+          }
+
+          const shift = Math.min(M3_CELL * 0.65, axis === 'h' ? Math.abs(rawDx) : Math.abs(rawDy));
+          draggedGem.x = origin.x + (axis === 'h' ? dir * shift : 0);
+          draggedGem.y = origin.y + (axis === 'v' ? dir * shift : 0);
+
+          const nbGem = st.board[nr][nc];
+          if (nbGem) {
+            const nbOrg = m3CellXY(nr, nc);
+            nbGem.x = nbOrg.x - (axis === 'h' ? dir * shift * 0.55 : 0);
+            nbGem.y = nbOrg.y - (axis === 'v' ? dir * shift * 0.55 : 0);
+          }
+
+          st.drag.axis = axis;
+          st.drag.dx = rawDx;
+          st.drag.dy = rawDy;
+          st.drag.targetR = nr;
+          st.drag.targetC = nc;
+
+          // Trigger animated swap as soon as finger drags past 28% of a cell (~18px)!
+          if (shift >= M3_CELL * 0.28) {
+            startSwap(st, st.drag.r, st.drag.c, nr, nc);
+          }
+        };
+
+        const handlePointerUp = () => {
+          const st = stRef.current;
+          if (!st || st.phase !== 'idle' || !st.drag) return;
+          const d = st.drag;
+          st.drag = null;
+
+          // Snap dragged & neighbor gems back to exact grid slot
+          const gA = st.board[d.r]?.[d.c];
+          if (gA) { const p = m3CellXY(d.r, d.c); gA.x = p.x; gA.y = p.y; }
+          if (d.targetR !== d.r || d.targetC !== d.c) {
+            const gB = st.board[d.targetR]?.[d.targetC];
+            if (gB) { const p = m3CellXY(d.targetR, d.targetC); gB.x = p.x; gB.y = p.y; }
+          }
+
+          // If it was a quick tap (small movement), use Tap-to-Select / Tap-Neighbor Swap!
+          if (Math.hypot(d.dx, d.dy) < 16) {
+            if (!st.selected) {
+              SFX.tap();
+              st.selected = [d.r, d.c];
+            } else if (st.selected[0] === d.r && st.selected[1] === d.c) {
+              st.selected = null;
+            } else if (Math.abs(st.selected[0] - d.r) + Math.abs(st.selected[1] - d.c) === 1) {
+              startSwap(st, st.selected[0], st.selected[1], d.r, d.c);
+            } else {
+              SFX.tap();
+              st.selected = [d.r, d.c];
+            }
+          }
+        };
+
+        // Main 60/120fps Animation & Render Loop
+        useEffect(() => {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const { ctx } = initHiDpiCanvas(canvas, M3_CANVAS, M3_CANVAS);
+
+          const loop = (now) => {
+            const st = stRef.current;
+            if (st) {
+              const dt = Math.min(0.05, Math.max(0.001, (now - st.lastTs) / 1000));
+              st.lastTs = now;
+              if (st.shake > 0) st.shake = Math.max(0, st.shake - 28 * dt);
+
+              // 1. UPDATE STATE MACHINE
+              if (st.phase === 'idle') {
+                st.idleSecs += dt;
+                if (st.idleSecs >= 3.5 && !st.hintPair && !st.brushMode) {
+                  st.hintPair = findBestM3Move(st.board);
+                }
+                // Recover landing squash smoothly
+                for (let r = 0; r < M3_SIZE; r++) {
+                  for (let c = 0; c < M3_SIZE; c++) {
+                    const g = st.board[r][c];
+                    if (g && g.squash > 0) g.squash = Math.max(0, g.squash - dt * 5);
+                  }
+                }
+              } else if (st.phase === 'swapping' && st.swap) {
+                const sw = st.swap;
+                sw.t = Math.min(1, sw.t + dt / sw.dur);
+                const ease = m3EaseOutCubic(sw.t);
+                const a = st.board[sw.r1][sw.c1];
+                const b = st.board[sw.r2][sw.c2];
+                const p1 = m3CellXY(sw.r1, sw.c1);
+                const p2 = m3CellXY(sw.r2, sw.c2);
+
+                if (!sw.reverse) {
+                  // Glide A toward P2 and B toward P1
+                  const targetFactor = sw.valid ? 1.0 : 0.62;
+                  const axEnd = p1.x + (p2.x - p1.x) * targetFactor;
+                  const ayEnd = p1.y + (p2.y - p1.y) * targetFactor;
+                  const bxEnd = p2.x + (p1.x - p2.x) * targetFactor;
+                  const byEnd = p2.y + (p1.y - p2.y) * targetFactor;
+                  if (a) { a.x = sw.ax0 + (axEnd - sw.ax0) * ease; a.y = sw.ay0 + (ayEnd - sw.ay0) * ease; }
+                  if (b) { b.x = sw.bx0 + (bxEnd - sw.bx0) * ease; b.y = sw.by0 + (byEnd - sw.by0) * ease; }
+                } else {
+                  // Elastic bounce back to original slots!
+                  if (a) { a.x = sw.ax0 + (p1.x - sw.ax0) * ease; a.y = sw.ay0 + (p1.y - sw.ay0) * ease; }
+                  if (b) { b.x = sw.bx0 + (p2.x - sw.bx0) * ease; b.y = sw.by0 + (p2.y - sw.by0) * ease; }
+                }
+
+                if (sw.t >= 1) {
+                  if (sw.reverse) {
+                    if (a) { a.x = p1.x; a.y = p1.y; }
+                    if (b) { b.x = p2.x; b.y = p2.y; }
+                    st.swap = null;
+                    st.phase = 'idle';
+                  } else if (!sw.valid) {
+                    // Bounce back visually so user KNOWS swap registered & failed!
+                    SFX.bad();
+                    st.shake = 5;
+                    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+                    st.rings.push({ x: mx, y: my, r: 8, maxR: 34, color: '#FB7185', life: 0.25, maxLife: 0.25 });
+                    st.pops.push({ x: mx, y: my - 10, text: '✕ Belum 3', color: '#FDA4AF', life: 0.65, maxLife: 0.65 });
+                    st.statusMsg = '↩️ Belum cocok 3 sejajar — permata memantul balik!';
+                    syncHud(st);
+                    sw.ax0 = a ? a.x : p1.x; sw.ay0 = a ? a.y : p1.y;
+                    sw.bx0 = b ? b.x : p2.x; sw.by0 = b ? b.y : p2.y;
+                    sw.reverse = true; sw.t = 0; sw.dur = 0.155;
+                  } else {
+                    // Commit valid swap!
+                    st.board[sw.r1][sw.c1] = b;
+                    st.board[sw.r2][sw.c2] = a;
+                    if (b) { b.x = p1.x; b.y = p1.y; b.tx = p1.x; b.ty = p1.y; }
+                    if (a) { a.x = p2.x; a.y = p2.y; a.tx = p2.x; a.ty = p2.y; }
+                    st.moves = Math.max(0, st.moves - 1);
+                    st.chain = 1;
+                    st.swap = null;
+
+                    if (sw.isPrism) {
+                      const isDouble = a.special === 'prism' && b.special === 'prism';
+                      const targetType = a.special === 'prism' ? b.type : a.type;
+                      const prismPos = a.special === 'prism' ? p2 : p1;
+                      const clearSet = new Set([`${sw.r1},${sw.c1}`, `${sw.r2},${sw.c2}`]);
+                      SFX.ult();
+                      st.shake = 10;
+                      for (let r = 0; r < M3_SIZE; r++) {
+                        for (let c = 0; c < M3_SIZE; c++) {
+                          const cell = st.board[r][c];
+                          if (cell && (isDouble || cell.type === targetType)) {
+                            clearSet.add(`${r},${c}`);
+                            const tp = m3CellXY(r, c);
+                            st.bolts.push({ x1: prismPos.x, y1: prismPos.y, x2: tp.x, y2: tp.y, color: isDouble ? '#FDE047' : (M3_GEMS[targetType]?.br || '#5EEAD4'), life: 0.34, maxLife: 0.34 });
+                          }
+                        }
+                      }
+                      beginPop(st, clearSet, [], isDouble ? '🌈 DOUBLE PRISM SUPERNOVA!!' : '🌈 SEA GOD PRISM BLAST!');
+                    } else {
+                      const runs = findM3Matches(st.board);
+                      SFX.match(1);
+                      const clearSet = new Set();
+                      const spawnSpecials = [];
+                      runs.forEach(run => {
+                        run.coords.forEach(([r, c]) => clearSet.add(`${r},${c}`));
+                        if (run.coords.length >= 4) {
+                          const anchor = run.coords.some(([r, c]) => r === sw.r2 && c === sw.c2) ? [sw.r2, sw.c2]
+                            : run.coords.some(([r, c]) => r === sw.r1 && c === sw.c1) ? [sw.r1, sw.c1] : run.coords[1];
+                          spawnSpecials.push({ r: anchor[0], c: anchor[1], type: run.type, special: run.coords.length >= 5 ? 'prism' : 'line' });
+                        }
+                      });
+                      beginPop(st, clearSet, spawnSpecials);
+                    }
+                  }
+                }
+              } else if (st.phase === 'popping' && st.popData) {
+                const pd = st.popData;
+                pd.t = Math.min(1, pd.t + dt / pd.dur);
+                pd.coords.forEach(([r, c]) => {
+                  const g = st.board[r][c];
+                  if (!g) return;
+                  if (g.ice) {
+                    g.scale = 1 + Math.sin(pd.t * Math.PI) * 0.16;
+                  } else {
+                    g.scale = pd.t < 0.38 ? 1 + (pd.t / 0.38) * 0.28 : Math.max(0, 1.28 * (1 - (pd.t - 0.38) / 0.62));
+                    g.alpha = Math.max(0, 1 - pd.t * 1.15);
+                  }
+                });
+
+                if (pd.t >= 1) {
+                  // Apply removals & ice cracks
+                  pd.coords.forEach(([r, c]) => {
+                    const g = st.board[r][c];
+                    if (!g) return;
+                    if (g.ice) { g.ice = false; g.scale = 1; g.alpha = 1; }
+                    else { st.board[r][c] = null; }
+                  });
+                  // Forge special gems
+                  pd.spawnSpecials.forEach(sp => {
+                    const gNew = makeM3Gem(sp.type, sp.r, sp.c, sp.special, false);
+                    gNew.squash = 0.6;
+                    st.board[sp.r][sp.c] = gNew;
+                  });
+                  st.popData = null;
+
+                  // Gravity collapse & spawn fresh gems above top edge!
+                  for (let c = 0; c < M3_SIZE; c++) {
+                    const surviving = [];
+                    for (let r = M3_SIZE - 1; r >= 0; r--) {
+                      if (st.board[r][c]) surviving.push(st.board[r][c]);
+                    }
+                    let spawnIdx = 0;
+                    for (let r = M3_SIZE - 1; r >= 0; r--) {
+                      const dest = m3CellXY(r, c);
+                      if (surviving.length > 0) {
+                        const gem = surviving.shift();
+                        gem.tx = dest.x; gem.ty = dest.y;
+                        if (Math.abs(gem.y - dest.y) > 2) gem.vy = Math.max(gem.vy, 60);
+                        st.board[r][c] = gem;
+                      } else {
+                        spawnIdx++;
+                        const startY = M3_PAD - spawnIdx * M3_CELL + M3_CELL * 0.4;
+                        const fresh = makeM3Gem(Math.floor(Math.random() * M3_GEMS.length), r, c, null, false, startY);
+                        fresh.vy = 90;
+                        st.board[r][c] = fresh;
+                      }
+                    }
+                  }
+                  st.phase = 'falling';
+                }
+              } else if (st.phase === 'falling') {
+                let anyMoving = false;
+                const grav = 2250;
+                for (let r = 0; r < M3_SIZE; r++) {
+                  for (let c = 0; c < M3_SIZE; c++) {
+                    const g = st.board[r][c];
+                    if (!g) continue;
+                    if (g.y < g.ty) {
+                      g.vy = Math.min(1150, g.vy + grav * dt);
+                      g.y += g.vy * dt;
+                      if (g.y >= g.ty) {
+                        g.y = g.ty; g.vy = 0; g.squash = 0.48;
+                      } else {
+                        anyMoving = true;
+                      }
+                    } else if (g.squash > 0) {
+                      g.squash = Math.max(0, g.squash - dt * 4.5);
+                    }
+                  }
+                }
+
+                if (!anyMoving) {
+                  // Check for cascade matches!
+                  const runs = findM3Matches(st.board);
+                  if (runs.length > 0) {
+                    st.chain++;
+                    SFX.match(st.chain);
+                    const clearSet = new Set();
+                    const spawnSpecials = [];
+                    runs.forEach(run => {
+                      run.coords.forEach(([r, c]) => clearSet.add(`${r},${c}`));
+                      if (run.coords.length >= 4) {
+                        const anc = run.coords[1];
+                        spawnSpecials.push({ r: anc[0], c: anc[1], type: run.type, special: run.coords.length >= 5 ? 'prism' : 'line' });
+                      }
+                    });
+                    beginPop(st, clearSet, spawnSpecials);
+                  } else {
+                    const iceLeft = st.board.flat().filter(c => c && c.ice).length;
+                    if (st.score >= st.target && iceLeft === 0) {
+                      st.phase = 'over';
+                      const pearls = 85 + st.stage * 30;
+                      SFX.ssr();
+                      onStageClearRef.current(st.stage, st.score, pearls);
+                      setModalState({ kind: 'win', score: st.score, stage: st.stage, pearls });
+                      syncHud(st);
+                    } else if (st.moves <= 0) {
+                      st.phase = 'over';
+                      const pearls = Math.max(25, Math.min(180, Math.round(st.score * 0.08)));
+                      SFX.bad();
+                      onRunEndRef.current(st.stage, st.score, pearls);
+                      setModalState({ kind: 'lose', score: st.score, stage: st.stage, pearls });
+                      syncHud(st);
+                    } else if (!findBestM3Move(st.board)) {
+                      st.board = reshuffleM3Board(st.board);
+                      st.pops.push({ x: M3_CANVAS / 2, y: M3_CANVAS / 2, text: '🔀 AUTO-SHUFFLE!', color: '#FDE047', life: 1.0, maxLife: 1.0 });
+                      st.statusMsg = '🔀 Papan buntu — otomatis diacak ulang gratis!';
+                      syncHud(st);
+                      st.phase = 'falling';
+                    } else {
+                      st.phase = 'idle';
+                      st.chain = 0;
+                      st.idleSecs = 0;
+                      syncHud(st);
+                    }
+                  }
                 }
               }
+
+              // Update particles / rings / beams / bolts / pops
+              for (let i = st.particles.length - 1; i >= 0; i--) { const p = st.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 320 * dt; p.life -= dt; if (p.life <= 0) st.particles.splice(i, 1); }
+              for (let i = st.rings.length - 1; i >= 0; i--) { const rg = st.rings[i]; rg.life -= dt; if (rg.life <= 0) st.rings.splice(i, 1); }
+              for (let i = st.beams.length - 1; i >= 0; i--) { st.beams[i].life -= dt; if (st.beams[i].life <= 0) st.beams.splice(i, 1); }
+              for (let i = st.bolts.length - 1; i >= 0; i--) { st.bolts[i].life -= dt; if (st.bolts[i].life <= 0) st.bolts.splice(i, 1); }
+              for (let i = st.pops.length - 1; i >= 0; i--) { st.pops[i].y -= 44 * dt; st.pops[i].life -= dt; if (st.pops[i].life <= 0) st.pops.splice(i, 1); }
+
+              // 2. RENDER BOARD AT 60/120FPS
+              ctx.save();
+              if (st.shake > 0) ctx.translate((Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake);
+
+              const bg = ctx.createLinearGradient(0, 0, M3_CANVAS, M3_CANVAS);
+              bg.addColorStop(0, '#051226'); bg.addColorStop(0.55, '#091E3A'); bg.addColorStop(1, '#161135');
+              ctx.fillStyle = bg; ctx.fillRect(0, 0, M3_CANVAS, M3_CANVAS);
+
+              // Checkerboard tile wells
+              for (let r = 0; r < M3_SIZE; r++) {
+                for (let c = 0; c < M3_SIZE; c++) {
+                  const x0 = M3_PAD + c * M3_CELL + 3;
+                  const y0 = M3_PAD + r * M3_CELL + 3;
+                  const sz = M3_CELL - 6;
+                  ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(13, 35, 62, 0.78)' : 'rgba(8, 22, 42, 0.85)';
+                  ctx.beginPath(); ctx.roundRect(x0, y0, sz, sz, 13); ctx.fill();
+                  ctx.strokeStyle = 'rgba(66, 214, 197, 0.14)'; ctx.lineWidth = 1; ctx.stroke();
+
+                  // Highlight valid neighbors when a gem is selected (Tap mode helper!)
+                  if (st.selected && Math.abs(st.selected[0] - r) + Math.abs(st.selected[1] - c) === 1) {
+                    const pulse = 0.45 + Math.sin(now * 0.009) * 0.28;
+                    ctx.strokeStyle = `rgba(253, 224, 71, ${pulse})`;
+                    ctx.lineWidth = 2.2;
+                    ctx.stroke();
+                  }
+
+                  // Brush Blast 3x3 Target Preview
+                  if (st.brushMode) {
+                    const in3x3 = st.brushHover && Math.abs(st.brushHover[0] - r) <= 1 && Math.abs(st.brushHover[1] - c) <= 1;
+                    ctx.fillStyle = in3x3 ? 'rgba(251, 113, 133, 0.34)' : 'rgba(251, 113, 133, 0.08)';
+                    ctx.fill();
+                    if (in3x3) { ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 2; ctx.stroke(); }
+                  }
+                }
+              }
+
+              // Draw Gems
+              const drawGemCell = (g, r, c) => {
+                if (!g) return;
+                const spec = M3_GEMS[g.type] || M3_GEMS[0];
+                const isSel = st.selected && st.selected[0] === r && st.selected[1] === c;
+                const isHint = st.hintPair && ((st.hintPair[0] === r && st.hintPair[1] === c) || (st.hintPair[2] === r && st.hintPair[3] === c));
+
+                let drawX = g.x, drawY = g.y;
+                if (isHint && st.phase === 'idle') {
+                  // Gently nudge hinted pair toward each other so it's unmistakable!
+                  const [hr1, hc1, hr2, hc2] = st.hintPair;
+                  const dirX = (hr1 === r && hc1 === c) ? (hc2 - hc1) : (hc1 - hc2);
+                  const dirY = (hr1 === r && hc1 === c) ? (hr2 - hr1) : (hr1 - hr2);
+                  const wob = (Math.sin(now * 0.009) * 0.5 + 0.5) * 6.5;
+                  drawX += dirX * wob; drawY += dirY * wob;
+                }
+
+                const sqX = 1 + g.squash * 0.16;
+                const sqY = 1 - g.squash * 0.14;
+                const selBoost = isSel ? 1.12 + Math.sin(now * 0.01) * 0.04 : 1;
+                const rad = (M3_CELL - 12) / 2;
+
+                ctx.save();
+                ctx.globalAlpha = g.alpha;
+                ctx.translate(drawX, drawY);
+                ctx.scale(g.scale * sqX * selBoost, g.scale * sqY * selBoost);
+
+                // Tile body
+                ctx.beginPath(); ctx.roundRect(-rad, -rad, rad * 2, rad * 2, 13);
+                if (g.special === 'prism') {
+                  const pg = ctx.createLinearGradient(-rad, -rad, rad, rad);
+                  pg.addColorStop(0, '#42D6C5'); pg.addColorStop(0.5, '#C084FC'); pg.addColorStop(1, '#FDE047');
+                  ctx.fillStyle = pg;
+                } else {
+                  const grd = ctx.createRadialGradient(-6, -8, 3, 0, 0, rad * 1.25);
+                  grd.addColorStop(0, spec.br); grd.addColorStop(0.45, spec.bg); grd.addColorStop(1, spec.dark);
+                  ctx.fillStyle = grd;
+                }
+                ctx.fill();
+
+                // Glossy top shine
+                ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                ctx.beginPath(); ctx.roundRect(-rad + 4, -rad + 3, (rad - 4) * 2, rad * 0.55, 8); ctx.fill();
+
+                // Border / Selected / Hint / Special glow
+                ctx.lineWidth = isSel || isHint || g.special ? 3 : 1.6;
+                ctx.strokeStyle = isSel ? '#FDE047' : isHint ? '#FEF08A' : g.special === 'line' ? '#5EEAD4' : g.special === 'prism' ? '#FFFFFF' : spec.br;
+                ctx.stroke();
+
+                // Emoji icon
+                ctx.font = '27px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(g.special === 'prism' ? '🌈' : spec.emoji, 0, 1);
+
+                // Special Line Blaster badge
+                if (g.special === 'line') {
+                  ctx.fillStyle = 'rgba(4, 11, 22, 0.85)';
+                  ctx.beginPath(); ctx.arc(rad - 7, rad - 7, 9, 0, Math.PI * 2); ctx.fill();
+                  ctx.font = '12px sans-serif'; ctx.fillText('⚡', rad - 7, rad - 6);
+                }
+
+                // Ice Layer Overlay
+                if (g.ice) {
+                  ctx.fillStyle = 'rgba(125, 211, 252, 0.32)';
+                  ctx.beginPath(); ctx.roundRect(-rad - 1, -rad - 1, (rad + 1) * 2, (rad + 1) * 2, 13); ctx.fill();
+                  ctx.strokeStyle = '#BAE6FD'; ctx.lineWidth = 3; ctx.stroke();
+                  ctx.font = '13px sans-serif'; ctx.fillText('❄️', -rad + 10, -rad + 11);
+                }
+
+                ctx.restore();
+              };
+
+              // Draw regular gems first, then dragged/selected gem on top!
+              for (let r = 0; r < M3_SIZE; r++) {
+                for (let c = 0; c < M3_SIZE; c++) {
+                  const isTop = (st.drag && st.drag.r === r && st.drag.c === c) || (st.selected && st.selected[0] === r && st.selected[1] === c);
+                  if (!isTop) drawGemCell(st.board[r][c], r, c);
+                }
+              }
+              if (st.selected) drawGemCell(st.board[st.selected[0]]?.[st.selected[1]], st.selected[0], st.selected[1]);
+              if (st.drag) drawGemCell(st.board[st.drag.r]?.[st.drag.c], st.drag.r, st.drag.c);
+
+              // Hint directional arrow between hinted pair
+              if (st.hintPair && st.phase === 'idle') {
+                const p1 = m3CellXY(st.hintPair[0], st.hintPair[1]);
+                const p2 = m3CellXY(st.hintPair[2], st.hintPair[3]);
+                ctx.save();
+                ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.55 + Math.sin(now * 0.01) * 0.35;
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                ctx.restore();
+              }
+
+              // Laser Beams (Line Blaster ⚡)
+              st.beams.forEach(bm => {
+                const a = Math.max(0, bm.life / bm.maxLife);
+                ctx.save(); ctx.globalAlpha = a;
+                ctx.fillStyle = bm.color;
+                if (bm.dir === 'h') ctx.fillRect(0, bm.y - 12 * a, M3_CANVAS, 24 * a);
+                else ctx.fillRect(bm.x - 12 * a, 0, 24 * a, M3_CANVAS);
+                ctx.fillStyle = '#FFFFFF';
+                if (bm.dir === 'h') ctx.fillRect(0, bm.y - 4 * a, M3_CANVAS, 8 * a);
+                else ctx.fillRect(bm.x - 4 * a, 0, 8 * a, M3_CANVAS);
+                ctx.restore();
+              });
+
+              // Rainbow Prism Lightning Bolts (🌈)
+              st.bolts.forEach(bt => {
+                const a = Math.max(0, bt.life / bt.maxLife);
+                ctx.save(); ctx.globalAlpha = a;
+                ctx.strokeStyle = bt.color; ctx.lineWidth = 4 * a; ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(bt.x1, bt.y1);
+                ctx.lineTo((bt.x1 + bt.x2) / 2 + (Math.random() - 0.5) * 18, (bt.y1 + bt.y2) / 2 + (Math.random() - 0.5) * 18);
+                ctx.lineTo(bt.x2, bt.y2);
+                ctx.stroke();
+                ctx.restore();
+              });
+
+              // Shockwave Rings & Shatter Particles
+              st.rings.forEach(rg => {
+                const p = 1 - rg.life / rg.maxLife;
+                ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p);
+                ctx.strokeStyle = rg.color; ctx.lineWidth = 3 * (1 - p);
+                ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * p, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
+              });
+              st.particles.forEach(pt => {
+                ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+              });
+
+              // Floating Score & Combo Pop-ups
+              st.pops.forEach(p => {
+                ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, (p.life / p.maxLife) * 1.4));
+                ctx.font = '800 15px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+                ctx.strokeStyle = 'rgba(4, 11, 22, 0.92)'; ctx.lineWidth = 4; ctx.strokeText(p.text, p.x, p.y);
+                ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+                ctx.restore();
+              });
+
+              ctx.restore();
             }
-            for (let c = 0; c < M3_SIZE; c++) {
-              const col = [];
-              for (let r = M3_SIZE - 1; r >= 0; r--) if (nextB[r][c]) col.push(nextB[r][c]);
-              while (col.length < M3_SIZE) col.push(makeGem(Math.floor(Math.random() * M3_GEMS.length), null, false));
-              for (let r = M3_SIZE - 1; r >= 0; r--) nextB[r][c] = col[M3_SIZE - 1 - r];
-            }
-            const nextMoves = moves - 1;
-            setMoves(nextMoves);
-            SFX.ult();
-            setStatusMsg(`🌈 SEA GOD PRISM BLAST! ${cnt} permata meledak +${cnt * 40}!`);
-            applyCascadeAndScore(nextB, score + cnt * 40, nextMoves, Math.min(100, brushCharge + 35), null);
-            return;
-          }
+            rafRef.current = requestAnimationFrame(loop);
+          };
+          rafRef.current = requestAnimationFrame(loop);
+          return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+        }, [beginPop, syncHud]);
 
-          const swapped = board.map(row => [...row]);
-          swapped[r1][c1] = b; swapped[r2][c2] = a;
-          const matches = findM3Matches(swapped);
-          if (matches.length === 0) {
-            SFX.bad();
-            setStatusMsg('❌ Belum cocok 3! Cari pasangan permata yang sejajar.');
-            return;
-          }
-          const nextMoves = moves - 1;
-          setMoves(nextMoves);
-          setBoard(swapped);
-          applyCascadeAndScore(swapped, score, nextMoves, brushCharge, [r2, c2]);
-        }, [board, busy, modalState, moves, score, brushCharge, applyCascadeAndScore]);
-
-        const onCellPointerDown = (e, r, c) => {
-          if (busy || modalState) return;
-          e.preventDefault();
-          if (brushMode) { triggerBrushBlast(r, c); return; }
-          swipeStartRef.current = { r, c, x: e.clientX, y: e.clientY, swiped: false };
-          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
-        };
-        const onCellPointerMove = (e) => {
-          const sw = swipeStartRef.current;
-          if (!sw || sw.swiped) return;
-          const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
-          if (Math.hypot(dx, dy) >= 24) {
-            sw.swiped = true;
-            if (Math.abs(dx) > Math.abs(dy)) attemptSwap(sw.r, sw.c, sw.r, sw.c + (dx > 0 ? 1 : -1));
-            else attemptSwap(sw.r, sw.c, sw.r + (dy > 0 ? 1 : -1), sw.c);
-          }
-        };
-        const onCellPointerUp = (r, c) => {
-          const sw = swipeStartRef.current;
-          swipeStartRef.current = null;
-          if (!sw || sw.swiped) return;
-          if (!selected) { SFX.tap(); setSelected([r, c]); }
-          else if (selected[0] === r && selected[1] === c) { setSelected(null); }
-          else if (Math.abs(selected[0] - r) + Math.abs(selected[1] - c) === 1) { attemptSwap(selected[0], selected[1], r, c); }
-          else { SFX.tap(); setSelected([r, c]); }
-        };
-
-        const iceLeftCount = useMemo(() => board.flat().filter(c => c && c.ice).length, [board]);
+        const pctTarget = Math.min(100, Math.round((hud.score / Math.max(1, hud.target)) * 100));
 
         return h('div', { className: 'glass-card game-stage-wrap' },
           h('div', { className: 'card-head', style: { width: '100%' } },
             h('div', null,
-              h('div', { className: 'sec-title' }, `💎 Lemurian Gems: Match-3 (Stage ${stage})`),
+              h('div', { className: 'sec-title' }, `💎 Lemurian Gems: Match-3 (Stage ${hud.stage})`),
               h('div', { style: { fontSize: '11.5px', color: '#94A3B8', marginTop: '2px' } },
-                `Best Skor: ${bestScore} • Best Stage: ${bestStage}`
+                `Smooth Drag & Bounce • Best: ${bestScore} (Stage ${bestStage})`
               )
             ),
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-              h('span', { className: 'hud-pill is-gold font-mono' }, `${score} / ${target}`),
-              h('span', { className: 'hud-pill is-violet font-mono' }, `👣 ${moves} Langkah`),
-              iceLeftCount > 0 && h('span', { className: 'hud-pill font-mono', style: { color: '#7DD3FC', borderColor: '#38BDF8' } }, `❄️ ${iceLeftCount}`)
+              h('span', { className: 'hud-pill is-gold font-mono' }, `${hud.score} / ${hud.target}`),
+              h('span', { className: 'hud-pill is-violet font-mono' }, `👣 ${hud.moves}`),
+              hud.iceLeft > 0 && h('span', { className: 'hud-pill font-mono', style: { color: '#7DD3FC', borderColor: '#38BDF8' } }, `❄️ ${hud.iceLeft}`)
             )
           ),
 
-          // Progress & Rafayel Brush Blast Skill Bar
+          // Target Progress Bar + Brush Blast + Hint + Reset
           h('div', {
             style: {
-              width: '100%', maxWidth: '440px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap',
+              width: '100%', maxWidth: '420px', display: 'flex', flexDirection: 'column', gap: '8px',
               background: 'rgba(6,17,32,0.88)', padding: '9px 12px', borderRadius: '14px', border: '1px solid rgba(66,214,197,0.35)'
             }
           },
-            h('div', { style: { flex: '1 1 160px' } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10.5px', fontWeight: 800, color: '#99F6E4', marginBottom: '4px' } },
-                h('span', null, '🎨 RAFAYEL BRUSH BLAST'),
-                h('span', { className: 'font-mono' }, `${brushCharge}%`)
+            h('div', null,
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', fontWeight: 800, color: '#FDE68A', marginBottom: '3px' } },
+                h('span', null, `🎯 TARGET STAGE ${hud.stage}`),
+                h('span', { className: 'font-mono' }, `${pctTarget}%`)
               ),
-              h('div', { className: 'hp-bar-track' },
-                h('div', { className: 'hp-bar-fill', style: { width: `${brushCharge}%`, background: brushCharge >= 100 ? 'linear-gradient(90deg, #F59E0B, #EC4899, #A855F7)' : 'linear-gradient(90deg, #0D9488, #38BDF8)' } })
+              h('div', { className: 'hp-bar-track', style: { height: '8px' } },
+                h('div', { className: 'hp-bar-fill', style: { width: `${pctTarget}%`, background: 'linear-gradient(90deg, #14B8A6, #38BDF8, #FDE047)' } })
               )
             ),
-            h('button', {
-              type: 'button',
-              disabled: brushCharge < 100 || busy,
-              className: `btn ${brushCharge >= 100 ? 'btn-ult-ready' : 'btn-ghost'}`,
-              style: { minHeight: '36px', padding: '6px 11px', fontSize: '11px' },
-              onClick: () => { SFX.tap(); setBrushMode(v => !v); setStatusMsg(!brushMode ? '🎨 TAP kotak mana saja di papan untuk ledakkan area 3×3!' : 'Mode Brush dibatalkan.'); }
-            }, brushMode ? '🎯 Pilih Kotak!' : '🎨 Brush 3×3')
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
+              h('button', {
+                type: 'button',
+                disabled: hud.brushCharge < 100,
+                className: `btn ${hud.brushCharge >= 100 ? 'btn-ult-ready' : 'btn-ghost'}`,
+                style: { flex: '1 1 130px', minHeight: '36px', padding: '5px 10px', fontSize: '11px' },
+                onClick: toggleBrushMode
+              }, hud.brushMode ? '🎯 Tap Kotak 3×3!' : `🎨 Brush 3×3 (${hud.brushCharge}%)`),
+              h('button', {
+                type: 'button', className: 'btn btn-teal',
+                style: { minHeight: '36px', padding: '5px 11px', fontSize: '11px' },
+                onClick: triggerHint
+              }, '💡 Hint'),
+              h('button', {
+                type: 'button', className: 'btn btn-ghost',
+                style: { minHeight: '36px', padding: '5px 10px', fontSize: '11px' },
+                onClick: () => startStage(1, 0)
+              }, '🔄')
+            )
           ),
 
           h('div', {
             style: {
-              width: '100%', maxWidth: '440px', padding: '8px 11px', borderRadius: '12px',
-              background: brushMode ? 'rgba(225, 29, 72, 0.25)' : 'rgba(6,17,32,0.85)',
-              border: `1px solid ${brushMode ? '#FB7185' : 'rgba(66,214,197,0.32)'}`,
-              fontSize: '11.5px', fontWeight: 700, color: brushMode ? '#FDA4AF' : '#99F6E4', textAlign: 'center'
+              width: '100%', maxWidth: '420px', padding: '7px 11px', borderRadius: '12px',
+              background: hud.brushMode ? 'rgba(225, 29, 72, 0.25)' : 'rgba(6,17,32,0.85)',
+              border: `1px solid ${hud.brushMode ? '#FB7185' : 'rgba(66,214,197,0.32)'}`,
+              fontSize: '11.5px', fontWeight: 700, color: hud.brushMode ? '#FDA4AF' : '#99F6E4', textAlign: 'center'
             }
-          }, statusMsg),
+          }, hud.statusMsg),
 
-          h('div', { style: { position: 'relative', width: '100%', maxWidth: '440px' } },
-            h('div', { className: 'm3-board' },
-              board.map((row, r) => row.map((cell, c) => {
-                const gem = M3_GEMS[cell.type] || M3_GEMS[0];
-                const isSel = selected && selected[0] === r && selected[1] === c;
-                return h('div', {
-                  key: cell.uid,
-                  className: `m3-cell ${isSel ? 'is-selected' : ''} ${cell.ice ? 'is-ice' : ''} ${cell.special === 'line' ? 'is-line' : ''} ${cell.special === 'prism' ? 'is-prism' : ''} ${brushMode ? 'is-brush-target' : ''}`,
-                  style: !cell.special ? { background: gem.bg, borderColor: isSel ? '#FDE047' : gem.br } : undefined,
-                  onPointerDown: (e) => onCellPointerDown(e, r, c),
-                  onPointerMove: onCellPointerMove,
-                  onPointerUp: () => onCellPointerUp(r, c)
-                },
-                  h('span', { style: { pointerEvents: 'none' } }, cell.special === 'prism' ? '🌈' : gem.emoji),
-                  cell.special === 'line' && h('span', { className: 'm3-badge' }, '⚡'),
-                  cell.ice && h('span', { className: 'm3-badge', style: { top: '2px', left: '3px', bottom: 'auto', right: 'auto' } }, '❄️')
-                );
-              }))
-            ),
+          h('div', { className: 'm3-canvas-box' },
+            h('canvas', {
+              ref: canvasRef, className: 'game-canvas', style: { cursor: hud.brushMode ? 'crosshair' : 'grab' },
+              onPointerDown: handlePointerDown,
+              onPointerMove: handlePointerMove,
+              onPointerUp: handlePointerUp,
+              onPointerCancel: handlePointerUp
+            }),
             modalState && h('div', {
               style: {
                 position: 'absolute', inset: 0, borderRadius: '20px', background: 'rgba(4, 11, 22, 0.92)',
@@ -1956,12 +2604,12 @@
                 `Skor ${modalState.score} • Hadiah +${modalState.pearls} 💎 Pearls!`
               ),
               modalState.kind === 'win'
-                ? h('button', { type: 'button', className: 'btn btn-gold', onClick: () => startStage(stage + 1, score) }, `▶ Lanjut Stage ${stage + 1}!`)
+                ? h('button', { type: 'button', className: 'btn btn-gold', onClick: () => startStage(hud.stage + 1, hud.score) }, `▶ Lanjut Stage ${hud.stage + 1}!`)
                 : h('button', { type: 'button', className: 'btn btn-teal', onClick: () => startStage(1, 0) }, '🔄 Main Baru (Stage 1)')
             )
           ),
-          h('div', { className: 'touch-hint-bar', style: { maxWidth: '440px' } },
-            '📱 Swipe langsung permata ke Atas/Bawah/Kiri/Kanan! Match 4 = ⚡ Ledakan Garis • Match 5 = 🌈 Hapus 1 Warna!'
+          h('div', { className: 'touch-hint-bar', style: { maxWidth: '420px' } },
+            '📱 Seret permata langsung dengan 1 jari (atau tap 2 permata bersebelahan)! Jika tidak cocok, permata memantul balik!'
           )
         );
       });
@@ -3113,6 +3761,15 @@
         };
 
         const [run, setRun] = useState(initRun);
+        const [fx, setFx] = useState({ rafHit: false, myHit: false, rafPop: null, myPop: null });
+        const fxTimerRef = useRef(null);
+        useEffect(() => () => { if (fxTimerRef.current) clearTimeout(fxTimerRef.current); }, []);
+        const flashBattleFx = (rafPop, myPop, rafHit, myHit) => {
+          if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
+          const id = Date.now() + Math.random();
+          setFx({ rafHit, myHit, rafPop: rafPop ? { id, ...rafPop } : null, myPop: myPop ? { id, ...myPop } : null });
+          fxTimerRef.current = setTimeout(() => setFx({ rafHit: false, myHit: false, rafPop: null, myPop: null }), 820);
+        };
 
         const pickRelic = (relic) => {
           SFX.ssr();
@@ -3138,6 +3795,7 @@
           const atkBonus = relics.includes('r_atk') ? 3 : 0;
           const ultDmg = relics.includes('r_ult') ? 20 : 14;
           const logParts = [];
+          const initRafHp = rafHp, initMyHp = myHp, initMyShield = myShield;
 
           if (isUlt) {
             if (energy < 3) return;
@@ -3217,6 +3875,18 @@
             return;
           }
 
+          const dealtToRaf = initRafHp - rafHp;
+          const takenByMe = initMyHp - myHp;
+          const healedMe = myHp - initMyHp;
+          const gainedSh = myShield - initMyShield;
+          flashBattleFx(
+            dealtToRaf > 0 ? { text: `-${dealtToRaf} DMG!`, bg: 'rgba(225,29,72,0.9)', col: '#FFFFFF' } : null,
+            takenByMe > 0 ? { text: `-${takenByMe} HP`, bg: 'rgba(225,29,72,0.88)', col: '#FFFFFF' }
+              : healedMe > 0 ? { text: `+${healedMe} ❤️`, bg: 'rgba(16,185,129,0.9)', col: '#FFFFFF' }
+              : gainedSh > 0 ? { text: `+${gainedSh} 🛡️`, bg: 'rgba(14,165,233,0.9)', col: '#FFFFFF' } : null,
+            dealtToRaf > 0,
+            takenByMe > 0
+          );
           setRun({
             ...run, myHp, myShield, energy, rafHp, rafShield,
             intent: createIntent(boss), hand: drawRpgHand(), log: logParts.join(' • ')
@@ -3288,7 +3958,8 @@
             ),
 
             h('div', { className: 'battle-arena' },
-              h('div', { className: 'boss-portrait-row' },
+              h('div', { className: `boss-portrait-row ${fx.rafHit ? 'is-hit-shake' : ''}`, style: { position: 'relative' } },
+                fx.rafPop && h('span', { key: fx.rafPop.id, className: 'rpg-float-badge', style: { background: fx.rafPop.bg, color: fx.rafPop.col } }, fx.rafPop.text),
                 h('div', { className: 'boss-avatar-box' },
                   h('img', { src: curBoss.img, alt: curBoss.name, onError: handleImgFallback })
                 ),
@@ -3310,7 +3981,8 @@
 
               h('div', { style: { padding: '10px 12px', borderRadius: '13px', background: 'rgba(4,10,20,0.78)', border: '1px solid rgba(66,214,197,0.28)', fontSize: '12px', fontWeight: 700, textAlign: 'center', lineHeight: 1.45 } }, run.log),
 
-              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+              h('div', { className: fx.myHit ? 'is-hit-shake' : '', style: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '6px' } },
+                fx.myPop && h('span', { key: fx.myPop.id, className: 'rpg-float-badge', style: { background: fx.myPop.bg, color: fx.myPop.col } }, fx.myPop.text),
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
                   h('span', { style: { fontWeight: 800, fontSize: '13.5px', color: '#99F6E4' } }, `👑 Alisya (${run.myHp}/${run.myMax} HP${run.myShield > 0 ? ` • 🛡️${run.myShield}` : ''})`),
                   h('span', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 800, color: '#FDE047' } }, `⚡ ${'●'.repeat(run.energy)}${'○'.repeat(3 - run.energy)} (${run.energy}/3)`)
@@ -3585,13 +4257,964 @@
         );
       });
 
+
+      /* =====================================================================
+         10B. MINI-GAME 7 (NEW!): 🍉 PEARL MERGE: SUIKA LEMURIA (PHYSICS MERGE!)
+              1-Thumb Drag & Release • 9-Tier Evolution • Shake Wave • 120Hz dt!
+         ===================================================================== */
+      const SUIKA_TIERS = [
+        { emoji: '💧', name: 'Dewdrop', r: 16, pts: 12, bg: '#0EA5E9', br: '#7DD3FC' },
+        { emoji: '🐚', name: 'Shell', r: 22, pts: 28, bg: '#14B8A6', br: '#5EEAD4' },
+        { emoji: '🫧', name: 'Pearl', r: 28, pts: 55, bg: '#38BDF8', br: '#BAE6FD' },
+        { emoji: '🦀', name: 'Crab', r: 35, pts: 95, bg: '#F43F5E', br: '#FDA4AF' },
+        { emoji: '🐬', name: 'Dolphin', r: 42, pts: 160, bg: '#3B82F6', br: '#93C5FD' },
+        { emoji: '🐙', name: 'Kraken', r: 50, pts: 245, bg: '#8B5CF6', br: '#DDD6FE' },
+        { emoji: '🐱', name: 'Mekel', r: 58, pts: 360, bg: '#F59E0B', br: '#FDE68A' },
+        { emoji: '🐋', name: 'Whale', r: 67, pts: 520, bg: '#0284C7', br: '#67E8F9' },
+        { emoji: '👑', name: 'Sea God', r: 76, pts: 880, bg: '#EAB308', br: '#FEF08A' }
+      ];
+
+      const PearlMergeSuikaGame = memo(function PearlMergeSuikaGame({ bestScore, upgrades, onFinish }) {
+        const canvasRef = useRef(null);
+        const stRef = useRef(null);
+        const rafRef = useRef(null);
+        const aimActiveRef = useRef(false);
+        const onFinishRef = useRef(onFinish);
+        const upgradesRef = useRef(upgrades);
+        onFinishRef.current = onFinish;
+        upgradesRef.current = upgrades;
+
+        const [hud, setHud] = useState({ score: 0, nextTier: 0, curTier: 0, shakes: 1, maxTier: 0, over: false });
+        const [result, setResult] = useState(null);
+
+        const randSpawnTier = () => {
+          const r = Math.random();
+          return r < 0.36 ? 0 : r < 0.68 ? 1 : r < 0.89 ? 2 : 3;
+        };
+
+        const initRun = useCallback(() => {
+          SFX.tap();
+          setResult(null);
+          const initShakes = 1 + ((upgradesRef.current?.arcadeOverdrive || 0) >= 1 ? 1 : 0);
+          const cT = randSpawnTier(), nT = randSpawnTier();
+          stRef.current = {
+            W: 420, H: 475, dangerY: 96, running: true,
+            aimX: 210, curTier: cT, nextTier: nT, dropCd: 0,
+            score: 0, maxTier: cT, nextShakeScore: 700, shakes: initShakes,
+            dangerSecs: 0, seq: 1, lastTs: performance.now(),
+            balls: [], particles: [], pops: []
+          };
+          setHud({ score: 0, nextTier: nT, curTier: cT, shakes: initShakes, maxTier: cT, over: false });
+        }, []);
+
+        useEffect(() => { initRun(); }, [initRun]);
+
+        const triggerShakeWave = () => {
+          const st = stRef.current;
+          if (!st || !st.running || st.shakes <= 0) return;
+          st.shakes--;
+          SFX.ult();
+          st.balls.forEach(b => {
+            b.vy -= 220 + Math.random() * 140;
+            b.vx += (Math.random() - 0.5) * 210;
+          });
+          st.pops.push({ x: st.W / 2, y: 180, text: '🌊 TIDAL SHAKE WAVE!', color: '#5EEAD4', life: 36 });
+          setHud(p => ({ ...p, shakes: st.shakes }));
+        };
+
+        const setAimFromEvent = (e) => {
+          const st = stRef.current; const canvas = canvasRef.current;
+          if (!st || !st.running || !canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = (e.clientX - rect.left) * (st.W / rect.width);
+          const rad = SUIKA_TIERS[st.curTier].r;
+          st.aimX = Math.max(rad + 8, Math.min(st.W - rad - 8, x));
+        };
+
+        const releaseDrop = () => {
+          const st = stRef.current;
+          if (!st || !st.running || st.dropCd > 0) return;
+          const tier = st.curTier;
+          const rad = SUIKA_TIERS[tier].r;
+          const spawnX = Math.max(rad + 8, Math.min(st.W - rad - 8, st.aimX));
+          st.balls.push({
+            id: st.seq++, tier, r: rad,
+            x: spawnX, y: 54,
+            vx: (Math.random() - 0.5) * 14, vy: 25, age: 0
+          });
+          SFX.pop(tier + 1);
+          st.curTier = st.nextTier;
+          st.nextTier = randSpawnTier();
+          st.dropCd = 0.34;
+          setHud(p => ({ ...p, curTier: st.curTier, nextTier: st.nextTier }));
+        };
+
+        useEffect(() => {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const { ctx } = initHiDpiCanvas(canvas, 420, 475);
+
+          const loop = (now) => {
+            const st = stRef.current;
+            if (st) {
+              const dt = Math.min(0.036, Math.max(0.001, (now - st.lastTs) / 1000));
+              st.lastTs = now;
+
+              if (st.running) {
+                if (st.dropCd > 0) st.dropCd = Math.max(0, st.dropCd - dt);
+                const gravity = 820;
+                const subSteps = 3;
+                const subDt = dt / subSteps;
+
+                for (let s = 0; s < subSteps; s++) {
+                  // Integrate velocity & wall collisions
+                  for (let i = 0; i < st.balls.length; i++) {
+                    const b = st.balls[i];
+                    b.age += subDt;
+                    b.vy += gravity * subDt;
+                    b.x += b.vx * subDt;
+                    b.y += b.vy * subDt;
+                    b.vx *= Math.pow(0.985, subDt * 60);
+                    b.vy *= Math.pow(0.994, subDt * 60);
+
+                    if (b.x - b.r < 6) { b.x = 6 + b.r; b.vx = Math.abs(b.vx) * 0.35; }
+                    if (b.x + b.r > st.W - 6) { b.x = st.W - 6 - b.r; b.vx = -Math.abs(b.vx) * 0.35; }
+                    if (b.y + b.r > st.H - 6) { b.y = st.H - 6 - b.r; b.vy = -Math.abs(b.vy) * 0.22; b.vx *= 0.92; }
+                  }
+
+                  // Pairwise collisions & merges
+                  const mergedSet = new Set();
+                  const toAdd = [];
+                  for (let i = 0; i < st.balls.length; i++) {
+                    const a = st.balls[i];
+                    if (mergedSet.has(a.id)) continue;
+                    for (let j = i + 1; j < st.balls.length; j++) {
+                      const b = st.balls[j];
+                      if (mergedSet.has(b.id)) continue;
+                      const dx = b.x - a.x, dy = b.y - a.y;
+                      const dist = Math.hypot(dx, dy);
+                      const minDist = a.r + b.r;
+                      if (dist < minDist) {
+                        if (a.tier === b.tier) {
+                          mergedSet.add(a.id); mergedSet.add(b.id);
+                          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+                          if (a.tier < SUIKA_TIERS.length - 1) {
+                            const nextT = a.tier + 1;
+                            const spec = SUIKA_TIERS[nextT];
+                            toAdd.push({ id: st.seq++, tier: nextT, r: spec.r, x: Math.max(spec.r + 6, Math.min(st.W - spec.r - 6, mx)), y: Math.min(st.H - spec.r - 6, my), vx: (a.vx + b.vx) * 0.35, vy: -75, age: 0.4 });
+                            st.score += spec.pts;
+                            if (nextT > st.maxTier) st.maxTier = nextT;
+                            SFX.merge(nextT);
+                            if (nextT >= 6) VoiceBus.playByKey('proud', 'bubble');
+                            for (let p = 0; p < 12; p++) {
+                              const ang = (Math.PI * 2 * p) / 12;
+                              st.particles.push({ x: mx, y: my, vx: Math.cos(ang) * (70 + Math.random() * 90), vy: Math.sin(ang) * (70 + Math.random() * 90), r: 3 + Math.random() * 2.5, color: spec.br, life: 24 });
+                            }
+                            st.pops.push({ x: mx, y: my - 10, text: `${spec.emoji} +${spec.pts}!`, color: spec.br, life: 30 });
+                          } else {
+                            // Double Sea God Crown Supernova!
+                            st.score += 1500; SFX.ssr(); VoiceBus.playByKey('treat2', 'bubble');
+                            for (let p = 0; p < 24; p++) {
+                              const ang = (Math.PI * 2 * p) / 24;
+                              st.particles.push({ x: mx, y: my, vx: Math.cos(ang) * 180, vy: Math.sin(ang) * 180, r: 4, color: '#FDE047', life: 34 });
+                            }
+                            st.pops.push({ x: st.W / 2, y: my, text: '👑 SUPERNOVA +1500!!', color: '#FDE047', life: 45 });
+                          }
+                          if (st.score >= st.nextShakeScore) {
+                            st.nextShakeScore += 750;
+                            st.shakes = Math.min(3, st.shakes + 1);
+                            st.pops.push({ x: st.W / 2, y: 140, text: '🌊 +1 SHAKE WAVE!', color: '#5EEAD4', life: 34 });
+                          }
+                          setHud(p => ({ ...p, score: st.score, shakes: st.shakes, maxTier: st.maxTier }));
+                          break;
+                        } else {
+                          const nx = dist > 0.001 ? dx / dist : 1;
+                          const ny = dist > 0.001 ? dy / dist : 0;
+                          const overlap = minDist - dist;
+                          const totalM = a.r + b.r;
+                          const ra = b.r / totalM, rb = a.r / totalM;
+                          a.x -= nx * overlap * ra; a.y -= ny * overlap * ra;
+                          b.x += nx * overlap * rb; b.y += ny * overlap * rb;
+
+                          const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+                          const velAlong = rvx * nx + rvy * ny;
+                          if (velAlong < 0) {
+                            const jImp = -(1 + 0.18) * velAlong;
+                            a.vx -= jImp * nx * ra; a.vy -= jImp * ny * ra;
+                            b.vx += jImp * nx * rb; b.vy += jImp * ny * rb;
+                          }
+                        }
+                      }
+                    }
+                  }
+                  if (mergedSet.size > 0) {
+                    st.balls = st.balls.filter(b => !mergedSet.has(b.id)).concat(toAdd);
+                  }
+                }
+
+                // Danger line check (settled orbs older than 1.25s crossing y < dangerY)
+                const overflow = st.balls.some(b => b.age > 1.25 && (b.y - b.r) < st.dangerY);
+                if (overflow) {
+                  st.dangerSecs += dt;
+                  if (st.dangerSecs >= 2.8) {
+                    st.running = false;
+                    SFX.bad();
+                    const rank = st.score >= 2200 ? 'SS' : st.score >= 1200 ? 'S' : st.score >= 600 ? 'A' : 'B';
+                    const pearls = Math.max(35, Math.min(280, Math.round(st.score * 0.12) + 25));
+                    setResult({ score: st.score, maxEmoji: SUIKA_TIERS[st.maxTier].emoji, maxName: SUIKA_TIERS[st.maxTier].name, rank, pearls });
+                    setHud(p => ({ ...p, over: true }));
+                    onFinishRef.current(st.score, rank, pearls);
+                  }
+                } else {
+                  st.dangerSecs = Math.max(0, st.dangerSecs - dt * 1.5);
+                }
+              }
+
+              for (let i = st.particles.length - 1; i >= 0; i--) { const pt = st.particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life--; if (pt.life <= 0) st.particles.splice(i, 1); }
+              for (let i = st.pops.length - 1; i >= 0; i--) { st.pops[i].y -= 1.1; st.pops[i].life--; if (st.pops[i].life <= 0) st.pops.splice(i, 1); }
+
+              // Render Aquarium
+              const { W, H } = st;
+              const bg = ctx.createLinearGradient(0, 0, 0, H);
+              bg.addColorStop(0, '#061428'); bg.addColorStop(0.65, '#0B2440'); bg.addColorStop(1, '#19143A');
+              ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+              // Danger line
+              ctx.save();
+              ctx.setLineDash([7, 6]);
+              ctx.strokeStyle = st.dangerSecs > 0 ? '#FB7185' : 'rgba(251, 113, 133, 0.38)';
+              ctx.lineWidth = st.dangerSecs > 0 ? 3 : 1.5;
+              ctx.beginPath(); ctx.moveTo(6, st.dangerY); ctx.lineTo(W - 6, st.dangerY); ctx.stroke();
+              ctx.restore();
+
+              if (st.dangerSecs > 0 && st.running) {
+                ctx.fillStyle = '#FDA4AF'; ctx.font = '800 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+                ctx.fillText(`⚠️ PENUH! ${(2.8 - st.dangerSecs).toFixed(1)}s`, W / 2, st.dangerY - 8);
+              }
+
+              // Aim laser & currently held orb
+              if (st.running && st.dropCd <= 0) {
+                const curSpec = SUIKA_TIERS[st.curTier];
+                ctx.save();
+                ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(153, 246, 228, 0.35)'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(st.aimX, 54); ctx.lineTo(st.aimX, H - 8); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.beginPath(); ctx.arc(st.aimX, 54, curSpec.r, 0, Math.PI * 2);
+                ctx.fillStyle = curSpec.bg; ctx.fill();
+                ctx.lineWidth = 2.5; ctx.strokeStyle = curSpec.br; ctx.stroke();
+                ctx.font = `${Math.round(curSpec.r * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(curSpec.emoji, st.aimX, 55);
+                ctx.restore();
+              }
+
+              // Balls
+              st.balls.forEach(b => {
+                const sp = SUIKA_TIERS[b.tier];
+                ctx.save();
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                const rg = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.12, b.x, b.y, b.r);
+                rg.addColorStop(0, '#FFFFFF'); rg.addColorStop(0.28, sp.bg); rg.addColorStop(1, '#071526');
+                ctx.fillStyle = rg; ctx.fill();
+                ctx.lineWidth = b.tier >= 6 ? 3 : 2; ctx.strokeStyle = sp.br; ctx.stroke();
+                ctx.font = `${Math.round(b.r * 1.12)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(sp.emoji, b.x, b.y + 1);
+                ctx.restore();
+              });
+
+              st.particles.forEach(pt => { ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / 26); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+              st.pops.forEach(p => { ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 30); ctx.fillStyle = p.color; ctx.font = '800 13.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(p.text, p.x, p.y); ctx.restore(); });
+
+              // Glass tank walls
+              ctx.strokeStyle = 'rgba(66, 214, 197, 0.55)'; ctx.lineWidth = 4;
+              ctx.strokeRect(4, 4, W - 8, H - 8);
+            }
+            rafRef.current = requestAnimationFrame(loop);
+          };
+          rafRef.current = requestAnimationFrame(loop);
+          return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+        }, []);
+
+        return h('div', { className: 'glass-card game-stage-wrap' },
+          h('div', { className: 'card-head', style: { width: '100%' } },
+            h('div', null,
+              h('div', { className: 'sec-title' }, '🍉 Pearl Merge: Suika Lemuria'),
+              h('div', { style: { fontSize: '11.5px', color: '#94A3B8', marginTop: '2px' } }, `Gabungkan bola sama sampai jadi 👑 Sea God! Best: ${bestScore}`)
+            ),
+            h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+              h('span', { className: 'hud-pill is-gold font-mono' }, `Skor: ${hud.score}`),
+              h('span', { className: 'hud-pill is-violet' }, `Next: ${SUIKA_TIERS[hud.nextTier].emoji}`)
+            )
+          ),
+          h('div', { className: 'suika-evo-bar' },
+            SUIKA_TIERS.map((t, i) => h('span', { key: i, style: { opacity: i <= hud.maxTier ? 1 : 0.42, filter: i <= hud.maxTier ? 'none' : 'grayscale(0.5)' }, title: t.name }, t.emoji))
+          ),
+          h('div', { style: { width: '100%', maxWidth: '440px', display: 'flex', gap: '7px' } },
+            h('button', { type: 'button', className: `btn ${hud.shakes > 0 ? 'btn-teal' : 'btn-ghost'}`, disabled: hud.shakes <= 0 || hud.over, style: { flex: 1, minHeight: '38px', fontSize: '12px' }, onClick: triggerShakeWave }, `🌊 Shake Wave (${hud.shakes})`),
+            h('button', { type: 'button', className: 'btn btn-ghost', style: { minHeight: '38px', fontSize: '12px' }, onClick: initRun }, '🔄 Ulang')
+          ),
+          h('div', { className: 'game-canvas-box is-portrait' },
+            h('canvas', {
+              ref: canvasRef, className: 'game-canvas', style: { cursor: 'pointer' },
+              onPointerDown: (e) => { e.preventDefault(); aimActiveRef.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} setAimFromEvent(e); },
+              onPointerMove: (e) => { if (!aimActiveRef.current) return; e.preventDefault(); setAimFromEvent(e); },
+              onPointerUp: (e) => { if (!aimActiveRef.current) return; e.preventDefault(); setAimFromEvent(e); aimActiveRef.current = false; releaseDrop(); },
+              onPointerCancel: () => { aimActiveRef.current = false; }
+            }),
+            result && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.92)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', padding: '18px', textAlign: 'center' } },
+              h('div', { style: { fontSize: '42px' } }, result.maxEmoji),
+              h('div', { style: { fontSize: '18px', fontWeight: 800, color: '#FDE68A' } }, `RANK ${result.rank} • Skor ${result.score}`),
+              h('div', { style: { fontSize: '12px', color: '#99F6E4', fontWeight: 700 } }, `Evolusi Tertinggi: ${result.maxName} • +${result.pearls} 💎 Pearls!`),
+              h('button', { type: 'button', className: 'btn btn-gold', onClick: initRun }, '🍉 Main Suika Lagi!')
+            )
+          ),
+          h('div', { className: 'touch-hint-bar', style: { maxWidth: '440px' } }, '📱 1-Jempol HP: Geser jari untuk membidik posisi jatuhnya bola → lepas jari untuk menjatuhkan!')
+        );
+      });
+
+      /* =====================================================================
+         10C. MINI-GAME 8 (NEW!): 🎵 ATELIER RHYTHM: TIDE BEAT (4-LANE PIANO!)
+              Multi-Touch 4 Lanes • Real Musical Synthesis • 3 Songs • Auto-Pause!
+         ===================================================================== */
+      const RHYTHM_TRACKS = [
+        { id: 'lullaby', name: '🌊 Shoreline Lullaby', diff: 'Normal', bpm: 108, count: 44, chordChance: 0.0, rewardMult: 1.0, notes: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] },
+        { id: 'waltz', name: "🎨 Mo's Atelier Waltz", diff: 'Hard', bpm: 126, count: 62, chordChance: 0.22, rewardMult: 1.35, notes: [523.25, 659.25, 783.99, 880.00, 987.77, 1046.50, 1174.66] },
+        { id: 'tempest', name: '🔱 Sea God Tempest', diff: 'Master', bpm: 146, count: 80, chordChance: 0.34, rewardMult: 1.7, notes: [440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1318.51] }
+      ];
+      const RHYTHM_COLORS = ['#38BDF8', '#42D6C5', '#C084FC', '#FDE047'];
+
+      const AtelierRhythmGame = memo(function AtelierRhythmGame({ bestScore, upgrades, onFinish }) {
+        const canvasRef = useRef(null);
+        const stRef = useRef(null);
+        const rafRef = useRef(null);
+        const onFinishRef = useRef(onFinish);
+        const upgradesRef = useRef(upgrades);
+        onFinishRef.current = onFinish;
+        upgradesRef.current = upgrades;
+
+        const [trackId, setTrackId] = useState('lullaby');
+        const [playing, setPlaying] = useState(false);
+        const [paused, setPaused] = useState(false);
+        const pausedRef = useRef(false);
+        const [hud, setHud] = useState({ score: 0, combo: 0, acc: 100, progress: 0 });
+        const [result, setResult] = useState(null);
+
+        const togglePause = useCallback((forceVal = null) => {
+          const next = typeof forceVal === 'boolean' ? forceVal : !pausedRef.current;
+          pausedRef.current = next; setPaused(next);
+          if (!next && stRef.current) stRef.current.lastTs = performance.now();
+        }, []);
+
+        useEffect(() => {
+          const onVis = () => { if (document.hidden && stRef.current && stRef.current.running) togglePause(true); };
+          document.addEventListener('visibilitychange', onVis);
+          return () => document.removeEventListener('visibilitychange', onVis);
+        }, [togglePause]);
+
+        useEffect(() => {
+          const canvas = canvasRef.current;
+          if (!canvas || playing) return;
+          const { ctx } = initHiDpiCanvas(canvas, 420, 460);
+          const bg = ctx.createLinearGradient(0, 0, 0, 460);
+          bg.addColorStop(0, '#051024'); bg.addColorStop(1, '#1A1138');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, 420, 460);
+        }, [playing]);
+
+        const startSong = (chosenId = trackId) => {
+          setTrackId(chosenId);
+          const tr = RHYTHM_TRACKS.find(t => t.id === chosenId) || RHYTHM_TRACKS[0];
+          const beatSec = 60 / tr.bpm;
+          const chart = [];
+          let t = 1.4;
+          let prevLane = 1;
+          for (let i = 0; i < tr.count; i++) {
+            const lane = (prevLane + 1 + Math.floor(Math.random() * 3)) % 4;
+            prevLane = lane;
+            const freq = tr.notes[(i * 2 + lane) % tr.notes.length];
+            chart.push({ id: `n_${i}_a`, lane, hitTime: t, freq, judged: false });
+            if (Math.random() < tr.chordChance) {
+              const lane2 = (lane + 2) % 4;
+              const freq2 = tr.notes[(i + lane2 + 2) % tr.notes.length];
+              chart.push({ id: `n_${i}_b`, lane: lane2, hitTime: t, freq: freq2, judged: false });
+            }
+            t += (tr.id === 'tempest' && i % 4 === 2) ? beatSec * 0.55 : beatSec * 0.85;
+          }
+          const totalTime = t + 1.4;
+          stRef.current = {
+            W: 420, H: 460, hitY: 392, running: true, track: tr,
+            songTime: 0, totalTime, lastTs: performance.now(),
+            score: 0, combo: 0, maxCombo: 0, perfects: 0, greats: 0, misses: 0,
+            laneFlash: [0, 0, 0, 0], notes: chart, pops: []
+          };
+          pausedRef.current = false; setPaused(false); setResult(null);
+          setHud({ score: 0, combo: 0, acc: 100, progress: 0 });
+          setPlaying(true);
+          SFX.tap();
+        };
+
+        const finishSong = useCallback(() => {
+          const g = stRef.current;
+          if (!g || !g.running) return;
+          g.running = false; setPlaying(false);
+          const totalJudged = Math.max(1, g.perfects + g.greats + g.misses);
+          const acc = Math.round(((g.perfects + g.greats * 0.72) / totalJudged) * 100);
+          const fullCombo = g.misses === 0;
+          const rank = acc >= 94 ? 'SS' : acc >= 84 ? 'S' : acc >= 70 ? 'A' : 'B';
+          const pearls = Math.max(45, Math.min(310, Math.round((g.score * 0.08 + (fullCombo ? 60 : 0)) * g.track.rewardMult)));
+          setResult({ score: g.score, maxCombo: g.maxCombo, acc, fullCombo, rank, pearls, trackName: g.track.name });
+          if (rank === 'SS' || fullCombo) SFX.ssr(); else SFX.win();
+          onFinishRef.current(g.score, rank, pearls);
+        }, []);
+
+        const hitLane = useCallback((lane) => {
+          const g = stRef.current;
+          if (!g || !g.running || pausedRef.current) return;
+          g.laneFlash[lane] = 10;
+          const ease = 1 + (upgradesRef.current?.arcadeOverdrive || 0) * 0.09;
+          const perfWin = 0.095 * ease, greatWin = 0.18 * ease;
+
+          let best = null, bestDiff = 999;
+          for (let i = 0; i < g.notes.length; i++) {
+            const n = g.notes[i];
+            if (n.judged || n.lane !== lane) continue;
+            const d = Math.abs(n.hitTime - g.songTime);
+            if (d < greatWin && d < bestDiff) { bestDiff = d; best = n; }
+          }
+          const lx = 52 + lane * 105;
+          if (!best) {
+            SFX.tap();
+            return;
+          }
+          best.judged = true;
+          SFX.note(best.freq, 0.095);
+          g.combo++;
+          if (g.combo > g.maxCombo) g.maxCombo = g.combo;
+          const mult = g.combo >= 25 ? 3 : g.combo >= 12 ? 2 : 1;
+          if (bestDiff <= perfWin) {
+            g.perfects++;
+            const pts = 45 * mult;
+            g.score += pts;
+            g.pops.push({ x: lx, y: g.hitY - 26, text: `✨ PERFECT +${pts}`, color: '#FDE047', life: 24 });
+          } else {
+            g.greats++;
+            const pts = 28 * mult;
+            g.score += pts;
+            g.pops.push({ x: lx, y: g.hitY - 26, text: `💫 GREAT +${pts}`, color: '#5EEAD4', life: 22 });
+          }
+          const tot = Math.max(1, g.perfects + g.greats + g.misses);
+          const acc = Math.round(((g.perfects + g.greats * 0.72) / tot) * 100);
+          setHud({ score: g.score, combo: g.combo, acc, progress: Math.min(100, Math.round((g.songTime / g.totalTime) * 100)) });
+        }, []);
+
+        useEffect(() => {
+          const onKey = (e) => {
+            if (!stRef.current || !stRef.current.running || pausedRef.current) return;
+            const k = e.key.toLowerCase();
+            if (k === 'd') hitLane(0); else if (k === 'f') hitLane(1); else if (k === 'j') hitLane(2); else if (k === 'k') hitLane(3);
+          };
+          window.addEventListener('keydown', onKey);
+          return () => window.removeEventListener('keydown', onKey);
+        }, [hitLane]);
+
+        useEffect(() => {
+          if (!playing) return;
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const { ctx } = initHiDpiCanvas(canvas, 420, 460);
+
+          const loop = (now) => {
+            const g = stRef.current;
+            if (!g || !g.running) return;
+            if (pausedRef.current) { g.lastTs = now; rafRef.current = requestAnimationFrame(loop); return; }
+            const dt = Math.min(0.05, (now - g.lastTs) / 1000);
+            g.lastTs = now; g.songTime += dt;
+
+            for (let l = 0; l < 4; l++) if (g.laneFlash[l] > 0) g.laneFlash[l]--;
+
+            // Miss detection
+            for (let i = 0; i < g.notes.length; i++) {
+              const n = g.notes[i];
+              if (!n.judged && g.songTime - n.hitTime > 0.21) {
+                n.judged = true; g.misses++; g.combo = 0; SFX.bad();
+                g.pops.push({ x: 52 + n.lane * 105, y: g.hitY - 22, text: 'MISS', color: '#FB7185', life: 22 });
+                const tot = Math.max(1, g.perfects + g.greats + g.misses);
+                setHud(p => ({ ...p, combo: 0, acc: Math.round(((g.perfects + g.greats * 0.72) / tot) * 100) }));
+              }
+            }
+
+            if (g.songTime >= g.totalTime) { finishSong(); return; }
+            for (let i = g.pops.length - 1; i >= 0; i--) { g.pops[i].y -= 1.1; g.pops[i].life--; if (g.pops[i].life <= 0) g.pops.splice(i, 1); }
+
+            // Draw Rhythm Highway
+            const { W, H, hitY } = g;
+            const fever = g.combo >= 12;
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, fever ? '#1B1040' : '#051024'); bg.addColorStop(1, fever ? '#0B2F45' : '#141132');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+            // 4 Lanes
+            for (let l = 0; l < 4; l++) {
+              const x0 = l * 105;
+              ctx.fillStyle = g.laneFlash[l] > 0 ? `${RHYTHM_COLORS[l]}38` : 'rgba(255,255,255,0.025)';
+              ctx.fillRect(x0 + 3, 28, 99, H - 28);
+              ctx.strokeStyle = 'rgba(66, 214, 197, 0.2)'; ctx.lineWidth = 1;
+              ctx.strokeRect(x0 + 3, 28, 99, H - 28);
+
+              // Hit zone target bar
+              ctx.fillStyle = g.laneFlash[l] > 0 ? RHYTHM_COLORS[l] : 'rgba(10, 26, 48, 0.85)';
+              ctx.fillRect(x0 + 8, hitY - 14, 89, 28);
+              ctx.strokeStyle = RHYTHM_COLORS[l]; ctx.lineWidth = 2.5;
+              ctx.strokeRect(x0 + 8, hitY - 14, 89, 28);
+            }
+
+            // Falling notes (travel speed = 355 px/s)
+            const pxPerSec = 355;
+            g.notes.forEach(n => {
+              if (n.judged) return;
+              const y = hitY - (n.hitTime - g.songTime) * pxPerSec;
+              if (y < -25 || y > H + 30) return;
+              const x0 = n.lane * 105 + 11;
+              ctx.save();
+              ctx.fillStyle = RHYTHM_COLORS[n.lane];
+              ctx.shadowColor = RHYTHM_COLORS[n.lane]; ctx.shadowBlur = 10;
+              ctx.fillRect(x0, y - 12, 83, 24);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(x0 + 6, y - 3, 71, 6);
+              ctx.restore();
+            });
+
+            // Combo Banner inside canvas
+            if (g.combo >= 3) {
+              ctx.fillStyle = fever ? '#FDE047' : '#99F6E4';
+              ctx.font = '800 22px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+              ctx.fillText(`${g.combo} COMBO${fever ? ' 🔥' : ''}`, W / 2, 74);
+            }
+
+            g.pops.forEach(p => { ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 24); ctx.fillStyle = p.color; ctx.font = '800 12.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(p.text, p.x, p.y); ctx.restore(); });
+
+            // Top Song Progress Bar
+            ctx.fillStyle = 'rgba(4,10,20,0.88)'; ctx.fillRect(0, 0, W, 28);
+            ctx.fillStyle = '#42D6C5'; ctx.fillRect(0, 24, W * Math.min(1, g.songTime / g.totalTime), 4);
+            ctx.fillStyle = '#E2E8F0'; ctx.font = '800 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`${g.track.name.toUpperCase()} • SKOR ${g.score}`, W / 2, 12);
+
+            rafRef.current = requestAnimationFrame(loop);
+          };
+          rafRef.current = requestAnimationFrame(loop);
+          return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+        }, [playing, finishSong]);
+
+        return h('div', { className: 'glass-card game-stage-wrap' },
+          h('div', { className: 'card-head', style: { width: '100%' } },
+            h('div', null,
+              h('div', { className: 'sec-title' }, '🎵 Atelier Rhythm: Tide Beat'),
+              h('div', { style: { fontSize: '11.5px', color: '#94A3B8', marginTop: '2px' } }, `4-Lane Piano Multi-Touch • Best: ${bestScore}`)
+            ),
+            h('div', { style: { display: 'flex', gap: '6px' } },
+              h('span', { className: 'hud-pill is-gold font-mono' }, `${hud.score}`),
+              h('span', { className: 'hud-pill is-violet font-mono' }, `${hud.acc}%`),
+              playing && h('button', { type: 'button', className: 'hud-pill', onClick: () => { SFX.tap(); togglePause(); } }, paused ? '▶' : '⏸️')
+            )
+          ),
+          h('div', { className: 'game-canvas-box is-portrait' },
+            h('canvas', {
+              ref: canvasRef, className: 'game-canvas',
+              onPointerDown: (e) => {
+                if (!playing || pausedRef.current) return;
+                e.preventDefault();
+                const rect = canvasRef.current.getBoundingClientRect();
+                const lane = Math.max(0, Math.min(3, Math.floor(((e.clientX - rect.left) / rect.width) * 4)));
+                hitLane(lane);
+              }
+            }),
+            playing && paused && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.88)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', zIndex: 8 } },
+              h('div', { style: { fontSize: '34px' } }, '⏸️'),
+              h('div', { style: { fontSize: '17px', fontWeight: 800, color: '#FDE68A' } }, 'Musik Dijeda'),
+              h('button', { type: 'button', className: 'btn btn-gold', onClick: () => { SFX.tap(); togglePause(false); } }, '▶ Lanjutkan')
+            ),
+            !playing && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.92)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', padding: '18px', textAlign: 'center' } },
+              result ? h(React.Fragment, null,
+                h('div', { style: { fontSize: '38px' } }, result.fullCombo ? '👑' : '🎵'),
+                h('div', { style: { fontSize: '18px', fontWeight: 800, color: '#FDE68A' } }, `RANK ${result.rank}${result.fullCombo ? ' • FULL COMBO!' : ''}`),
+                h('div', { style: { fontSize: '12.5px', color: '#99F6E4', fontWeight: 700 } }, `Skor ${result.score} • Akurasi ${result.acc}% • +${result.pearls} 💎!`),
+                h('button', { type: 'button', className: 'btn btn-gold', onClick: () => startSong(trackId) }, '🎵 Main Lagi')
+              ) : h(React.Fragment, null,
+                h('div', { style: { fontSize: '38px' } }, '🎹'),
+                h('div', { style: { fontSize: '16px', fontWeight: 800 } }, 'Pilih Melodi & Ketuk Balok Cahaya!'),
+                h('div', { style: { fontSize: '11.5px', color: '#CBD5E1', maxWidth: '320px' } }, 'Ketuk 4 tombol di bawah (bisa 2 jari bersamaan!) tepat saat balok masuk kotak target!'),
+                h('div', { style: { display: 'flex', flexDirection: 'column', gap: '7px', width: '100%', maxWidth: '280px' } },
+                  RHYTHM_TRACKS.map(tr => h('button', {
+                    key: tr.id, type: 'button',
+                    className: `btn ${tr.id === 'tempest' ? 'btn-gold' : tr.id === 'waltz' ? 'btn-violet' : 'btn-teal'}`,
+                    style: { width: '100%' },
+                    onClick: () => startSong(tr.id)
+                  }, `${tr.name} (${tr.diff} • ${tr.rewardMult}x 💎)`))
+                )
+              )
+            )
+          ),
+          h('div', { className: 'rhythm-pads' },
+            ['🌊', '🐚', '🔮', '✨'].map((ic, idx) => h('button', {
+              key: idx, type: 'button', className: `rhythm-pad lane-${idx}`, disabled: !playing,
+              onPointerDown: (e) => { e.preventDefault(); hitLane(idx); }
+            }, h('span', null, ic), h('span', { className: 'font-mono', style: { fontSize: '9.5px', opacity: 0.72 } }, ['D', 'F', 'J', 'K'][idx])))
+          )
+        );
+      });
+
+      /* =====================================================================
+         10D. MINI-GAME 9 (NEW!): 🧱 TIDAL BREAKER (MULTI-BALL PINBALL BREAKER!)
+              1-Finger Drag Paddle • Multi-Ball x3 • Fireball • Wide • Endless Waves!
+         ===================================================================== */
+      const BREAKER_COLORS = ['#38BDF8', '#42D6C5', '#C084FC', '#F472B6', '#FDE047'];
+
+      const buildBreakerBricks = (wave) => {
+        const bricks = [];
+        const cols = 7, rows = 5;
+        const bw = 52, bh = 20, gap = 5, startX = 14, startY = 58;
+        const pat = (wave - 1) % 3;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (pat === 0 && r === 4 && (c === 2 || c === 3 || c === 4)) continue; // Coral Arch
+            if (pat === 1 && ((r === 0 && c % 2 === 1) || (r === 4 && (c === 0 || c === 6)))) continue; // Sea God Crown
+            if (pat === 2 && Math.abs(c - 3) + Math.abs(r - 2) > 4) continue; // Abyssal Diamond
+            const hp = (r === 0 || (wave >= 2 && r === 1)) ? (wave >= 3 ? 3 : 2) : 1;
+            bricks.push({ x: startX + c * (bw + gap), y: startY + r * (bh + gap), w: bw, h: bh, hp, maxHp: hp, color: BREAKER_COLORS[(r + wave) % BREAKER_COLORS.length] });
+          }
+        }
+        return bricks;
+      };
+
+      const TidalBreakerGame = memo(function TidalBreakerGame({ bestScore, upgrades, onFinish }) {
+        const canvasRef = useRef(null);
+        const stRef = useRef(null);
+        const rafRef = useRef(null);
+        const dragRef = useRef(false);
+        const holdDirRef = useRef(0);
+        const onFinishRef = useRef(onFinish);
+        const upgradesRef = useRef(upgrades);
+        onFinishRef.current = onFinish;
+        upgradesRef.current = upgrades;
+
+        const [playing, setPlaying] = useState(false);
+        const [paused, setPaused] = useState(false);
+        const pausedRef = useRef(false);
+        const [hud, setHud] = useState({ score: 0, wave: 1, lives: 3, balls: 1 });
+        const [result, setResult] = useState(null);
+
+        const togglePause = useCallback((forceVal = null) => {
+          const next = typeof forceVal === 'boolean' ? forceVal : !pausedRef.current;
+          pausedRef.current = next; setPaused(next);
+          if (!next && stRef.current) stRef.current.lastTs = performance.now();
+        }, []);
+
+        useEffect(() => {
+          const onVis = () => { if (document.hidden && stRef.current && stRef.current.running) togglePause(true); };
+          document.addEventListener('visibilitychange', onVis);
+          return () => document.removeEventListener('visibilitychange', onVis);
+        }, [togglePause]);
+
+        useEffect(() => {
+          const canvas = canvasRef.current;
+          if (!canvas || playing) return;
+          const { ctx } = initHiDpiCanvas(canvas, 420, 470);
+          const bg = ctx.createLinearGradient(0, 0, 0, 470);
+          bg.addColorStop(0, '#051126'); bg.addColorStop(1, '#1A1138');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, 420, 470);
+        }, [playing]);
+
+        const startGame = () => {
+          SFX.tap(); setResult(null);
+          const extraLives = upgradesRef.current?.extraShield || 0;
+          const overLv = upgradesRef.current?.arcadeOverdrive || 0;
+          const maxLives = 3 + extraLives;
+          const basePadW = 86 + overLv * 8;
+          stRef.current = {
+            W: 420, H: 470, running: true,
+            score: 0, wave: 1, lives: maxLives, maxLives, combo: 0,
+            padX: 210, targetX: 210, basePadW, wideLeft: 0, fireLeft: 0, shake: 0,
+            lastTs: performance.now(),
+            balls: [{ x: 210, y: 380, vx: 155 * (Math.random() < 0.5 ? 1 : -1), vy: -265, r: 8, trail: [] }],
+            bricks: buildBreakerBricks(1),
+            caps: [], pops: [], particles: []
+          };
+          pausedRef.current = false; setPaused(false);
+          setHud({ score: 0, wave: 1, lives: maxLives, balls: 1 });
+          setPlaying(true);
+        };
+
+        const finishGame = useCallback(() => {
+          const g = stRef.current;
+          if (!g || !g.running) return;
+          g.running = false; dragRef.current = false; holdDirRef.current = 0; setPlaying(false);
+          const rank = g.score >= 1200 ? 'SS' : g.score >= 700 ? 'S' : g.score >= 350 ? 'A' : 'B';
+          const pearls = Math.max(35, Math.min(280, Math.round(g.score * 0.22 + g.wave * 18)));
+          setResult({ score: g.score, wave: g.wave, rank, pearls });
+          onFinishRef.current(g.score, rank, pearls);
+        }, []);
+
+        useEffect(() => {
+          const kd = (e) => { if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') holdDirRef.current = -1; else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') holdDirRef.current = 1; };
+          const ku = (e) => { if (['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'].includes(e.key)) holdDirRef.current = 0; };
+          window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+          return () => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); };
+        }, []);
+
+        const movePaddle = (e) => {
+          const g = stRef.current; const canvas = canvasRef.current;
+          if (!g || !g.running || pausedRef.current || !canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = (e.clientX - rect.left) * (g.W / rect.width);
+          const pw = g.wideLeft > 0 ? g.basePadW * 1.42 : g.basePadW;
+          g.targetX = Math.max(pw / 2 + 6, Math.min(g.W - pw / 2 - 6, x));
+        };
+
+        useEffect(() => {
+          if (!playing) return;
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const { ctx } = initHiDpiCanvas(canvas, 420, 470);
+
+          const loop = (now) => {
+            const g = stRef.current;
+            if (!g || !g.running) return;
+            if (pausedRef.current) { g.lastTs = now; rafRef.current = requestAnimationFrame(loop); return; }
+            const dt = Math.min(0.04, (now - g.lastTs) / 1000);
+            g.lastTs = now;
+
+            if (g.wideLeft > 0) g.wideLeft = Math.max(0, g.wideLeft - dt);
+            if (g.fireLeft > 0) g.fireLeft = Math.max(0, g.fireLeft - dt);
+            if (g.shake > 0) g.shake = Math.max(0, g.shake - 0.6);
+
+            const pw = g.wideLeft > 0 ? g.basePadW * 1.42 : g.basePadW;
+            const padY = 424;
+            if (holdDirRef.current !== 0) g.targetX = Math.max(pw / 2 + 6, Math.min(g.W - pw / 2 - 6, g.padX + holdDirRef.current * 440 * dt));
+            g.padX += (g.targetX - g.padX) * Math.min(1, dt * 22);
+
+            // Balls physics
+            for (let bi = g.balls.length - 1; bi >= 0; bi--) {
+              const b = g.balls[bi];
+              b.trail.push({ x: b.x, y: b.y });
+              if (b.trail.length > 8) b.trail.shift();
+              b.x += b.vx * dt; b.y += b.vy * dt;
+
+              if (b.x - b.r < 6) { b.x = 6 + b.r; b.vx = Math.abs(b.vx); SFX.tap(); }
+              if (b.x + b.r > g.W - 6) { b.x = g.W - 6 - b.r; b.vx = -Math.abs(b.vx); SFX.tap(); }
+              if (b.y - b.r < 34) { b.y = 34 + b.r; b.vy = Math.abs(b.vy); SFX.tap(); }
+
+              // Paddle bounce
+              if (b.vy > 0 && b.y + b.r >= padY && b.y - b.r <= padY + 14 && Math.abs(b.x - g.padX) <= pw / 2 + b.r) {
+                const rel = (b.x - g.padX) / (pw / 2);
+                const spd = Math.min(460, Math.hypot(b.vx, b.vy) * 1.015);
+                const angle = rel * 1.12;
+                b.vx = Math.sin(angle) * spd;
+                b.vy = -Math.max(175, Math.cos(angle) * spd);
+                b.y = padY - b.r - 1;
+                g.combo = 0;
+                SFX.shield();
+              }
+
+              // Brick collisions
+              for (let k = g.bricks.length - 1; k >= 0; k--) {
+                const br = g.bricks[k];
+                const cx = Math.max(br.x, Math.min(b.x, br.x + br.w));
+                const cy = Math.max(br.y, Math.min(b.y, br.y + br.h));
+                if (Math.hypot(b.x - cx, b.y - cy) <= b.r) {
+                  if (g.fireLeft <= 0) {
+                    const ox = Math.min(Math.abs(b.x - br.x), Math.abs(b.x - (br.x + br.w)));
+                    const oy = Math.min(Math.abs(b.y - br.y), Math.abs(b.y - (br.y + br.h)));
+                    if (ox < oy) b.vx *= -1; else b.vy *= -1;
+                  }
+                  br.hp -= (g.fireLeft > 0 ? 3 : 1);
+                  g.combo++;
+                  SFX.brick(g.combo);
+                  if (br.hp <= 0) {
+                    g.bricks.splice(k, 1);
+                    const pts = 20 + Math.min(30, g.combo * 4);
+                    g.score += pts; g.shake = 3.5;
+                    g.pops.push({ x: br.x + br.w / 2, y: br.y, text: `+${pts}`, color: br.color, life: 20 });
+                    for (let sp = 0; sp < 7; sp++) {
+                      const ang = (Math.PI * 2 * sp) / 7 + Math.random() * 0.4;
+                      g.particles.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, vx: Math.cos(ang) * (60 + Math.random() * 90), vy: Math.sin(ang) * (60 + Math.random() * 90), r: 3, color: br.color, life: 18 });
+                    }
+                    // Spawn Power-Up Capsule (22% chance)
+                    if (Math.random() < 0.22) {
+                      const r = Math.random();
+                      const kind = r < 0.42 ? 'multi' : r < 0.68 ? 'wide' : r < 0.88 ? 'fire' : 'life';
+                      g.caps.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, vy: 135, kind });
+                    }
+                  }
+                  setHud({ score: g.score, wave: g.wave, lives: g.lives, balls: g.balls.length });
+                  break;
+                }
+              }
+
+              if (b.y > g.H + 16) g.balls.splice(bi, 1);
+            }
+
+            // Lost all balls?
+            if (g.balls.length === 0) {
+              g.lives--; SFX.bad();
+              if (g.lives <= 0) { finishGame(); return; }
+              g.balls.push({ x: g.padX, y: 380, vx: 150 * (Math.random() < 0.5 ? 1 : -1), vy: -(265 + g.wave * 15), r: 8, trail: [] });
+              setHud({ score: g.score, wave: g.wave, lives: g.lives, balls: 1 });
+            }
+
+            // Wave clear!
+            if (g.bricks.length === 0) {
+              g.wave++; g.score += 150;
+              g.bricks = buildBreakerBricks(g.wave);
+              SFX.ssr(); VoiceBus.playByKey('proud', 'bubble');
+              g.pops.push({ x: g.W / 2, y: 200, text: `👑 WAVE ${g.wave} +150!`, color: '#FDE047', life: 42 });
+              setHud({ score: g.score, wave: g.wave, lives: g.lives, balls: g.balls.length });
+            }
+
+            // Power-up capsules
+            for (let i = g.caps.length - 1; i >= 0; i--) {
+              const cp = g.caps[i]; cp.y += cp.vy * dt;
+              if (cp.y >= padY - 12 && cp.y <= padY + 20 && Math.abs(cp.x - g.padX) <= pw / 2 + 16) {
+                g.caps.splice(i, 1);
+                if (cp.kind === 'multi') {
+                  SFX.ult();
+                  const srcB = g.balls[0] || { x: g.padX, y: 380, vx: 140, vy: -260 };
+                  for (let m = 0; m < 2 && g.balls.length < 6; m++) {
+                    g.balls.push({ x: srcB.x, y: srcB.y, vx: (m === 0 ? -1 : 1) * (150 + Math.random() * 75), vy: -Math.abs(srcB.vy || 260), r: 8, trail: [] });
+                  }
+                  g.pops.push({ x: g.padX, y: padY - 18, text: '⚡ MULTI-BALL!', color: '#FDE047', life: 32 });
+                } else if (cp.kind === 'wide') {
+                  g.wideLeft = 11; SFX.coin();
+                  g.pops.push({ x: g.padX, y: padY - 18, text: '🛡️ WIDE PADDLE!', color: '#7DD3FC', life: 30 });
+                } else if (cp.kind === 'fire') {
+                  g.fireLeft = 7; SFX.ult();
+                  g.pops.push({ x: g.padX, y: padY - 18, text: '🔥 FIREBALL!', color: '#FB7185', life: 32 });
+                } else {
+                  g.lives = Math.min(g.maxLives + 1, g.lives + 1); SFX.coin();
+                  g.pops.push({ x: g.padX, y: padY - 18, text: '❤️ +1 NYAWA!', color: '#34D399', life: 30 });
+                }
+                setHud({ score: g.score, wave: g.wave, lives: g.lives, balls: g.balls.length });
+                continue;
+              }
+              if (cp.y > g.H + 20) g.caps.splice(i, 1);
+            }
+            for (let i = g.particles.length - 1; i >= 0; i--) { const pt = g.particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life--; if (pt.life <= 0) g.particles.splice(i, 1); }
+            for (let i = g.pops.length - 1; i >= 0; i--) { g.pops[i].y -= 1.2; g.pops[i].life--; if (g.pops[i].life <= 0) g.pops.splice(i, 1); }
+
+            // Draw Breaker Stage
+            const { W, H } = g;
+            ctx.save();
+            if (g.shake > 0) ctx.translate((Math.random() - 0.5) * g.shake, (Math.random() - 0.5) * g.shake);
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#051126'); bg.addColorStop(1, '#1A1138');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+            // Top bar
+            ctx.fillStyle = 'rgba(4,10,20,0.88)'; ctx.fillRect(0, 0, W, 32);
+            ctx.fillStyle = '#99F6E4'; ctx.font = '800 11.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`WAVE ${g.wave}  |  SKOR ${g.score}  |  ${'❤️'.repeat(g.lives)}`, W / 2, 16);
+
+            // Bricks
+            g.bricks.forEach(br => {
+              ctx.fillStyle = br.color;
+              ctx.globalAlpha = br.hp === 3 ? 1 : br.hp === 2 ? 0.85 : 0.72;
+              ctx.fillRect(br.x, br.y, br.w, br.h);
+              ctx.globalAlpha = 1;
+              ctx.strokeStyle = br.hp >= 2 ? '#FFFFFF' : 'rgba(255,255,255,0.35)';
+              ctx.lineWidth = br.hp >= 2 ? 2 : 1;
+              ctx.strokeRect(br.x, br.y, br.w, br.h);
+              if (br.hp >= 2) {
+                ctx.fillStyle = '#040B17'; ctx.font = '800 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(`x${br.hp}`, br.x + br.w / 2, br.y + br.h / 2 + 1);
+              }
+            });
+
+            // Capsules
+            g.caps.forEach(cp => {
+              ctx.save();
+              ctx.beginPath(); ctx.arc(cp.x, cp.y, 14, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(10, 24, 44, 0.92)'; ctx.fill();
+              ctx.lineWidth = 2; ctx.strokeStyle = cp.kind === 'multi' ? '#FDE047' : cp.kind === 'fire' ? '#FB7185' : cp.kind === 'wide' ? '#38BDF8' : '#34D399'; ctx.stroke();
+              ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(cp.kind === 'multi' ? '⚡' : cp.kind === 'fire' ? '🔥' : cp.kind === 'wide' ? '🛡️' : '❤️', cp.x, cp.y + 1);
+              ctx.restore();
+            });
+
+            // Paddle
+            const pGrad = ctx.createLinearGradient(g.padX - pw / 2, padY, g.padX + pw / 2, padY);
+            pGrad.addColorStop(0, '#42D6C5'); pGrad.addColorStop(0.5, '#38BDF8'); pGrad.addColorStop(1, '#C084FC');
+            ctx.fillStyle = pGrad; ctx.fillRect(g.padX - pw / 2, padY, pw, 13);
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.strokeRect(g.padX - pw / 2, padY, pw, 13);
+
+            // Balls & Trails
+            g.balls.forEach(b => {
+              b.trail.forEach((tPt, ti) => {
+                ctx.beginPath(); ctx.arc(tPt.x, tPt.y, b.r * (ti + 1) / b.trail.length * 0.75, 0, Math.PI * 2);
+                ctx.fillStyle = g.fireLeft > 0 ? 'rgba(251,113,133,0.35)' : 'rgba(94,234,212,0.28)'; ctx.fill();
+              });
+              ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+              ctx.fillStyle = g.fireLeft > 0 ? '#FB7185' : '#FDE047'; ctx.fill();
+              ctx.lineWidth = 2; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+            });
+
+            g.particles.forEach(pt => { ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / 18); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+            g.pops.forEach(p => { ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 24); ctx.fillStyle = p.color; ctx.font = '800 13px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(p.text, p.x, p.y); ctx.restore(); });
+            ctx.restore();
+            rafRef.current = requestAnimationFrame(loop);
+          };
+          rafRef.current = requestAnimationFrame(loop);
+          return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+        }, [playing, finishGame]);
+
+        return h('div', { className: 'glass-card game-stage-wrap' },
+          h('div', { className: 'card-head', style: { width: '100%' } },
+            h('div', null,
+              h('div', { className: 'sec-title' }, '🧱 Tidal Breaker: Abyssal Pinball'),
+              h('div', { style: { fontSize: '11.5px', color: '#94A3B8', marginTop: '2px' } }, `⚡ Multi-Ball + 🔥 Fireball + 🛡️ Wide • Best: ${bestScore}`)
+            ),
+            h('div', { style: { display: 'flex', gap: '6px' } },
+              h('span', { className: 'hud-pill is-gold font-mono' }, `${hud.score}`),
+              hud.balls > 1 && h('span', { className: 'hud-pill is-violet font-mono' }, `⚡x${hud.balls}`),
+              playing && h('button', { type: 'button', className: 'hud-pill', onClick: () => { SFX.tap(); togglePause(); } }, paused ? '▶' : '⏸️')
+            )
+          ),
+          h('div', { className: 'game-canvas-box is-portrait' },
+            h('canvas', {
+              ref: canvasRef, className: 'game-canvas',
+              onPointerDown: (e) => { if (!playing) return; e.preventDefault(); dragRef.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} movePaddle(e); },
+              onPointerMove: (e) => { if (!dragRef.current || !playing) return; e.preventDefault(); movePaddle(e); },
+              onPointerUp: () => { dragRef.current = false; }, onPointerCancel: () => { dragRef.current = false; }
+            }),
+            playing && paused && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.88)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', zIndex: 8 } },
+              h('div', { style: { fontSize: '34px' } }, '⏸️'),
+              h('div', { style: { fontSize: '17px', fontWeight: 800, color: '#FDE68A' } }, 'Tidal Breaker Dijeda'),
+              h('button', { type: 'button', className: 'btn btn-gold', onClick: () => { SFX.tap(); togglePause(false); } }, '▶ Lanjutkan')
+            ),
+            !playing && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.9)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '11px', padding: '18px', textAlign: 'center' } },
+              result ? h(React.Fragment, null,
+                h('div', { style: { fontSize: '38px' } }, result.rank === 'SS' ? '👑' : '🧱'),
+                h('div', { style: { fontSize: '18px', fontWeight: 800, color: '#FDE68A' } }, `RANK ${result.rank} • Skor ${result.score} (Wave ${result.wave})`),
+                h('div', { style: { fontSize: '12px', color: '#99F6E4', fontWeight: 700 } }, `Hadiah: +${result.pearls} 💎 Pearls!`),
+                h('button', { type: 'button', className: 'btn btn-gold', onClick: startGame }, '🧱 Main Lagi')
+              ) : h(React.Fragment, null,
+                h('div', { style: { fontSize: '38px' } }, '🧱'),
+                h('div', { style: { fontSize: '16px', fontWeight: 800 } }, 'Hancurkan Bata Laut dengan 1 Jari!'),
+                h('div', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '330px' } }, 'Geser jarimu di layar untuk memantulkan bola! Tangkap kapsul ⚡ Multi-Ball, 🔥 Fireball & 🛡️ Wide Paddle!'),
+                h('button', { type: 'button', className: 'btn btn-gold', onClick: startGame }, '▶ MULAI TIDAL BREAKER')
+              )
+            )
+          ),
+          h('div', { className: 'touch-hint-bar', style: { maxWidth: '440px' } }, '📱 Geser 1 jari langsung di layar! Tangkap ⚡ untuk menggandakan bola hingga 6 bola sekaligus!')
+        );
+      });
+
       /* =====================================================================
          11. MAIN APP: LEMURIAN SANCTUARY V3.0 (INSTANT BOOT + 6 GAMES)
          ===================================================================== */
       function LemuriaGameApp() {
         const [entered, setEntered] = useState(false);
         const [tab, setTab] = useState('lobby'); // lobby | arcade | shop | wish | vault
-        const [arcadeGame, setArcadeGame] = useState('match3'); // match3 | claw | abyss | pigment | cards | mekel
+        const [arcadeGame, setArcadeGame] = useState('match3'); // match3 | suika | rhythm | breaker | claw | abyss | pigment | cards | mekel
+        const [focusMode, setFocusMode] = useState(false);
+        const [chestTaps, setChestTaps] = useState(0);
+        const lobbySwipeRef = useRef({ active: false, x: 0, swiped: false });
         const [vaultTab, setVaultTab] = useState('stickers');
         const [albumFilter, setAlbumFilter] = useState('all'); // all | new | classic
         const [lightboxId, setLightboxId] = useState(null);
@@ -3798,7 +5421,7 @@
             water: d.water || 0, mekelFood: d.mekelFood || 0, mekelWater: d.mekelWater || 0,
             gamesPlayed: d.gamesPlayed || 0, clawWins: d.clawWins || 0,
             claimedWaterBonus: !!d.claimedWaterBonus, claimedGamesQuest: !!d.claimedGamesQuest,
-            claimedClawQuest: !!d.claimedClawQuest, claimedShiftBonusCount: d.claimedShiftBonusCount || 0
+            claimedClawQuest: !!d.claimedClawQuest, claimedChest: !!d.claimedChest, claimedShiftBonusCount: d.claimedShiftBonusCount || 0
           };
         }, [game.daily, todayWib]);
 
@@ -4071,6 +5694,79 @@
           if (score >= 160) VoiceBus.playByKey('mekel_jealous', 'bubble');
         }, [saveGame, todayWib, triggerSparkles]);
 
+        const handleSuikaFinish = useCallback((score, rank, basePearls) => {
+          triggerSparkles(['🍉', '👑', '💎', '🫧']);
+          saveGame(prev => {
+            const mult = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15;
+            const curD = (prev.daily && prev.daily[todayWib]) || {};
+            return {
+              ...prev, pearls: prev.pearls + Math.round(basePearls * mult), tickets: prev.tickets + (rank === 'SS' ? 1 : 0),
+              affinityExp: prev.affinityExp + 22,
+              bestScores: { ...prev.bestScores, suika: Math.max(prev.bestScores.suika || 0, score) },
+              daily: { ...prev.daily, [todayWib]: { ...curD, gamesPlayed: (curD.gamesPlayed || 0) + 1 } }
+            };
+          });
+          if (rank === 'SS' || rank === 'S') VoiceBus.playByKey('proud', 'bubble');
+        }, [saveGame, todayWib, triggerSparkles]);
+
+        const handleRhythmFinish = useCallback((score, rank, basePearls) => {
+          triggerSparkles(['🎵', '✨', '💎', '👑']);
+          saveGame(prev => {
+            const mult = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15;
+            const curD = (prev.daily && prev.daily[todayWib]) || {};
+            return {
+              ...prev, pearls: prev.pearls + Math.round(basePearls * mult), tickets: prev.tickets + (rank === 'SS' ? 1 : 0),
+              affinityExp: prev.affinityExp + 22,
+              bestScores: { ...prev.bestScores, rhythm: Math.max(prev.bestScores.rhythm || 0, score) },
+              daily: { ...prev.daily, [todayWib]: { ...curD, gamesPlayed: (curD.gamesPlayed || 0) + 1 } }
+            };
+          });
+          if (rank === 'SS' || rank === 'S') VoiceBus.playByKey('proud', 'bubble');
+        }, [saveGame, todayWib, triggerSparkles]);
+
+        const handleBreakerFinish = useCallback((score, rank, basePearls) => {
+          triggerSparkles(['🧱', '⚡', '💎', '🔥']);
+          saveGame(prev => {
+            const mult = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15;
+            const curD = (prev.daily && prev.daily[todayWib]) || {};
+            return {
+              ...prev, pearls: prev.pearls + Math.round(basePearls * mult), tickets: prev.tickets + (rank === 'SS' ? 1 : 0),
+              affinityExp: prev.affinityExp + 20,
+              bestScores: { ...prev.bestScores, breaker: Math.max(prev.bestScores.breaker || 0, score) },
+              daily: { ...prev.daily, [todayWib]: { ...curD, gamesPlayed: (curD.gamesPlayed || 0) + 1 } }
+            };
+          });
+          if (rank === 'SS' || rank === 'S') VoiceBus.playByKey('proud', 'bubble');
+        }, [saveGame, todayWib, triggerSparkles]);
+
+        const handleTapLuckyChest = () => {
+          if (todayDaily.claimedChest) return;
+          const next = chestTaps + 1;
+          if (next < 3) {
+            setChestTaps(next);
+            SFX.pop(next * 3);
+            haptic([14, 18]);
+            return;
+          }
+          setChestTaps(0);
+          const rewardP = 90 + Math.floor(Math.random() * 130);
+          const gotTicket = Math.random() < 0.55 ? 1 : 0;
+          SFX.ssr();
+          triggerSparkles(['🎁', '💎', '✨', '👑', '🎫']);
+          VoiceBus.playByKey('treat2', 'bubble');
+          saveGame(prev => {
+            const curD = (prev.daily && prev.daily[todayWib]) || {};
+            return {
+              ...prev,
+              pearls: prev.pearls + rewardP,
+              tickets: prev.tickets + gotTicket,
+              affinityExp: prev.affinityExp + 20,
+              daily: { ...prev.daily, [todayWib]: { ...curD, claimedChest: true } }
+            };
+          });
+          notify(`🎁 Peti Mutiara Terbuka! +${rewardP} 💎${gotTicket ? ' & +1 🎫 Ticket!' : '!'}`);
+        };
+
         const buyUpgrade = (up) => {
           const curLv = game.upgrades?.[up.id] || 0;
           if (curLv >= up.maxLv) return;
@@ -4146,7 +5842,7 @@
           notify('🎉 Voucher diklaim! Selamat menikmati self-reward kamu, Alisya~');
         };
 
-        const switchTab = (nextTab) => { SFX.tap(); setTab(nextTab); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        const switchTab = (nextTab) => { SFX.tap(); setFocusMode(false); setTab(nextTab); window.scrollTo({ top: 0, behavior: 'smooth' }); };
         const unlockedStickerList = useMemo(() => RAFAYEL_STICKERS.filter(s => game.unlockedStickers.includes(s.id)), [game.unlockedStickers]);
         const equippedSticker = useMemo(() => RAFAYEL_STICKERS.find(s => s.id === game.equippedStickerId) || unlockedStickerList[0] || RAFAYEL_STICKERS[0], [game.equippedStickerId, unlockedStickerList]);
 
@@ -4193,15 +5889,15 @@
                 h('div', { className: 'portal-avatar-inner' }, h('img', { src: equippedSticker.src, alt: 'Rafayel', onError: handleImgFallback }))
               ),
               h('h1', { className: 'portal-title' }, 'Lemurian Sanctuary'),
-              h('div', { className: 'portal-sub' }, "[ V3.2 HARDENED ARCADE • 46 KOLEKSI FOTO ]"),
+              h('div', { className: 'portal-sub' }, "[ V4.1 JUICY MATCH-3 • 9 MOBILE ARCADE GAMES ]"),
               h('p', { style: { fontSize: '12.5px', color: '#CBD5E1', marginTop: '9px', lineHeight: 1.55 } },
-                '6 Mini-Game interaktif (Match-3 Gem, Claw 1-Tap PRO, Abyssal Combat, Pigment Slice, 3-Stage Card Roguelike & Mekel Dash) + 24 suara Rafayel.'
+                '9 Mini-Game interaktif khusus HP (Pearl Merge Suika, Tide Beat Rhythm, Tidal Breaker, Match-3 Gem, Claw 1-Tap, Abyssal Combat, Pigment Slice, Card Roguelike & Mekel Dash) + 46 Foto & 24 Suara Rafayel.'
               ),
               h('div', { className: 'portal-doors' },
                 h('button', { type: 'button', className: 'portal-btn-primary', onClick: handleEnterLemuria },
                   h('span', { style: { fontSize: '18px' } }, '🌊'),
                   h('span', null, 'DIVING INTO LEMURIA'),
-                  h('span', { style: { fontSize: '11px', background: 'rgba(0,0,0,0.28)', padding: '2px 9px', borderRadius: '999px' } }, '6 GAMES ❯')
+                  h('span', { style: { fontSize: '11px', background: 'rgba(0,0,0,0.28)', padding: '2px 9px', borderRadius: '999px' } }, '9 GAMES ❯')
                 ),
                 h('div', { className: 'portal-door-row' },
                   h('a', { href: './work.html', className: 'portal-btn-sec portal-btn-work' },
@@ -4227,7 +5923,7 @@
         const unclaimedShifts = Math.max(0, todayShiftInfo.completedCount - todayDaily.claimedShiftBonusCount);
 
         /* ==================== RENDER: MAIN GAME SHELL V3.0 ==================== */
-        return h('div', { className: 'app-shell' },
+        return h('div', { className: `app-shell ${focusMode && tab === 'arcade' ? 'is-focus-mode' : ''}` },
           h('div', { className: 'sparkle-layer' },
             sparkles.map(sp => h('span', { key: sp.id, className: 'sparkle-item', style: { left: `${sp.left}%`, top: `${sp.top}%` } }, sp.emoji))
           ),
@@ -4243,7 +5939,7 @@
                 h('div', { className: 'hud-avatar' }, h('img', { src: equippedSticker.src, alt: 'Rafayel', onError: handleImgFallback })),
                 h('div', { style: { minWidth: 0 } },
                   h('div', { className: 'hud-brand-title', style: { fontWeight: 800, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' } },
-                    h('span', null, 'Lemuria V3.2'),
+                    h('span', null, 'Lemuria V4.1'),
                     h('span', { className: 'sec-badge' }, `Lv.${affinity.level}`)
                   ),
                   h('div', { className: 'hud-brand-sub', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 600 } }, affinity.title)
@@ -4271,7 +5967,7 @@
           h('nav', { className: 'desktop-nav' },
             [
               { id: 'lobby', icon: '🏛️', label: 'Lobby' },
-              { id: 'arcade', icon: '🕹️', label: 'Arcade (6 Games)' },
+              { id: 'arcade', icon: '🕹️', label: 'Arcade (9 Games)' },
               { id: 'shop', icon: '🏪', label: `Shop & Lencana${claimableAchCount > 0 ? ` (${claimableAchCount}!)` : ''}` },
               { id: 'wish', icon: '🔮', label: 'Wish Pool' },
               { id: 'vault', icon: '🖼️', label: 'Album & Voice' }
@@ -4315,7 +6011,17 @@
                   h('div', { style: { width: '100%', height: '6px', background: 'rgba(0,0,0,0.45)', borderRadius: '999px', overflow: 'hidden' } },
                     h('div', { style: { width: `${affinity.expInLevel}%`, height: '100%', background: 'linear-gradient(90deg, #42D6C5, #C084FC, #FDE68A)', transition: 'width 0.35s ease' } })
                   ),
-                  h('div', { className: 'companion-portrait-box', onClick: handleTapCompanion },
+                  h('div', {
+                    className: 'companion-portrait-box',
+                    onPointerDown: (e) => { lobbySwipeRef.current = { active: true, x: e.clientX, swiped: false }; },
+                    onPointerUp: (e) => {
+                      if (!lobbySwipeRef.current.active) return;
+                      const dx = e.clientX - lobbySwipeRef.current.x;
+                      lobbySwipeRef.current.active = false;
+                      if (Math.abs(dx) > 42) { lobbySwipeRef.current.swiped = true; cyclePortrait(dx < 0 ? 1 : -1); }
+                    },
+                    onClick: (e) => { if (lobbySwipeRef.current.swiped) { lobbySwipeRef.current.swiped = false; return; } handleTapCompanion(e); }
+                  },
                     h('div', { className: 'companion-img-frame' }, h('img', { src: equippedSticker.src, alt: equippedSticker.name, onError: handleImgFallback })),
                     tapPops.map(p => h('span', { key: p.id, className: 'tap-exp-pop', style: { left: `${p.x}px`, top: `${p.y}px` } }, '+5 EXP 💓')),
                     h('span', { className: 'companion-tap-chip' }, '💓 Sentuh Rafayel (+5 EXP)')
@@ -4329,7 +6035,7 @@
                   h('div', { className: 'speech-panel' },
                     h('div', { className: 'font-mono', style: { fontSize: '10px', fontWeight: 800, color: '#5EEAD4' } }, 'LIVE VOICE DIALOGUE'),
                     h('div', { ref: lobbySubRef, style: { fontSize: '12.5px', color: '#F1F5F9', fontWeight: 600, lineHeight: 1.5 } },
-                      "🎨 [Rafayel]: 'Siap menaklukkan 6 Arcade Game V3.2 hari ini, Nona Pengawal? Semuanya sudah mulus 120Hz, anti-buntu, dan progresmu aman!'"
+                      "🎨 [Rafayel]: 'Match-3 sekarang sudah full animasi super mulus! Geser langsung dengan 1 jari, lihat permata meluncur, meledak, dan jatuh memantul~'"
                     )
                   ),
                   h('div', { className: 'mood-voice-grid' },
@@ -4355,6 +6061,25 @@
                       h('span', { className: 'sec-badge' }, todayWib)
                     ),
                     h('div', { className: 'quest-list' },
+                      h('button', {
+                        type: 'button',
+                        disabled: todayDaily.claimedChest,
+                        className: `chest-btn ${todayDaily.claimedChest ? 'is-opened' : ''}`,
+                        onClick: handleTapLuckyChest
+                      },
+                        h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+                          h('span', { style: { fontSize: '26px', transform: chestTaps > 0 ? `scale(${1 + chestTaps * 0.12})` : 'none', transition: 'transform 0.12s ease' } }, todayDaily.claimedChest ? '📭' : '🎁'),
+                          h('div', null,
+                            h('div', { style: { fontWeight: 800, fontSize: '12.5px', color: todayDaily.claimedChest ? '#34D399' : '#FDE68A' } },
+                              todayDaily.claimedChest ? '✅ Peti Mutiara Harian Sudah Dibuka' : `🎁 Peti Mutiara Harian (Tap ${3 - chestTaps}× lagi!)`
+                            ),
+                            h('div', { style: { fontSize: '11px', color: '#CBD5E1' } },
+                              todayDaily.claimedChest ? 'Kembali besok untuk peti gratis baru!' : 'Ketuk 3× untuk bonus acak 90–220 💎 + peluang 🎫!'
+                            )
+                          )
+                        ),
+                        !todayDaily.claimedChest && h('span', { className: 'sec-badge', style: { background: 'rgba(253,224,71,0.2)', color: '#FDE047', borderColor: '#FBBF24' } }, `${chestTaps}/3`)
+                      ),
                       h('div', { className: `quest-row ${todayDaily.gamesPlayed >= 2 && !todayDaily.claimedGamesQuest ? 'is-ready' : ''}` },
                         h('div', null,
                           h('div', { style: { fontWeight: 800, fontSize: '12.5px' } }, '🕹️ Main 2 Mini-Game Hari Ini'),
@@ -4397,19 +6122,30 @@
 
                   h('div', { className: 'glass-card' },
                     h('div', { className: 'card-head' },
-                      h('div', { className: 'sec-title' }, '🎮 6 Arcade Games (Pilih Cepat)'),
+                      h('div', { className: 'sec-title' }, '🎮 9 Arcade Games (Pilih Cepat)'),
                       h('button', { type: 'button', className: 'btn btn-violet', style: { minHeight: '34px', padding: '5px 11px', fontSize: '11px' }, onClick: () => switchTab('shop') }, '🏪 Shop →')
                     ),
                     h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
                       [
-                        { id: 'match3', icon: '💎', title: 'Match-3 Gems', sub: 'NEW! Swipe Puzzle + Prism' },
+                        { id: 'suika', icon: '🍉', title: 'Pearl Merge', sub: 'Suika Drop & Merge 9-Tier', isNew: true },
+                        { id: 'rhythm', icon: '🎵', title: 'Tide Beat', sub: '4-Lane Piano Multi-Touch', isNew: true },
+                        { id: 'breaker', icon: '🧱', title: 'Tidal Breaker', sub: 'Multi-Ball Pinball + Fireball', isNew: true },
+                        { id: 'match3', icon: '💎', title: 'Match-3 Gems', sub: 'Swipe Puzzle + Prism' },
                         { id: 'claw', icon: '🦞', title: 'Claw 1-Tap PRO', sub: 'Tap langsung capit + Grip!' },
                         { id: 'abyss', icon: '⚔️', title: 'Abyssal Blade', sub: 'Parry Meteor & Boss 🎯' },
                         { id: 'pigment', icon: '🎨', title: 'Pigment Slice', sub: 'Swipe-Blade + Fever x3' },
                         { id: 'cards', icon: '🃏', title: 'Card Roguelike', sub: '3-Stage Boss + Relics' },
                         { id: 'mekel', icon: '🐱', title: 'Mekel Dash 2.0', sub: 'Endless + Magnet + Shield' }
-                      ].map(g => h('button', { key: g.id, type: 'button', className: 'arcade-tab-card', onClick: () => { setArcadeGame(g.id); switchTab('arcade'); } },
-                        h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, fontSize: '12.5px', color: '#FFFFFF' } }, h('span', { style: { fontSize: '17px' } }, g.icon), g.title),
+                      ].map((g, idx) => h('button', {
+                        key: g.id, type: 'button', className: 'arcade-tab-card',
+                        style: idx === 0 ? { gridColumn: '1 / -1', borderColor: '#FDE047', background: 'linear-gradient(135deg, rgba(13,148,136,0.28), rgba(124,58,237,0.3))' } : undefined,
+                        onClick: () => { setArcadeGame(g.id); switchTab('arcade'); }
+                      },
+                        h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, fontSize: '12.5px', color: '#FFFFFF' } },
+                          h('span', { style: { fontSize: '16px' } }, g.icon),
+                          h('span', null, g.title),
+                          g.isNew && h('span', { className: 'arcade-new-tag' }, 'NEW')
+                        ),
                         h('div', { style: { fontSize: '10px', color: '#CBD5E1' } }, g.sub)
                       ))
                     )
@@ -4418,21 +6154,42 @@
               )
             ),
 
-            /* ==================== TAB 2: ARCADE HUB (6 GAMES) ==================== */
+            /* ==================== TAB 2: ARCADE HUB (9 GAMES + MOBILE FOCUS MODE) ==================== */
             tab === 'arcade' && h(React.Fragment, null,
-              h('div', { className: 'arcade-selector' },
-                [
-                  { id: 'match3', icon: '💎', title: 'Match-3', sub: `Stage ${game.bestScores.match3Stage || 1}` },
-                  { id: 'claw', icon: '🦞', title: 'Claw 1-Tap', sub: `${game.bestScores.clawCatches || 0} dapat` },
-                  { id: 'abyss', icon: '⚔️', title: 'Combat', sub: `Best ${game.bestScores.abyss || 0}` },
-                  { id: 'pigment', icon: '🎨', title: 'Slice 3.0', sub: `Best ${game.bestScores.pigment || 0}` },
-                  { id: 'cards', icon: '🃏', title: 'Roguelike', sub: `${game.bestScores.gauntletClears || 0} clear` },
-                  { id: 'mekel', icon: '🐱', title: 'Mekel', sub: `Best ${game.bestScores.mekel || 0}` }
-                ].map(item => h('button', { key: item.id, type: 'button', className: `arcade-tab-card ${arcadeGame === item.id ? 'active' : ''}`, onClick: () => { SFX.tap(); setArcadeGame(item.id); } },
-                  h('div', { style: { display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 800, fontSize: '12px', color: '#FFFFFF' } }, h('span', { style: { fontSize: '15px' } }, item.icon), item.title),
-                  h('div', { className: 'font-mono', style: { fontSize: '9.5px', color: '#99F6E4' } }, item.sub)
-                ))
-              ),
+              focusMode
+                ? h('div', { className: 'focus-exit-bar' },
+                    h('span', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 800, color: '#FDE68A' } }, `💎 ${game.pearls} • 🎫 ${game.tickets}`),
+                    h('button', { type: 'button', className: 'btn btn-ghost', style: { minHeight: '32px', padding: '4px 11px', fontSize: '11px' }, onClick: () => { SFX.tap(); setFocusMode(false); } }, '✕ Keluar Fokus HP')
+                  )
+                : h(React.Fragment, null,
+                    h('div', { className: 'arcade-toolbar' },
+                      h('span', { className: 'arcade-carousel-hint' }, '👈 Geser daftar 9 game ke samping 👉'),
+                      h('button', { type: 'button', className: 'btn btn-teal', style: { minHeight: '34px', padding: '5px 12px', fontSize: '11.5px', marginLeft: 'auto' }, onClick: () => { SFX.tap(); setFocusMode(true); } }, '⛶ Mode Fokus HP')
+                    ),
+                    h('div', { className: 'arcade-selector' },
+                      [
+                        { id: 'suika', icon: '🍉', title: 'Pearl Merge', sub: `Best ${game.bestScores.suika || 0}`, isNew: true },
+                        { id: 'rhythm', icon: '🎵', title: 'Tide Beat', sub: `Best ${game.bestScores.rhythm || 0}`, isNew: true },
+                        { id: 'breaker', icon: '🧱', title: 'Breaker', sub: `Best ${game.bestScores.breaker || 0}`, isNew: true },
+                        { id: 'match3', icon: '💎', title: 'Match-3', sub: `Stage ${game.bestScores.match3Stage || 1}`, isNew: true },
+                        { id: 'claw', icon: '🦞', title: 'Claw 1-Tap', sub: `${game.bestScores.clawCatches || 0} dapat` },
+                        { id: 'abyss', icon: '⚔️', title: 'Combat', sub: `Best ${game.bestScores.abyss || 0}` },
+                        { id: 'pigment', icon: '🎨', title: 'Slice 3.0', sub: `Best ${game.bestScores.pigment || 0}` },
+                        { id: 'cards', icon: '🃏', title: 'Roguelike', sub: `${game.bestScores.gauntletClears || 0} clear` },
+                        { id: 'mekel', icon: '🐱', title: 'Mekel', sub: `Best ${game.bestScores.mekel || 0}` }
+                      ].map(item => h('button', { key: item.id, type: 'button', className: `arcade-tab-card ${arcadeGame === item.id ? 'active' : ''}`, onClick: () => { SFX.tap(); setArcadeGame(item.id); } },
+                        h('div', { style: { display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 800, fontSize: '11.5px', color: '#FFFFFF' } },
+                          h('span', { style: { fontSize: '15px' } }, item.icon),
+                          h('span', null, item.title),
+                          item.isNew && h('span', { className: 'arcade-new-tag' }, 'NEW')
+                        ),
+                        h('div', { className: 'font-mono', style: { fontSize: '9.5px', color: '#99F6E4' } }, item.sub)
+                      ))
+                    )
+                  ),
+              arcadeGame === 'suika' && h(PearlMergeSuikaGame, { bestScore: game.bestScores.suika || 0, upgrades: game.upgrades, onFinish: handleSuikaFinish }),
+              arcadeGame === 'rhythm' && h(AtelierRhythmGame, { bestScore: game.bestScores.rhythm || 0, upgrades: game.upgrades, onFinish: handleRhythmFinish }),
+              arcadeGame === 'breaker' && h(TidalBreakerGame, { bestScore: game.bestScores.breaker || 0, upgrades: game.upgrades, onFinish: handleBreakerFinish }),
               arcadeGame === 'match3' && h(LemurianMatch3Game, { bestScore: game.bestScores.match3 || 0, bestStage: game.bestScores.match3Stage || 1, upgrades: game.upgrades, onStageClear: handleMatch3StageClear, onRunEnd: handleMatch3RunEnd }),
               arcadeGame === 'claw' && h(ClawMachinePro, { upgrades: game.upgrades, onWinPrize: handleClawWin, notify }),
               arcadeGame === 'abyss' && h(AbyssalBattleGame, { bestScore: game.bestScores.abyss || 0, upgrades: game.upgrades, onFinish: handleAbyssFinish }),
@@ -4445,7 +6202,7 @@
             tab === 'shop' && h(React.Fragment, null,
               h('div', { className: 'glass-card' },
                 h('div', { className: 'card-head' },
-                  h('div', { className: 'sec-title' }, '🏪 Atelier Upgrade Shop (5 Skill Permanen)'),
+                  h('div', { className: 'sec-title' }, '🏪 Atelier Upgrade Shop (6 Skill Permanen)'),
                   h('span', { className: 'hud-pill is-gold font-mono' }, `💎 ${game.pearls}`)
                 ),
                 h('div', { className: 'shop-grid' },
