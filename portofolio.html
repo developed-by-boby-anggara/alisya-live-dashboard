@@ -2375,6 +2375,90 @@ body {
   color: #065F46;
   border: 1px solid #6EE7B7;
 }
+
+/* ✦ V46.0 BRAND IDENTITY COLOR PICKER (BOOKING & CHECKOUT -> SPREADSHEET CELL COLOR) */
+.pf-brand-color-box {
+  background: #FAF8F4;
+  border: 1.5px solid #DFD5C3;
+  border-radius: 13px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pf-brand-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.pf-brand-swatch-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  padding: 0;
+  position: relative;
+  border: 2px solid rgba(15, 23, 42, 0.22);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.pf-brand-swatch-btn:hover {
+  transform: scale(1.14);
+}
+.pf-brand-swatch-btn.is-active {
+  border: 2.5px solid #0F172A;
+  box-shadow: 0 0 0 2.5px #F59E0B;
+  transform: scale(1.15);
+}
+.pf-brand-swatch-btn.is-used::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #0F172A;
+  border: 1.5px solid #FFFFFF;
+}
+.pf-brand-custom-color-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #1E293B;
+  cursor: pointer;
+}
+.pf-brand-custom-color-lbl:hover {
+  border-color: #C89B54;
+}
+.pf-brand-cell-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+.pf-brand-cell-chip {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  max-width: 100%;
+}
 @media (max-width: 720px) {
   .pf-calsync-row {
     grid-template-columns: auto 1fr 1fr;
@@ -4688,6 +4772,8 @@ body {
       const [pdfCaptureStamp, setPdfCaptureStamp] = useState(null);
       const [cartBrandName, setCartBrandName] = useState('');
       const [cartBrandPhone, setCartBrandPhone] = useState('');
+      const [cartBrandColor, setCartBrandColor] = useState('#93C5FD');
+      const [cartBrandColorManual, setCartBrandColorManual] = useState(false);
       const lastCartCoSigRef = useRef({ sig: '', ts: 0 });
       const pendingBookingInvoiceRef = useRef(null);
       const billingModalBodyRef = useRef(null);
@@ -5179,6 +5265,19 @@ const [pinInputModal, setPinInputModal] = useState(false);
         } catch (err) {
           console.warn('[V45.1] Gagal menyimpan jadwal ke Firebase:', err);
           return { ok: false, error: err?.message || 'Akses tulis jadwal Firebase ditolak.' };
+        }
+      };
+
+      const saveBrandsToCloud = async (newBrandsList) => {
+        const cleanBrands = stripUndefinedDeep(Array.isArray(newBrandsList) ? newBrandsList.filter(Boolean) : []);
+        setBrands(cleanBrands);
+        if (!firebaseDb) return { ok: true };
+        try {
+          await firebaseDb.ref('alisya_brands').set(cleanBrands);
+          return { ok: true };
+        } catch (err) {
+          console.warn('[V46.0] Gagal menyimpan daftar brand ke Firebase:', err);
+          return { ok: false, error: err?.message || 'Akses tulis daftar brand Firebase ditolak.' };
         }
       };
 
@@ -6441,7 +6540,8 @@ const togglePortfolioVisibility = () => {
             start_time: '10:00',
             end_time: '12:00',
             brand_id: 'AUTO',
-            customColor: pickUnusedBrandColor(),
+            customColor: cartBrandColorManual ? cartBrandColor : pickUnusedBrandColor(),
+            customColorPicked: !!cartBrandColorManual,
             clientName: cartBrandName.trim() || '',
             clientPic: '',
             clientPhone: cartBrandPhone.trim() || '',
@@ -6505,7 +6605,8 @@ const togglePortfolioVisibility = () => {
           start_time: chosenSlot.start,
           end_time: chosenSlot.end,
           brand_id: 'AUTO',
-          customColor: pickUnusedBrandColor(),
+          customColor: cartBrandColorManual ? cartBrandColor : pickUnusedBrandColor(),
+          customColorPicked: !!cartBrandColorManual,
           clientName: cartBrandName.trim() || '',
           clientPic: '',
           clientPhone: cartBrandPhone.trim() || '',
@@ -7905,19 +8006,120 @@ const togglePortfolioVisibility = () => {
         { hex: '#5EEAD4', name: 'Aqua Mint' },
         { hex: '#BEF264', name: 'Fresh Lime' },
         { hex: '#F9A8D4', name: 'Cotton Pink' },
-        { hex: '#FCA5A5', name: 'Warm Salmon' }
+        { hex: '#FDE047', name: 'Butter Gold' },
+        { hex: '#67E8F9', name: 'Ice Cyan' },
+        { hex: '#F472B6', name: 'Magenta Blush' },
+        { hex: '#34D399', name: 'Mint Emerald' },
+        { hex: '#A5B4FC', name: 'Periwinkle' }
       ];
 
       const getBrandEmoji = (b) => (b && b.emoji) ? b.emoji : '🏷️';
+
+      const getContrastTextHex = (hexColor) => {
+        const raw = String(hexColor || '#93C5FD').trim().replace('#', '');
+        const fullHex = raw.length === 3 ? raw.split('').map(c => c + c).join('') : raw;
+        const r = (parseInt(fullHex.substring(0, 2), 16) || 0) / 255;
+        const g = (parseInt(fullHex.substring(2, 4), 16) || 0) / 255;
+        const b = (parseInt(fullHex.substring(4, 6), 16) || 0) / 255;
+        const lin = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+        const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        const crWhite = 1.05 / (L + 0.05);
+        const crDark = (L + 0.05) / 0.0596;
+        return crWhite >= crDark ? '#FFFFFF' : '#0F172A';
+      };
 
       const partnerBrandOptions = useMemo(() => {
         return brands.filter(b => !NON_PARTNER_BRAND_IDS.includes(b.id));
       }, [brands]);
 
+      const usedBrandColorSet = useMemo(() => {
+        return new Set(brands.map(b => String(b?.color || '').trim().toUpperCase()).filter(Boolean));
+      }, [brands]);
+
       const pickUnusedBrandColor = () => {
-        const usedColors = new Set(brands.map(b => String(b.color || '').toUpperCase()));
-        const unused = NEW_BRAND_COLOR_PALETTE.find(c => !usedColors.has(c.hex.toUpperCase()));
+        const unused = NEW_BRAND_COLOR_PALETTE.find(c => !usedBrandColorSet.has(c.hex.toUpperCase()));
         return unused ? unused.hex : '#93C5FD';
+      };
+
+      // Sync default cartBrandColor to an unused color on mount / when brands load (if user hasn't manually picked)
+      useEffect(() => {
+        if (!cartBrandColorManual) {
+          setCartBrandColor(pickUnusedBrandColor());
+        }
+      }, [brands, cartBrandColorManual]);
+
+      const renderBrandIdentityColorPicker = ({
+        colorValue,
+        brandNamePreview,
+        timePreview = '10:00–12:00',
+        onSelectColor,
+        compact = false
+      }) => {
+        const activeHex = String(colorValue || pickUnusedBrandColor()).toUpperCase();
+        const txtCol = getContrastTextHex(activeHex);
+        const isTaken = usedBrandColorSet.has(activeHex);
+        const displayBrand = String(brandNamePreview || '').trim() || tx('Nama Brand Anda', 'Your Brand Name');
+
+        return h('div', { className: 'pf-brand-color-box' },
+          h('div', { className: 'flex items-center justify-between flex-wrap gap-1-5' },
+            h('div', null,
+              h('div', { style: { fontSize: '11.5px', fontWeight: 800, color: '#141821' } },
+                tx('🎨 Warna Identitas Brand (untuk Kalender Spreadsheet)', '🎨 Brand Identity Color (for Schedule Spreadsheet)')
+              ),
+              h('div', { style: { fontSize: '10.5px', fontWeight: 500, color: '#475569', marginTop: '1px' } },
+                tx('Pilih warna khas brand agar kolom jadwal Anda di spreadsheet mudah dikenali.', 'Pick your brand color so your sessions stand out on the live schedule spreadsheet.')
+              )
+            ),
+            h('span', {
+              className: 'font-mono',
+              style: { fontSize: '10.5px', fontWeight: 800, background: '#FFFFFF', border: '1px solid #CBD5E1', padding: '2.5px 8px', borderRadius: '8px', color: '#0F172A' }
+            }, activeHex)
+          ),
+          h('div', { className: 'pf-brand-swatch-row' },
+            NEW_BRAND_COLOR_PALETTE.map(sw => {
+              const isAct = activeHex === sw.hex.toUpperCase();
+              const usedByOther = usedBrandColorSet.has(sw.hex.toUpperCase());
+              return h('button', {
+                key: sw.hex,
+                type: 'button',
+                className: `pf-brand-swatch-btn ${isAct ? 'is-active' : ''} ${usedByOther ? 'is-used' : ''}`,
+                style: { background: sw.hex },
+                title: usedByOther ? `${sw.name} (${tx('sudah dipakai jadwal lain', 'used by another schedule')})` : sw.name,
+                'aria-label': sw.name,
+                onClick: () => onSelectColor(sw.hex)
+              });
+            }),
+            h('label', {
+              className: 'pf-brand-custom-color-lbl',
+              title: tx('Pilih kode warna bebas sesuai brand guideline Anda', 'Pick any custom hex color')
+            },
+              h('input', {
+                type: 'color',
+                value: /^#[0-9A-F]{6}$/i.test(activeHex) ? activeHex : '#93C5FD',
+                onChange: e => onSelectColor(e.target.value),
+                style: { width: '18px', height: '18px', padding: 0, border: 'none', background: 'transparent', cursor: 'pointer' }
+              }),
+              tx('Warna Bebas', 'Custom')
+            )
+          ),
+          !compact && h('div', { className: 'pf-brand-cell-preview' },
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
+              h('span', { style: { fontSize: '10px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' } },
+                tx('Preview Kolom di Spreadsheet', 'Spreadsheet Cell Preview')
+              ),
+              isTaken && h('span', { style: { fontSize: '10px', fontWeight: 700, color: '#B45309' } },
+                tx('💡 Warna ini mirip jadwal lain — tetap boleh dipakai, atau pilih warna lain yang belum bertitik.', '💡 Similar to another slot — still allowed, or pick an unmarked swatch.')
+              )
+            ),
+            h('div', {
+              className: 'pf-brand-cell-chip',
+              style: { background: activeHex, color: txtCol }
+            },
+              h('span', null, `💎 ${displayBrand}`),
+              h('span', { className: 'font-mono', style: { fontSize: '10px', opacity: 0.9 } }, `${timePreview} WIB`)
+            )
+          )
+        );
       };
 
       const resolveBookingBrandAndColor = (rawTitleOrClient, collabType = '', explicitBrandId = 'AUTO', customColor = null) => {
@@ -8297,6 +8499,9 @@ const togglePortfolioVisibility = () => {
         const explicitChoice = bookingData.brand_id && bookingData.brand_id !== 'AUTO' ? bookingData.brand_id : 'AUTO';
         const chosenColor = bookingData.customColor || pickUnusedBrandColor();
         const resolved = resolveBookingBrandAndColor(brandText, bookingData.collabType, explicitChoice, chosenColor);
+        const effectiveBrandColor = (bookingData.customColorPicked && bookingData.customColor)
+          ? bookingData.customColor
+          : (resolved.isExternalWA ? chosenColor : resolved.color);
         const contactPolicy = getBrandContactPolicy(resolved.brand_id);
 
         const phoneClean = contactPolicy.skipPhone
@@ -8376,8 +8581,8 @@ const togglePortfolioVisibility = () => {
             clientPhone: contactPolicy.skipPhone ? '' : (bookingData.clientPhone || phoneClean || ''),
             source: 'ratecard_co',
             bookingMode: 'monthly',
-            brandIdHint: resolved.brand_id,
-            brandColorHint: resolved.color,
+            brandIdHint: finalBrandId,
+            brandColorHint: effectiveBrandColor,
             collabTypeHint: bookingData.collabType || 'Event / Brand Campaign',
             plannedSessions: plannedMonthlyRows,
             linkedScheduleIds: [],
@@ -8480,7 +8685,7 @@ const togglePortfolioVisibility = () => {
           custom_brand_name: brandText,
           client_phone: phoneClean,
           skip_client_wa: !!contactPolicy.skipPhone,
-          custom_color: resolved.isExternalWA ? resolved.color : null,
+          custom_color: effectiveBrandColor,
           register_as_new_brand: resolved.isExternalWA,
           status: 'PENDING',
           color: '#F59E0B',
@@ -8566,7 +8771,7 @@ const togglePortfolioVisibility = () => {
           source: 'ratecard_co',
           bookingMode: 'single',
           brandIdHint: resolved.brand_id,
-          brandColorHint: resolved.color,
+          brandColorHint: effectiveBrandColor,
           collabTypeHint: bookingData.collabType || 'Live Streaming Session',
           plannedSessions: [{
             id: 'ps_s_' + pendingCreatedTs,
@@ -9020,6 +9225,46 @@ const togglePortfolioVisibility = () => {
         const payLabel = nextStatus === 'PAID' ? '✅ LUNAS' : '💎 DP MASUK';
         const brandLabel = String(inv.brandName || 'Brand').trim();
 
+        // 🎨 V46.0: OTOMATIS DAFTARKAN BRAND + WARNA IDENTITAS KE alisya_brands AGAR MUNCUL DI LEGENDA SPREADSHEET WORK.HTML!
+        let finalBrandId = resolved.brand_id;
+        const isGenericName = !brandLabel || /^(brand|brand\s*\/\s*partner|order rate card.*|tanpa nama brand)$/i.test(brandLabel);
+        if (!isGenericName) {
+          let latestBrands = Array.isArray(brands) ? [...brands] : [...REQUIRED_CATEGORIES];
+          if (firebaseDb) {
+            try {
+              const bSnap = await firebaseDb.ref('alisya_brands').once('value');
+              const bVal = bSnap.val();
+              if (Array.isArray(bVal) && bVal.length > 0) latestBrands = bVal.filter(Boolean);
+            } catch (e) {}
+          }
+          const normLabel = brandLabel.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const matchedExistingBrand = latestBrands.find(b => {
+            if (!b || NON_PARTNER_BRAND_IDS.includes(b.id)) return false;
+            const bn = String(b.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            return bn && bn === normLabel;
+          });
+          if (matchedExistingBrand) {
+            finalBrandId = matchedExistingBrand.id;
+            // Jika brand custom mengubah warna identitasnya, perbarui di legenda juga
+            if (matchedExistingBrand.id.startsWith('b_custom_') && finalColor && String(matchedExistingBrand.color || '').toUpperCase() !== String(finalColor).toUpperCase()) {
+              const updBrands = latestBrands.map(b => b.id === matchedExistingBrand.id ? { ...b, color: finalColor } : b);
+              await saveBrandsToCloud(updBrands);
+            }
+          } else if (resolved.isExternalWA) {
+            const newBrandId = 'b_custom_' + Date.now();
+            const newBrandObj = {
+              id: newBrandId,
+              name: brandLabel,
+              emoji: '🏷️',
+              color: finalColor
+            };
+            const saveBrRes = await saveBrandsToCloud([...latestBrands, newBrandObj]);
+            if (saveBrRes && saveBrRes.ok) {
+              finalBrandId = newBrandId;
+            }
+          }
+        }
+
         const addedEntries = [];
         const skippedConflicts = [];
         const runningPool = [...baseOthers];
@@ -9046,7 +9291,7 @@ const togglePortfolioVisibility = () => {
             start_time: row.start,
             end_time: row.end,
             title: cleanTitle,
-            brand_id: resolved.brand_id,
+            brand_id: finalBrandId,
             brand_locked: true,
             custom_brand_name: brandLabel,
             client_phone: formatWaPhone(inv.clientPhone || ''),
@@ -9404,7 +9649,7 @@ const togglePortfolioVisibility = () => {
               h('div', { className: 'lux-admin-dock-head' },
                 h('div', { className: 'flex items-center gap-2' },
                   h('span', { className: 'lux-admin-pill-tag' }, '✦ ADMIN STUDIO'),
-                  h('span', { className: 'font-mono', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 700 } }, 'V45.1'),
+                  h('span', { className: 'font-mono', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 700 } }, 'V46.0'),
                   unreadInvCount > 0 && h('span', { className: 'pf-nav-new-dot', title: 'Order baru masuk' }, `+${unreadInvCount}`)
                 ),
                 h('button', {
@@ -14053,7 +14298,16 @@ const togglePortfolioVisibility = () => {
                               style: { width: '100%' }
                             })
                           )
-                        )
+                        ),
+                        renderBrandIdentityColorPicker({
+                          colorValue: cartBrandColor,
+                          brandNamePreview: cartBrandName,
+                          timePreview: hasMonthlyPkgInCart ? 'Paket Bulanan' : `${rcPrefStart}–${rcPrefEnd}`,
+                          onSelectColor: (hex) => {
+                            setCartBrandColor(hex);
+                            setCartBrandColorManual(true);
+                          }
+                        })
                       )
                     ),
 
@@ -14097,6 +14351,7 @@ const togglePortfolioVisibility = () => {
                               clientPhone: bPhoneClean,
                               source: 'ratecard_co',
                               bookingMode: hasMonthlyPkgInCart ? 'monthly' : 'single',
+                              brandColorHint: cartBrandColor || pickUnusedBrandColor(),
                               plannedSessions: hasMonthlyPkgInCart
                                 ? []
                                 : [{
@@ -15343,7 +15598,7 @@ const togglePortfolioVisibility = () => {
                         type: 'color',
                         title: 'Warna penanda di kalender',
                         value: bookingData.customColor || '#93C5FD',
-                        onChange: e => setBookingData(prev => ({ ...prev, customColor: e.target.value })),
+                        onChange: e => setBookingData(prev => ({ ...prev, customColor: e.target.value, customColorPicked: true })),
                         style: { width: '36px', height: '34px', padding: '2px', cursor: 'pointer' }
                       })
                     )
@@ -15396,6 +15651,22 @@ const togglePortfolioVisibility = () => {
                           tx('Untuk pengiriman konfirmasi jadwal & invoice resmi.', 'Used to send schedule confirmation & official invoice.')
                         )
                       ),
+
+                  // 🎨 V46.0: PILIH WARNA IDENTITAS BRAND (TAMPIL UNTUK SEMUA KLIEN -> OTOMATIS JADI WARNA KOLOM SPREADSHEET!)
+                  renderBrandIdentityColorPicker({
+                    colorValue: bookingData.customColor || bookingPreviewResolution.color || '#93C5FD',
+                    brandNamePreview: bookingData.clientName,
+                    timePreview: isMonthlyModal
+                      ? (monthlySmartPreview?.sessions?.[0]
+                          ? `${monthlySmartPreview.sessions[0].start}–${monthlySmartPreview.sessions[0].end}`
+                          : 'Paket Bulanan')
+                      : `${bookingData.start_time}–${bookingData.end_time}`,
+                    onSelectColor: (hex) => {
+                      setBookingData(prev => ({ ...prev, customColor: hex, customColorPicked: true }));
+                      setCartBrandColor(hex);
+                      setCartBrandColorManual(true);
+                    }
+                  }),
 
                   // Brief / Catatan Tambahan (Bersih!)
                   h('div', null,
@@ -19618,6 +19889,13 @@ const togglePortfolioVisibility = () => {
                             h('div', { className: 'flex items-start justify-between flex-wrap gap-2' },
                               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0, flex: '1 1 220px' } },
                                 h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                                  inv.brandColorHint && h('span', {
+                                    title: `Warna identitas brand di spreadsheet: ${inv.brandColorHint}`,
+                                    style: {
+                                      width: '13px', height: '13px', borderRadius: '4px', flexShrink: 0,
+                                      background: inv.brandColorHint, border: '1.5px solid rgba(15, 23, 42, 0.35)'
+                                    }
+                                  }),
                                   h('span', { style: { fontSize: '15px', fontWeight: 800, color: '#11151E' } }, inv.brandName || 'Tanpa Nama Brand'),
                                   h('span', { style: { fontSize: '10px', fontWeight: 800, background: meta.bg, color: meta.col, border: `1px solid ${meta.br}`, padding: '2px 8px', borderRadius: '999px' } }, meta.label),
                                   fromRateCard && h('span', { className: 'pf-bill-source-pill' }, '🛒 Order Rate Card'),
@@ -19950,7 +20228,16 @@ const togglePortfolioVisibility = () => {
                           ),
                           h('div', null,
                             h('label', { className: 'pf-editor-label' }, 'Jadwal Tayang / Campaign'),
-                            h('input', { type: 'text', value: d.scheduleSummary || '', placeholder: 'Contoh: Jumat, 12 Des • 14:00–16:00 WIB', onChange: e => upd({ scheduleSummary: e.target.value }), style: { width: '100%' } })
+                            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '6px', alignItems: 'center' } },
+                              h('input', { type: 'text', value: d.scheduleSummary || '', placeholder: 'Contoh: Jumat, 12 Des • 14:00–16:00 WIB', onChange: e => upd({ scheduleSummary: e.target.value }), style: { width: '100%' } }),
+                              h('input', {
+                                type: 'color',
+                                title: 'Warna identitas brand di kalender spreadsheet work.html',
+                                value: d.brandColorHint || '#93C5FD',
+                                onChange: e => upd({ brandColorHint: e.target.value }),
+                                style: { width: '36px', height: '34px', padding: '2px', cursor: 'pointer' }
+                              })
+                            )
                           )
                         ),
                         h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr 1fr' : '0.8fr 0.9fr 0.7fr 0.7fr', gap: '9px' } },
