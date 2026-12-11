@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
-<head> 
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=6.0, user-scalable=yes, viewport-fit=cover">
   <title>Lisy (@chocoovora) — Official Work Schedule &amp; Live Availability</title>
@@ -20,6 +20,9 @@
   <meta property="og:image" content="https://developed-by-boby-anggara.github.io/alisya-live-dashboard/img/lisy-profile.jpg">
   <meta property="og:locale" content="id_ID">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lisy (@chocoovora) — Official Work Schedule &amp; Live Availability">
+  <meta name="twitter:description" content="Cek ketersediaan slot live streaming &amp; jadwal konten real-time (WIB) untuk booking brand bersama Lisy (@chocoovora).">
+  <meta name="twitter:image" content="https://developed-by-boby-anggara.github.io/alisya-live-dashboard/img/lisy-profile.jpg">
 
   <!-- Preconnect Cepat & Google Fonts (Seragam dengan portofolio.html) -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -70,7 +73,7 @@
       padding-bottom: 88px;
     }
 
-    .font-display { font-family: "Playfair Display", Georgia, "Times New Roman", serif; }
+    .font-display { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; }
     .font-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -1520,9 +1523,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const [customStatMonth, setCustomStatMonth] = useState(() => getWibParts().monthZero);
       const [customStatYear, setCustomStatYear] = useState(() => getWibParts().year);
 
-      const [searchQuery, setSearchQuery] = useState('');
-      const [filterBrand, setFilterBrand] = useState('ALL');
-      const [filterStatus, setFilterStatus] = useState('ALL');
+
 
       const [modalOpen, setModalOpen] = useState(false);
       const TRAVEL_STEP_OPTIONS = [0, 30, 60, 90, 120, 150, 180];
@@ -1556,7 +1557,6 @@ const [pinInputModal, setPinInputModal] = useState(false);
         '3': { label: 'Shift 3 Mom Uung', start: '18:00', end: '00:00', bg: '#86EFAC', col: '#14532D' },
         '4': { label: 'Shift 4 Mom Uung', start: '00:00', end: '06:00', bg: '#4ADE80', col: '#052E16' }
       };
-     const getPresetShiftStyle = () => null;
       const parseBulkShiftTokens = (rawText, maxDays) => {
         const rawNoNl = String(rawText || '').replace(/\r/g, '').replace(/\n/g, ' ');
         if (!rawNoNl.trim()) return Array(maxDays).fill('');
@@ -1861,7 +1861,13 @@ const handleApplyBulkMonth = () => {
       });
 
       const [toast, setToast] = useState('');
-      const notify = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3400); };
+      const toastTimerRef = useRef(null);
+      const notify = (msg) => {
+        setToast(msg);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => setToast(''), 3400);
+      };
+      useEffect(() => () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current); }, []);
 
       // 🔒 V17.0 PRIVACY SANITIZER: PENGUNJUNG PUBLIK TIDAK PERNAH MENYIMPAN DATA SENSITIF KLIEN DI STATE / LOCALSTORAGE
       const sanitizeScheduleForPublicView = (item) => {
@@ -2041,6 +2047,35 @@ const handleApplyBulkMonth = () => {
       const [accessLogs, setAccessLogs] = useState([]);
       const [accessLogModalOpen, setAccessLogModalOpen] = useState(false);
 
+      // ⌨️ V18.0: Global Escape key handler untuk menutup modal paling atas
+      useEffect(() => {
+        const hasModal = Boolean(
+          pinInputModal || rejectModalItem || modalOpen || bookingModalOpen ||
+          bulkModalOpen || cloneModalOpen || reminderLogModalOpen ||
+          accessLogModalOpen || openSlotsModalOpen || guideModalOpen
+        );
+        if (!hasModal) return;
+        const onKeyEsc = (e) => {
+          if (e.key !== 'Escape') return;
+          if (pinInputModal) { setPinInputModal(false); return; }
+          if (rejectModalItem) { setRejectModalItem(null); return; }
+          if (modalOpen) { setModalOpen(false); setConfirmDeleteSchId(''); return; }
+          if (bookingModalOpen) { setBookingModalOpen(false); return; }
+          if (bulkModalOpen) { setBulkModalOpen(false); return; }
+          if (cloneModalOpen) { setCloneModalOpen(false); return; }
+          if (reminderLogModalOpen) { setReminderLogModalOpen(false); return; }
+          if (accessLogModalOpen) { setAccessLogModalOpen(false); setConfirmClearLogs(false); return; }
+          if (openSlotsModalOpen) { setOpenSlotsModalOpen(false); return; }
+          if (guideModalOpen) { setGuideModalOpen(false); return; }
+        };
+        window.addEventListener('keydown', onKeyEsc);
+        return () => window.removeEventListener('keydown', onKeyEsc);
+      }, [
+        pinInputModal, rejectModalItem, modalOpen, bookingModalOpen,
+        bulkModalOpen, cloneModalOpen, reminderLogModalOpen,
+        accessLogModalOpen, openSlotsModalOpen, guideModalOpen
+      ]);
+
       const detectDeviceSummary = () => {
         const ua = navigator.userAgent || '';
         const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || window.innerWidth < 1024;
@@ -2095,32 +2130,19 @@ const handleApplyBulkMonth = () => {
       };
 
       const fetchApproxGeo = async () => {
-        // Provider 1: ipapi.co
         try {
-          const d1 = await fetchWithTimeout('https://ipapi.co/json/', 2000);
-          if (d1 && (d1.city || d1.region || d1.country_name)) {
-            const loc1 = [d1.city, d1.region, d1.country_name].filter(Boolean).join(', ');
-            const isp1 = d1.org ? ` (${d1.org})` : '';
-            return { location: loc1 + isp1, ip: d1.ip || '-', provider: 'ipapi' };
-          }
+          const cached = sessionStorage.getItem('alisya_geo_cache_v1');
+          if (cached) return JSON.parse(cached);
         } catch (e) {}
 
-        // Provider 2: ipwho.is (Cadangan 1)
         try {
-          const d2 = await fetchWithTimeout('https://ipwho.is/', 2000);
-          if (d2 && d2.success !== false && (d2.city || d2.region || d2.country)) {
-            const loc2 = [d2.city, d2.region, d2.country].filter(Boolean).join(', ');
-            const isp2 = d2.connection && d2.connection.isp ? ` (${d2.connection.isp})` : '';
-            return { location: loc2 + isp2, ip: d2.ip || '-', provider: 'ipwhois' };
-          }
-        } catch (e) {}
-
-        // Provider 3: freeipapi.com (Cadangan 2)
-        try {
-          const d3 = await fetchWithTimeout('https://freeipapi.com/api/json', 2000);
-          if (d3 && (d3.cityName || d3.regionName || d3.countryName)) {
-            const loc3 = [d3.cityName, d3.regionName, d3.countryName].filter(Boolean).join(', ');
-            return { location: loc3, ip: d3.ipAddress || '-', provider: 'freeipapi' };
+          const d = await fetchWithTimeout('https://ipwho.is/', 1800);
+          if (d && d.success !== false && (d.city || d.region || d.country)) {
+            const loc = [d.city, d.region, d.country].filter(Boolean).join(', ');
+            const isp = d.connection && d.connection.isp ? ` (${d.connection.isp})` : '';
+            const res = { location: loc + isp, ip: d.ip || '-', provider: 'ipwhois' };
+            try { sessionStorage.setItem('alisya_geo_cache_v1', JSON.stringify(res)); } catch (e) {}
+            return res;
           }
         } catch (e) {}
 
@@ -2213,24 +2235,27 @@ const handleApplyBulkMonth = () => {
       };
 
       const liveTracker = useMemo(() => {
-        const todayList = schedules
-          .filter(s => s.date === realTodayStr && s.status !== 'OFF' && s.status !== 'SAKIT' && s.status !== 'Sakit / Medis' && s.brand_id !== 'b_sakit')
-          .sort((a, b) => a.start_time.localeCompare(b.start_time));
+        const prevDateStr = addDaysToDateStr(realTodayStr, -1);
+        const todayList = [];
+        schedules.forEach(s => {
+          if (!s || s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit') return;
+          const sM = timeToMinutes(s.start_time);
+          const rawE = timeToMinutes(s.end_time);
+          const crosses = rawE > 0 && rawE < sM;
+          if (s.date === realTodayStr) {
+            todayList.push({ ...s, effStartMin: sM, effEndMin: rawE <= sM ? 1440 : rawE });
+          } else if (s.date === prevDateStr && crosses) {
+            todayList.push({ ...s, effStartMin: 0, effEndMin: rawE, isOvernightCarry: true });
+          }
+        });
+        todayList.sort((a, b) => a.effStartMin - b.effStartMin);
 
         const nowTotalSeconds = wibNow.nowTotalSeconds;
-        const toSec = (tStr) => {
-          if (!tStr) return 0;
-          if (tStr === '23:59') return 24 * 3600;
-          const [hr, mn] = tStr.split(':').map(Number);
-          return hr * 3600 + mn * 60;
-        };
-
         let activeItem = null, nextItem = null, completedCount = 0;
 
         todayList.forEach(item => {
-          const sSec = toSec(item.start_time);
-          let eSec = toSec(item.end_time);
-          if (eSec <= sSec) eSec = 24 * 3600;
+          const sSec = (Number(item.effStartMin) || 0) * 60;
+          const eSec = (Number(item.effEndMin) || 1440) * 60;
 
           if (nowTotalSeconds >= sSec && nowTotalSeconds < eSec) {
             const remSec = eSec - nowTotalSeconds;
@@ -2294,7 +2319,16 @@ const handleApplyBulkMonth = () => {
         let totalPrimeSlots = 0, occupiedPrimeSlots = 0;
         for (let i = 0; i < 7; i++) {
           const dStr = addDaysToDateStr(realTodayStr, i);
-          const dayList = schedules.filter(s => s.date === dStr);
+          const prevStr = addDaysToDateStr(dStr, -1);
+          const dayList = [];
+          schedules.forEach(s => {
+            if (!s) return;
+            const st = timeToMinutes(s.start_time);
+            const rawEn = timeToMinutes(s.end_time);
+            const crosses = rawEn > 0 && rawEn < st;
+            if (s.date === dStr) dayList.push({ ...s, effStartMin: st, effEndMin: rawEn <= st ? 1440 : rawEn });
+            else if (s.date === prevStr && crosses) dayList.push({ ...s, effStartMin: 0, effEndMin: rawEn });
+          });
           const isDayOff = dayList.some(s => s.status === 'OFF');
           TIME_SLOTS.forEach(slot => {
             totalPrimeSlots++;
@@ -2303,12 +2337,7 @@ const handleApplyBulkMonth = () => {
               return;
             }
             const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
-            const isBusy = dayList.some(s => {
-              const st = timeToMinutes(s.start_time);
-              let en = timeToMinutes(s.end_time);
-              if (en <= st) en = 24 * 60;
-              return st < eM && en > sM;
-            });
+            const isBusy = dayList.some(s => s.effStartMin < eM && s.effEndMin > sM);
             if (isBusy) occupiedPrimeSlots++;
           });
         }
@@ -2429,13 +2458,16 @@ const handleApplyBulkMonth = () => {
       }, [schedules, selectedDate]);
 
       const availableSlotsForSelectedDate = useMemo(() => {
-        const isDayOff = selectedDaySchedules.some(s => s.status === 'OFF');
+        if (selectedDate < realTodayStr) return [];
+        const isDayOff = selectedDaySchedules.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
         if (isDayOff) return [];
+        const nowMinToday = wibNow.nowMin;
         return TIME_SLOTS.filter(slot => {
           const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
+          if (selectedDate === realTodayStr && sM < nowMinToday) return false;
           return !selectedDaySchedules.some(s => s.effStartMin < eM && s.effEndMin > sM);
         });
-      }, [selectedDaySchedules]);
+      }, [selectedDaySchedules, selectedDate, realTodayStr, wibNow.nowMin]);
 
       const getDayScheduleDensity = (dateStr, isCompact = false) => {
         const dayShifts = getSchedulesCoveringDate(dateStr);
@@ -2814,7 +2846,7 @@ const handleApplyBulkMonth = () => {
 
         for (let i = 0; i < openSlotsDays; i++) {
           const dStr = addDaysToDateStr(realTodayStr, i);
-          const dayItems = schedules.filter(s => s.date === dStr);
+          const dayItems = getSchedulesCoveringDate(dStr);
           const isDayOff = dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
 
           if (isDayOff) {
@@ -2822,12 +2854,10 @@ const handleApplyBulkMonth = () => {
             continue;
           }
 
-          const busy = dayItems.map(s => {
-            const st = timeToMinutes(s.start_time);
-            let en = timeToMinutes(s.end_time);
-            if (en <= st) en = 1440;
-            return { start: Math.max(winStart, st), end: Math.min(winEnd, en) };
-          }).filter(b => b.end > b.start).sort((a, b) => a.start - b.start);
+          const busy = dayItems.map(s => ({
+            start: Math.max(winStart, s.effStartMin),
+            end: Math.min(winEnd, s.effEndMin)
+          })).filter(b => b.end > b.start).sort((a, b) => a.start - b.start);
 
           let cursor = dStr === realTodayStr ? Math.max(winStart, Math.ceil(nowMin / 30) * 30) : winStart;
           const freeRanges = [];
@@ -2919,21 +2949,33 @@ const handleApplyBulkMonth = () => {
 
       const exportCSV = () => {
         if (!isAdmin) { setPinInputModal(true); return; }
+        const csvSafeCell = (val) => {
+          let s = String(val ?? '');
+          if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+          return `"${s.replace(/"/g, '""')}"`;
+        };
         const headers = ["Day", "Date", "Start", "End", "Title", "Category", "Status", "Notes"];
         const rows = schedules.map(s => [
-          `"${getHariNama(s.date)}"`, s.date, s.start_time, s.end_time,
-          `"${(s.title || '').replace(/"/g, '""')}"`,
-          `"${(brands.find(b => b.id === s.brand_id)?.name || s.brand_id).replace(/"/g, '""')}"`,
-          `"${s.status}"`, `"${(s.notes || '').replace(/"/g, '""')}"`
+          csvSafeCell(getHariNama(s.date)),
+          csvSafeCell(s.date),
+          csvSafeCell(s.start_time),
+          csvSafeCell(s.end_time),
+          csvSafeCell(s.title || ''),
+          csvSafeCell(brands.find(b => b.id === s.brand_id)?.name || s.brand_id || ''),
+          csvSafeCell(s.status || ''),
+          csvSafeCell(s.notes || '')
         ]);
-        const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        const csvBody = "\uFEFF" + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' });
+        const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("href", blobUrl);
         link.setAttribute("download", `${String(portfolioData.displayName || 'Lisy').replace(/\s+/g, '_')}_Schedule_${currentYear}_${currentMonth + 1}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        notify('📥 CSV berhasil diunduh!');
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+        notify('📥 CSV berhasil diunduh.');
       };
 
       const handleExportToGoogleCalendar = (e, item) => {
@@ -2949,7 +2991,7 @@ const handleApplyBulkMonth = () => {
         const brandName = brands.find(b => b.id === item.brand_id)?.name || '';
         const title = encodeURIComponent(`[${item.status}] ${item.title} (${brandName})`);
         const details = encodeURIComponent(`Kategori: ${brandName}\nCatatan: ${item.notes || '-'}\n— Lisy (@chocoovora) Work Schedule`);
-        window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${cleanDate}T${startClean}/${endDate}T${endClean}&details=${details}`, '_blank', 'noopener,noreferrer');
+        window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${cleanDate}T${startClean}/${endDate}T${endClean}&ctz=Asia/Jakarta&details=${details}`, '_blank', 'noopener,noreferrer');
       };
 
       const handleToggleChecklist = (e, itemId, stepKey) => {
@@ -3076,19 +3118,17 @@ const handleApplyBulkMonth = () => {
       };
 
       const getFreeRangesForDate = (dStr) => {
-        const dayItems = schedules.filter(s => s.date === dStr && s.status !== 'PENDING');
+        const dayItems = getSchedulesCoveringDate(dStr).filter(s => s.status !== 'PENDING');
         if (dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit')) {
           return [];
         }
         const winStart = 420; // 07:00
         const winEnd = 1380;  // 23:00
         const toHHMM = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-        const busy = dayItems.map(s => {
-          const st = timeToMinutes(s.start_time);
-          let en = timeToMinutes(s.end_time);
-          if (en <= st) en = 1440;
-          return { start: Math.max(winStart, st), end: Math.min(winEnd, en) };
-        }).filter(b => b.end > b.start).sort((a, b) => a.start - b.start);
+        const busy = dayItems.map(s => ({
+          start: Math.max(winStart, s.effStartMin),
+          end: Math.min(winEnd, s.effEndMin)
+        })).filter(b => b.end > b.start).sort((a, b) => a.start - b.start);
 
         let cursor = winStart;
         const ranges = [];
@@ -3250,7 +3290,8 @@ const handleApplyBulkMonth = () => {
           const isOtw = !!(item.is_travel_block || item.status === 'Perjalanan' || String(item.title || '').toLowerCase().includes('perjalanan'));
           if (!departureReminderCfg.remindAllSessions && !isOtw) return;
 
-          const leadMin = isOtw ? 15 : 30;
+          const cfgLead = Math.max(5, Math.min(120, Number(departureReminderCfg.leadMinutes) || 30));
+          const leadMin = isOtw ? Math.min(15, cfgLead) : cfgLead;
           const startMin = timeToMinutes(item.start_time);
           let endMin = timeToMinutes(item.end_time);
           if (endMin <= startMin) endMin = 1440;
@@ -3264,8 +3305,11 @@ const handleApplyBulkMonth = () => {
           if (!hasUp && diffStart > 0 && diffStart <= leadMin) {
             try { localStorage.setItem(upGuard, '1'); } catch (e) {}
             const logRef = firebaseDb.ref(`alisya_departure_reminder_logs/${upKey}`);
-            const snap = await logRef.once('value');
-            if (!snap.exists()) {
+            const claimTx = await logRef.transaction(cur => cur ? undefined : {
+              title: item.title, date: item.date, start_time: item.start_time,
+              leadMinutes: leadMin, sentAtWIB: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }), sentAtTs: Date.now()
+            });
+            if (claimTx && claimTx.committed) {
               const sisaMenit = Math.max(1, diffStart);
               const brandObj = brands.find(b => b.id === item.brand_id);
               const brandLabel = brandObj ? `${brandObj.emoji} ${brandObj.name}` : '-';
@@ -3274,12 +3318,8 @@ const handleApplyBulkMonth = () => {
                 `• Agenda : ${item.title}\n• Brand : ${brandLabel}\n• Time : *${item.start_time} WIB* (${sisaMenit}m left)` + (item.notes ? `\n• Notes : ${item.notes}` : '')
               );
               const res = await broadcastToAdminRecipients(reminderMsg);
-              if (res.ok) {
-                await logRef.set({
-                  title: item.title, date: item.date, start_time: item.start_time,
-                  leadMinutes: leadMin, sentAtWIB: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }), sentAtTs: Date.now()
-                });
-              } else {
+              if (!res.ok) {
+                await logRef.remove().catch(() => {});
                 try { localStorage.removeItem(upGuard); } catch (e) {}
               }
             }
@@ -3294,16 +3334,15 @@ const handleApplyBulkMonth = () => {
           if (!hasEnd && justEnded) {
             try { localStorage.setItem(endGuard, '1'); } catch (e) {}
             const endRef = firebaseDb.ref(`alisya_departure_reminder_logs/${endKey}`);
-            const eSnap = await endRef.once('value');
-            if (!eSnap.exists()) {
+            const claimEnd = await endRef.transaction(cur => cur ? undefined : {
+              title: `${item.title} (Done)`, date: item.date, start_time: item.end_time,
+              leadMinutes: 0, sentAtWIB: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }), sentAtTs: Date.now()
+            });
+            if (claimEnd && claimEnd.committed) {
               const doneMsg = `✅ Sesi selesai: "${item.title}" (${item.start_time}–${item.end_time} WIB). Jangan lupa beristirahat sebelum sesi berikutnya.`;
               const res = await broadcastToAdminRecipients(doneMsg);
-              if (res.ok) {
-                await endRef.set({
-                  title: `${item.title} (Done)`, date: item.date, start_time: item.end_time,
-                  leadMinutes: 0, sentAtWIB: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }), sentAtTs: Date.now()
-                });
-              } else {
+              if (!res.ok) {
+                await endRef.remove().catch(() => {});
                 try { localStorage.removeItem(endGuard); } catch (e) {}
               }
             }
@@ -3523,9 +3562,9 @@ const handleApplyBulkMonth = () => {
 
        if (shiftKey && MOMUUNG_SHIFT_PRESETS[shiftKey]) {
          const p = MOMUUNG_SHIFT_PRESETS[shiftKey];
-         if (s.start_time !== p.start || s.end_time !== p.end || s.color !== p.bg || s.title !== p.label) {
+         const momCol = (brands.find(b => b.id === 'b_momuung') || {}).color || '#B6D7A8';
+         if (s.start_time !== p.start || s.end_time !== p.end || s.color !== momCol || s.title !== p.label) {
            updatedCount++;
-           const momCol = (brands.find(b => b.id === 'b_momuung') || {}).color || '#B6D7A8';
            return { ...s, title: p.label, start_time: p.start, end_time: p.end, color: momCol };
          }
        }
@@ -3834,18 +3873,7 @@ const handleApplyBulkMonth = () => {
           }
         }
       }, [nowTime, schedules, isAdmin]);
-      const filteredSchedules = useMemo(() => {
-        return schedules.filter(s => {
-          if (filterBrand !== 'ALL' && s.brand_id !== filterBrand) return false;
-          if (filterStatus !== 'ALL' && s.status !== filterStatus) return false;
-          if (searchQuery.trim()) {
-            const q = searchQuery.toLowerCase();
-            const bName = brands.find(b => b.id === s.brand_id)?.name.toLowerCase() || '';
-            if (!s.title.toLowerCase().includes(q) && !(s.notes || '').toLowerCase().includes(q) && !bName.includes(q) && !s.date.includes(q)) return false;
-          }
-          return true;
-        }).sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time));
-      }, [schedules, filterBrand, filterStatus, searchQuery, brands]);
+
 // 🔔 Deteksi Real-Time: Bunyikan nada notifikasi jika jumlah antrean WA bertambah
       const prevPendingCountRef = useRef(pendingBookingsList.length);
       useEffect(() => {
@@ -4010,15 +4038,21 @@ const handleApplyBulkMonth = () => {
     });
     const data = await res.json();
     if (data && data.status === true) {
+      let authWarning = '';
       if (data.firebaseCustomToken && firebaseAuth && typeof firebaseAuth.signInWithCustomToken === 'function') {
-        try { await firebaseAuth.signInWithCustomToken(data.firebaseCustomToken); } catch (authErr) {}
+        try {
+          await firebaseAuth.signInWithCustomToken(data.firebaseCustomToken);
+        } catch (authErr) {
+          console.warn('[V18] Firebase custom token sign-in failed:', authErr);
+          authWarning = ' (Sesi Auth Firebase tertunda — cek koneksi)';
+        }
       }
       setAdminSessionPin(enteredPin);
       setIsAdmin(true); setPinInputModal(false); setEnteredPin(''); setPinError(false);
       setIsMyDevice(true);
       try { localStorage.setItem('alisya_my_device_tag', '1'); } catch (e) {}
       recordAccessLog('ADMIN_LOGIN_OK', 'Login Admin berhasil');
-      notify('🔓 Mode Admin aktif.');
+      notify(`🔓 Mode Admin aktif.${authWarning}`);
     } else {
       setPinError(true);
       recordAccessLog('ADMIN_LOGIN_FAIL', 'Percobaan PIN Admin gagal');
@@ -4197,8 +4231,8 @@ const formatMinutesWrap = (mins) => {
       const [simMode, setSimMode] = useState('single');
       const [simStartDate, setSimStartDate] = useState('');
       const [simEndDate, setSimEndDate] = useState('');
-      const [simStartTime, setSimStartTime] = useState('00:00');
-      const [simEndTime, setSimEndTime] = useState('00:00');
+      const [simStartTime, setSimStartTime] = useState('10:00');
+      const [simEndTime, setSimEndTime] = useState('12:00');
       const [simTravelVal, setSimTravelVal] = useState('30');
       const [simTravelUnit, setSimTravelUnit] = useState('minutes'); // 'minutes' | 'hours'
 
@@ -4230,8 +4264,8 @@ const formatMinutesWrap = (mins) => {
       const handleResetSimulator = () => {
         setSimStartDate('');
         setSimEndDate('');
-        setSimStartTime('00:00');
-        setSimEndTime('00:00');
+        setSimStartTime('10:00');
+        setSimEndTime('12:00');
         setSimTravelVal('30');
         setSimTravelUnit('minutes');
       };
@@ -4291,7 +4325,7 @@ const formatMinutesWrap = (mins) => {
       const nowMinuteOfDay = wibNow.nowMin;
 
       const simAnalysis = useMemo(() => {
-        if (!isCompleteDate(simStartDate) || !isValidTimeStr(simStartTime) || !isValidTimeStr(simEndTime)) return null;
+        if (!isCompleteDate(simStartDate) || !isValidTimeStr(simStartTime) || !isValidTimeStr(simEndTime) || simStartTime === simEndTime) return null;
 
         const dates = [];
         if (simMode === 'single' || !isCompleteDate(simEndDate) || simEndDate < simStartDate) {
@@ -4419,9 +4453,10 @@ const formatMinutesWrap = (mins) => {
           // 7. Hitung Slot Kosong Presisi (Exact Free Windows >= 60 menit di tanggal tersebut)
           const exactFreeSlots = [];
           if (!offOnDay) {
-            const busyIntervals = sameDayItems
-              .filter(s => !s.isSleep)
+            const busyIntervals = normalized
+              .filter(s => !s.isSleep && s.absEnd > 0 && s.absStart < 1440)
               .map(s => ({ start: Math.max(0, s.absStart), end: Math.min(1440, s.absEnd) }))
+              .filter(b => b.end > b.start)
               .sort((a, b) => a.start - b.start);
 
             let cursor = isTodayCheck ? Math.min(1440, Math.ceil(nowMinuteOfDay / 30) * 30) : 0;
@@ -4545,7 +4580,7 @@ const formatMinutesWrap = (mins) => {
                   h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                     h('h1', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '17.5px' : '21px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.01em' } }, `${portfolioData.displayName || 'Lisy'} Work Schedule`),
                     isAdmin
-                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V17.0')
+                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V18.0')
                       : h('span', { style: { background: 'rgba(245,158,11,0.18)', color: '#FDE047', border: '1px solid rgba(251,191,36,0.45)', padding: '2.5px 10px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.04em' } }, 'OFFICIAL PORTAL')
                   ),
                   h('p', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', color: '#94A3B8', marginTop: '2px', fontWeight: 600 } }, t.portalSub)
@@ -4636,19 +4671,19 @@ const formatMinutesWrap = (mins) => {
                 h('a', {
                   href: './portofolio.html',
                   className: 'nav-pill nav-pill-portfolio',
-                  title: 'Buka Web Portofolio & Rate Card Resmi'
-                }, lang === 'en' ? '✨ Portfolio ↗' : '✨ Portofolio ↗')
+                  title: lang === 'en' ? 'Open Official Rate Card & Media Kit' : 'Buka Rate Card & Media Kit Resmi'
+                }, '✨ Rate Card ↗')
               ),
 
               h('div', { className: 'nav-actions-rail' },
                 h('button', {
                   className: 'btn btn-soft',
                   onClick: () => setOpenSlotsModalOpen(true)
-                }, '📤 Share Slot Kosong'),
+                }, lang === 'en' ? '📤 Share Open Slots' : '📤 Share Slot Kosong'),
                 h('button', {
                   className: 'btn btn-soft',
                   onClick: () => setGuideModalOpen(true)
-                }, '💡 Cara Booking'),
+                }, lang === 'en' ? '💡 How to Book' : '💡 Cara Booking'),
                 isAdmin && h('button', { className: 'btn btn-soft', onClick: exportCSV }, `📥 ${t.btnExportCSV}`),
                 isAdmin && h('button', { className: 'btn btn-gold', onClick: handleOpenBulkModal }, '⚡ Input 1 Bulan'),
                 isAdmin && h('button', {
@@ -4693,12 +4728,12 @@ const formatMinutesWrap = (mins) => {
                   ? h('span', {
                       className: 'ticker-chip',
                       style: { background: 'rgba(16, 185, 129, 0.22)', color: '#6EE7B7', border: '1px solid #34D399', fontWeight: 900 }
-                    }, `🟢 SEDANG BERLANGSUNG: ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} WIB • Sisa ${liveTracker.activeItem.remainingHMS})`)
+                    }, `🟢 SEDANG BERLANGSUNG: ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} WIB • Sisa `, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec }), ')')
                   : liveTracker.nextItem
                     ? h('span', {
                         className: 'ticker-chip',
                         style: { background: 'rgba(245, 158, 11, 0.2)', color: '#FDE047', border: '1px solid #F59E0B', fontWeight: 900 }
-                      }, `⏭️ AGENDA BERIKUTNYA: ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} Pkl ${liveTracker.nextItem.start_time} WIB (-${liveTracker.nextItem.startsInHMS})`)
+                      }, `⏭️ AGENDA BERIKUTNYA: ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} Pkl ${liveTracker.nextItem.start_time} WIB (`, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }), ')')
                     : h('span', {
                         className: 'ticker-chip',
                         style: { background: 'rgba(255, 255, 255, 0.1)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.2)' }
@@ -4776,7 +4811,7 @@ const formatMinutesWrap = (mins) => {
               h('div', {
                 className: 'font-mono',
                 style: { background: 'rgba(0,0,0,0.45)', border: '1.5px solid #FDE047', padding: '6px 14px', borderRadius: '14px', fontSize: '16px', fontWeight: 900, color: '#FDE047' }
-              }, `⏳ -${liveTracker.nextItem.startsInHMS}`)
+              }, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '⏳ -' }))
             ),
             h('div', { style: { marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.22)' } },
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#FEF08A', marginBottom: '6px' } }, '✅ CEKLIS CEPAT PERSIAPAN STUDIO SEBELUM ON-AIR:'),
@@ -5004,7 +5039,7 @@ const formatMinutesWrap = (mins) => {
                               h('div', { className: 'flex flex-wrap items-center gap-2' },
                                 h('span', { className: 'session-time-badge' }, `🕒 ${item.start_time} – ${item.end_time} WIB`),
                                 durLabel && h('span', { className: 'session-dur-badge' }, durLabel),
-                                isCurrentlyLive && h('span', { className: 'session-state-pill st-live font-mono' }, `● Berlangsung • -${liveTracker.activeItem.remainingHMS}`),
+                                isCurrentlyLive && h('span', { className: 'session-state-pill st-live font-mono' }, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec, prefix: '● Berlangsung • -' })),
                                 !isCurrentlyLive && item.status === 'PENDING' && h('span', { className: 'session-state-pill st-pending' }, '⏳ Menunggu Konfirmasi'),
                                 !isCurrentlyLive && item.status !== 'PENDING' && timeState === 'done' && h('span', { className: 'session-state-pill st-done' }, `✓ ${t.badgeFinished}`),
                                 !isCurrentlyLive && item.status !== 'PENDING' && timeState === 'upcoming' && h('span', { className: 'session-state-pill st-scheduled' }, `• ${t.badgeUpcoming}`),
@@ -5054,10 +5089,10 @@ const formatMinutesWrap = (mins) => {
                                 ),
                                 h('div', { className: 'flex gap-1-5' },
                                   h('button', {
-                                    type: 'button', className: 'btn btn-emerald',
+                                    type: 'button', disabled: botSending, className: 'btn btn-emerald',
                                     style: { padding: '5px 11px', fontSize: '12px' },
                                     onClick: e => handleApprovePending(e, item)
-                                  }, '✅ Terima Jadwal'),
+                                  }, botSending ? '⏳ Proses...' : '✅ Terima Jadwal'),
                                   h('button', {
                                     type: 'button', className: 'btn btn-soft',
                                     style: { padding: '5px 11px', fontSize: '12px', color: '#E11D48', borderColor: '#FDA4AF' },
@@ -5166,7 +5201,7 @@ const formatMinutesWrap = (mins) => {
                             h('div', { className: 'flex flex-wrap items-center gap-1-5' },
                               h('span', { className: 'session-time-badge', style: { fontSize: '12px', padding: '2.5px 8px' } }, `🕒 ${item.start_time}–${item.end_time}`),
                               durLabel && h('span', { className: 'session-dur-badge', style: { fontSize: '11px' } }, durLabel),
-                              isCurrentlyLive && h('span', { className: 'session-state-pill st-live font-mono', style: { fontSize: '11px' } }, `● -${liveTracker.activeItem.remainingHMS}`),
+                              isCurrentlyLive && h('span', { className: 'session-state-pill st-live font-mono', style: { fontSize: '11px' } }, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec, prefix: '● -' })),
                               !isCurrentlyLive && item.status === 'PENDING' && h('span', { className: 'session-state-pill st-pending', style: { fontSize: '11px' } }, '⏳ Pending'),
                               !isCurrentlyLive && item.status !== 'PENDING' && timeState === 'done' && h('span', { className: 'session-state-pill st-done', style: { fontSize: '11px' } }, `✓ ${t.badgeFinished}`),
                               !isCurrentlyLive && item.status !== 'PENDING' && timeState === 'upcoming' && h('span', { className: 'session-state-pill st-scheduled', style: { fontSize: '11px' } }, t.badgeUpcoming),
@@ -5212,10 +5247,10 @@ const formatMinutesWrap = (mins) => {
                               ),
                               h('div', { className: 'flex gap-1-5' },
                                 h('button', {
-                                  type: 'button', className: 'btn btn-emerald',
+                                  type: 'button', disabled: botSending, className: 'btn btn-emerald',
                                   style: { padding: '4px 10px', fontSize: '12px' },
                                   onClick: e => handleApprovePending(e, item)
-                                }, '✅ Terima'),
+                                }, botSending ? '⏳...' : '✅ Terima'),
                                 h('button', {
                                   type: 'button', className: 'btn btn-soft',
                                   style: { padding: '4px 10px', fontSize: '12px', color: '#E11D48', borderColor: '#FDA4AF' },
@@ -5526,12 +5561,11 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                               },
                                 slotItems.length > 0 && h('div', { style: { width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '1px', position: 'relative' } },
                                   slotItems.map(item => {
-                                    const presetSt = getPresetShiftStyle(item);
                                     return h('div', {
                                       key: item.id,
                                       style: {
                                         width: '100%', flex: 1, minHeight: slotItems.length > 1 ? '8px' : '18px', borderRadius: '3px',
-                                        background: presetSt ? presetSt.bg : item.color, border: '1px solid rgba(0,0,0,0.25)'
+                                        background: item.color, border: '1px solid rgba(0,0,0,0.25)'
                                       }
                                     });
                                   }),
@@ -5617,9 +5651,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                                 style: { cursor: 'pointer', verticalAlign: 'middle' }
                               },
                               slotItems.map((item, idxItem) => {
-                                  const presetSt = getPresetShiftStyle(item);
-                                  const bgCol = presetSt ? presetSt.bg : item.color;
-                                  const txtCol = presetSt ? presetSt.col : getContrastColor(item.color);
+                                  const bgCol = item.color;
+                                  const txtCol = getContrastColor(item.color);
                                   const otwChip = idxItem === 0 && attachedOtw.length > 0
                                     ? attachedOtw.map(ot => `${String(ot.title || '').toLowerCase().includes('pergi') ? 'Pergi' : 'Pulang'} ${ot.start_time}-${ot.end_time}`).join(' • ')
                                     : '';
@@ -6198,10 +6231,11 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     h('div', { className: 'flex items-center gap-2 flex-wrap', style: { justifyContent: 'flex-end' } },
                       h('button', {
                         type: 'button',
+                        disabled: botSending,
                         className: 'btn btn-emerald',
                         style: { padding: '9px 14px', fontSize: '13px' },
                         onClick: e => handleApprovePending(e, item, previewRes.brand_id)
-                      }, '✅ ACC / Terima Jadwal'),
+                      }, botSending ? '⏳ Memproses...' : '✅ ACC / Terima Jadwal'),
                       h('button', {
                         type: 'button',
                         className: 'btn btn-soft',
@@ -6226,12 +6260,12 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           style: { gridTemplateColumns: 'repeat(5, 1fr)' }
         },
           [
-            { id: 'agenda', icon: '📅', label: 'Agenda' },
-            { id: 'calendar', icon: '📊', label: 'Tabel' },
-            { id: 'simulator', icon: '🔍', label: 'Cek Slot' },
+            { id: 'agenda', icon: '📅', label: lang === 'en' ? 'Agenda' : 'Agenda' },
+            { id: 'calendar', icon: '📊', label: lang === 'en' ? 'Table' : 'Tabel' },
+            { id: 'simulator', icon: '🔍', label: lang === 'en' ? 'Check Slot' : 'Cek Slot' },
             ...(isAdmin
               ? [{ id: 'pending', icon: pendingBookingsList.length > 0 ? '🔔' : '⏳', label: pendingBookingsList.length > 0 ? `WA (${pendingBookingsList.length})` : 'Antrean' }]
-              : [{ id: 'colors', icon: '🎨', label: 'Warna' }])
+              : [{ id: 'colors', icon: '🎨', label: lang === 'en' ? 'Colors' : 'Warna' }])
           ].map(tb => h('button', {
             key: tb.id,
             type: 'button',
@@ -6247,7 +6281,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             style: { textDecoration: 'none', color: '#FDE047' }
           },
             h('span', { style: { fontSize: '18px', lineHeight: 1 } }, '✨'),
-            h('span', null, 'Portofolio')
+            h('span', null, 'Rate Card')
           )
         ),
                // =================================================================
