@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-  <title>Lemurian Sanctuary V3.1 — Abyssal Portraits & Grand Arcade 🌊</title>
+  <title>Lemurian Sanctuary V3.2 — Hardened Grand Arcade & Portraits 🌊</title>
   <meta name="theme-color" content="#040B17">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -592,6 +592,18 @@
     }
     .voice-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 
+    
+    /* ================= V3.2 SYNC MODAL, PAUSE OVERLAY & ERROR FALLBACK ================= */
+    .sync-input {
+      width: 100%; min-height: 42px; padding: 9px 12px; border-radius: 12px;
+      background: rgba(4, 11, 22, 0.92); border: 1.5px solid rgba(66, 214, 197, 0.45);
+      color: #F8FAFC; font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700;
+      outline: none;
+    }
+    .sync-input:focus { border-color: #FDE047; box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.16); }
+    .hud-pill.is-sync-on { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.6); color: #6EE7B7; }
+    .hud-pill.is-sync-off { background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.35); color: #CBD5E1; }
+
     /* ================= RESPONSIVE BREAKPOINTS ================= */
     @media (max-width: 1024px) {
       .arcade-selector { grid-template-columns: repeat(3, 1fr); }
@@ -642,7 +654,7 @@
   <div id="root">
     <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#040B17;color:#42D6C5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center;padding:24px;gap:10px;">
       <div style="font-size:38px;">🌊</div>
-      <div style="font-weight:800;font-size:15px;letter-spacing:0.12em;">LEMURIAN SANCTUARY V3.1</div>
+      <div style="font-weight:800;font-size:15px;letter-spacing:0.12em;">LEMURIAN SANCTUARY V3.2</div>
     </div>
   </div>
 
@@ -654,6 +666,51 @@
     (function () {
       const { useState, useEffect, useMemo, useRef, useCallback, memo } = React;
       const h = React.createElement;
+
+
+      /* =====================================================================
+         0. REACT ERROR BOUNDARY (ANTI-BLANK CRASH PROTECTION)
+         ===================================================================== */
+      class SanctuaryErrorBoundary extends React.Component {
+        constructor(props) { super(props); this.state = { hasError: false, errMsg: '' }; }
+        static getDerivedStateFromError(err) { return { hasError: true, errMsg: String(err && err.message || err || 'Unknown error') }; }
+        componentDidCatch(err) { try { VoiceBus.stopVoice(false); } catch (e) {} }
+        render() {
+          if (!this.state.hasError) return this.props.children;
+          return h('div', {
+            style: {
+              minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+              padding: '24px', textAlign: 'center', gap: '14px', background: '#040B17', color: '#F8FAFC'
+            }
+          },
+            h('div', { style: { fontSize: '46px' } }, '🌊'),
+            h('h2', { style: { fontSize: '20px', fontWeight: 800, color: '#FDE68A' } }, 'Ombak Lemuria Sedang Bergejolak'),
+            h('p', { style: { fontSize: '12.5px', color: '#CBD5E1', maxWidth: '380px' } },
+              'Terjadi kendala tak terduga di tampilan game. Data kerja & jadwalmu tetap 100% aman.'
+            ),
+            h('div', { className: 'font-mono', style: { fontSize: '11px', color: '#FDA4AF', background: 'rgba(225,29,72,0.14)', padding: '8px 12px', borderRadius: '10px', maxWidth: '400px', wordBreak: 'break-word' } }, this.state.errMsg),
+            h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' } },
+              h('button', { type: 'button', className: 'btn btn-teal', onClick: () => window.location.reload() }, '🔄 Muat Ulang'),
+              h('button', {
+                type: 'button', className: 'btn btn-ghost',
+                onClick: () => {
+                  try { localStorage.removeItem('alisya_lemuria_game_v3'); } catch (e) {}
+                  window.location.reload();
+                }
+              }, '🧹 Reset Cache Lokal')
+            )
+          );
+        }
+      }
+
+      const SYNC_KEY_STORAGE = 'alisya_lemuria_sync_code_v1';
+      const sanitizeSyncRoom = (code) => {
+        const clean = String(code || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        return clean.length >= 4 ? clean.slice(0, 32) : '';
+      };
+      const loadSavedSyncCode = () => {
+        try { return sanitizeSyncRoom(localStorage.getItem(SYNC_KEY_STORAGE) || ''); } catch (e) { return ''; }
+      };
 
       /* =====================================================================
          1. ASYNC LAZY FIREBASE LOADER (ZERO BLOCKING ON INITIAL ENTRY!)
@@ -1511,6 +1568,47 @@
         return runs;
       };
 
+      // Check if at least 1 valid swap (or prism swap) exists on the board
+      const hasPossibleM3Move = (board) => {
+        for (let r = 0; r < M3_SIZE; r++) {
+          for (let c = 0; c < M3_SIZE; c++) {
+            const cur = board[r][c];
+            if (!cur) continue;
+            if (cur.special === 'prism') return true;
+            // Try swap right
+            if (c + 1 < M3_SIZE && board[r][c + 1]) {
+              const b = board[r][c + 1];
+              if (b.special === 'prism') return true;
+              const copy = board.map(row => [...row]);
+              copy[r][c] = b; copy[r][c + 1] = cur;
+              if (findM3Matches(copy).length > 0) return true;
+            }
+            // Try swap down
+            if (r + 1 < M3_SIZE && board[r + 1][c]) {
+              const b = board[r + 1][c];
+              if (b.special === 'prism') return true;
+              const copy = board.map(row => [...row]);
+              copy[r][c] = b; copy[r + 1][c] = cur;
+              if (findM3Matches(copy).length > 0) return true;
+            }
+          }
+        }
+        return false;
+      };
+
+      // Reshuffle gem types while preserving ice layers and special gems until playable
+      const reshuffleM3Board = (board) => {
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const next = board.map(row => row.map(c => ({
+            ...makeGem(Math.floor(Math.random() * M3_GEMS.length), c.special, c.ice)
+          })));
+          if (findM3Matches(next).length === 0 && hasPossibleM3Move(next)) return next;
+        }
+        return createInitialM3Board(1).map((row, r) => row.map((c, col) => ({
+          ...c, ice: !!(board[r][col] && board[r][col].ice), special: board[r][col] ? board[r][col].special : null
+        })));
+      };
+
       const LemurianMatch3Game = memo(function LemurianMatch3Game({ bestScore, bestStage, upgrades, onStageClear, onRunEnd }) {
         const extraMoves = (upgrades?.extraMoves || 0) * 2;
         const feverMult = 1 + (upgrades?.feverBoost || 0) * 0.18;
@@ -1527,8 +1625,15 @@
         const [statusMsg, setStatusMsg] = useState('Geser (swipe) atau tap 2 permata bersebelahan! Cocokkan 4 = ⚡ Blaster, 5 = 🌈 Prism!');
         const [modalState, setModalState] = useState(null); // null | { kind: 'win'|'lose', score, stage, pearls }
         const swipeStartRef = useRef(null);
+        const cascadeTimersRef = useRef([]);
+        const clearCascadeTimers = useCallback(() => {
+          cascadeTimersRef.current.forEach(id => clearTimeout(id));
+          cascadeTimersRef.current = [];
+        }, []);
+        useEffect(() => () => clearCascadeTimers(), [clearCascadeTimers]);
 
         const startStage = useCallback((nextSt, carryScore = 0) => {
+          clearCascadeTimers();
           SFX.tap();
           const tgt = 550 + nextSt * 320 + (nextSt - 1) * 140;
           const mv = Math.max(13, 18 - Math.floor(nextSt / 3)) + extraMoves;
@@ -1557,7 +1662,12 @@
           const stepLoop = () => {
             const runs = findM3Matches(curBoard);
             if (runs.length === 0) {
-              setBoard(curBoard);
+              let finalBoard = curBoard;
+              if (!hasPossibleM3Move(finalBoard)) {
+                finalBoard = reshuffleM3Board(finalBoard);
+                setStatusMsg('🔀 Papan buntu terdeteksi — otomatis diacak ulang gratis!');
+              }
+              setBoard(finalBoard);
               setScore(accScore);
               setBrushCharge(Math.min(100, Math.round(accBrush)));
               setBusy(false);
@@ -1650,10 +1760,10 @@
             setBoard(curBoard.map(row => [...row]));
             setScore(accScore);
             setBrushCharge(Math.min(100, Math.round(accBrush)));
-            setTimeout(stepLoop, 220);
+            cascadeTimersRef.current.push(setTimeout(stepLoop, 220));
           };
 
-          setTimeout(stepLoop, 120);
+          cascadeTimersRef.current.push(setTimeout(stepLoop, 120));
         }, [target, stage, feverMult, onStageClear, onRunEnd]);
 
         const triggerBrushBlast = (r0, c0) => {
@@ -1692,15 +1802,16 @@
           SFX.swap();
           setSelected(null);
 
-          // Special Prism Combo! Clears ALL gems of the swapped type!
+          // Special Prism Combo! (Double Prism clears ENTIRE board; Single Prism clears 1 color!)
           if (a.special === 'prism' || b.special === 'prism') {
+            const isDoublePrism = a.special === 'prism' && b.special === 'prism';
             const targetType = a.special === 'prism' ? b.type : a.type;
             const nextB = board.map(row => row.map(c => c ? { ...c } : null));
             nextB[r1][c1] = null; nextB[r2][c2] = null;
             let cnt = 2;
             for (let r = 0; r < M3_SIZE; r++) {
               for (let c = 0; c < M3_SIZE; c++) {
-                if (nextB[r][c] && nextB[r][c].type === targetType) {
+                if (nextB[r][c] && (isDoublePrism || nextB[r][c].type === targetType)) {
                   nextB[r][c] = null; cnt++;
                 }
               }
@@ -1973,31 +2084,36 @@
           const canvas = canvasRef.current;
           if (!canvas) return;
           const { ctx } = initHiDpiCanvas(canvas, 520, 380);
+          let lastTs = performance.now();
 
-          const loop = () => {
+          const loop = (now) => {
+            const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+            lastTs = now;
+            const step = dt * 60; // Normalized to 60fps so 90Hz/120Hz phones run at exact fair speed!
             const st = stateRef.current;
             if (st) {
               // Dual opposing moving conveyors
               st.items.forEach(it => {
                 if (it.vx !== 0 && !it.grabbed) {
-                  it.x += it.vx;
+                  it.x += it.vx * step;
                   if (it.vx > 0 && it.x > st.W - 26) it.x = 102;
                   if (it.vx < 0 && it.x < 102) it.x = st.W - 26;
                 }
               });
 
-              st.swayV += -0.07 * st.sway; st.swayV *= 0.86;
-              st.sway = Math.max(-14, Math.min(14, st.sway + st.swayV));
-              if (st.reticleLife > 0) st.reticleLife--;
+              st.swayV += -0.07 * st.sway * step;
+              st.swayV *= Math.pow(0.86, step);
+              st.sway = Math.max(-14, Math.min(14, st.sway + st.swayV * step));
+              if (st.reticleLife > 0) st.reticleLife = Math.max(0, st.reticleLife - step);
 
-              const moveSpd = 6.2 + (upgradesRef.current?.clawGrip || 0) * 0.45;
+              const moveSpd = (6.2 + (upgradesRef.current?.clawGrip || 0) * 0.45) * step;
 
               if (st.phase === 'idle') {
                 if (holdDirRef.current !== 0) {
-                  st.clawX = Math.max(96, Math.min(st.W - 44, st.clawX + holdDirRef.current * 4.8));
-                  st.swayV -= holdDirRef.current * 0.35;
+                  st.clawX = Math.max(96, Math.min(st.W - 44, st.clawX + holdDirRef.current * 4.8 * step));
+                  st.swayV -= holdDirRef.current * 0.35 * step;
                 }
-                st.clawOpen = Math.min(1, st.clawOpen + 0.08);
+                st.clawOpen = Math.min(1, st.clawOpen + 0.08 * step);
               } else if (st.phase === 'auto_aim') {
                 const dx = st.targetX - st.clawX;
                 if (Math.abs(dx) <= moveSpd) {
@@ -2008,7 +2124,7 @@
                   st.clawX += Math.sign(dx) * moveSpd;
                 }
               } else if (st.phase === 'drop') {
-                st.clawY += 5.8;
+                st.clawY += 5.8 * step;
                 const tipX = st.clawX + st.sway;
                 let hit = null;
                 for (let i = st.items.length - 1; i >= 0; i--) {
@@ -2020,32 +2136,33 @@
                     const gripBonus = (upgradesRef.current?.clawGrip || 0) * 0.07;
                     const distX = Math.abs(hit.x - tipX);
                     if (hit.rarity === 5 && !st.isRafayelTurn) {
-                      // Trigger exciting 1.2s TAP CEPAT Power-Grip challenge for 5★ Mythic!
+                      // Fair 1.45s real-time TAP CEPAT Power-Grip challenge (independent of 60Hz/120Hz!)
                       st.grabbedItem = hit; hit.grabbed = true;
                       st.phase = 'grip_tap';
                       st.gripPct = 42 + gripBonus * 100;
-                      st.gripTimer = 78; // ~1.3s at 60fps
+                      st.gripTimer = 1.45;
+                      st.gripUiAcc = 0;
                       setGripChallenge({ active: true, pct: Math.round(st.gripPct) });
                       setPhaseLabel('⚡ BERAT 5★ MYTHIC! TAP LAYAR CEPAT BIAR TIDAK LEPAS!');
                       haptic([20, 20, 20]);
                     } else {
                       const chance = Math.min(0.98, (hit.rarity === 5 ? 0.72 : 0.88) + gripBonus - (distX > 16 ? 0.2 : 0));
                       if (Math.random() < chance) { st.grabbedItem = hit; hit.grabbed = true; haptic(20); }
-                      st.phase = 'grab'; st.grabTimer = 14;
+                      st.phase = 'grab'; st.grabTimer = 0.24;
                     }
                   } else {
-                    st.phase = 'grab'; st.grabTimer = 14;
+                    st.phase = 'grab'; st.grabTimer = 0.24;
                   }
                 }
               } else if (st.phase === 'grip_tap') {
-                st.clawOpen = Math.max(0, st.clawOpen - 0.14);
-                st.gripPct = Math.max(0, st.gripPct - 0.65);
-                st.gripTimer--;
-                if (st.gripTimer % 6 === 0) setGripChallenge({ active: true, pct: Math.round(st.gripPct) });
+                st.clawOpen = Math.max(0, st.clawOpen - 0.14 * step);
+                st.gripPct = Math.max(0, st.gripPct - 36 * dt);
+                st.gripTimer -= dt;
+                st.gripUiAcc = (st.gripUiAcc || 0) + dt;
+                if (st.gripUiAcc >= 0.09) { st.gripUiAcc = 0; setGripChallenge({ active: true, pct: Math.round(st.gripPct) }); }
                 if (st.gripPct >= 95 || st.gripTimer <= 0) {
                   setGripChallenge({ active: false, pct: 0 });
                   if (st.gripPct < 48) {
-                    // Slipped!
                     if (st.grabbedItem) { st.grabbedItem.grabbed = false; st.grabbedItem = null; }
                     setPhaseLabel('😱 Kurang cepat tap! Plushie 5★ terlepas — coba lagi!');
                   } else {
@@ -2054,11 +2171,11 @@
                   st.phase = 'lift';
                 }
               } else if (st.phase === 'grab') {
-                st.clawOpen = Math.max(0, st.clawOpen - 0.14);
-                st.grabTimer--;
+                st.clawOpen = Math.max(0, st.clawOpen - 0.14 * step);
+                st.grabTimer -= dt;
                 if (st.grabTimer <= 0) st.phase = 'lift';
               } else if (st.phase === 'lift') {
-                st.clawY -= 4.8;
+                st.clawY -= 4.8 * step;
                 if (st.grabbedItem) { st.grabbedItem.x = st.clawX + st.sway; st.grabbedItem.y = st.clawY + 28; }
                 if (st.clawY <= 52) {
                   st.clawY = 52;
@@ -2071,13 +2188,13 @@
                   }
                 }
               } else if (st.phase === 'carry') {
-                st.clawX -= 5.4;
+                st.clawX -= 5.4 * step;
                 if (st.grabbedItem) { st.grabbedItem.x = st.clawX + st.sway; st.grabbedItem.y = st.clawY + 28; }
                 if (st.clawX <= 50) { st.clawX = 50; st.phase = 'release'; }
               } else if (st.phase === 'release') {
-                st.clawOpen = Math.min(1, st.clawOpen + 0.18);
+                st.clawOpen = Math.min(1, st.clawOpen + 0.18 * step);
                 if (st.grabbedItem) {
-                  st.grabbedItem.y += 10.5;
+                  st.grabbedItem.y += 10.5 * step;
                   if (st.grabbedItem.y > st.H + 10) {
                     const won = st.grabbedItem;
                     const wasRaf = st.isRafayelTurn;
@@ -2245,6 +2362,18 @@
 
         const [diff, setDiff] = useState('normal'); // normal | nightmare | abyssal
         const [playing, setPlaying] = useState(false);
+        const [paused, setPaused] = useState(false);
+        const pausedRef = useRef(false);
+        const togglePause = useCallback((forceVal = null) => {
+          const next = typeof forceVal === 'boolean' ? forceVal : !pausedRef.current;
+          pausedRef.current = next; setPaused(next);
+          if (!next && gameRef.current) gameRef.current.lastTs = performance.now();
+        }, []);
+        useEffect(() => {
+          const onVis = () => { if (document.hidden && gameRef.current && gameRef.current.running) togglePause(true); };
+          document.addEventListener('visibilitychange', onVis);
+          return () => document.removeEventListener('visibilitychange', onVis);
+        }, [togglePause]);
         const [hud, setHud] = useState({ score: 0, wave: 1, hp: 3, maxHp: 3, combo: 0, res: 0 });
         const [result, setResult] = useState(null);
 
@@ -2271,6 +2400,7 @@
             laneFlash: [0, 0, 0], slashArcs: [],
             enemies: [], boss: null, particles: [], pops: []
           };
+          pausedRef.current = false; setPaused(false);
           setHud({ score: 0, wave: 1, hp: maxHp, maxHp, combo: 0, res: 0 });
           setPlaying(true);
         };
@@ -2424,6 +2554,7 @@
           const loop = (now) => {
             const g = gameRef.current;
             if (!g || !g.running) return;
+            if (pausedRef.current) { g.lastTs = now; rafRef.current = requestAnimationFrame(loop); return; }
             const dt = Math.min(0.05, (now - g.lastTs) / 1000);
             g.lastTs = now; g.elapsed += dt; g.spawnAcc += dt;
 
@@ -2569,7 +2700,7 @@
 
         const handleCanvasTap = (e) => {
           const g = gameRef.current; const canvas = canvasRef.current;
-          if (!g || !g.running || !canvas) return;
+          if (!g || !g.running || pausedRef.current || !canvas) return;
           e.preventDefault();
           const rect = canvas.getBoundingClientRect();
           const x = (e.clientX - rect.left) * (g.W / rect.width);
@@ -2586,7 +2717,8 @@
             ),
             h('div', { style: { display: 'flex', gap: '6px' } },
               h('span', { className: 'hud-pill is-gold font-mono' }, `Skor: ${hud.score}`),
-              hud.combo >= 2 && h('span', { className: 'hud-pill is-violet font-mono' }, `🔥 ${hud.combo}x`)
+              hud.combo >= 2 && h('span', { className: 'hud-pill is-violet font-mono' }, `🔥 ${hud.combo}x`),
+              playing && h('button', { type: 'button', className: 'hud-pill', onClick: () => { SFX.tap(); togglePause(); } }, paused ? '▶ Lanjut' : '⏸️ Jeda')
             )
           ),
           h('div', { style: { width: '100%', maxWidth: '580px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', background: 'rgba(6,17,32,0.88)', padding: '9px 12px', borderRadius: '14px', border: '1px solid rgba(66,214,197,0.35)' } },
@@ -2600,6 +2732,11 @@
           ),
           h('div', { className: 'game-canvas-box' },
             h('canvas', { ref: canvasRef, className: 'game-canvas', onPointerDown: handleCanvasTap }),
+            playing && paused && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.86)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', zIndex: 8 } },
+              h('div', { style: { fontSize: '34px' } }, '⏸️'),
+              h('div', { style: { fontSize: '17px', fontWeight: 800, color: '#FDE68A' } }, 'Pertarungan Dijeda'),
+              h('button', { type: 'button', className: 'btn btn-gold', onClick: () => { SFX.tap(); togglePause(false); } }, '▶ Lanjutkan')
+            ),
             !playing && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.9)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', padding: '16px', textAlign: 'center' } },
               result ? h(React.Fragment, null,
                 h('div', { style: { fontSize: '36px' } }, result.rank === 'SS' ? '👑' : '⚔️'),
@@ -2644,6 +2781,18 @@
         upgradesRef.current = upgrades;
 
         const [playing, setPlaying] = useState(false);
+        const [paused, setPaused] = useState(false);
+        const pausedRef = useRef(false);
+        const togglePause = useCallback((forceVal = null) => {
+          const next = typeof forceVal === 'boolean' ? forceVal : !pausedRef.current;
+          pausedRef.current = next; setPaused(next);
+          if (!next && gameRef.current) gameRef.current.lastTs = performance.now();
+        }, []);
+        useEffect(() => {
+          const onVis = () => { if (document.hidden && gameRef.current && gameRef.current.running) togglePause(true); };
+          document.addEventListener('visibilitychange', onVis);
+          return () => document.removeEventListener('visibilitychange', onVis);
+        }, [togglePause]);
         const [hud, setHud] = useState({ score: 0, wave: 1, lives: 3, fever: 0, targetIdx: 0 });
         const [result, setResult] = useState(null);
 
@@ -2667,6 +2816,7 @@
             targetIdx: initTarget, elapsed: 0, spawnAcc: 0, switchAcc: 0, lastTs: performance.now(),
             kraken: null, orbs: [], pops: [], trail: []
           };
+          pausedRef.current = false; setPaused(false);
           setHud({ score: 0, wave: 1, lives: maxLives, fever: 0, targetIdx: initTarget });
           setPlaying(true);
         };
@@ -2684,7 +2834,7 @@
         // Works for BOTH Tap and continuous Fruit-Ninja Finger Swipe!
         const sliceAt = (e) => {
           const g = gameRef.current; const canvas = canvasRef.current;
-          if (!g || !g.running || !canvas) return;
+          if (!g || !g.running || pausedRef.current || !canvas) return;
           const rect = canvas.getBoundingClientRect();
           const x = (e.clientX - rect.left) * (g.W / rect.width);
           const y = (e.clientY - rect.top) * (g.H / rect.height);
@@ -2763,6 +2913,7 @@
           const loop = (now) => {
             const g = gameRef.current;
             if (!g || !g.running) return;
+            if (pausedRef.current) { g.lastTs = now; rafRef.current = requestAnimationFrame(loop); return; }
             const dt = Math.min(0.05, (now - g.lastTs) / 1000);
             g.lastTs = now; g.elapsed += dt; g.spawnAcc += dt; g.switchAcc += dt;
 
@@ -2863,7 +3014,7 @@
             });
 
             g.pops.forEach(p => { ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 26); ctx.fillStyle = p.color; ctx.font = '800 14px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(p.text, p.x, p.y); ctx.restore(); });
-            setHud(p => (p.wave !== g.wave || p.targetIdx !== g.targetIdx ? { score: g.score, wave: g.wave, lives: g.lives, fever: Math.round(g.fever), targetIdx: g.targetIdx } : p));
+            const rFev = Math.round(g.fever); setHud(p => (p.wave !== g.wave || p.targetIdx !== g.targetIdx || Math.abs(p.fever - rFev) >= 4 ? { score: g.score, wave: g.wave, lives: g.lives, fever: rFev, targetIdx: g.targetIdx } : p));
             rafRef.current = requestAnimationFrame(loop);
           };
           rafRef.current = requestAnimationFrame(loop);
@@ -2878,7 +3029,8 @@
             ),
             h('div', { style: { display: 'flex', gap: '6px' } },
               h('span', { className: 'hud-pill is-gold font-mono' }, `Skor: ${hud.score}`),
-              h('span', { className: 'hud-pill is-violet font-mono' }, `🌈 ${hud.fever}%`)
+              h('span', { className: 'hud-pill is-violet font-mono' }, `🌈 ${hud.fever}%`),
+              playing && h('button', { type: 'button', className: 'hud-pill', onClick: () => { SFX.tap(); togglePause(); } }, paused ? '▶ Lanjut' : '⏸️ Jeda')
             )
           ),
           h('div', { className: 'game-canvas-box' },
@@ -2889,6 +3041,11 @@
               onPointerUp: () => { slicingRef.current = false; },
               onPointerCancel: () => { slicingRef.current = false; }
             }),
+            playing && paused && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.86)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', zIndex: 8 } },
+              h('div', { style: { fontSize: '34px' } }, '⏸️'),
+              h('div', { style: { fontSize: '17px', fontWeight: 800, color: '#FDE68A' } }, 'Pigment Slice Dijeda'),
+              h('button', { type: 'button', className: 'btn btn-gold', onClick: () => { SFX.tap(); togglePause(false); } }, '▶ Lanjutkan')
+            ),
             !playing && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.89)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '11px', padding: '18px', textAlign: 'center' } },
               result ? h(React.Fragment, null,
                 h('div', { style: { fontSize: '34px' } }, result.rank === 'SS' ? '👑' : '🎨'),
@@ -3080,7 +3237,12 @@
         const [memLocked, setMemLocked] = useState(false);
         const [memWon, setMemWon] = useState(false);
 
-        const resetMemory = (nextPool = memPoolMode) => { SFX.tap(); setMemPoolMode(nextPool); setDeck(buildDeck(nextPool)); setFlipped([]); setMatchedIds([]); setMoves(0); setMemLocked(false); setMemWon(false); };
+        const memTimerRef = useRef(null);
+        useEffect(() => () => { if (memTimerRef.current) clearTimeout(memTimerRef.current); }, []);
+        const resetMemory = (nextPool = memPoolMode) => {
+          if (memTimerRef.current) { clearTimeout(memTimerRef.current); memTimerRef.current = null; }
+          SFX.tap(); setMemPoolMode(nextPool); setDeck(buildDeck(nextPool)); setFlipped([]); setMatchedIds([]); setMoves(0); setMemLocked(false); setMemWon(false);
+        };
         const handleFlip = (idx) => {
           if (memLocked || memWon) return;
           const card = deck[idx];
@@ -3091,12 +3253,14 @@
             setMoves(m => m + 1); setMemLocked(true);
             const [a, b] = next;
             if (deck[a].stickerId === deck[b].stickerId) {
-              setTimeout(() => {
+              memTimerRef.current = setTimeout(() => {
                 const updated = [...matchedIds, deck[a].stickerId];
                 setMatchedIds(updated); setFlipped([]); setMemLocked(false); SFX.coin();
                 if (updated.length === 8) { setMemWon(true); SFX.win(); onWinMemory(moves + 1); }
               }, 220);
-            } else setTimeout(() => { setFlipped([]); setMemLocked(false); }, 580);
+            } else {
+              memTimerRef.current = setTimeout(() => { setFlipped([]); setMemLocked(false); }, 580);
+            }
           }
         };
 
@@ -3222,7 +3386,19 @@
         upgradesRef.current = upgrades;
 
         const [playing, setPlaying] = useState(false);
-        const [hud, setHud] = useState({ score: 0, tier: 1, lives: 3, mult: 1 });
+        const [paused, setPaused] = useState(false);
+        const pausedRef = useRef(false);
+        const togglePause = useCallback((forceVal = null) => {
+          const next = typeof forceVal === 'boolean' ? forceVal : !pausedRef.current;
+          pausedRef.current = next; setPaused(next);
+          if (!next && gameRef.current) gameRef.current.lastTs = performance.now();
+        }, []);
+        useEffect(() => {
+          const onVis = () => { if (document.hidden && gameRef.current && gameRef.current.running) togglePause(true); };
+          document.addEventListener('visibilitychange', onVis);
+          return () => document.removeEventListener('visibilitychange', onVis);
+        }, [togglePause]);
+        const [hud, setHud] = useState({ score: 0, tier: 1, lives: 3, mult: 1, magnet: false, shield: false });
         const [result, setResult] = useState(null);
 
         useEffect(() => {
@@ -3244,7 +3420,8 @@
             elapsed: 0, spawnAcc: 0, lastTs: performance.now(),
             magnetLeft: 0, frenzyLeft: 0, hasBubbleShield: extraHp > 0, drops: [], pops: []
           };
-          setHud({ score: 0, tier: 1, lives: maxLives, mult: 1 });
+          pausedRef.current = false; setPaused(false);
+          setHud({ score: 0, tier: 1, lives: maxLives, mult: 1, magnet: false, shield: extraHp > 0 });
           setPlaying(true);
         };
 
@@ -3282,6 +3459,7 @@
           const loop = (now) => {
             const g = gameRef.current;
             if (!g || !g.running) return;
+            if (pausedRef.current) { g.lastTs = now; rafRef.current = requestAnimationFrame(loop); return; }
             const dt = Math.min(0.05, (now - g.lastTs) / 1000);
             g.lastTs = now; g.elapsed += dt; g.spawnAcc += dt;
 
@@ -3322,7 +3500,7 @@
                 else if (d.kind === 'shield') { g.hasBubbleShield = true; g.score += 15; SFX.shield(); g.pops.push({ x: g.px, y: 280, text: '🫧 SHIELD!', color: '#7DD3FC', life: 30 }); }
                 else if (d.kind === 'frenzy') { g.frenzyLeft = 4.5; g.score += 35 * mult; SFX.ult(); g.pops.push({ x: g.px, y: 280, text: '🌟 FRENZY!', color: '#FDE047', life: 36 }); }
                 else { g.streak++; const pts = d.pts * mult; g.score += pts; SFX.pop(Math.min(10, g.streak)); g.pops.push({ x: g.px, y: 284, text: `+${pts}${mult > 1 ? ` x${mult}` : ''}`, color: mult >= 3 ? '#FDE047' : '#5EEAD4', life: 24 }); }
-                setHud({ score: g.score, tier: g.tier, lives: g.lives, mult });
+                setHud({ score: g.score, tier: g.tier, lives: g.lives, mult, magnet: g.magnetLeft > 0, shield: g.hasBubbleShield });
                 continue;
               }
               if (d.y > g.H + 26) g.drops.splice(i, 1);
@@ -3347,6 +3525,8 @@
             ctx.font = '38px sans-serif'; ctx.fillText(g.frenzyLeft > 0 ? '🤩' : '😻', g.px, 314);
             g.pops.forEach(p => { ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 26); ctx.fillStyle = p.color; ctx.font = '800 14.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(p.text, p.x, p.y); ctx.restore(); });
 
+            setHud(p => (p.tier !== g.tier || p.magnet !== (g.magnetLeft > 0) || p.shield !== g.hasBubbleShield
+              ? { score: g.score, tier: g.tier, lives: g.lives, mult, magnet: g.magnetLeft > 0, shield: g.hasBubbleShield } : p));
             rafRef.current = requestAnimationFrame(loop);
           };
           rafRef.current = requestAnimationFrame(loop);
@@ -3366,7 +3546,10 @@
             ),
             h('div', { style: { display: 'flex', gap: '6px' } },
               h('span', { className: 'hud-pill is-gold font-mono' }, `Skor: ${hud.score}`),
-              hud.mult > 1 && h('span', { className: 'hud-pill is-violet font-mono' }, `x${hud.mult}`)
+              hud.mult > 1 && h('span', { className: 'hud-pill is-violet font-mono' }, `x${hud.mult}`),
+              hud.magnet && h('span', { className: 'hud-pill is-violet' }, '🧲'),
+              hud.shield && h('span', { className: 'hud-pill' }, '🫧'),
+              playing && h('button', { type: 'button', className: 'hud-pill', onClick: () => { SFX.tap(); togglePause(); } }, paused ? '▶ Lanjut' : '⏸️ Jeda')
             )
           ),
           h('div', { className: 'game-canvas-box' },
@@ -3376,6 +3559,11 @@
               onPointerMove: (e) => { if (!draggingRef.current || !playing) return; e.preventDefault(); moveFromPointer(e); },
               onPointerUp: () => { draggingRef.current = false; }, onPointerCancel: () => { draggingRef.current = false; }
             }),
+            playing && paused && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.86)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', zIndex: 8 } },
+              h('div', { style: { fontSize: '34px' } }, '⏸️'),
+              h('div', { style: { fontSize: '17px', fontWeight: 800, color: '#FDE68A' } }, 'Mekel Dash Dijeda'),
+              h('button', { type: 'button', className: 'btn btn-gold', onClick: () => { SFX.tap(); togglePause(false); } }, '▶ Lanjutkan')
+            ),
             !playing && h('div', { style: { position: 'absolute', inset: 0, background: 'rgba(4,11,22,0.89)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '11px', padding: '18px', textAlign: 'center' } },
               result ? h(React.Fragment, null,
                 h('div', { style: { fontSize: '36px' } }, '😻'),
@@ -3422,8 +3610,21 @@
 
         const [wishingAnim, setWishingAnim] = useState(false);
         const [pullResults, setPullResults] = useState([]);
+        const [syncCode, setSyncCode] = useState(loadSavedSyncCode);
+        const [syncModalOpen, setSyncModalOpen] = useState(false);
+        const [syncDraft, setSyncDraft] = useState(() => loadSavedSyncCode());
+        const syncCodeRef = useRef(syncCode);
+        syncCodeRef.current = syncCode;
+        const sparkleTimerRef = useRef(null);
+        const lightboxSwipeRef = useRef({ active: false, x: 0 });
 
-        const todayWib = useMemo(() => getWibParts().dateStr, []);
+        // ⏰ LIVE WIB CLOCK TICKER (updates every 30s so midnight date rollover & Shift Bonus work without page reload!)
+        const [wibClock, setWibClock] = useState(() => getWibParts());
+        useEffect(() => {
+          const iv = setInterval(() => setWibClock(getWibParts()), 30000);
+          return () => clearInterval(iv);
+        }, []);
+        const todayWib = wibClock.dateStr;
 
         const notify = useCallback((msg) => {
           setToast(msg);
@@ -3439,16 +3640,30 @@
             left: 10 + Math.random() * 80, top: 26 + Math.random() * 48
           }));
           setSparkles(batch);
-          setTimeout(() => setSparkles([]), 1350);
+          if (sparkleTimerRef.current) clearTimeout(sparkleTimerRef.current);
+          sparkleTimerRef.current = setTimeout(() => setSparkles([]), 1350);
         }, []);
+
+        const mergeIncomingGame = useCallback((val) => ({
+          ...DEFAULT_GAME_STATE, ...val,
+          upgrades: { ...DEFAULT_GAME_STATE.upgrades, ...(val.upgrades || {}) },
+          bestScores: { ...DEFAULT_GAME_STATE.bestScores, ...(val.bestScores || {}) },
+          unlockedStickers: ensureStarterUnlocked(val.unlockedStickers),
+          plushies: Array.isArray(val.plushies) ? val.plushies : [],
+          claimedAchievements: Array.isArray(val.claimedAchievements) ? val.claimedAchievements : [],
+          vouchers: Array.isArray(val.vouchers) ? val.vouchers : [],
+          daily: val.daily && typeof val.daily === 'object' ? val.daily : {}
+        }), []);
 
         const saveGame = useCallback((updater) => {
           setGame(prev => {
             const next = typeof updater === 'function' ? updater(prev) : updater;
             const stamped = { ...next, updatedAt: Date.now() };
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped)); } catch (e) {}
-            if (firebaseDb) {
-              try { firebaseDb.ref('alisya_game_v3').set(stamped); } catch (e) {}
+            // 🛡️ PRIVATE ROOM SYNC: Only syncs to Firebase if owner enabled a Private Sync Code (prevents random visitors overwriting your save!)
+            const room = syncCodeRef.current;
+            if (firebaseDb && room) {
+              try { firebaseDb.ref(`alisya_game_rooms/${room}`).set(stamped); } catch (e) {}
             }
             return stamped;
           });
@@ -3460,32 +3675,35 @@
           return () => { VoiceBus.lobbySubtitleListener = null; VoiceBus.callTextListener = null; };
         }, []);
 
-        // ⚡ LAZY-LOAD FIREBASE IN BACKGROUND AFTER UI ALREADY RENDERED (ZERO ENTRY DELAY!)
+        // ⚡ LAZY-LOAD FIREBASE (READ-ONLY alisya_schedules + OPTIONAL PRIVATE GAME ROOM)
         useEffect(() => {
           let active = true;
-          let refWork = null, refGame = null, onWork = null, onGame = null;
+          let refWork = null, onWork = null;
           initFirebaseLazy().then((db) => {
             if (!active || !db) return;
             refWork = db.ref('alisya_schedules');
             onWork = (snap) => { const v = snap.val(); if (Array.isArray(v)) setWorkSchedules(v.filter(Boolean)); };
             refWork.on('value', onWork);
+          });
+          return () => {
+            active = false;
+            if (refWork && onWork) refWork.off('value', onWork);
+          };
+        }, []);
 
-            refGame = db.ref('alisya_game_v3');
-            onGame = (snap) => {
+        useEffect(() => {
+          if (!syncCode) return;
+          let active = true;
+          let refRoom = null, onRoom = null;
+          initFirebaseLazy().then((db) => {
+            if (!active || !db) return;
+            refRoom = db.ref(`alisya_game_rooms/${syncCode}`);
+            onRoom = (snap) => {
               const val = snap.val();
               if (val && typeof val === 'object') {
                 setGame(prev => {
                   if ((val.updatedAt || 0) > (prev.updatedAt || 0)) {
-                    const merged = {
-                      ...DEFAULT_GAME_STATE, ...val,
-                      upgrades: { ...DEFAULT_GAME_STATE.upgrades, ...(val.upgrades || {}) },
-                      bestScores: { ...DEFAULT_GAME_STATE.bestScores, ...(val.bestScores || {}) },
-                      unlockedStickers: ensureStarterUnlocked(val.unlockedStickers),
-                      plushies: Array.isArray(val.plushies) ? val.plushies : [],
-                      claimedAchievements: Array.isArray(val.claimedAchievements) ? val.claimedAchievements : [],
-                      vouchers: Array.isArray(val.vouchers) ? val.vouchers : [],
-                      daily: val.daily && typeof val.daily === 'object' ? val.daily : {}
-                    };
+                    const merged = mergeIncomingGame(val);
                     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
                     return merged;
                   }
@@ -3493,19 +3711,75 @@
                 });
               }
             };
-            refGame.on('value', onGame);
+            refRoom.on('value', onRoom);
           });
           return () => {
             active = false;
-            if (refWork && onWork) refWork.off('value', onWork);
-            if (refGame && onGame) refGame.off('value', onGame);
+            if (refRoom && onRoom) refRoom.off('value', onRoom);
           };
-        }, []);
+        }, [syncCode, mergeIncomingGame]);
+
+        const applySyncCode = async (rawCode) => {
+          const clean = sanitizeSyncRoom(rawCode);
+          if (!clean) {
+            setSyncCode(''); setSyncDraft('');
+            try { localStorage.removeItem(SYNC_KEY_STORAGE); } catch (e) {}
+            notify('🔒 Cloud Sync dimatikan — progres disimpan aman di perangkat ini saja.');
+            return;
+          }
+          try { localStorage.setItem(SYNC_KEY_STORAGE, clean); } catch (e) {}
+          setSyncCode(clean); setSyncDraft(clean);
+          const db = await initFirebaseLazy();
+          if (db) {
+            try {
+              const snap = await db.ref(`alisya_game_rooms/${clean}`).once('value');
+              const val = snap.val();
+              if (val && (val.updatedAt || 0) > (game.updatedAt || 0)) {
+                const merged = mergeIncomingGame(val);
+                setGame(merged);
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
+                notify(`☁️ Sinkron aktif! Progres ditarik dari ruang "${clean}".`);
+              } else {
+                const stamped = { ...game, updatedAt: Date.now() };
+                await db.ref(`alisya_game_rooms/${clean}`).set(stamped);
+                notify(`☁️ Sinkron aktif! Progres tersimpan ke ruang pribadi "${clean}".`);
+              }
+            } catch (e) { notify('⚠️ Gagal kontak cloud, progres lokal tetap aman.'); }
+          }
+          setSyncModalOpen(false);
+        };
+
+        const pullLegacyV3Save = async () => {
+          SFX.tap();
+          const db = await initFirebaseLazy();
+          if (!db) { notify('⚠️ Cloud sedang offline.'); return; }
+          try {
+            const snap = await db.ref('alisya_game_v3').once('value');
+            const val = snap.val();
+            if (!val || typeof val !== 'object') { notify('ℹ️ Tidak ada data lama di node v3.'); return; }
+            const merged = mergeIncomingGame(val);
+            saveGame(() => merged);
+            SFX.win();
+            notify('📥 Data progres lama (V3) berhasil dipulihkan!');
+            setSyncModalOpen(false);
+          } catch (e) { notify('⚠️ Gagal menarik data lama.'); }
+        };
+
+        const exportSaveJson = () => {
+          try {
+            const blob = new Blob([JSON.stringify(game, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `lemuria-save-${todayWib}.json`; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            SFX.coin(); notify('💾 Backup save berhasil diunduh!');
+          } catch (e) {}
+        };
 
         const pearlMultiplier = 1 + (game.upgrades?.pearlBonus || 0) * 0.15;
 
         const todayShiftInfo = useMemo(() => {
-          const { dateStr, nowMin } = getWibParts();
+          const { dateStr, nowMin } = wibClock;
           const list = workSchedules.filter(s => s && s.date === dateStr && s.status === 'LIVE');
           let liveNow = null, completedCount = 0;
           list.forEach(s => {
@@ -3516,7 +3790,7 @@
             else if (nowMin >= en) completedCount++;
           });
           return { liveNow, completedCount };
-        }, [workSchedules]);
+        }, [workSchedules, wibClock]);
 
         const todayDaily = useMemo(() => {
           const d = (game.daily && game.daily[todayWib]) || {};
@@ -3894,6 +4168,23 @@
 
         const newPortraitsUnlockedCount = useMemo(() => game.unlockedStickers.filter(id => String(id).startsWith('baru-rafael-')).length, [game.unlockedStickers]);
 
+        useEffect(() => {
+          if (!lightboxId && !syncModalOpen) return;
+          const onKey = (e) => {
+            if (e.key === 'Escape') { setLightboxId(null); setSyncModalOpen(false); }
+            else if (lightboxId && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+              const ulIdx = unlockedStickerList.findIndex(s => s.id === lightboxId);
+              if (ulIdx >= 0 && unlockedStickerList.length > 1) {
+                SFX.tap();
+                const d = e.key === 'ArrowRight' ? 1 : -1;
+                setLightboxId(unlockedStickerList[(ulIdx + d + unlockedStickerList.length) % unlockedStickerList.length].id);
+              }
+            }
+          };
+          window.addEventListener('keydown', onKey);
+          return () => window.removeEventListener('keydown', onKey);
+        }, [lightboxId, syncModalOpen, unlockedStickerList]);
+
         /* ==================== RENDER: INSTANT 3-DOOR PORTAL ==================== */
         if (!entered) {
           return h('div', { className: 'portal-screen' },
@@ -3902,7 +4193,7 @@
                 h('div', { className: 'portal-avatar-inner' }, h('img', { src: equippedSticker.src, alt: 'Rafayel', onError: handleImgFallback }))
               ),
               h('h1', { className: 'portal-title' }, 'Lemurian Sanctuary'),
-              h('div', { className: 'portal-sub' }, "[ V3.1 ABYSSAL PORTRAITS • 46 KOLEKSI FOTO ]"),
+              h('div', { className: 'portal-sub' }, "[ V3.2 HARDENED ARCADE • 46 KOLEKSI FOTO ]"),
               h('p', { style: { fontSize: '12.5px', color: '#CBD5E1', marginTop: '9px', lineHeight: 1.55 } },
                 '6 Mini-Game interaktif (Match-3 Gem, Claw 1-Tap PRO, Abyssal Combat, Pigment Slice, 3-Stage Card Roguelike & Mekel Dash) + 24 suara Rafayel.'
               ),
@@ -3952,7 +4243,7 @@
                 h('div', { className: 'hud-avatar' }, h('img', { src: equippedSticker.src, alt: 'Rafayel', onError: handleImgFallback })),
                 h('div', { style: { minWidth: 0 } },
                   h('div', { className: 'hud-brand-title', style: { fontWeight: 800, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' } },
-                    h('span', null, 'Lemuria V3.1'),
+                    h('span', null, 'Lemuria V3.2'),
                     h('span', { className: 'sec-badge' }, `Lv.${affinity.level}`)
                   ),
                   h('div', { className: 'hud-brand-sub', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 600 } }, affinity.title)
@@ -3962,6 +4253,7 @@
                 h('span', { className: 'hud-pill is-gold font-mono' }, `💎 ${game.pearls}`),
                 h('span', { className: 'hud-pill is-violet font-mono' }, `🎫 ${game.tickets}`),
                 h('button', { type: 'button', className: 'hud-pill', onClick: toggleBgm, title: 'Musik Latar' }, bgmMuted ? '🔇' : '🎵'),
+                h('button', { type: 'button', className: `hud-pill ${syncCode ? 'is-sync-on' : 'is-sync-off'}`, onClick: () => { SFX.tap(); setSyncDraft(syncCode); setSyncModalOpen(true); }, title: syncCode ? `Cloud Sync Aktif (${syncCode})` : 'Mode Lokal Aman (Klik untuk Cloud Sync)' }, syncCode ? '☁️' : '🔒'),
                 h('button', { type: 'button', className: 'hud-pill is-call', onClick: () => openIncomingCall() },
                   h('span', { className: 'phone-shake' }, '📞'),
                   h('span', { className: 'hide-mobile' }, 'Call')
@@ -4037,7 +4329,7 @@
                   h('div', { className: 'speech-panel' },
                     h('div', { className: 'font-mono', style: { fontSize: '10px', fontWeight: 800, color: '#5EEAD4' } }, 'LIVE VOICE DIALOGUE'),
                     h('div', { ref: lobbySubRef, style: { fontSize: '12.5px', color: '#F1F5F9', fontWeight: 600, lineHeight: 1.5 } },
-                      "🎨 [Rafayel]: 'Siap menaklukkan 6 Arcade Game V3 hari ini, Nona Pengawal? Notifikasi suaraku sekarang bisa di-swipe atau klik ✕!'"
+                      "🎨 [Rafayel]: 'Siap menaklukkan 6 Arcade Game V3.2 hari ini, Nona Pengawal? Semuanya sudah mulus 120Hz, anti-buntu, dan progresmu aman!'"
                     )
                   ),
                   h('div', { className: 'mood-voice-grid' },
@@ -4414,8 +4706,18 @@
                   h('span', { style: { fontWeight: 800, fontSize: '14px', color: '#FFFFFF', textAlign: 'center', flex: 1 } }, curSt.name),
                   h('button', { type: 'button', className: 'bubble-close-btn', onClick: () => setLightboxId(null) }, '✕')
                 ),
-                h('div', { className: 'lightbox-img-wrap' },
-                  h('img', { src: curSt.src, alt: curSt.name, onError: handleImgFallback })
+                h('div', {
+                  className: 'lightbox-img-wrap',
+                  onPointerDown: (e) => { lightboxSwipeRef.current = { active: true, x: e.clientX }; },
+                  onPointerUp: (e) => {
+                    if (!lightboxSwipeRef.current.active) return;
+                    const dx = e.clientX - lightboxSwipeRef.current.x;
+                    lightboxSwipeRef.current.active = false;
+                    if (Math.abs(dx) > 45) goStep(dx < 0 ? 1 : -1);
+                  },
+                  onPointerCancel: () => { lightboxSwipeRef.current.active = false; }
+                },
+                  h('img', { src: curSt.src, alt: curSt.name, draggable: false, onError: handleImgFallback })
                 ),
                 h('div', { style: { width: '100%', display: 'flex', gap: '8px', alignItems: 'center' } },
                   h('button', { type: 'button', className: 'btn btn-ghost', style: { minWidth: '48px', padding: '8px' }, onClick: () => goStep(-1) }, '◀'),
@@ -4433,13 +4735,48 @@
                 )
               )
             );
-          })()
+          })(),
+          // PRIVATE CLOUD SYNC & BACKUP MODAL (PROTECTS OWNER SAVE FROM PUBLIC VISITORS!)
+          syncModalOpen && h('div', { className: 'modal-backdrop', onClick: () => setSyncModalOpen(false) },
+            h('div', { className: 'lightbox-card', style: { maxWidth: '410px', textAlign: 'left', alignItems: 'stretch' }, onClick: (e) => e.stopPropagation() },
+              h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
+                h('span', { style: { fontWeight: 800, fontSize: '15px', color: '#FFFFFF' } }, '☁️ Cloud Sync & Keamanan Save'),
+                h('button', { type: 'button', className: 'bubble-close-btn', onClick: () => setSyncModalOpen(false) }, '✕')
+              ),
+              h('p', { style: { fontSize: '12px', color: '#CBD5E1', lineHeight: 1.5 } },
+                syncCode
+                  ? `✅ Mode Cloud Sync Pribadi AKTIF di ruang "${syncCode}". Progres otomatis sinkron antara HP & PC yang memakai kode sama, dan aman dari pengunjung luar.`
+                  : '🔒 Saat ini progres tersimpan 100% aman di perangkat ini saja (pengunjung luar tidak bisa menimpa datamu). Masukkan Kode Ruang Pribadi (min. 4 huruf/angka) jika ingin sinkron otomatis HP ↔ PC:'
+              ),
+              h('input', {
+                type: 'text',
+                className: 'sync-input',
+                placeholder: 'Contoh: alisya-atelier-2026',
+                value: syncDraft,
+                onChange: (e) => setSyncDraft(e.target.value)
+              }),
+              h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+                h('button', {
+                  type: 'button', className: 'btn btn-teal', style: { flex: 1 },
+                  onClick: () => {
+                    if (sanitizeSyncRoom(syncDraft).length < 4) { notify('⚠️ Kode minimal 4 huruf/angka.'); return; }
+                    applySyncCode(syncDraft);
+                  }
+                }, '☁️ Aktifkan Sync'),
+                syncCode && h('button', { type: 'button', className: 'btn btn-rose', onClick: () => applySyncCode('') }, '🔒 Mode Lokal')
+              ),
+              h('div', { style: { borderTop: '1px solid rgba(148,163,184,0.2)', paddingTop: '10px', display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+                h('button', { type: 'button', className: 'btn btn-ghost', style: { flex: 1, fontSize: '11.5px' }, onClick: pullLegacyV3Save }, '📥 Tarik Data V3 Lama'),
+                h('button', { type: 'button', className: 'btn btn-ghost', style: { flex: 1, fontSize: '11.5px' }, onClick: exportSaveJson }, '💾 Backup JSON')
+              )
+            )
+          )
 
         );
       }
 
       const root = ReactDOM.createRoot(document.getElementById('root'));
-      root.render(h(LemuriaGameApp));
+      root.render(h(SanctuaryErrorBoundary, null, h(LemuriaGameApp)));
 
       if ('serviceWorker' in navigator) {
         const regSw = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
