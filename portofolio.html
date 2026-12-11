@@ -2329,6 +2329,15 @@ body {
   .pf-bm-footer { padding: 11px 13px; }
 }
 
+  
+/* ✦ V44.0 RESCHEDULE OFFER PANEL IN KWITANSI ADMIN */
+.pf-reschedule-panel {
+  background: linear-gradient(180deg, #F5F7FF 0%, #FAF8F4 100%) !important;
+  border: 2px solid #4F46E5 !important;
+  border-left: 5px solid #4F46E5 !important;
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.14) !important;
+}
+
   </style>
 </head>
 <body>
@@ -3947,7 +3956,11 @@ body {
         samplePolicyNote: 'Kirim sampel produk ke studio sesuai kebutuhan konten/live (min. 1 sampel; skema sampel & ongkir sesuai kesepakatan).',
         exclusiveSurchargePct: 30,
         exclusiveSummaryNote: 'Selama masa kontrak, host tidak mengambil brand kompetitor di kategori produk yang sama.',
-        mandatorySleepHours: 7,
+        mandatorySleepHours: 6,
+        dailyMealRestHours: 2,
+        postShiftBufferHours: 2,
+        preShiftBufferHours: 1,
+        weeklyOffDays: [],
         minClientLiveHoursPerDay: 1,
         maxClientLiveHoursPerDay: 6,
         maxClientContentPerDay: 3,
@@ -4626,6 +4639,7 @@ body {
       const [billingQuickRatePick, setBillingQuickRatePick] = useState('');
       const [billingShowAdvanced, setBillingShowAdvanced] = useState(false);
       const [confirmDeleteInvoiceId, setConfirmDeleteInvoiceId] = useState('');
+      const [rescheduleOffer, setRescheduleOffer] = useState(null); // { invId, targetDate, altStart, altEnd, customScheduleText, reasonText }
       const [pdfCaptureStamp, setPdfCaptureStamp] = useState(null);
       const [cartBrandName, setCartBrandName] = useState('');
       const [cartBrandPhone, setCartBrandPhone] = useState('');
@@ -5660,6 +5674,19 @@ const [pinInputModal, setPinInputModal] = useState(false);
           );
         }
 
+        if (inv.status === 'NEGOTIATING') {
+          return (
+            `Halo ${picGreeting}, terima kasih sudah mengajukan kerja sama bersama *${portfolioData.displayName} (${portfolioData.igHandle})*.\n\n` +
+            `• Brand : *${brandLabel}*\n` +
+            (inv.scheduleSummary ? `• Rencana Jadwal : ${inv.scheduleSummary}\n` : '') +
+            `────────────────────────\n` +
+            `*Rincian Paket / Layanan:*\n${itemLines}\n` +
+            `• Estimasi Total : *Rp ${calc.grandTotal.toLocaleString('id-ID')}*\n` +
+            `────────────────────────\n` +
+            `Sebelum kami terbitkan invoice resmi untuk DP, boleh kita konfirmasi kecocokan jam & tanggal tayangnya dulu ya Kak? Terima kasih.`
+          );
+        }
+
         if (inv.status === 'DP_PAID') {
           return (
             `Halo ${picGreeting}, terima kasih — pembayaran DP sudah kami terima dan slot jadwal sudah resmi kami kunci.\n\n` +
@@ -6484,100 +6511,13 @@ const togglePortfolioVisibility = () => {
         return { activeItem, nextItem, progressPct, totalToday: todayList.length, completedCount };
       }, [schedules, realTodayStr, nowTime]);
 
-    const broadcastMetrics = useMemo(() => {
-        let completedLiveHours = 0;
-        let completedLiveSessions = 0;
-        let monthLiveHours = 0;
-        let monthLiveSessions = 0;
-        let todayWorkHours = 0;
-        let todayTotalSessions = 0;
-
-        const [curY, curM] = realTodayStr.split('-').map(Number);
-
-        schedules.forEach(s => {
-          const dur = calculateDurationHours(s.start_time, s.end_time);
-          const isProductive = s.status !== 'Tidur' && s.brand_id !== 'b_sleep' && s.status !== 'OFF' && s.status !== 'SAKIT' && s.status !== 'Sakit / Medis' && s.brand_id !== 'b_sakit';
-
-          // 1. Hitung total jam kerja & sesi hari ini secara real-time
-          if (s.date === realTodayStr && isProductive) {
-            todayWorkHours += dur;
-            todayTotalSessions++;
-          }
-
-          // 2. Hitung akumulasi jam LIVE bulan berjalan & sepanjang waktu
-          if (s.status === 'LIVE') {
-            const [sY, sM] = s.date.split('-').map(Number);
-            if (sY === curY && sM === curM) {
-              monthLiveHours += dur;
-              monthLiveSessions++;
-            }
-            const state = getSessionTimeState(s);
-            if (s.date < realTodayStr || (s.date === realTodayStr && state === 'done')) {
-              completedLiveHours += dur;
-              completedLiveSessions++;
-            }
-          }
-        });
-
-        todayWorkHours = Math.round(todayWorkHours * 10) / 10;
-        monthLiveHours = Math.round(monthLiveHours * 10) / 10;
-        const totalHours = 480 + Math.round(completedLiveHours);
-
-        // 3. Hitung ketersediaan slot 7 hari ke depan secara real-time (termasuk lintas malam & jam terlewat hari ini)
-        const nowMinLive = wibNow.nowMin;
-        let totalPrimeSlots = 0, occupiedPrimeSlots = 0;
-        for (let i = 0; i < 7; i++) {
-          const dStr = addDaysToDateStr(realTodayStr, i);
-          const prevDStr = addDaysToDateStr(dStr, -1);
-          const covItems = [];
-          schedules.forEach(s => {
-            const sM0 = timeToMinutes(s.start_time);
-            const rE0 = timeToMinutes(s.end_time);
-            const cross0 = rE0 > 0 && rE0 < sM0;
-            if (s.date === dStr) covItems.push({ ...s, effStartMin: sM0, effEndMin: rE0 <= sM0 ? 1440 : rE0 });
-            else if (s.date === prevDStr && cross0) covItems.push({ ...s, effStartMin: 0, effEndMin: rE0 });
-          });
-          const isDayOff = covItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
-          TIME_SLOTS.forEach(slot => {
-            const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
-            if (sM < 420 || eM > 1380) return; // Fokus jam produktif 07:00 - 23:00 WIB
-            if (i === 0 && eM <= nowMinLive) return; // Abaikan slot hari ini yang sudah lewat
-            totalPrimeSlots++;
-            if (isDayOff) {
-              occupiedPrimeSlots++;
-              return;
-            }
-            const isBusy = covItems.some(s => s.effStartMin < eM && s.effEndMin > sM);
-            if (isBusy) occupiedPrimeSlots++;
-          });
-        }
-
-        const freeSlots = Math.max(0, totalPrimeSlots - occupiedPrimeSlots);
-        const bookedPct = totalPrimeSlots > 0 ? Math.round((occupiedPrimeSlots / totalPrimeSlots) * 100) : 0;
-
-        let badge = '🟢 OPEN FOR BOOKING';
-        if (freeSlots <= 10) badge = '🔒 FULLY BOOKED THIS WEEK';
-        else if (freeSlots <= 28) badge = '⚡ LIMITED SLOTS AVAILABLE';
-
-        return {
-          totalHours,
-          completedLiveSessions,
-          monthLiveHours,
-          monthLiveSessions,
-          todayWorkHours,
-          todayTotalSessions,
-          freeSlots,
-          bookedPct,
-          badge
-        };
-      }, [schedules, realTodayStr, nowTime]);
-
-     // 🌙 V2.14: HELPER JADWAL LINTAS MALAM (WARNA & BLOK JAM NYAMBUNG KE HARI BERIKUTNYA)
+      // 🌙 V44.0-24H-ENGINE: HELPER JADWAL LINTAS MALAM + JEDA TRANSISI 2 JAM + TIDUR 6J & MAKAN 1-2J DINAMIS
       const getSchedulesCoveringDate = (targetDateStr) => {
         const prevDateStr = addDaysToDateStr(targetDateStr, -1);
         const result = [];
 
         schedules.forEach(s => {
+          if (!s || s.status === 'CANCELLED' || s.status === 'REJECTED') return;
           const sMin = timeToMinutes(s.start_time);
           const rawEndMin = timeToMinutes(s.end_time);
           const crossesMidnight = rawEndMin > 0 && rawEndMin < sMin;
@@ -6602,63 +6542,44 @@ const togglePortfolioVisibility = () => {
 
         return result.sort((a, b) => a.effStartMin - b.effStartMin);
       };
-      // =====================================================================
-      // 🔒 V2.14: PROTEKSI ANTI-DOUBLE BOOKING KLIEN & ADMIN (TERMASUK LINTAS MALAM)
-      // =====================================================================
-      const schedulesOnBookingDate = useMemo(() => {
-        return getSchedulesCoveringDate(bookingData.date);
-      }, [schedules, bookingData.date]);
 
-      const getBookingStartConflict = (timeCandidate) => {
-        const candMin = timeToMinutes(timeCandidate);
-        return schedulesOnBookingDate.find(s => {
-          if (s.status === 'OFF') return true;
-          return candMin >= s.effStartMin && candMin < s.effEndMin;
-        });
+      const isSleepOrRestScheduleItem = (s) => {
+        if (!s) return false;
+        const stLow = String(s.status || '').toLowerCase();
+        const tLow = String(s.title || '').toLowerCase();
+        return stLow === 'tidur' || stLow === 'istirahat' || s.brand_id === 'b_sleep' || tLow.includes('bobo') || tLow.includes('tidur') || tLow.includes('istirahat') || tLow.includes('makan');
       };
 
-      const getBookingEndConflict = (endCandidate) => {
-        const startMin = timeToMinutes(bookingData.start_time);
-        const endMin = timeToMinutes(endCandidate);
-        if (endMin <= startMin) return { title: 'Harus > ' + bookingData.start_time, isOrderError: true };
-        return schedulesOnBookingDate.find(s => {
-          if (s.status === 'OFF') return true;
-          return startMin < s.effEndMin && endMin > s.effStartMin;
-        });
+      const isTravelScheduleItem = (s) => {
+        if (!s) return false;
+        const stLow = String(s.status || '').toLowerCase();
+        const tLow = String(s.title || '').toLowerCase();
+        return Boolean(s.is_travel_block) || stLow === 'perjalanan' || tLow.includes('perjalanan');
       };
 
-      const currentBookingConflict = useMemo(() => {
-        const sMin = timeToMinutes(bookingData.start_time);
-        const eMin = timeToMinutes(bookingData.end_time);
-        const nowMin = wibNow.nowMin;
-        if (bookingData.date && bookingData.date < realTodayStr) {
-          return { title: 'Tanggal sudah terlewat', start_time: bookingData.start_time, end_time: bookingData.end_time, isPastError: true };
-        }
-        if (bookingData.date === realTodayStr && sMin < nowMin) {
-          return { title: `Jam ${bookingData.start_time} WIB hari ini sudah lewat`, start_time: bookingData.start_time, end_time: bookingData.end_time, isPastError: true };
-        }
-        if (eMin <= sMin) return { title: 'Jam Selesai harus lebih besar dari Jam Mulai', start_time: bookingData.start_time, end_time: bookingData.end_time };
-        return schedulesOnBookingDate.find(s => {
-          if (s.status === 'OFF') return true;
-          return sMin < s.effEndMin && eMin > s.effStartMin;
-        });
-      }, [bookingData.date, bookingData.start_time, bookingData.end_time, schedulesOnBookingDate, realTodayStr, nowTime]);
+      const isActiveWorkShiftForBuffer = (s) => {
+        if (!s) return false;
+        if (s.status === 'CANCELLED' || s.status === 'REJECTED' || s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit') return false;
+        if (isSleepOrRestScheduleItem(s) || isTravelScheduleItem(s)) return false;
+        return true;
+      };
 
-      const findFirstFreeSlotOnDate = (dateStr, prefStart = '10:00', prefEnd = '12:00') => {
-        const dayList = getSchedulesCoveringDate(dateStr);
-        if (dayList.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit')) return null;
-        const nowMin = wibNow.nowMin;
-        const isFree = (st, en) => {
-          const sM = timeToMinutes(st), eM = timeToMinutes(en);
-          if (dateStr === realTodayStr && sM < nowMin) return false;
-          return !dayList.some(item => sM < item.effEndMin && eM > item.effStartMin);
+      const getHostScheduleRules = () => {
+        const sleepH = Math.max(4, Math.min(10, Number(portfolioData.mandatorySleepHours ?? 6) || 6));
+        const mealH = Math.max(0, Math.min(4, Number(portfolioData.dailyMealRestHours ?? 2)));
+        const postBufH = Math.max(0, Math.min(4, Number(portfolioData.postShiftBufferHours ?? 2)));
+        const preBufH = Math.max(0, Math.min(3, Number(portfolioData.preShiftBufferHours ?? 1)));
+        const weeklyOffDays = Array.isArray(portfolioData.weeklyOffDays) ? portfolioData.weeklyOffDays.map(Number).filter(n => n >= 0 && n <= 6) : [];
+        return {
+          sleepH,
+          mealH,
+          totalRestBudgetH: sleepH + mealH,
+          postBufH,
+          preBufH,
+          postBufMins: Math.round(postBufH * 60),
+          preBufMins: Math.round(preBufH * 60),
+          weeklyOffDays
         };
-        if (isFree(prefStart, prefEnd)) return { start: prefStart, end: prefEnd };
-        for (const slot of TIME_SLOTS) {
-          if (timeToMinutes(slot.start) < 420) continue;
-          if (isFree(slot.start, slot.end)) return { start: slot.start, end: slot.end };
-        }
-        return null;
       };
 
       // 🗓️ V16.4-PRO: BAHASA PROFESIONAL, PRIVASI KLIEN & FORMAT TANGGAL NATURAL (SELARAS work.html)
@@ -6674,6 +6595,7 @@ const togglePortfolioVisibility = () => {
 
       const getPrivacySafeBusyLabel = (sch, compact = false) => {
         if (!sch) return 'Sudah Terjadwal';
+        if (sch.isBufferBlock || sch.isBufferOrOff || sch.isPastError) return sch.title || 'Jeda Persiapan';
         if (isAdmin) return sch.title || 'Sudah Terjadwal';
         const st = String(sch.status || '');
         const tLow = String(sch.title || '').toLowerCase();
@@ -6692,6 +6614,309 @@ const togglePortfolioVisibility = () => {
         if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return compact ? 'Agenda Pribadi' : 'Agenda Pribadi';
         return compact ? 'Ada Sesi' : 'Sedang Ada Sesi';
       };
+
+      // 🛡️ V44.0: SATU SUMBER KEBENARAN BLOKIR SLOT 24 JAM (SESI AKTIF + JEDA PASCA-SHIFT 2J + JEDA PRA-SHIFT + LINTAS MALAM)
+      const getBookingBlockingIntervals = (dateStr) => {
+        const rules = getHostScheduleRules();
+        const dayItems = getSchedulesCoveringDate(dateStr);
+        const dtObj = dateStr ? new Date(dateStr + 'T00:00:00') : null;
+        const weekdayNum = dtObj && !Number.isNaN(dtObj.getTime()) ? dtObj.getDay() : -1;
+
+        if (weekdayNum >= 0 && rules.weeklyOffDays.includes(weekdayNum)) {
+          return {
+            isDayOff: true,
+            offReason: 'Hari Libur Rutin',
+            rawItems: dayItems,
+            blocks: [{ start: 0, end: 1440, kind: 'day_off', label: 'Hari Libur Rutin', sourceItem: null }],
+            merged: [[0, 1440]],
+            rules
+          };
+        }
+
+        const offItem = dayItems.find(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
+        if (offItem) {
+          return {
+            isDayOff: true,
+            offReason: getPrivacySafeBusyLabel(offItem, false),
+            rawItems: dayItems,
+            blocks: [{ start: 0, end: 1440, kind: 'day_off', label: getPrivacySafeBusyLabel(offItem, false), sourceItem: offItem }],
+            merged: [[0, 1440]],
+            rules
+          };
+        }
+
+        const blocks = [];
+
+        // 1. Semua sesi hari ini + buffer setelah & sebelum shift aktif
+        dayItems.forEach(s => {
+          const sA = Math.max(0, Number(s.effStartMin) || 0);
+          const sB = Math.min(1440, Number(s.effEndMin) || 1440);
+          if (sB > sA) {
+            blocks.push({ start: sA, end: sB, kind: 'session', label: getPrivacySafeBusyLabel(s, true), sourceItem: s });
+          }
+          if (isActiveWorkShiftForBuffer(s)) {
+            if (rules.postBufMins > 0 && sB < 1440) {
+              const postEnd = Math.min(1440, sB + rules.postBufMins);
+              if (postEnd > sB) {
+                blocks.push({
+                  start: sB,
+                  end: postEnd,
+                  kind: 'buffer_post',
+                  label: `Jeda Siap-Siap (${rules.postBufH}j)`,
+                  sourceItem: s
+                });
+              }
+            }
+            if (rules.preBufMins > 0 && sA > 0) {
+              const preStart = Math.max(0, sA - rules.preBufMins);
+              if (sA > preStart) {
+                blocks.push({
+                  start: preStart,
+                  end: sA,
+                  kind: 'buffer_pre',
+                  label: `Persiapan Sesi (${rules.preBufH}j)`,
+                  sourceItem: s
+                });
+              }
+            }
+          }
+        });
+
+        // 2. Carryover post-shift buffer dari shift KEMARIN yang selesai mendekati/tepat tengah malam (misal 23:00 atau 00:00)
+        if (rules.postBufMins > 0 && dateStr) {
+          const prevDStr = addDaysToDateStr(dateStr, -1);
+          const prevItems = getSchedulesCoveringDate(prevDStr);
+          prevItems.forEach(ps => {
+            if (!isActiveWorkShiftForBuffer(ps)) return;
+            // Jika ps lintas malam (rawEndMin > 0 && rawEndMin < startMin), maka ps sudah ada di dayItems sebagai isOvernightCarry
+            const psStart = timeToMinutes(ps.start_time);
+            const psRawEnd = timeToMinutes(ps.end_time);
+            const crossesMid = psRawEnd > 0 && psRawEnd < psStart;
+            if (crossesMid) return;
+            const effPrevEnd = Math.min(1440, Number(ps.effEndMin) || 1440);
+            const spillover = (effPrevEnd + rules.postBufMins) - 1440;
+            if (spillover > 0) {
+              blocks.push({
+                start: 0,
+                end: Math.min(1440, spillover),
+                kind: 'buffer_post',
+                label: `Jeda Siap-Siap (${rules.postBufH}j)`,
+                sourceItem: ps
+              });
+            }
+          });
+        }
+
+        // 3. Carryover pre-shift buffer dari shift BESOK yang mulai dini hari (misal 00:00 atau 00:30)
+        if (rules.preBufMins > 0 && dateStr) {
+          const nextDStr = addDaysToDateStr(dateStr, 1);
+          schedules.forEach(ns => {
+            if (!ns || ns.date !== nextDStr || !isActiveWorkShiftForBuffer(ns)) return;
+            const nsStart = timeToMinutes(ns.start_time);
+            if (nsStart < rules.preBufMins) {
+              const carryPre = rules.preBufMins - nsStart;
+              blocks.push({
+                start: Math.max(0, 1440 - carryPre),
+                end: 1440,
+                kind: 'buffer_pre',
+                label: `Persiapan Sesi (${rules.preBufH}j)`,
+                sourceItem: ns
+              });
+            }
+          });
+        }
+
+        const sortedIntervals = blocks
+          .map(b => [Math.max(0, b.start), Math.min(1440, b.end)])
+          .filter(([a, b]) => b > a)
+          .sort((x, y) => x[0] - y[0]);
+
+        const merged = [];
+        sortedIntervals.forEach(iv => {
+          if (merged.length === 0 || iv[0] > merged[merged.length - 1][1]) merged.push([...iv]);
+          else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], iv[1]);
+        });
+
+        return { isDayOff: false, offReason: '', rawItems: dayItems, blocks, merged, rules };
+      };
+
+      const broadcastMetrics = useMemo(() => {
+        let completedLiveHours = 0;
+        let completedLiveSessions = 0;
+        let monthLiveHours = 0;
+        let monthLiveSessions = 0;
+        let todayWorkHours = 0;
+        let todayTotalSessions = 0;
+
+        const [curY, curM] = realTodayStr.split('-').map(Number);
+
+        schedules.forEach(s => {
+          if (!s || s.status === 'CANCELLED' || s.status === 'REJECTED') return;
+          const dur = calculateDurationHours(s.start_time, s.end_time);
+          const isProductive = !isSleepOrRestScheduleItem(s) && s.status !== 'OFF' && s.status !== 'SAKIT' && s.status !== 'Sakit / Medis' && s.brand_id !== 'b_sakit';
+
+          if (s.date === realTodayStr && isProductive) {
+            todayWorkHours += dur;
+            todayTotalSessions++;
+          }
+
+          if (s.status === 'LIVE') {
+            const [sY, sM] = s.date.split('-').map(Number);
+            if (sY === curY && sM === curM) {
+              monthLiveHours += dur;
+              monthLiveSessions++;
+            }
+            const state = getSessionTimeState(s);
+            if (s.date < realTodayStr || (s.date === realTodayStr && state === 'done')) {
+              completedLiveHours += dur;
+              completedLiveSessions++;
+            }
+          }
+        });
+
+        todayWorkHours = Math.round(todayWorkHours * 10) / 10;
+        monthLiveHours = Math.round(monthLiveHours * 10) / 10;
+        const totalHours = 480 + Math.round(completedLiveHours);
+
+        // 3. Hitung ketersediaan slot 7 hari ke depan berbasis 24 jam + jeda 2 jam setelah shift + cadangan tidur 6j & makan 2j
+        const nowMinLive = wibNow.nowMin;
+        const rules = getHostScheduleRules();
+        const maxLiveD = Math.max(1, Number(portfolioData.maxClientLiveHoursPerDay ?? 6) || 6);
+        let totalSlots7 = 0, occupiedSlots7 = 0;
+        for (let i = 0; i < 7; i++) {
+          const dStr = addDaysToDateStr(realTodayStr, i);
+          const blk = getBookingBlockingIntervals(dStr);
+          let dayOpen2h = 0;
+          let dayTotal2h = 0;
+          TIME_SLOTS.forEach(slot => {
+            const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
+            if (i === 0 && eM <= nowMinLive + 30) return;
+            dayTotal2h++;
+            if (blk.isDayOff) return;
+            const isBlocked = blk.merged.some(([a, b]) => sM < b && eM > a);
+            if (!isBlocked) dayOpen2h++;
+          });
+          // Hormati cadangan tidur + istirahat makan 24 jam & batas maksimal live harian
+          const dayMaxBookableSlots = Math.max(0, Math.floor(Math.min(maxLiveD, Math.max(0, 24 - rules.totalRestBudgetH)) / 2));
+          const cappedTotal = Math.min(dayTotal2h, Math.max(dayMaxBookableSlots, 1));
+          const cappedOpen = blk.isDayOff ? 0 : Math.min(dayOpen2h, cappedTotal);
+          totalSlots7 += cappedTotal;
+          occupiedSlots7 += Math.max(0, cappedTotal - cappedOpen);
+        }
+
+        const freeSlots = Math.max(0, totalSlots7 - occupiedSlots7);
+        const bookedPct = totalSlots7 > 0 ? Math.round((occupiedSlots7 / totalSlots7) * 100) : 0;
+
+        let badge = '🟢 OPEN FOR BOOKING';
+        if (freeSlots <= 4) badge = '🔒 FULLY BOOKED THIS WEEK';
+        else if (freeSlots <= 12) badge = '⚡ LIMITED SLOTS AVAILABLE';
+
+        return {
+          totalHours,
+          completedLiveSessions,
+          monthLiveHours,
+          monthLiveSessions,
+          todayWorkHours,
+          todayTotalSessions,
+          freeSlots,
+          bookedPct,
+          badge
+        };
+      }, [
+        schedules,
+        realTodayStr,
+        nowTime,
+        portfolioData.mandatorySleepHours,
+        portfolioData.dailyMealRestHours,
+        portfolioData.postShiftBufferHours,
+        portfolioData.preShiftBufferHours,
+        portfolioData.weeklyOffDays,
+        portfolioData.maxClientLiveHoursPerDay
+      ]);
+
+      // =====================================================================
+      // 🔒 V2.14: PROTEKSI ANTI-DOUBLE BOOKING KLIEN & ADMIN (TERMASUK LINTAS MALAM)
+      // =====================================================================
+      const schedulesOnBookingDate = useMemo(() => {
+        return getSchedulesCoveringDate(bookingData.date);
+      }, [schedules, bookingData.date]);
+
+      const bookingDateBlockInfo = useMemo(() => {
+        return getBookingBlockingIntervals(bookingData.date);
+      }, [
+        schedules,
+        bookingData.date,
+        portfolioData.postShiftBufferHours,
+        portfolioData.preShiftBufferHours,
+        portfolioData.weeklyOffDays
+      ]);
+
+      const getBookingStartConflict = (timeCandidate) => {
+        const candMin = timeToMinutes(timeCandidate);
+        if (bookingDateBlockInfo.isDayOff) {
+          return { title: bookingDateBlockInfo.offReason || 'Hari Libur', isBufferOrOff: true };
+        }
+        const hit = bookingDateBlockInfo.blocks.find(b => candMin >= b.start && candMin < b.end);
+        if (!hit) return null;
+        if (hit.kind === 'session' && hit.sourceItem) return hit.sourceItem;
+        return { title: hit.label, isBufferBlock: true, kind: hit.kind };
+      };
+
+      const getBookingEndConflict = (endCandidate) => {
+        const startMin = timeToMinutes(bookingData.start_time);
+        const endMin = timeToMinutes(endCandidate);
+        if (endMin <= startMin) return { title: 'Harus > ' + bookingData.start_time, isOrderError: true };
+        if (bookingDateBlockInfo.isDayOff) {
+          return { title: bookingDateBlockInfo.offReason || 'Hari Libur', isBufferOrOff: true };
+        }
+        const hit = bookingDateBlockInfo.blocks.find(b => startMin < b.end && endMin > b.start);
+        if (!hit) return null;
+        if (hit.kind === 'session' && hit.sourceItem) return hit.sourceItem;
+        return { title: hit.label, isBufferBlock: true, kind: hit.kind };
+      };
+
+      const currentBookingConflict = useMemo(() => {
+        const sMin = timeToMinutes(bookingData.start_time);
+        const eMin = timeToMinutes(bookingData.end_time);
+        const nowMin = wibNow.nowMin;
+        if (bookingData.date && bookingData.date < realTodayStr) {
+          return { title: 'Tanggal sudah terlewat', start_time: bookingData.start_time, end_time: bookingData.end_time, isPastError: true };
+        }
+        if (bookingData.date === realTodayStr && sMin < nowMin) {
+          return { title: `Jam ${bookingData.start_time} WIB hari ini sudah lewat`, start_time: bookingData.start_time, end_time: bookingData.end_time, isPastError: true };
+        }
+        if (eMin <= sMin) return { title: 'Jam Selesai harus lebih besar dari Jam Mulai', start_time: bookingData.start_time, end_time: bookingData.end_time };
+        if (bookingDateBlockInfo.isDayOff) {
+          return { title: bookingDateBlockInfo.offReason || 'Hari Libur', isBufferOrOff: true };
+        }
+        const hit = bookingDateBlockInfo.blocks.find(b => sMin < b.end && eMin > b.start);
+        if (!hit) return null;
+        if (hit.kind === 'session' && hit.sourceItem) return hit.sourceItem;
+        return { title: hit.label, isBufferBlock: true, kind: hit.kind };
+      }, [bookingData.date, bookingData.start_time, bookingData.end_time, bookingDateBlockInfo, realTodayStr, nowTime]);
+
+      const findFirstFreeSlotOnDate = (dateStr, prefStart = '10:00', prefEnd = '12:00') => {
+        const blk = getBookingBlockingIntervals(dateStr);
+        if (blk.isDayOff) return null;
+        const nowMin = wibNow.nowMin;
+        const isFree = (st, en) => {
+          const sM = timeToMinutes(st), eM = timeToMinutes(en);
+          if (dateStr === realTodayStr && sM < nowMin + 30) return false;
+          return !blk.merged.some(([a, b]) => sM < b && eM > a);
+        };
+        if (isFree(prefStart, prefEnd)) return { start: prefStart, end: prefEnd };
+        // Prioritas siang/malam dulu, lalu sisanya full 24 jam (termasuk dini hari 00:00-06:00!)
+        const orderedSlots = [
+          ...TIME_SLOTS.filter(sl => timeToMinutes(sl.start) >= 480),
+          ...TIME_SLOTS.filter(sl => timeToMinutes(sl.start) < 480)
+        ];
+        for (const slot of orderedSlots) {
+          if (isFree(slot.start, slot.end)) return { start: slot.start, end: slot.end };
+        }
+        return null;
+      };
+
+
 
       const addMinutesToHHMM = (startStr, addMins) => {
         const base = timeToMinutes(startStr);
@@ -6733,68 +6958,73 @@ const togglePortfolioVisibility = () => {
           };
         }
 
-        const dayItems = getSchedulesCoveringDate(dateStr);
-        const offItem = dayItems.find(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
-        if (offItem) {
+        const blk = getBookingBlockingIntervals(dateStr);
+        if (blk.isDayOff) {
           return {
             status: 'day_off',
-            message: `Tanggal ${getHariNama(dateStr)}, ${dateStr} berstatus Libur / Day Off. Silakan pilih tanggal lain atau tanyakan opsi ke Manager via WA.`,
-            conflicts: [offItem],
+            message: `Tanggal ${getHariNama(dateStr)}, ${formatPrettyDate(dateStr, false)} berstatus ${blk.offReason || 'Libur'}. Silakan pilih tanggal lain atau hubungi Manager via WA.`,
+            conflicts: [],
             tightItems: []
           };
         }
 
-        const conflicts = dayItems.filter(s => sMin < s.effEndMin && eMin > s.effStartMin);
-        if (conflicts.length > 0) {
-          const rangesLabel = conflicts.map(c => `${c.start_time}–${c.end_time} WIB (${getPrivacySafeBusyLabel(c)})`).join(', ');
+        const sessionHits = blk.blocks.filter(b => b.kind === 'session' && sMin < b.end && eMin > b.start);
+        if (sessionHits.length > 0) {
+          const rangesLabel = sessionHits.map(c => `${c.sourceItem?.start_time || ''}–${c.sourceItem?.end_time || ''} WIB (${c.label})`).join(', ');
           return {
             status: 'conflict',
-            message: `Maaf, pukul ${startStr}–${endStr} WIB bertabrakan dengan jadwal terisi: ${rangesLabel}. Silakan pilih jam pengganti di bawah atau tanya Manager via WA.`,
-            conflicts,
+            message: `Maaf, pukul ${startStr}–${endStr} WIB bertabrakan dengan jadwal terisi: ${rangesLabel}. Silakan pilih jam pengganti di bawah atau hubungi Manager via WA.`,
+            conflicts: sessionHits.map(c => c.sourceItem).filter(Boolean),
             tightItems: []
           };
         }
 
-        // Cek apakah mepet (< 60 menit) dengan jadwal lain (atau jam sekarang jika hari ini)
-        const tightItems = dayItems.filter(s => {
-          const gapBefore = sMin - s.effEndMin;
-          const gapAfter = s.effStartMin - eMin;
-          return (gapBefore >= 0 && gapBefore < 60) || (gapAfter >= 0 && gapAfter < 60);
-        });
-        const isTooSoonToday = dateStr === realTodayStr && (sMin - nowMin) < 60;
+        const bufferHits = blk.blocks.filter(b => (b.kind === 'buffer_post' || b.kind === 'buffer_pre') && sMin < b.end && eMin > b.start);
+        if (bufferHits.length > 0) {
+          const firstBuf = bufferHits[0];
+          const toHH = (m) => m >= 1440 ? '23:59' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+          const msgBuf = firstBuf.kind === 'buffer_post'
+            ? `Pukul ${startStr}–${endStr} WIB masuk jeda persiapan ${blk.rules.postBufH} jam setelah sesi sebelumnya. Slot siap dibooking mulai pukul ${toHH(firstBuf.end)} WIB.`
+            : `Pukul ${startStr}–${endStr} WIB terlalu dekat dengan jadwal berikutnya (butuh jeda persiapan ${blk.rules.preBufH} jam sebelum pukul ${toHH(firstBuf.end)} WIB).`;
+          return {
+            status: 'conflict',
+            message: msgBuf,
+            conflicts: [],
+            tightItems: []
+          };
+        }
 
-        if (tightItems.length > 0 || isTooSoonToday) {
+        const isTooSoonToday = dateStr === realTodayStr && (sMin - nowMin) < 60;
+        if (isTooSoonToday) {
           return {
             status: 'tight',
-            message: isTooSoonToday
-              ? `Jam ${startStr}–${endStr} WIB masih kosong, namun sangat dekat dengan waktu sekarang (< 1 jam). Disarankan konfirmasi dulu ke Manager via WA.`
-              : `Jam ${startStr}–${endStr} WIB tersedia, namun berdekatan (< 1 jam) dengan sesi lain. Disarankan konfirmasi dulu ke Manager via WA agar persiapan tetap aman.`,
+            message: `Jam ${startStr}–${endStr} WIB masih kosong, namun berjarak kurang dari 1 jam dari waktu sekarang. Mohon konfirmasi cepat ke Manager via WA.`,
             conflicts: [],
-            tightItems
+            tightItems: []
           };
         }
 
         return {
           status: 'available',
-          message: `✅ Pukul ${startStr}–${endStr} WIB (${getHariNama(dateStr)}, ${dateStr}) TERSEDIA di jadwal real-time!`,
+          message: `✅ Pukul ${startStr}–${endStr} WIB (${getHariNama(dateStr)}, ${formatPrettyDate(dateStr, false)}) tersedia (sudah memperhitungkan jeda persiapan ${blk.rules.postBufH} jam).`,
           conflicts: [],
           tightItems: []
         };
       };
 
+      // 🕒 V44.0: PENCARI SLOT KOSONG FULL 24 JAM (00:00–24:00 WIB) DENGAN JEDA 2 JAM PASCA-SHIFT
       const findAlternativeSlotsOnDate = (dateStr, desiredDurMin = 120, maxResults = 6) => {
         if (!dateStr || dateStr < realTodayStr) return [];
-        const dayItems = getSchedulesCoveringDate(dateStr);
-        if (dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit')) {
-          return [];
-        }
+        const blk = getBookingBlockingIntervals(dateStr);
+        if (blk.isDayOff) return [];
+
         const dur = Math.max(60, Math.min(480, Number(desiredDurMin) || 120));
         const nowMin = wibNow.nowMin;
-        const winStart = dateStr === realTodayStr ? Math.max(420, Math.ceil((nowMin + 30) / 30) * 30) : 420; // 07:00 WIB
-        const winEnd = 1380; // 23:00 WIB
+        const winStart = dateStr === realTodayStr ? Math.min(1440, Math.ceil((nowMin + 60) / 30) * 30) : 0;
+        const winEnd = 1440; // Full 24 jam (00:00–24:00 WIB)
 
-        const busy = dayItems
-          .map(s => ({ start: Math.max(winStart, s.effStartMin), end: Math.min(winEnd, s.effEndMin) }))
+        const busy = blk.merged
+          .map(([a, b]) => ({ start: Math.max(winStart, a), end: Math.min(winEnd, b) }))
           .filter(b => b.end > b.start)
           .sort((a, b) => a.start - b.start);
 
@@ -6807,15 +7037,25 @@ const togglePortfolioVisibility = () => {
         if (winEnd - cursor >= dur) freeGaps.push({ start: cursor, end: winEnd });
 
         const toHH = (m) => m >= 1440 ? '23:59' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-        const suggestions = [];
+        const rawSuggestions = [];
         const step = dur >= 180 ? 120 : 60;
 
         freeGaps.forEach(gap => {
-          for (let st = gap.start; st + dur <= gap.end && suggestions.length < maxResults; st += step) {
-            suggestions.push({ start: toHH(st), end: toHH(st + dur), durationHours: Math.round((dur / 60) * 10) / 10 });
+          // Mulai tepat di awal gap bebas (misal selesai shift 01:00 + jeda 2j = 03:00!) lalu loncat per step
+          for (let st = gap.start; st + dur <= gap.end; st += step) {
+            rawSuggestions.push({
+              startMin: st,
+              start: toHH(st),
+              end: toHH(st + dur),
+              durationHours: Math.round((dur / 60) * 10) / 10
+            });
           }
         });
-        return suggestions;
+
+        // Urutkan agar slot jam ramai (08:00–22:00) tampil lebih dulu, diikuti slot dini hari / larut malam (24 jam)
+        const primeFirst = rawSuggestions.filter(x => x.startMin >= 480 && x.startMin <= 1260);
+        const overnightRest = rawSuggestions.filter(x => x.startMin < 480 || x.startMin > 1260);
+        return [...primeFirst, ...overnightRest].slice(0, maxResults);
       };
 
       const findNearestDateForTimeWindow = (fromDateStr, startStr, endStr, lookaheadDays = 14) => {
@@ -6830,21 +7070,23 @@ const togglePortfolioVisibility = () => {
         return null;
       };
 
-      // ⏱️ V30.0-PRO: REAL-TIME WORKLOAD (7H SLEEP/REST, 1–6H LIVE/DAY, TIGHT 1H DAYS INCLUDED)
+      // ⏱️ V44.0-24H-CAPACITY: TIDUR 6J + MAKAN/ISTIRAHAT 2J DINAMIS (8J/24J) + JEDA TRANSISI 2J ANTAR SHIFT
       const getDailyWorkloadCapacity = (dateStr) => {
-        const sleepReqHours = Math.max(4, Math.min(12, Number(portfolioData.mandatorySleepHours ?? 7) || 7));
+        const rules = getHostScheduleRules();
+        const sleepReqHours = rules.sleepH;
+        const mealReqHours = rules.mealH;
+        const totalRestReqHours = rules.totalRestBudgetH; // default 6 + 2 = 8 jam/24 jam
         const minLiveDay = Math.max(1, Math.min(6, Number(portfolioData.minClientLiveHoursPerDay ?? 1) || 1));
         const maxLiveDay = Math.max(minLiveDay, Math.min(8, Number(portfolioData.maxClientLiveHoursPerDay ?? 6) || 6));
         const maxContentDay = Math.max(1, Math.min(10, Number(portfolioData.maxClientContentPerDay ?? 3) || 3));
 
         if (!dateStr || dateStr < realTodayStr) {
-          return { date: dateStr, isAvailableDay: false, reason: 'past', netFreeHours: 0, clientLiveCapHours: 0, clientContentCapCount: 0, effectiveSleepHours: sleepReqHours };
+          return { date: dateStr, isAvailableDay: false, reason: 'past', netFreeHours: 0, clientLiveCapHours: 0, clientContentCapCount: 0, effectiveSleepHours: totalRestReqHours };
         }
 
-        const dayItems = getSchedulesCoveringDate(dateStr);
-        const isOffOrSick = dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
-        if (isOffOrSick) {
-          return { date: dateStr, isAvailableDay: false, reason: 'off', netFreeHours: 0, clientLiveCapHours: 0, clientContentCapCount: 0, effectiveSleepHours: sleepReqHours };
+        const blk = getBookingBlockingIntervals(dateStr);
+        if (blk.isDayOff) {
+          return { date: dateStr, isAvailableDay: false, reason: 'off', netFreeHours: 0, clientLiveCapHours: 0, clientContentCapCount: 0, effectiveSleepHours: totalRestReqHours };
         }
 
         let explicitSleepHours = 0;
@@ -6852,35 +7094,48 @@ const togglePortfolioVisibility = () => {
         const nowMin = wibNow.nowMin;
         const dayStartMin = dateStr === realTodayStr ? Math.min(1440, nowMin) : 0;
 
-        dayItems.forEach(s => {
+        blk.rawItems.forEach(s => {
           const effS = Math.max(dayStartMin, s.effStartMin);
           const effE = Math.max(effS, s.effEndMin);
           const durH = Math.max(0, (effE - effS) / 60);
-          const tLow = String(s.title || '').toLowerCase();
-          const stLow = String(s.status || '').toLowerCase();
-          const isSleepOrRest = stLow === 'tidur' || stLow === 'istirahat' || s.brand_id === 'b_sleep' || tLow.includes('bobo') || tLow.includes('tidur') || tLow.includes('istirahat');
-          if (isSleepOrRest) {
+          if (isSleepOrRestScheduleItem(s)) {
             explicitSleepHours += durH;
           } else {
             busyActiveHours += durH;
           }
         });
 
-        // Aturan 24 jam: Baris kosong di kalender otomatis dicadangkan min. 7 jam untuk tidur & istirahat harian
+        // Hitung total jam bersih dari gap 24 jam yang sudah dikurangi buffer 2 jam pasca-shift & 1 jam pra-shift
+        const winStart = dateStr === realTodayStr ? Math.min(1440, Math.ceil((nowMin + 60) / 30) * 30) : 0;
+        let usableGapHours = 0;
+        let cur = winStart;
+        blk.merged.forEach(([a, b]) => {
+          const cs = Math.max(winStart, a);
+          const ce = Math.min(1440, b);
+          if (cs > cur) {
+            const gapH = (cs - cur) / 60;
+            if (gapH >= minLiveDay) usableGapHours += gapH;
+          }
+          cur = Math.max(cur, ce);
+        });
+        if (1440 > cur) {
+          const tailH = (1440 - cur) / 60;
+          if (tailH >= minLiveDay) usableGapHours += tailH;
+        }
+
+        // Aturan 24 jam: Tidur wajib (6j) + istirahat makan fleksibel (2j) = 8j dicadangkan dinamis kapan saja
         const totalWindowHours = dateStr === realTodayStr ? Math.max(0, (1440 - dayStartMin) / 60) : 24;
-        const reservedSleepHours = dateStr === realTodayStr
-          ? Math.min(totalWindowHours, Math.max(explicitSleepHours, Math.min(sleepReqHours, Math.round((totalWindowHours / 24) * sleepReqHours * 10) / 10)))
-          : Math.max(sleepReqHours, explicitSleepHours);
+        const reservedRestHours = dateStr === realTodayStr
+          ? Math.min(totalWindowHours, Math.max(explicitSleepHours, Math.min(totalRestReqHours, Math.round((totalWindowHours / 24) * totalRestReqHours * 10) / 10)))
+          : Math.max(totalRestReqHours, explicitSleepHours);
 
-        // Sisa jam bersih = Total jendela waktu - Tidur/Istirahat (min 7 jam) - Jadwal aktif terisi
-        const netFreeHours = Math.max(0, Math.round((totalWindowHours - reservedSleepHours - busyActiveHours) * 10) / 10);
+        const budgetFreeHours = Math.max(0, totalWindowHours - reservedRestHours - busyActiveHours);
+        const netFreeHours = Math.max(0, Math.round(Math.min(budgetFreeHours, usableGapHours) * 10) / 10);
 
-        // Minimal 1 jam/hari sampai maksimal 6 jam/hari (hari padat sisa 1 jam tetap ikut dijumlahkan!)
         const clientLiveCapHours = netFreeHours >= minLiveDay
           ? Math.min(maxLiveDay, Math.floor(netFreeHours))
           : 0;
 
-        // Kapasitas produksi konten harian (1 konten butuh ± 1.5 jam riset, take & edit)
         const clientContentCapCount = netFreeHours >= 1.5
           ? Math.min(maxContentDay, Math.floor(netFreeHours / 1.5))
           : 0;
@@ -6892,7 +7147,9 @@ const togglePortfolioVisibility = () => {
           netFreeHours,
           clientLiveCapHours,
           clientContentCapCount,
-          effectiveSleepHours: Math.round(reservedSleepHours * 10) / 10
+          effectiveSleepHours: Math.round(reservedRestHours * 10) / 10,
+          sleepReqHours,
+          mealReqHours
         };
       };
 
@@ -7169,6 +7426,10 @@ const togglePortfolioVisibility = () => {
           sampleArrivalDate,
           sampleAtStudio,
           portfolioData.mandatorySleepHours,
+          portfolioData.dailyMealRestHours,
+          portfolioData.postShiftBufferHours,
+          portfolioData.preShiftBufferHours,
+          portfolioData.weeklyOffDays,
           portfolioData.minClientLiveHoursPerDay,
           portfolioData.maxClientLiveHoursPerDay,
           portfolioData.maxClientContentPerDay,
@@ -7183,6 +7444,10 @@ const togglePortfolioVisibility = () => {
           sampleArrivalDate,
           sampleAtStudio,
           portfolioData.mandatorySleepHours,
+          portfolioData.dailyMealRestHours,
+          portfolioData.postShiftBufferHours,
+          portfolioData.preShiftBufferHours,
+          portfolioData.weeklyOffDays,
           portfolioData.minClientLiveHoursPerDay,
           portfolioData.maxClientLiveHoursPerDay,
           portfolioData.maxClientContentPerDay,
@@ -7196,18 +7461,11 @@ const togglePortfolioVisibility = () => {
         let totalFreeSlots30 = 0;
         for (let i = 0; i < 30; i++) {
           const dStr = addDaysToDateStr(base, i);
-          const dayItems = getSchedulesCoveringDate(dStr);
-          const isOff = dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
-          if (isOff) continue;
-          const freeSlotsDay = TIME_SLOTS.filter(slot => {
-            const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
-            if (sM < 420 || eM > 1380) return false;
-            return !dayItems.some(s => s.effStartMin < eM && s.effEndMin > sM);
-          }).length;
-          if (freeSlotsDay > 0) {
-            openDays++;
-            totalFreeSlots30 += freeSlotsDay;
-          }
+          const cap = getDailyWorkloadCapacity(dStr);
+          if (!cap.isAvailableDay || cap.clientLiveCapHours <= 0) continue;
+          const freeSlotsDay = Math.max(1, Math.floor(cap.clientLiveCapHours / 2));
+          openDays++;
+          totalFreeSlots30 += freeSlotsDay;
         }
         return { openDays, totalFreeSlots30 };
       };
@@ -7661,13 +7919,13 @@ const togglePortfolioVisibility = () => {
         );
       }, [bookingData.clientName, bookingData.collabType, bookingData.brand_id, bookingData.customColor, brands]);
 
-      // 🗓️ V43.0-OPSI-B: REAL-TIME SMART SCHEDULE PREVIEW ENGINE FOR MONTHLY PACKAGES
+      // 🗓️ V44.0-OPSI-B-24H: SMART SCHEDULE PREVIEW (24 JAM BERGANTIAN + JEDA 2J SETELAH SHIFT + TIDUR 6J & MAKAN 2J DINAMIS)
       const monthlySmartPreview = useMemo(() => {
         if (!bookingModalOpen || bookingData.bookingMode !== 'monthly') return null;
 
+        const rules = getHostScheduleRules();
         const minLiveD = Math.max(1, Number(portfolioData.minClientLiveHoursPerDay ?? 1) || 1);
         const maxLiveD = Math.max(minLiveD, Number(portfolioData.maxClientLiveHoursPerDay ?? 6) || 6);
-        const sleepH = Math.max(0, Number(portfolioData.mandatorySleepHours ?? 7) || 7);
         const maxContentD = Math.max(1, Number(portfolioData.maxClientContentPerDay ?? 3) || 3);
 
         const targetLiveHrs = Math.max(0, Number(bookingData.monthlyLiveHours) || 0);
@@ -7682,13 +7940,15 @@ const togglePortfolioVisibility = () => {
           : ['flexible'];
         const isFlexibleShift = rawShifts.includes('flexible');
 
+        // 4 jendela shift lengkap 24 jam (selaras dengan sistem shift bergantian 24 jam)
         const SHIFT_WINDOWS = {
-          morning:   { id: 'morning',   start: 480,  end: 720,  labelId: 'Pagi',       labelEn: 'Morning' },
-          afternoon: { id: 'afternoon', start: 720,  end: 1020, labelId: 'Siang–Sore', labelEn: 'Afternoon' },
-          evening:   { id: 'evening',   start: 1080, end: 1320, labelId: 'Prime Time', labelEn: 'Prime Time' }
+          early:     { id: 'early',     start: 0,    end: 360,  labelId: 'Dini Hari / Subuh', labelEn: 'Early / Dawn' },
+          morning:   { id: 'morning',   start: 360,  end: 720,  labelId: 'Pagi',              labelEn: 'Morning' },
+          afternoon: { id: 'afternoon', start: 720,  end: 1080, labelId: 'Siang–Sore',        labelEn: 'Afternoon' },
+          evening:   { id: 'evening',   start: 1080, end: 1440, labelId: 'Malam / Prime',     labelEn: 'Prime Night' }
         };
         const chosenShiftObjs = isFlexibleShift
-          ? [SHIFT_WINDOWS.afternoon, SHIFT_WINDOWS.evening, SHIFT_WINDOWS.morning]
+          ? [SHIFT_WINDOWS.afternoon, SHIFT_WINDOWS.evening, SHIFT_WINDOWS.morning, SHIFT_WINDOWS.early]
           : rawShifts.map(k => SHIFT_WINDOWS[k]).filter(Boolean);
 
         const toHHMM = (mins) => {
@@ -7706,65 +7966,37 @@ const togglePortfolioVisibility = () => {
         };
 
         const classifyShiftName = (sMin) => {
+          if (sMin < 360) return tx('Dini Hari', 'Early');
           if (sMin < 720) return tx('Pagi', 'Morning');
-          if (sMin < 1050) return tx('Siang–Sore', 'Afternoon');
-          return tx('Prime Time', 'Prime Time');
+          if (sMin < 1080) return tx('Siang–Sore', 'Afternoon');
+          return tx('Malam', 'Night');
         };
 
-        // Helper: find continuous free blocks inside [480..1320] (08:00..22:00 WIB)
-        const getFreeBlocksOnDate = (dStr) => {
-          const dayItems = getSchedulesCoveringDate(dStr);
-          const isDayOff = dayItems.some(s =>
-            s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit'
-          );
-          if (isDayOff) return { isDayOff: true, blocks: [], maxAddableMins: 0 };
-
-          let busyMinsTotal = 0;
-          const busyIntervals = [];
-          dayItems.forEach(s => {
-            if (s.status === 'CANCELLED' || s.status === 'REJECTED') return;
-            const a = Math.max(0, Number(s.effStartMin) || 0);
-            const b = Math.min(1440, Number(s.effEndMin) || 1440);
-            if (b > a) {
-              busyIntervals.push([a, b]);
-              busyMinsTotal += (b - a);
-            }
-          });
-
-          if (dStr === realTodayStr) {
-            const minStartToday = Math.ceil((wibNow.nowMin + 60) / 30) * 30;
-            if (minStartToday > 0) busyIntervals.push([0, Math.min(1440, minStartToday)]);
+        // Ambil blok bebas 24 jam (00:00–24:00 WIB) yang SUDAH memotong shift aktif + jeda 2j pasca-shift + 1j pra-shift
+        const getFreeBlocks24hOnDate = (dStr) => {
+          const blk = getBookingBlockingIntervals(dStr);
+          const cap = getDailyWorkloadCapacity(dStr);
+          if (blk.isDayOff || !cap.isAvailableDay) {
+            return { isDayOff: blk.isDayOff, blocks: [], maxAddableMins: 0 };
           }
 
-          // Merge overlapping busy intervals
-          busyIntervals.sort((x, y) => x[0] - y[0]);
-          const merged = [];
-          busyIntervals.forEach(iv => {
-            if (merged.length === 0 || iv[0] > merged[merged.length - 1][1]) merged.push([...iv]);
-            else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], iv[1]);
-          });
-
-          const windowStart = 480; // 08:00
-          const windowEnd = 1320;  // 22:00
+          const winStart = dStr === realTodayStr ? Math.min(1440, Math.ceil((wibNow.nowMin + 60) / 30) * 30) : 0;
           const freeBlocks = [];
-          let cursor = windowStart;
-          merged.forEach(([bS, bE]) => {
-            if (bE <= windowStart || bS >= windowEnd) return;
-            const cs = Math.max(windowStart, bS);
-            const ce = Math.min(windowEnd, bE);
+          let cursor = winStart;
+          blk.merged.forEach(([bS, bE]) => {
+            const cs = Math.max(winStart, bS);
+            const ce = Math.min(1440, bE);
             if (cs > cursor) freeBlocks.push([cursor, cs]);
             cursor = Math.max(cursor, ce);
           });
-          if (cursor < windowEnd) freeBlocks.push([cursor, windowEnd]);
+          if (cursor < 1440) freeBlocks.push([cursor, 1440]);
 
-          const remainingCapacityHrs = Math.max(0, 24 - sleepH - (busyMinsTotal / 60));
-          const maxAddableMins = Math.floor(Math.min(maxLiveD, remainingCapacityHrs) * 60);
+          const maxAddableMins = Math.floor(cap.clientLiveCapHours * 60);
           return { isDayOff: false, blocks: freeBlocks, maxAddableMins };
         };
 
-        // Pick best continuous slot inside freeBlocks for desiredDurMin
+        // Pilih slot kontinu terbaik di 24 jam yang sesuai shift pilihan (atau alternatif 24 jam jika shift penuh)
         const pickBestSlot = (blocks, desiredDurMin) => {
-          // Pass 1: Try to fit cleanly inside one of the preferred shift windows
           for (const sh of chosenShiftObjs) {
             for (const [fS, fE] of blocks) {
               const ovS = Math.max(fS, sh.start);
@@ -7772,7 +8004,6 @@ const togglePortfolioVisibility = () => {
               if (ovE - ovS >= desiredDurMin) {
                 return { start: ovS, end: ovS + desiredDurMin, matchType: 'preferred' };
               }
-              // Allow slot starting inside preferred shift and extending slightly across boundary if block allows
               if (fS <= sh.start && fE - sh.start >= desiredDurMin) {
                 return { start: sh.start, end: sh.start + desiredDurMin, matchType: 'preferred' };
               }
@@ -7781,7 +8012,6 @@ const togglePortfolioVisibility = () => {
               }
             }
           }
-          // Pass 2: Any free continuous block of desiredDurMin between 08:00-22:00
           for (const [fS, fE] of blocks) {
             if (fE - fS >= desiredDurMin) {
               return { start: fS, end: fS + desiredDurMin, matchType: isFlexibleShift ? 'preferred' : 'alt_shift' };
@@ -7798,7 +8028,7 @@ const togglePortfolioVisibility = () => {
         if (targetLiveHrs > 0) {
           for (let offset = 0; offset < 65 && remainingLiveHrs > 0; offset++) {
             const dStr = addDaysToDateStr(startDateBase, offset);
-            const dayInfo = getFreeBlocksOnDate(dStr);
+            const dayInfo = getFreeBlocks24hOnDate(dStr);
             if (dayInfo.isDayOff || dayInfo.maxAddableMins < minLiveD * 60 || dayInfo.blocks.length === 0) continue;
 
             const desiredHrs = Math.min(paceHrs, remainingLiveHrs, Math.floor(dayInfo.maxAddableMins / 60));
@@ -7807,7 +8037,6 @@ const togglePortfolioVisibility = () => {
             let chosen = pickBestSlot(dayInfo.blocks, desiredHrs * 60);
             let actualHrs = desiredHrs;
 
-            // If exact desired pace doesn't fit as one continuous block, try smaller valid duration (>= minLiveD, min 2h if remaining >= 2)
             if (!chosen) {
               const floorHrs = Math.min(desiredHrs, Math.max(minLiveD, remainingLiveHrs >= 2 ? 2 : 1));
               for (let tryH = desiredHrs - 1; tryH >= floorHrs; tryH--) {
@@ -7840,14 +8069,13 @@ const togglePortfolioVisibility = () => {
             }
           }
         } else if (targetContentCnt > 0) {
-          // Content-only monthly package: map production workdays
           const neededWorkDays = Math.max(1, Math.ceil(targetContentCnt / maxContentD));
           let remVideos = targetContentCnt;
           for (let offset = 0; offset < 60 && remVideos > 0; offset++) {
             const dStr = addDaysToDateStr(startDateBase, offset);
-            const dayInfo = getFreeBlocksOnDate(dStr);
-            if (dayInfo.isDayOff) continue;
-            const takeToday = Math.min(maxContentD, remVideos);
+            const cap = getDailyWorkloadCapacity(dStr);
+            if (!cap.isAvailableDay || cap.clientContentCapCount <= 0) continue;
+            const takeToday = Math.min(cap.clientContentCapCount, remVideos);
             const dtObj = new Date(dStr + 'T00:00:00');
             const dayShort = (t.weekdaysShort || ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'])[dtObj.getDay()];
             sessions.push({
@@ -7885,7 +8113,8 @@ const togglePortfolioVisibility = () => {
           preferredMatchCount,
           altMatchCount,
           isComplete: targetLiveHrs > 0 ? remainingLiveHrs <= 0 : sessions.length > 0,
-          crossesMonth: firstDate.slice(0, 7) !== lastDate.slice(0, 7)
+          crossesMonth: firstDate.slice(0, 7) !== lastDate.slice(0, 7),
+          rules
         };
       }, [
         bookingModalOpen,
@@ -7898,9 +8127,13 @@ const togglePortfolioVisibility = () => {
         bookingData.monthlyPromoDoubleDate,
         bookingData.monthlyPromoPayday,
         schedules,
+        portfolioData.mandatorySleepHours,
+        portfolioData.dailyMealRestHours,
+        portfolioData.postShiftBufferHours,
+        portfolioData.preShiftBufferHours,
+        portfolioData.weeklyOffDays,
         portfolioData.minClientLiveHoursPerDay,
         portfolioData.maxClientLiveHoursPerDay,
-        portfolioData.mandatorySleepHours,
         portfolioData.maxClientContentPerDay,
         realTodayStr,
         nowTime,
@@ -8011,10 +8244,11 @@ const togglePortfolioVisibility = () => {
           const nowStampM = getRealtimeWibStamp(new Date());
           const snapInvM = pendingBookingInvoiceRef.current;
           const shiftNamesMap = {
-            flexible: 'Fleksibel (Ikut Rekomendasi Host)',
-            morning: 'Pagi (08:00–12:00 WIB)',
-            afternoon: 'Siang–Sore (12:00–17:00 WIB)',
-            evening: 'Prime Time Malam (18:00–22:00 WIB)'
+            flexible: 'Fleksibel 24 Jam (Ikut Rekomendasi Host)',
+            early: 'Dini Hari / Subuh (00:00–06:00 WIB)',
+            morning: 'Pagi (06:00–12:00 WIB)',
+            afternoon: 'Siang–Sore (12:00–18:00 WIB)',
+            evening: 'Malam / Prime Time (18:00–00:00 WIB)'
           };
           const shiftText = (bookingData.monthlyShifts || ['flexible']).map(k => shiftNamesMap[k] || k).join(', ');
           const promoPrefs = [];
@@ -8066,7 +8300,7 @@ const togglePortfolioVisibility = () => {
             extraFeeAmount: 0,
             taxPct: 0,
             dpPercent: Number(snapInvM?.dpPercent ?? bookingData.dpPercent ?? portfolioData.dpPercent ?? 50),
-            status: 'UNPAID',
+            status: 'NEGOTIATING',
             dpPaidAt: '',
             dpPaidAmount: '',
             paidAt: '',
@@ -8246,7 +8480,7 @@ const togglePortfolioVisibility = () => {
           extraFeeAmount: 0,
           taxPct: 0,
           dpPercent: Number(snapInv?.dpPercent ?? portfolioData.dpPercent ?? 50),
-          status: 'UNPAID',
+          status: 'NEGOTIATING',
           dpPaidAt: '',
           dpPaidAmount: '',
           paidAt: '',
@@ -8586,7 +8820,7 @@ const togglePortfolioVisibility = () => {
               h('div', { className: 'lux-admin-dock-head' },
                 h('div', { className: 'flex items-center gap-2' },
                   h('span', { className: 'lux-admin-pill-tag' }, '✦ ADMIN STUDIO'),
-                  h('span', { className: 'font-mono', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 700 } }, 'V43.0'),
+                  h('span', { className: 'font-mono', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 700 } }, 'V44.1'),
                   unreadInvCount > 0 && h('span', { className: 'pf-nav-new-dot', title: 'Order baru masuk' }, `+${unreadInvCount}`)
                 ),
                 h('button', {
@@ -13296,7 +13530,7 @@ const togglePortfolioVisibility = () => {
                               extraFeeAmount: 0,
                               taxPct: 0,
                               dpPercent: isSplitDp ? dpPct : 100,
-                              status: 'UNPAID',
+                              status: 'NEGOTIATING',
                               dpPaidAt: '',
                               dpPaidAmount: '',
                               paidAt: '',
@@ -14264,10 +14498,11 @@ const togglePortfolioVisibility = () => {
                     h('label', { className: 'pf-bm-label' }, tx('Preferensi Waktu Tayang (Bisa pilih lebih dari 1)', 'Preferred Shift Window (Multi-select)')),
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                       [
-                        { id: 'flexible', lbl: tx('✨ Fleksibel (Ikut Rekomendasi)', '✨ Flexible (Host Recommendation)') },
-                        { id: 'morning', lbl: tx('Pagi (08:00–12:00)', 'Morning (08:00–12:00)') },
-                        { id: 'afternoon', lbl: tx('Siang–Sore (12:00–17:00)', 'Afternoon (12:00–17:00)') },
-                        { id: 'evening', lbl: tx('Prime Time (18:00–22:00)', 'Prime Time (18:00–22:00)') }
+                        { id: 'flexible', lbl: tx('✨ Fleksibel 24 Jam', '✨ Flexible 24h') },
+                        { id: 'early', lbl: tx('Subuh (00:00–06:00)', 'Early (00:00–06:00)') },
+                        { id: 'morning', lbl: tx('Pagi (06:00–12:00)', 'Morning (06:00–12:00)') },
+                        { id: 'afternoon', lbl: tx('Siang–Sore (12:00–18:00)', 'Afternoon (12:00–18:00)') },
+                        { id: 'evening', lbl: tx('Malam (18:00–00:00)', 'Night (18:00–00:00)') }
                       ].map(sh => {
                         const isOn = (bookingData.monthlyShifts || ['flexible']).includes(sh.id);
                         return h('button', {
@@ -14350,8 +14585,8 @@ const togglePortfolioVisibility = () => {
 
                     h('div', { style: { fontSize: '11px', color: '#475569', fontWeight: 500, lineHeight: 1.45 } },
                       tx(
-                        'Pratinjau otomatis dari slot kosong kalender. Tanggal & jam final tetap bisa disesuaikan bersama Manager sebelum DP.',
-                        'Auto-generated from live calendar availability. Final dates & hours remain flexible with our Manager before deposit.'
+                        `Pratinjau otomatis 24 jam (sudah memperhitungkan jeda persiapan ${monthlySmartPreview.rules?.postBufH ?? 2} jam antar shift & waktu istirahat). Jadwal final tetap disepakati bersama Manager sebelum DP.`,
+                        `Auto-generated 24h schedule (includes ${monthlySmartPreview.rules?.postBufH ?? 2}h prep buffer between shifts & daily rest). Final dates remain flexible with our Manager before deposit.`
                       )
                     )
                   )
@@ -15723,14 +15958,43 @@ const togglePortfolioVisibility = () => {
                       ),
                       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' } },
                         h('div', null,
-                          h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '😴 Tidur & Istirahat / 24j'),
+                          h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '😴 Tidur Wajib / 24j'),
                           h('input', {
-                            type: 'number', min: 4, max: 12,
-                            value: portfolioDraft.mandatorySleepHours ?? 7,
-                            onChange: e => setPortfolioDraft({ ...portfolioDraft, mandatorySleepHours: Math.max(4, Math.min(12, Number(e.target.value) || 7)) }),
+                            type: 'number', min: 4, max: 10,
+                            value: portfolioDraft.mandatorySleepHours ?? 6,
+                            onChange: e => setPortfolioDraft({ ...portfolioDraft, mandatorySleepHours: Math.max(4, Math.min(10, Number(e.target.value) || 6)) }),
                             className: 'font-mono', style: { width: '100%' }
                           })
                         ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '🍽️ Istirahat & Makan / 24j'),
+                          h('input', {
+                            type: 'number', min: 0, max: 4, step: 0.5,
+                            value: portfolioDraft.dailyMealRestHours ?? 2,
+                            onChange: e => setPortfolioDraft({ ...portfolioDraft, dailyMealRestHours: Math.max(0, Math.min(4, Number(e.target.value) || 0)) }),
+                            className: 'font-mono', style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '⏱️ Jeda Setelah Shift (Jam)'),
+                          h('input', {
+                            type: 'number', min: 0, max: 4, step: 0.5,
+                            value: portfolioDraft.postShiftBufferHours ?? 2,
+                            onChange: e => setPortfolioDraft({ ...portfolioDraft, postShiftBufferHours: Math.max(0, Math.min(4, Number(e.target.value) || 0)) }),
+                            className: 'font-mono', style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '⏳ Jeda Sebelum Shift (Jam)'),
+                          h('input', {
+                            type: 'number', min: 0, max: 3, step: 0.5,
+                            value: portfolioDraft.preShiftBufferHours ?? 1,
+                            onChange: e => setPortfolioDraft({ ...portfolioDraft, preShiftBufferHours: Math.max(0, Math.min(3, Number(e.target.value) || 0)) }),
+                            className: 'font-mono', style: { width: '100%' }
+                          })
+                        )
+                      ),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginTop: '4px' } },
                         h('div', null,
                           h('label', { className: 'pf-editor-label', style: { color: '#065F46' } }, '🎙️ Min Live / Hari'),
                           h('input', {
@@ -15770,6 +16034,35 @@ const togglePortfolioVisibility = () => {
                             onChange: e => setPortfolioDraft({ ...portfolioDraft, maxClientContentPerDay: Math.max(1, Math.min(10, Number(e.target.value) || 3)) }),
                             className: 'font-mono', style: { width: '100%' }
                           })
+                        )
+                      ),
+                      h('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px', marginTop: '6px', paddingTop: '8px', borderTop: '1px dashed #6EE7B7' } },
+                        h('div', { style: { fontSize: '10.5px', fontWeight: 800, color: '#065F46' } }, '🗓️ Hari Libur Rutin Mingguan (Opsional — klik untuk blokir hari tertentu):'),
+                        h('div', { className: 'flex items-center gap-1 flex-wrap' },
+                          [
+                            { idx: 1, lbl: 'Sen' }, { idx: 2, lbl: 'Sel' }, { idx: 3, lbl: 'Rab' },
+                            { idx: 4, lbl: 'Kam' }, { idx: 5, lbl: 'Jum' }, { idx: 6, lbl: 'Sab' }, { idx: 0, lbl: 'Min' }
+                          ].map(dOpt => {
+                            const curOff = Array.isArray(portfolioDraft.weeklyOffDays) ? portfolioDraft.weeklyOffDays : [];
+                            const isOffDay = curOff.includes(dOpt.idx);
+                            return h('button', {
+                              key: dOpt.idx,
+                              type: 'button',
+                              onClick: () => {
+                                const nextOff = isOffDay ? curOff.filter(x => x !== dOpt.idx) : [...curOff, dOpt.idx];
+                                setPortfolioDraft({ ...portfolioDraft, weeklyOffDays: nextOff });
+                              },
+                              style: {
+                                padding: '5px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 800,
+                                background: isOffDay ? '#DC2626' : '#FFFFFF',
+                                color: isOffDay ? '#FFFFFF' : '#065F46',
+                                border: `1px solid ${isOffDay ? '#B91C1C' : '#34D399'}`
+                              }
+                            }, isOffDay ? `✕ ${dOpt.lbl}` : dOpt.lbl);
+                          })
+                        ),
+                        h('div', { style: { fontSize: '10.5px', color: '#047857', fontWeight: 700, marginTop: '2px' } },
+                          `✓ Aktif 24 Jam: Cadangan tidur ${portfolioDraft.mandatorySleepHours ?? 6}j + makan/istirahat ${portfolioDraft.dailyMealRestHours ?? 2}j = ${(Number(portfolioDraft.mandatorySleepHours ?? 6) + Number(portfolioDraft.dailyMealRestHours ?? 2))}j/24j • Jeda siap-siap +${portfolioDraft.postShiftBufferHours ?? 2}j setelah shift selesai.`
                         )
                       )
                     ),
@@ -17883,11 +18176,12 @@ const togglePortfolioVisibility = () => {
           const stats = invoices.reduce((acc, inv) => {
             if (!inv) return acc;
             const c = computeInvoiceTotals(inv);
-            if (inv.status === 'UNPAID') { acc.unpaidCount++; acc.receivable += c.remainingAmt; }
+            if (inv.status === 'NEGOTIATING') { acc.negCount++; acc.receivable += c.grandTotal; }
+            else if (inv.status === 'UNPAID') { acc.unpaidCount++; acc.receivable += c.remainingAmt; }
             else if (inv.status === 'DP_PAID') { acc.dpCount++; acc.paidIn += c.paidAmt; acc.receivable += c.remainingAmt; }
             else if (inv.status === 'PAID') { acc.paidCount++; acc.paidIn += c.grandTotal; }
             return acc;
-          }, { paidIn: 0, receivable: 0, unpaidCount: 0, dpCount: 0, paidCount: 0 });
+          }, { paidIn: 0, receivable: 0, negCount: 0, unpaidCount: 0, dpCount: 0, paidCount: 0 });
 
           const filteredInvoices = invoices.filter(inv => {
             if (!inv) return false;
@@ -17902,10 +18196,47 @@ const togglePortfolioVisibility = () => {
           });
 
           const statusMeta = (st) => {
+            if (st === 'NEGOTIATING') return { label: '🗓️ CEK JADWAL', bg: '#EEF2FF', col: '#3730A3', br: '#A5B4FC', docTitle: 'DRAFT PENAWARAN & JADWAL', docSub: 'MENUNGGU SEPAKAT JADWAL FINAL', stamp: 'CEK JADWAL', stampCol: '#4F46E5' };
             if (st === 'PAID') return { label: '✅ LUNAS', bg: '#DCFCE7', col: '#065F46', br: '#34D399', docTitle: 'KWITANSI RESMI', docSub: 'OFFICIAL PAYMENT RECEIPT', stamp: 'LUNAS • PAID', stampCol: '#047857' };
             if (st === 'DP_PAID') return { label: '💎 DP MASUK', bg: '#DBEAFE', col: '#1E40AF', br: '#60A5FA', docTitle: 'BUKTI DP & PELUNASAN', docSub: 'DEPOSIT RECEIPT & BALANCE DUE', stamp: 'DP RECEIVED', stampCol: '#1D4ED8' };
             if (st === 'CANCELLED') return { label: '✕ BATAL', bg: '#FEE2E2', col: '#991B1B', br: '#FCA5A5', docTitle: 'INVOICE DIBATALKAN', docSub: 'CANCELLED INVOICE', stamp: 'DIBATALKAN', stampCol: '#DC2626' };
             return { label: '⏳ TUNGGU DP', bg: '#FEF3C7', col: '#92400E', br: '#F59E0B', docTitle: 'OFFICIAL INVOICE', docSub: 'TAGIHAN DP & KONFIRMASI SLOT', stamp: 'MENUNGGU DP', stampCol: '#B45309' };
+          };
+
+          const openRescheduleOfferPanel = (inv) => {
+            if (!inv) return;
+            if (inv.isUnread) markInvoiceMetaCloud(inv.id, { isUnread: false });
+            const baseDate = realTodayStr;
+            const firstAlts = findAlternativeSlotsOnDate(baseDate, 120, 6);
+            const fallbackDate = firstAlts.length > 0 ? baseDate : addDaysToDateStr(baseDate, 1);
+            const altsUse = firstAlts.length > 0 ? firstAlts : findAlternativeSlotsOnDate(fallbackDate, 120, 6);
+            const firstSlot = altsUse[0] || { start: '13:00', end: '15:00' };
+            setRescheduleOffer({
+              invId: inv.id,
+              targetDate: fallbackDate,
+              altStart: firstSlot.start,
+              altEnd: firstSlot.end,
+              customScheduleText: '',
+              reasonText: `berdekatan dengan shift live sebelumnya sehingga butuh jeda persiapan ${getHostScheduleRules().postBufH} jam`
+            });
+          };
+
+          const buildRescheduleOfferWaText = (inv, offer) => {
+            if (!inv || !offer) return '';
+            const picGreeting = inv.clientPic ? `Kak ${inv.clientPic}` : `tim ${inv.brandName || 'Brand'}`;
+            const altLine = offer.customScheduleText && offer.customScheduleText.trim()
+              ? offer.customScheduleText.trim()
+              : `${getHariNama(offer.targetDate)}, ${formatPrettyDate(offer.targetDate, false)} pukul ${offer.altStart}–${offer.altEnd} WIB`;
+            const reasonPart = offer.reasonText && offer.reasonText.trim()
+              ? ` karena ${offer.reasonText.trim()}`
+              : '';
+            return (
+              `Halo ${picGreeting}, terima kasih sudah mengajukan jadwal kerja sama bersama *${portfolioData.displayName} (${portfolioData.igHandle})*.\n\n` +
+              (inv.scheduleSummary ? `Untuk jadwal yang diajukan sebelumnya (${inv.scheduleSummary}), mohon maaf belum bisa kami ambil${reasonPart}.\n\n` : `Mohon maaf untuk jam yang diminta sebelumnya belum tersedia${reasonPart}.\n\n`) +
+              `Sebagai gantinya, kami tawarkan opsi jadwal kosong terdekat berikut:\n` +
+              `• *Opsi Jadwal Pengganti:* ${altLine}\n\n` +
+              `Apakah jadwal pengganti ini cocok untuk tim *${inv.brandName || 'Brand'}*? Jika sudah oke, akan langsung kami terbitkan invoice resmi untuk kunci slotnya. Terima kasih ya Kak!`
+            );
           };
 
           const openInvoicePreview = (inv) => {
@@ -17972,7 +18303,7 @@ const togglePortfolioVisibility = () => {
             if (updatedObj && activeInvoiceDraft && activeInvoiceDraft.id === invId) {
               setActiveInvoiceDraft(updatedObj);
             }
-            notify(nextStatus === 'PAID' ? '✅ Status diperbarui: LUNAS — Kwitansi siap diunduh.' : nextStatus === 'DP_PAID' ? '💎 Status diperbarui: DP Diterima.' : '🔄 Status diperbarui.');
+            notify(nextStatus === 'PAID' ? '✅ Status diperbarui: LUNAS — Kwitansi siap diunduh.' : nextStatus === 'DP_PAID' ? '💎 Status diperbarui: DP Diterima.' : nextStatus === 'UNPAID' ? '✓ Jadwal disepakati — Invoice siap ditagih DP!' : '🗓️ Status diperbarui: Cek Jadwal.');
           };
 
           const handleDeleteInvoice = (invId) => {
@@ -18079,7 +18410,7 @@ const togglePortfolioVisibility = () => {
                     h('div', { className: 'pf-bill-kpi-card tone-gold' },
                       h('div', { style: { fontSize: '11px', fontWeight: 800 } }, '⏳ Menunggu Pembayaran / Sisa Pelunasan'),
                       h('div', { className: 'font-mono', style: { fontSize: '18px', fontWeight: 800, marginTop: '2px' } }, `Rp ${stats.receivable.toLocaleString('id-ID')}`),
-                      h('div', { style: { fontSize: '11px', opacity: 0.85 } }, `${stats.unpaidCount} tunggu DP • ${stats.dpCount} tunggu pelunasan`)
+                      h('div', { style: { fontSize: '11px', opacity: 0.85 } }, `${stats.negCount} cek jadwal • ${stats.unpaidCount} tunggu DP • ${stats.dpCount} pelunasan`)
                     )
                   ),
 
@@ -18102,7 +18433,8 @@ const togglePortfolioVisibility = () => {
                     h('div', { className: 'flex items-center gap-1 flex-wrap' },
                       [
                         { id: 'ALL', lbl: 'Semua' },
-                        { id: 'RATECARD_CO', lbl: `🛒 Order Rate Card (${rateCardOrderCount})` },
+                        { id: 'NEGOTIATING', lbl: `🗓️ Cek Jadwal (${stats.negCount})` },
+                        { id: 'RATECARD_CO', lbl: `🛒 Rate Card (${rateCardOrderCount})` },
                         { id: 'UNPAID', lbl: '⏳ Tunggu DP' },
                         { id: 'DP_PAID', lbl: '💎 Sisa' },
                         { id: 'PAID', lbl: '✅ Lunas' }
@@ -18114,6 +18446,173 @@ const togglePortfolioVisibility = () => {
                       }, f.lbl))
                     )
                   ),
+
+                  // 🔄 V44.0: PANEL TAWARAN GANTI JAM 1-KLIK (TERHUBUNG JADWAL 24 JAM + JEDA 2 JAM PASCA-SHIFT)
+                  rescheduleOffer && (() => {
+                    const targetInv = invoices.find(x => x && x.id === rescheduleOffer.invId);
+                    if (!targetInv) return null;
+                    const liveAlts = findAlternativeSlotsOnDate(rescheduleOffer.targetDate, 120, 8);
+                    const waPreviewText = buildRescheduleOfferWaText(targetInv, rescheduleOffer);
+                    const newScheduleDisplay = (rescheduleOffer.customScheduleText || '').trim()
+                      || `${getHariNama(rescheduleOffer.targetDate)}, ${formatPrettyDate(rescheduleOffer.targetDate, false)} • ${rescheduleOffer.altStart}–${rescheduleOffer.altEnd} WIB`;
+
+                    return h('div', { className: 'pf-editor-card pf-reschedule-panel' },
+                      h('div', { className: 'flex items-center justify-between gap-2 flex-wrap', style: { paddingBottom: '8px', borderBottom: '1px solid #C7D2FE' } },
+                        h('div', null,
+                          h('span', { style: { fontSize: '10px', fontWeight: 800, color: '#4338CA', letterSpacing: '0.07em', textTransform: 'uppercase' } }, '🔄 TAWARKAN GANTI JAM KE KLIEN'),
+                          h('div', { style: { fontSize: '14px', fontWeight: 800, color: '#11151E', marginTop: '2px' } }, `${targetInv.brandName || 'Brand'}${targetInv.clientPic ? ` (PIC: ${targetInv.clientPic})` : ''}`)
+                        ),
+                        h('button', { type: 'button', className: 'pf-editor-icon-btn', onClick: () => setRescheduleOffer(null) }, '✕ Tutup')
+                      ),
+
+                      targetInv.scheduleSummary && h('div', { style: { fontSize: '11.5px', color: '#475569', background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '9px', padding: '7px 10px' } },
+                        h('strong', { style: { color: '#0F172A' } }, 'Jadwal diajukan klien: '),
+                        targetInv.scheduleSummary
+                      ),
+
+                      h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1.1fr 0.95fr 0.95fr', gap: '8px' } },
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, '📅 Pilih Tanggal Pengganti'),
+                          h('input', {
+                            type: 'date',
+                            min: realTodayStr,
+                            value: rescheduleOffer.targetDate,
+                            onChange: e => {
+                              const nextD = e.target.value || realTodayStr;
+                              const nextAlts = findAlternativeSlotsOnDate(nextD, 120, 8);
+                              setRescheduleOffer(prev => ({
+                                ...prev,
+                                targetDate: nextD,
+                                altStart: nextAlts[0]?.start || prev.altStart,
+                                altEnd: nextAlts[0]?.end || prev.altEnd
+                              }));
+                            },
+                            style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, '⏰ Jam Mulai (WIB)'),
+                          h('select', {
+                            className: 'font-mono', style: { width: '100%' },
+                            value: rescheduleOffer.altStart,
+                            onChange: e => setRescheduleOffer(prev => ({ ...prev, altStart: e.target.value }))
+                          }, START_TIME_OPTIONS.map(tm => h('option', { key: tm, value: tm }, `${tm} WIB`)))
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, '🏁 Jam Selesai (WIB)'),
+                          h('select', {
+                            className: 'font-mono', style: { width: '100%' },
+                            value: rescheduleOffer.altEnd,
+                            onChange: e => setRescheduleOffer(prev => ({ ...prev, altEnd: e.target.value }))
+                          }, END_TIME_OPTIONS.map(tm => h('option', { key: tm, value: tm }, `${tm} WIB`)))
+                        )
+                      ),
+
+                      // Saran jam kosong 24 jam (sudah otomatis dikurangi jeda 2 jam pasca-shift!)
+                      h('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px' } },
+                        h('span', { style: { fontSize: '10.5px', fontWeight: 800, color: '#065F46' } },
+                          `✨ Saran Jam Kosong pada ${formatPrettyDate(rescheduleOffer.targetDate, false)} (sudah termasuk jeda siap-siap ${getHostScheduleRules().postBufH} jam):`
+                        ),
+                        liveAlts.length > 0
+                          ? h('div', { className: 'flex flex-wrap gap-1' },
+                              liveAlts.map((alt, idxA) => {
+                                const isSel = rescheduleOffer.altStart === alt.start && rescheduleOffer.altEnd === alt.end && !rescheduleOffer.customScheduleText;
+                                return h('button', {
+                                  key: idxA,
+                                  type: 'button',
+                                  onClick: () => setRescheduleOffer(prev => ({ ...prev, altStart: alt.start, altEnd: alt.end, customScheduleText: '' })),
+                                  style: {
+                                    padding: '5px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 800,
+                                    background: isSel ? '#0F5E4E' : '#FFFFFF',
+                                    color: isSel ? '#FFFFFF' : '#065F46',
+                                    border: `1.5px solid ${isSel ? '#065F46' : '#6EE7B7'}`
+                                  },
+                                  className: 'font-mono'
+                                }, `${alt.start}–${alt.end}`);
+                              })
+                            )
+                          : h('div', { style: { fontSize: '11px', color: '#B45309', fontWeight: 700 } }, 'Tanggal ini cukup padat — silakan pilih tanggal lain atau ketik opsi jadwal bulanan di bawah.')
+                      ),
+
+                      h('div', null,
+                        h('label', { className: 'pf-editor-label' }, 'Atau Tulis Opsi Jadwal Bebas (Cocok untuk Paket Bulanan):'),
+                        h('input', {
+                          type: 'text',
+                          value: rescheduleOffer.customScheduleText || '',
+                          placeholder: 'Contoh: Mulai tgl 16 Des, shift Siang 13:00–17:00 WIB atau Malam 21:00–00:00 WIB',
+                          onChange: e => setRescheduleOffer(prev => ({ ...prev, customScheduleText: e.target.value })),
+                          style: { width: '100%' }
+                        })
+                      ),
+
+                      h('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px' } },
+                        h('label', { className: 'pf-editor-label', style: { marginBottom: 0 } }, 'Alasan Sopan (Klik cepat atau edit):'),
+                        h('div', { className: 'flex flex-wrap gap-1' },
+                          [
+                            `berdekatan dengan shift live sebelumnya sehingga butuh jeda persiapan ${getHostScheduleRules().postBufH} jam`,
+                            'jam tersebut sudah terisi jadwal brand lain',
+                            'menyesuaikan jam istirahat & persiapan produk agar sesi live maksimal'
+                          ].map((rs, rIdx) => h('button', {
+                            key: rIdx,
+                            type: 'button',
+                            onClick: () => setRescheduleOffer(prev => ({ ...prev, reasonText: rs })),
+                            style: {
+                              padding: '4px 9px', borderRadius: '8px', fontSize: '10.5px', fontWeight: 700,
+                              background: rescheduleOffer.reasonText === rs ? '#141821' : '#FFFFFF',
+                              color: rescheduleOffer.reasonText === rs ? '#F4DFB4' : '#334155',
+                              border: '1px solid #CBD5E1'
+                            }
+                          }, rs.slice(0, 44) + (rs.length > 44 ? '...' : '')))
+                        )
+                      ),
+
+                      h('div', { style: { background: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: '10px', padding: '9px 11px', fontSize: '11.5px', color: '#1E293B', whiteSpace: 'pre-wrap', lineHeight: 1.5 } }, waPreviewText),
+
+                      h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                        h('button', {
+                          type: 'button',
+                          className: 'btn btn-emerald',
+                          style: { padding: '8px 13px', fontSize: '11.5px' },
+                          onClick: () => {
+                            const phoneClean = formatWaPhone(targetInv.clientPhone);
+                            const isValidDirect = phoneClean && !SERVER_PARTNER_CODES.includes(phoneClean) && phoneClean.length >= 10;
+                            if (!isValidDirect) {
+                              notify('⚠️ Isi dulu nomor WA klien di menu Edit agar chat WA bisa langsung terbuka.');
+                              return;
+                            }
+                            const nowStamp = getRealtimeWibStamp(new Date());
+                            markInvoiceMetaCloud(targetInv.id, { lastWaSentAt: `Tawar Ganti Jam (${nowStamp.hm})`, isUnread: false });
+                            window.open(`https://api.whatsapp.com/send?phone=${phoneClean}&text=${encodeURIComponent(waPreviewText)}`, '_blank', 'noopener,noreferrer');
+                            notify(`💬 Membuka WhatsApp tawaran ganti jam ke ${targetInv.brandName}.`);
+                          }
+                        }, '💬 Kirim Tawaran via WA'),
+                        h('button', {
+                          type: 'button',
+                          className: 'btn btn-gold',
+                          style: { padding: '8px 13px', fontSize: '11.5px' },
+                          onClick: () => {
+                            const nextList = invoices.map(x => x.id === targetInv.id
+                              ? { ...x, scheduleSummary: newScheduleDisplay, status: x.status === 'NEGOTIATING' ? 'UNPAID' : x.status, isUnread: false }
+                              : x
+                            );
+                            saveInvoicesToCloud(nextList);
+                            setRescheduleOffer(null);
+                            notify('✅ Jadwal baru diterapkan ke invoice & siap ditagih DP!');
+                          }
+                        }, '✓ Terapkan Jadwal Baru & Siap DP'),
+                        h('button', {
+                          type: 'button',
+                          className: 'btn btn-soft',
+                          style: { padding: '8px 11px', fontSize: '11.5px' },
+                          onClick: () => {
+                            if (navigator.clipboard && navigator.clipboard.writeText) {
+                              navigator.clipboard.writeText(waPreviewText).then(() => notify('📋 Pesan tawaran ganti jam disalin.'));
+                            }
+                          }
+                        }, '📋 Salin Pesan')
+                      )
+                    );
+                  })(),
 
                   filteredInvoices.length === 0
                     ? h('div', { className: 'pf-editor-card', style: { textAlign: 'center', padding: '26px 16px', alignItems: 'center' } },
@@ -18160,21 +18659,37 @@ const togglePortfolioVisibility = () => {
                                 ),
                                 (inv.items || []).length > 0 && h('div', { style: { fontSize: '11px', color: '#64748B', fontWeight: 600 } },
                                   `${(inv.items || []).slice(0, 2).map(it => `${it.qty}x ${it.name}`).join(' • ')}${(inv.items || []).length > 2 ? ` (+${inv.items.length - 2} lainnya)` : ''}`
+                                ),
+                                inv.scheduleSummary && h('div', { style: { fontSize: '11px', color: '#3730A3', fontWeight: 700, background: '#EEF2FF', border: '1px solid #C7D2FE', borderRadius: '8px', padding: '3px 8px', width: 'fit-content', marginTop: '2px' } },
+                                  `🗓️ ${inv.scheduleSummary}`
                                 )
                               ),
                               h('div', { style: { textAlign: 'right', flexShrink: 0 } },
                                 h('div', { className: 'font-mono', style: { fontSize: '16px', fontWeight: 800, color: '#11151E' } }, `Rp ${calc.grandTotal.toLocaleString('id-ID')}`),
-                                h('div', { className: 'font-mono', style: { fontSize: '11px', fontWeight: 800, color: inv.status === 'PAID' ? '#047857' : '#B45309' } },
+                                h('div', { className: 'font-mono', style: { fontSize: '11px', fontWeight: 800, color: inv.status === 'PAID' ? '#047857' : inv.status === 'NEGOTIATING' ? '#4338CA' : '#B45309' } },
                                   inv.status === 'PAID'
                                     ? 'Lunas (Rp 0)'
-                                    : inv.status === 'DP_PAID'
-                                      ? `Sisa: Rp ${calc.remainingAmt.toLocaleString('id-ID')}`
-                                      : `DP ${calc.dpPct}%: Rp ${calc.dpAmt.toLocaleString('id-ID')}`
+                                    : inv.status === 'NEGOTIATING'
+                                      ? 'Cek kecocokan jadwal'
+                                      : inv.status === 'DP_PAID'
+                                        ? `Sisa: Rp ${calc.remainingAmt.toLocaleString('id-ID')}`
+                                        : `DP ${calc.dpPct}%: Rp ${calc.dpAmt.toLocaleString('id-ID')}`
                                 )
                               )
                             ),
                             h('div', { className: 'pf-bill-card-actions' },
                               h('div', { className: 'pf-bill-card-btns' },
+                                inv.status === 'NEGOTIATING' && h('button', {
+                                  type: 'button', className: 'btn btn-gold', style: { padding: '6.5px 11px', fontSize: '11px' },
+                                  onClick: () => handleQuickUpdateStatus(inv.id, 'UNPAID'),
+                                  title: 'Jadwal sudah cocok — ubah ke Invoice Tagihan DP'
+                                }, '✓ Jadwal Oke → Tagih DP'),
+                                inv.status !== 'PAID' && inv.status !== 'CANCELLED' && h('button', {
+                                  type: 'button', className: 'pf-editor-icon-btn',
+                                  style: { background: '#EEF2FF', color: '#3730A3', borderColor: '#A5B4FC' },
+                                  onClick: () => openRescheduleOfferPanel(inv),
+                                  title: 'Tawarkan opsi jam/tanggal pengganti via WA ke klien ini'
+                                }, '🔄 Tawarkan Ganti Jam'),
                                 h('button', {
                                   type: 'button', className: 'btn btn-pink', style: { padding: '6.5px 11px', fontSize: '11px' },
                                   onClick: () => openInvoicePreview(inv)
@@ -18368,11 +18883,12 @@ const togglePortfolioVisibility = () => {
                     // LANGKAH 3: STATUS DOKUMEN & RINGKASAN TOTAL
                     h('div', { className: 'pf-editor-card' },
                       h('div', { style: { fontSize: '12.5px', fontWeight: 800, color: '#11151E' } }, '3. Status Dokumen'),
-                      h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(3, 1fr)', gap: '8px' } },
+                      h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr 1fr' : 'repeat(4, 1fr)', gap: '8px' } },
                         [
-                          { id: 'UNPAID', icon: '⏳', title: 'Tagihan DP', sub: 'Invoice baru untuk kunci slot' },
-                          { id: 'DP_PAID', icon: '💎', title: 'DP Sudah Masuk', sub: 'Bukti DP + info sisa pelunasan' },
-                          { id: 'PAID', icon: '✅', title: 'LUNAS (Kwitansi)', sub: 'Kwitansi resmi stempel lunas' }
+                          { id: 'NEGOTIATING', icon: '🗓️', title: 'Cek Jadwal', sub: 'Draft sebelum sepakat jam' },
+                          { id: 'UNPAID', icon: '⏳', title: 'Tagihan DP', sub: 'Jadwal oke, siap kunci slot' },
+                          { id: 'DP_PAID', icon: '💎', title: 'DP Masuk', sub: 'Bukti DP + sisa pelunasan' },
+                          { id: 'PAID', icon: '✅', title: 'LUNAS', sub: 'Kwitansi resmi stempel lunas' }
                         ].map(st => {
                           const act = d.status === st.id;
                           return h('button', {
@@ -18548,6 +19064,18 @@ const togglePortfolioVisibility = () => {
                             style: { background: '#FEF3C7', color: '#78350F', borderColor: '#F59E0B' },
                             onClick: () => handleOpenManualClientWa(inv, 'reminder_h1')
                           }, '🔔 WA Pengingat H-1'),
+                          inv.status === 'NEGOTIATING' && h('button', {
+                            type: 'button',
+                            className: 'pf-editor-icon-btn',
+                            style: { background: '#FEF3C7', color: '#78350F', borderColor: '#F59E0B' },
+                            onClick: () => handleQuickUpdateStatus(inv.id, 'UNPAID')
+                          }, '✓ Jadwal Oke → Tagih DP'),
+                          inv.status !== 'PAID' && inv.status !== 'CANCELLED' && h('button', {
+                            type: 'button',
+                            className: 'pf-editor-icon-btn',
+                            style: { background: '#EEF2FF', color: '#3730A3', borderColor: '#A5B4FC' },
+                            onClick: () => { openRescheduleOfferPanel(inv); setBillingTab('list'); }
+                          }, '🔄 Tawarkan Ganti Jam'),
                           inv.status === 'UNPAID' && h('button', {
                             type: 'button',
                             className: 'pf-editor-icon-btn',
