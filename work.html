@@ -1288,7 +1288,7 @@
         noSchedule: "Seluruh Slot Masih Terbuka",
         noScheduleSub: "Belum ada sesi terjadwal pada tanggal ini. Pilih salah satu jam tersedia atau klik Ajukan Booking WA.",
         btnShareWA: "Bagikan WA", btnSavePNG: "Simpan PNG",
-        btnShareRekapWA: "Bagikan Rekap WA",
+        btnShareRekapWA: "Bagikan Slot Kosong",
         btnDownloadTablePNG: "Simpan PNG",
         btnAddSch: "+ Tambah Jadwal", btnCloneDay: "📋 Salin 1 Hari",
         jump: "Pilih Cepat:", today: "Hari Ini", tomorrow: "Besok", dayAfter: "Lusa",
@@ -1334,7 +1334,7 @@
         noSchedule: "All Time Slots Are Open",
         noScheduleSub: "No sessions scheduled on this date yet. Select any open time slot to submit a booking request.",
         btnShareWA: "Share WA", btnSavePNG: "Save PNG",
-        btnShareRekapWA: "Share Recap",
+        btnShareRekapWA: "Share Open Slots",
         btnDownloadTablePNG: "Save PNG",
         btnAddSch: "+ Add Schedule", btnCloneDay: "📋 Clone Day",
         jump: "Quick Jump:", today: "Today", tomorrow: "Tomorrow", dayAfter: "Day After",
@@ -1839,8 +1839,8 @@ const handleApplyBulkMonth = () => {
       const [bookingModalOpen, setBookingModalOpen] = useState(false);
       const [guideModalOpen, setGuideModalOpen] = useState(false);
       const [openSlotsModalOpen, setOpenSlotsModalOpen] = useState(false);
-      const [openSlotsDays, setOpenSlotsDays] = useState(7);
-      const [openSlotsDaytimeOnly, setOpenSlotsDaytimeOnly] = useState(true);
+      const [openSlotsDays, setOpenSlotsDays] = useState('month_end');
+      const [openSlotsDaytimeOnly, setOpenSlotsDaytimeOnly] = useState(false);
       const [showGuideBanner, setShowGuideBanner] = useState(true);
       const [bookingData, setBookingData] = useState({
         date: realTodayStr,
@@ -2824,10 +2824,10 @@ const handleApplyBulkMonth = () => {
         return crWhite >= crDark ? '#FFFFFF' : '#0F172A';
       };
 
-      // 📤 V2.10: GENERATOR TEKS SLOT KOSONG REAL-TIME (AMAN PRIVASI UNTUK DIKIRIM KE KLIEN)
-      const generatedOpenSlotsText = useMemo(() => {
-        const winStart = openSlotsDaytimeOnly ? 420 : 0;      // 07:00 atau 00:00
-        const winEnd = openSlotsDaytimeOnly ? 1380 : 1440;    // 23:00 atau 23:59
+      // 📤 V18.1: MESIN PEMBUAT DAFTAR JADWAL KOSONG REAL-TIME (HANYA SLOT KOSONG, DARI HARI INI S/D AKHIR BULAN)
+      const buildOpenSlotsRangeText = (startDateStr, endDateStr, daytimeOnly = false) => {
+        const winStart = daytimeOnly ? 420 : 0;      // 07:00 atau 00:00
+        const winEnd = daytimeOnly ? 1380 : 1440;    // 23:00 atau 23:59
         const nowMin = wibNow.nowMin;
 
         const toHHMM = (m) => {
@@ -2838,64 +2838,109 @@ const handleApplyBulkMonth = () => {
 
         const formatShortDate = (dStr) => {
           const [y, m, d] = dStr.split('-').map(Number);
-          return new Intl.DateTimeFormat(t.locale, { day: '2-digit', month: 'short' }).format(new Date(y, m - 1, d));
+          return new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d));
+        };
+
+        const formatShortDateWithYear = (dStr) => {
+          const [y, m, d] = dStr.split('-').map(Number);
+          return new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(y, m - 1, d));
         };
 
         const lines = [];
         let totalOpenDays = 0;
+        let cursorDate = startDateStr;
+        let guard = 0;
 
-        for (let i = 0; i < openSlotsDays; i++) {
-          const dStr = addDaysToDateStr(realTodayStr, i);
+        while (cursorDate <= endDateStr && guard < 62) {
+          guard++;
+          const dStr = cursorDate;
+          cursorDate = addDaysToDateStr(cursorDate, 1);
+
+          if (dStr < realTodayStr) continue;
+
           const dayItems = getSchedulesCoveringDate(dStr);
           const isDayOff = dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
-
-          if (isDayOff) {
-            lines.push(`• *${getHariNama(dStr)}, ${formatShortDate(dStr)}:* Libur / Tidak Tersedia`);
-            continue;
-          }
+          if (isDayOff) continue;
 
           const busy = dayItems.map(s => ({
             start: Math.max(winStart, s.effStartMin),
             end: Math.min(winEnd, s.effEndMin)
           })).filter(b => b.end > b.start).sort((a, b) => a.start - b.start);
 
-          let cursor = dStr === realTodayStr ? Math.max(winStart, Math.ceil(nowMin / 30) * 30) : winStart;
+          let cursorMin = dStr === realTodayStr ? Math.max(winStart, Math.ceil(nowMin / 30) * 30) : winStart;
           const freeRanges = [];
 
           busy.forEach(b => {
-            if (b.start - cursor >= 60) {
-              freeRanges.push(`${toHHMM(cursor)}–${toHHMM(b.start)}`);
+            if (b.start - cursorMin >= 60) {
+              freeRanges.push(`${toHHMM(cursorMin)}–${toHHMM(b.start)}`);
             }
-            cursor = Math.max(cursor, b.end);
+            cursorMin = Math.max(cursorMin, b.end);
           });
-          if (winEnd - cursor >= 60) {
-            freeRanges.push(`${toHHMM(cursor)}–${toHHMM(winEnd)}`);
+          if (winEnd - cursorMin >= 60) {
+            freeRanges.push(`${toHHMM(cursorMin)}–${toHHMM(winEnd)}`);
           }
 
           if (freeRanges.length > 0) {
             totalOpenDays++;
-            lines.push(`• *${getHariNama(dStr)}, ${formatShortDate(dStr)}:* ${freeRanges.join(', ')} WIB`);
-          } else {
-            lines.push(`• *${getHariNama(dStr)}, ${formatShortDate(dStr)}:* Penuh (Fully Booked)`);
+            const todayTag = dStr === realTodayStr ? (lang === 'en' ? ' (Today)' : ' (Hari Ini)') : '';
+            lines.push(`• *${getHariNama(dStr)}, ${formatShortDate(dStr)}${todayTag}:* ${freeRanges.join(', ')} WIB`);
           }
         }
 
-        const endDateStr = addDaysToDateStr(realTodayStr, openSlotsDays - 1);
-        const rangeTitle = openSlotsDays === 1
-          ? `${getHariNama(realTodayStr)}, ${formatShortDate(realTodayStr)}`
-          : `${formatShortDate(realTodayStr)} – ${formatShortDate(endDateStr)}`;
+        const rangeTitle = startDateStr === endDateStr
+          ? `${getHariNama(startDateStr)}, ${formatShortDateWithYear(startDateStr)}`
+          : `${formatShortDate(startDateStr)} – ${formatShortDateWithYear(endDateStr)}`;
 
-        return (
-          `*AVAILABLE SCHEDULE — LISY (@CHOCOOVORA)*\n` +
-          `Periode : ${rangeTitle} (${openSlotsDaytimeOnly ? 'Jam Produktif 07:00–23:00' : '24 Jam'})\n` +
-          `────────────────────────\n` +
-          lines.join('\n') + `\n` +
-          `────────────────────────\n` +
-          (totalOpenDays > 0
-            ? `Silakan pilih slot jam di atas untuk penguncian jadwal. Terima kasih!`
-            : `Seluruh slot pada periode ini sudah terisi penuh. Silakan cek tanggal berikutnya.`)
-        );
-      }, [schedules, realTodayStr, nowTime, openSlotsDays, openSlotsDaytimeOnly, t.locale]);
+        const hostTitle = `${String(portfolioData.displayName || 'LISY').toUpperCase()} (@CHOCOOVORA)`;
+        const headerLine = lang === 'en'
+          ? `*OPEN TIME SLOTS — ${hostTitle}*\nPeriod : ${rangeTitle}${daytimeOnly ? ' (07:00–23:00 WIB)' : ''}`
+          : `*JADWAL KOSONG — ${hostTitle}*\nPeriode : ${rangeTitle}${daytimeOnly ? ' (07:00–23:00 WIB)' : ''}`;
+
+        const bodyText = totalOpenDays > 0
+          ? lines.join('\n')
+          : (lang === 'en'
+              ? 'All slots in this period are currently fully booked.'
+              : 'Mohon maaf, seluruh slot pada periode ini sudah terisi penuh.');
+
+        const footerText = totalOpenDays > 0
+          ? (lang === 'en'
+              ? 'Please pick an available date & time above to book your slot. Thank you!'
+              : 'Silakan pilih tanggal & jam kosong di atas untuk booking jadwal. Terima kasih!')
+          : (lang === 'en'
+              ? 'Please check next month for open availability.'
+              : 'Silakan cek bulan berikutnya untuk jadwal yang masih tersedia.');
+
+        return {
+          text: `${headerLine}\n────────────────────────\n${bodyText}\n────────────────────────\n${footerText}`,
+          totalOpenDays
+        };
+      };
+
+      // 📤 V18.1: GENERATOR TEKS SLOT KOSONG REAL-TIME (AMAN PRIVASI UNTUK DIKIRIM KE KLIEN)
+      const generatedOpenSlotsText = useMemo(() => {
+        let startStr = realTodayStr;
+        let endStr = realTodayStr;
+
+        if (openSlotsDays === 'month_end') {
+          const monthStart = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`;
+          const monthEnd = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+          if (monthEnd >= realTodayStr) {
+            startStr = monthStart < realTodayStr ? realTodayStr : monthStart;
+            endStr = monthEnd;
+          } else {
+            const wp = getWibParts(nowTime);
+            const curMonthLastDay = new Date(wp.year, wp.month, 0).getDate();
+            startStr = realTodayStr;
+            endStr = `${wp.year}-${String(wp.month).padStart(2, '0')}-${String(curMonthLastDay).padStart(2, '0')}`;
+          }
+        } else {
+          const nDays = Math.max(1, Number(openSlotsDays) || 7);
+          startStr = realTodayStr;
+          endStr = addDaysToDateStr(realTodayStr, nDays - 1);
+        }
+
+        return buildOpenSlotsRangeText(startStr, endStr, openSlotsDaytimeOnly).text;
+      }, [schedules, realTodayStr, nowTime, openSlotsDays, openSlotsDaytimeOnly, currentYear, currentMonth, daysInMonth, t.locale, lang, portfolioData.displayName]);
 
       const handleCopyOpenSlots = () => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2906,30 +2951,16 @@ const handleApplyBulkMonth = () => {
           notify('⚠️ Silakan blok & salin teks dari kotak pratinjau.');
         }
       };
+
       const shareSpreadsheetToWA = () => {
-        const monthItems = schedules
-          .filter(s => {
-            const [y, m] = s.date.split('-').map(Number);
-            return y === currentYear && m === (currentMonth + 1);
-          })
-          .sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time));
-        let text = `*REKAP JADWAL KERJA LISY (${monthName.toUpperCase()} ${currentYear})*\n` +
-                   `────────────────────────\n\n`;
-        if (monthItems.length === 0) {
-          text += `${t.noSchedule.replace(/[^\x00-\x7F]/g, '').trim()}\n`;
-        } else {
-          const grouped = {};
-          monthItems.forEach(it => { if (!grouped[it.date]) grouped[it.date] = []; grouped[it.date].push(it); });
-          Object.keys(grouped).forEach(dt => {
-            text += `*${getHariNama(dt)}, ${dt}*\n`;
-            grouped[dt].forEach(it => {
-              text += isAdmin
-                ? ` • ${it.start_time} - ${it.end_time} WIB | *${it.title}* [${it.status}]\n`
-                : ` • ${it.start_time} - ${it.end_time} WIB | *${getPrivacySafeBusyLabel(it)}*\n`;
-            });
-            text += `\n`;
-          });
+        const monthFirstStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`;
+        const monthEndStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+        if (monthEndStr < realTodayStr) {
+          notify(`⚠️ Bulan ${monthName} ${currentYear} sudah berlalu. Pilih bulan berjalan atau bulan berikutnya.`);
+          return;
         }
+        const startStr = monthFirstStr < realTodayStr ? realTodayStr : monthFirstStr;
+        const { text } = buildOpenSlotsRangeText(startStr, monthEndStr, false);
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
       };
       const exportElementAsPNG = async (elementId, filenameLabel) => {
@@ -6385,10 +6416,11 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
               h('div', { className: 'flex items-center gap-1 flex-wrap' },
                 [
-                  { d: 1, l: 'Hari Ini' },
-                  { d: 3, l: '3 Hari' },
-                  { d: 7, l: '7 Hari' },
-                  { d: 14, l: '14 Hari' }
+                  { d: 'month_end', l: lang === 'en' ? 'Rest of Month' : 'Sisa Bulan Ini' },
+                  { d: 1, l: lang === 'en' ? 'Today' : 'Hari Ini' },
+                  { d: 3, l: lang === 'en' ? '3 Days' : '3 Hari' },
+                  { d: 7, l: lang === 'en' ? '7 Days' : '7 Hari' },
+                  { d: 14, l: lang === 'en' ? '14 Days' : '14 Hari' }
                 ].map(op => h('button', {
                   key: op.d,
                   type: 'button',
