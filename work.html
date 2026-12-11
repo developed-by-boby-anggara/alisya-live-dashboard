@@ -4428,7 +4428,7 @@ const formatMinutesWrap = (mins) => {
                   h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                     h('h1', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '17.5px' : '21px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.01em' } }, 'Alisya Work Schedule'),
                     isAdmin
-                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V16.4')
+                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V16.5')
                       : h('span', { style: { background: 'rgba(245,158,11,0.18)', color: '#FDE047', border: '1px solid rgba(251,191,36,0.45)', padding: '2.5px 10px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.04em' } }, 'OFFICIAL PORTAL')
                   ),
                   h('p', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', color: '#94A3B8', marginTop: '2px', fontWeight: 600 } }, t.portalSub)
@@ -4879,6 +4879,14 @@ const formatMinutesWrap = (mins) => {
                                     padding: '3px 10px', borderRadius: '8px', fontSize: '11.5px', fontWeight: 900
                                   }
                                 }, catLabel),
+                                isAdmin && (item.payment_status === 'DP_PAID' || item.payment_status === 'PAID') && h('span', {
+                                  style: {
+                                    background: item.payment_status === 'PAID' ? '#DCFCE7' : '#DBEAFE',
+                                    color: item.payment_status === 'PAID' ? '#065F46' : '#1E40AF',
+                                    border: `1px solid ${item.payment_status === 'PAID' ? '#34D399' : '#60A5FA'}`,
+                                    padding: '2.5px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 900
+                                  }
+                                }, item.payment_status === 'PAID' ? '✅ LUNAS' : '💎 DP MASUK'),
                                 isAdmin && h('span', { style: { fontSize: '12.5px', fontWeight: 800, color: '#475569' } }, `${brand?.emoji || ''} ${brand?.name || ''}`)
                               ),
                               h('div', {
@@ -5033,6 +5041,14 @@ const formatMinutesWrap = (mins) => {
                                   padding: '2px 8px', borderRadius: '7px', fontSize: '11px', fontWeight: 900
                                 }
                               }, catLabel),
+                              isAdmin && (item.payment_status === 'DP_PAID' || item.payment_status === 'PAID') && h('span', {
+                                style: {
+                                  background: item.payment_status === 'PAID' ? '#DCFCE7' : '#DBEAFE',
+                                  color: item.payment_status === 'PAID' ? '#065F46' : '#1E40AF',
+                                  border: `1px solid ${item.payment_status === 'PAID' ? '#34D399' : '#60A5FA'}`,
+                                  padding: '2px 7px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900
+                                }
+                              }, item.payment_status === 'PAID' ? '✅ Lunas' : '💎 DP'),
                               isAdmin && h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#475569' } }, `${brand?.emoji || ''} ${brand?.name || ''}`)
                             ),
                             h('div', {
@@ -5488,7 +5504,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                                       isAdmin
                                         ? (item.is_travel_block
                                             ? (String(item.title || '').toLowerCase().includes('pergi') ? '🛵 OTW Pergi' : '🛵 OTW Pulang')
-                                            : `${item.is_wa_booking || item.brand_id === 'b_booking_wa' ? '📲' : '🔒'} ${item.title}`)
+                                            : `${item.payment_status === 'PAID' ? '✅' : item.payment_status === 'DP_PAID' ? '💎' : (item.is_wa_booking || item.brand_id === 'b_booking_wa' ? '📲' : '🔒')} ${item.title}`)
                                         : getPrivacySafeBusyLabel(item, true)
                                     ),
                                     h('div', { className: 'font-mono', style: { fontSize: '12px', opacity: 0.92, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '1px' } },
