@@ -3036,6 +3036,11 @@ const handleApplyBulkMonth = () => {
           return s.status === 'Tidur' || s.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo');
         };
         const isTravelItem = (s) => Boolean(s.is_travel_block) || s.status === 'Perjalanan' || String(s.title || '').toLowerCase().includes('perjalanan');
+        const isMoellItem = (s) => {
+          if (!s || isOffStatus(s) || isSleepStatus(s) || isTravelItem(s)) return false;
+          const tLow = String(s.title || '').toLowerCase();
+          return s.brand_id === 'b_moell' || tLow.includes('moel');
+        };
 
         // Tentukan rentang tanggal mulai dari hari real-time s/d akhir bulan
         let startStr = realTodayStr;
@@ -3092,6 +3097,16 @@ const handleApplyBulkMonth = () => {
           // 1. Jika ada OFF / Sakit -> langsung tulis OFF
           if (dayItems.some(isOffStatus)) {
             lines.push(`*${dayLabel}* = *OFF*`);
+            continue;
+          }
+
+          // 1b. Jika di tanggal ini sudah ada blok Moell -> tidak perlu buatkan jam kosong lagi
+          const ownMoellItems = schedules
+            .filter(s => s && s.date === dStr && isMoellItem(s))
+            .sort((a, b) => a.start_time.localeCompare(b.start_time));
+          if (ownMoellItems.length > 0) {
+            const moellTimes = ownMoellItems.map(m => `${m.start_time}-${m.end_time}`).join(', ');
+            lines.push(`*${dayLabel}* = *Sudah ada jadwal Moell (${moellTimes})*`);
             continue;
           }
 
@@ -6778,7 +6793,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 'Lewati jam hari ini yang sudah terlewat'
               ),
               h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: '#64748B' } },
-                `😴 Istirahat < ${moellMinRest24h}j/24j = Full • Libur = OFF`
+                `✨ Ada blok Moell = Sudah terjadwal • Istirahat < ${moellMinRest24h}j/24j = FULL • Libur = OFF`
               )
             ),
 
