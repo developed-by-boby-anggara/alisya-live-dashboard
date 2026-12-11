@@ -4690,6 +4690,7 @@ body {
       const [cartBrandPhone, setCartBrandPhone] = useState('');
       const lastCartCoSigRef = useRef({ sig: '', ts: 0 });
       const pendingBookingInvoiceRef = useRef(null);
+      const billingModalBodyRef = useRef(null);
 const [adminSessionPin, setAdminSessionPin] = useState('');
 const [pinInputModal, setPinInputModal] = useState(false);
       const [enteredPin, setEnteredPin] = useState('');
@@ -5163,8 +5164,12 @@ const [pinInputModal, setPinInputModal] = useState(false);
         if (!firebaseDb || isAdmin) return;
         recordAccessLog('VISIT_PORTFOLIO', 'Membuka Web Portofolio & Rate Card', true);
       }, []);
+      const stripUndefinedDeep = (val) => {
+        try { return JSON.parse(JSON.stringify(val)); } catch (e) { return val; }
+      };
+
       const saveSchedulesToCloud = async (newList) => {
-        const cleanList = Array.isArray(newList) ? newList.filter(Boolean) : [];
+        const cleanList = stripUndefinedDeep(Array.isArray(newList) ? newList.filter(Boolean) : []);
         setSchedules(cleanList);
         try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(cleanList)); } catch (e) {}
         if (!firebaseDb) return { ok: true };
@@ -5172,7 +5177,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           await firebaseDb.ref('alisya_schedules').set(cleanList);
           return { ok: true };
         } catch (err) {
-          console.warn('[V45.0] Gagal menyimpan jadwal ke Firebase:', err);
+          console.warn('[V45.1] Gagal menyimpan jadwal ke Firebase:', err);
           return { ok: false, error: err?.message || 'Akses tulis jadwal Firebase ditolak.' };
         }
       };
@@ -5288,7 +5293,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
               await refInv.set({ _meta_empty: { _isEmptyMarker: true, updatedTs: Date.now() } });
             }
           } else {
-            await refInv.set(sorted);
+            await refInv.set(stripUndefinedDeep(sorted));
           }
           return { ok: true };
         } catch (err) {
@@ -8676,43 +8681,126 @@ const togglePortfolioVisibility = () => {
         }
       };
 
-      // 🔒 V45.0-DP-CALENDAR-SYNC: PENGHUBUNG OTOMATIS DP MASUK / LUNAS -> KALENDER WORK.HTML (FIREBASE alisya_schedules)
-      const parseScheduleSummaryFallback = (summaryStr) => {
-        const s = String(summaryStr || '').trim();
-        if (!s) return null;
-        let dateStr = '';
-        const isoMatch = s.match(/(\d{4}-\d{2}-\d{2})/);
-        if (isoMatch) {
-          dateStr = isoMatch[1];
-        } else {
-          const monthMap = {
-            jan: 1, januari: 1, january: 1,
-            feb: 2, februari: 2, february: 2,
-            mar: 3, maret: 3, march: 3,
-            apr: 4, april: 4,
-            mei: 5, may: 5,
-            jun: 6, juni: 6, june: 6,
-            jul: 7, juli: 7, july: 7,
-            agu: 8, agt: 8, aug: 8, agustus: 8, august: 8,
-            sep: 9, sept: 9, september: 9,
-            okt: 10, oct: 10, oktober: 10, october: 10,
-            nov: 11, november: 11,
-            des: 12, dec: 12, desember: 12, december: 12
-          };
-          const dm = s.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-          if (dm) {
-            const monNum = monthMap[dm[2].toLowerCase()];
-            if (monNum) {
-              dateStr = `${dm[3]}-${String(monNum).padStart(2, '0')}-${String(Number(dm[1])).padStart(2, '0')}`;
-            }
+      // 🔒 V45.1-DP-CALENDAR-SYNC: PENGHUBUNG LANGSUNG DP MASUK / LUNAS -> KALENDER WORK.HTML (SATUAN + PAKET BULANAN + ORDER LAMA)
+      const MONTH_NAME_MAP_SYNC = {
+        jan: 1, januari: 1, january: 1,
+        feb: 2, februari: 2, february: 2,
+        mar: 3, maret: 3, march: 3,
+        apr: 4, april: 4,
+        mei: 5, may: 5,
+        jun: 6, juni: 6, june: 6,
+        jul: 7, juli: 7, july: 7,
+        agu: 8, agt: 8, aug: 8, agustus: 8, august: 8,
+        sep: 9, sept: 9, september: 9,
+        okt: 10, oct: 10, oktober: 10, october: 10,
+        nov: 11, november: 11,
+        des: 12, dec: 12, desember: 12, december: 12
+      };
+
+      const parseDateFromTextFlex = (text, fallbackRefDate = realTodayStr) => {
+        const s = String(text || '').trim();
+        if (!s) return '';
+        const refParts = String(fallbackRefDate || realTodayStr).split('-').map(Number);
+        const refY = refParts[0] || new Date().getFullYear();
+        const refM = refParts[1] || (new Date().getMonth() + 1);
+
+        // 1. YYYY-MM-DD
+        const isoMatch = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+
+        // 2. DD/MM/YYYY or DD-MM-YYYY
+        const dmyNum = s.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/);
+        if (dmyNum) {
+          const dd = Number(dmyNum[1]), mm = Number(dmyNum[2]), yy = Number(dmyNum[3]);
+          if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
+            return `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
           }
         }
-        const tm = s.match(/(\d{1,2})[:.](\d{2})\s*[–\-]\s*(\d{1,2})[:.](\d{2})/);
-        if (!dateStr || !tm) return null;
-        const start = `${String(Number(tm[1])).padStart(2, '0')}:${tm[2]}`;
-        const end = `${String(Number(tm[3])).padStart(2, '0')}:${tm[4]}`;
+
+        // 3. DD Mon(th)[.] [YYYY] (Indonesian or English: "12 Des 2026", "12 Des.", "12 Des")
+        const dmyWord = s.match(/\b(\d{1,2})\s+([A-Za-z]+)\.?(?:\s+(\d{4}))?\b/);
+        if (dmyWord) {
+          const monNum = MONTH_NAME_MAP_SYNC[dmyWord[2].toLowerCase()];
+          const dd = Number(dmyWord[1]);
+          if (monNum && dd >= 1 && dd <= 31) {
+            let yy = dmyWord[3] ? Number(dmyWord[3]) : refY;
+            if (!dmyWord[3] && monNum < refM - 2) yy = refY + 1;
+            return `${yy}-${String(monNum).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+          }
+        }
+
+        // 4. Mon(th)[.] DD[,] [YYYY] (English: "Dec 12, 2026", "Dec 12")
+        const mdyWord = s.match(/\b([A-Za-z]+)\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?\b/);
+        if (mdyWord) {
+          const monNum = MONTH_NAME_MAP_SYNC[mdyWord[1].toLowerCase()];
+          const dd = Number(mdyWord[2]);
+          if (monNum && dd >= 1 && dd <= 31) {
+            let yy = mdyWord[3] ? Number(mdyWord[3]) : refY;
+            if (!mdyWord[3] && monNum < refM - 2) yy = refY + 1;
+            return `${yy}-${String(monNum).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+          }
+        }
+        return '';
+      };
+
+      const parseTimeRangeFromTextFlex = (text) => {
+        const s = String(text || '');
+        const tm = s.match(/(\d{1,2})[:.](\d{2})\s*(?:–|—|-|s\/d|sd|sampai|to)\s*(\d{1,2})[:.](\d{2})/i);
+        if (!tm) return null;
+        const sh = Number(tm[1]), sm = tm[2], eh = Number(tm[3]), em = tm[4];
+        if (sh > 23 || eh > 24) return null;
+        const start = `${String(sh).padStart(2, '0')}:${sm}`;
+        const end = eh === 24 ? '23:59' : `${String(eh).padStart(2, '0')}:${em}`;
         if (start === end) return null;
-        return { date: dateStr, start, end };
+        return { start, end };
+      };
+
+      const parseScheduleSummaryFallback = (summaryStr, fallbackRefDate = realTodayStr) => {
+        const dateStr = parseDateFromTextFlex(summaryStr, fallbackRefDate);
+        const tr = parseTimeRangeFromTextFlex(summaryStr);
+        if (!dateStr || !tr) return null;
+        return { date: dateStr, start: tr.start, end: tr.end };
+      };
+
+      const parsePlannedSessionsFromNotesFallback = (inv) => {
+        const rawNotes = String(inv?.notes || '');
+        if (!rawNotes.trim()) return [];
+        const refDate = inv?.createdAt || realTodayStr;
+        const defType = inferSessionTypeFromInvoice(inv);
+        const brandLabel = String(inv?.brandName || 'Brand').trim();
+        const rows = [];
+        rawNotes.split(/\r?\n/).forEach((line, idx) => {
+          const cleanLine = line.trim();
+          if (!cleanLine) return;
+          const dateStr = parseDateFromTextFlex(cleanLine, refDate);
+          if (!dateStr) return;
+          const tr = parseTimeRangeFromTextFlex(cleanLine);
+          const isVideoLine = /\d+\s*video/i.test(cleanLine);
+          if (tr) {
+            rows.push({
+              id: `ps_n_${inv.id || 'x'}_${idx}`,
+              enabled: true,
+              date: dateStr,
+              start: tr.start,
+              end: tr.end,
+              statusType: defType === 'Konten' && !/live/i.test(cleanLine) ? 'Konten' : 'LIVE',
+              title: `${brandLabel} — Sesi ${rows.length + 1}`,
+              promoTag: ''
+            });
+          } else if (isVideoLine) {
+            rows.push({
+              id: `ps_n_${inv.id || 'x'}_${idx}`,
+              enabled: true,
+              date: dateStr,
+              start: '10:00',
+              end: '12:00',
+              statusType: 'Konten',
+              title: `${brandLabel} — Produksi Konten (${rows.length + 1})`,
+              promoTag: ''
+            });
+          }
+        });
+        return rows;
       };
 
       const inferSessionTypeFromInvoice = (inv) => {
@@ -8729,11 +8817,19 @@ const togglePortfolioVisibility = () => {
         const idSet = new Set(Array.isArray(inv.linkedScheduleIds) ? inv.linkedScheduleIds.filter(Boolean) : []);
         const legacyMatch = String(inv.id || '').match(/^inv_(\d{10,})$/);
         const legacyPendingId = legacyMatch ? `sch_pending_${legacyMatch[1]}` : '';
+        const invBrandNorm = String(inv.brandName || '').trim().toLowerCase();
+        const parsedHint = parseScheduleSummaryFallback(inv.scheduleSummary, inv.createdAt || realTodayStr);
+
         return schedulePool.filter(s => {
           if (!s) return false;
           if (idSet.has(s.id)) return true;
           if (s.invoice_id && s.invoice_id === inv.id) return true;
           if (legacyPendingId && s.id === legacyPendingId) return true;
+          // Cocokkan slot PENDING lama milik brand & jam yang sama agar tidak dianggap bentrok dengan dirinya sendiri
+          if (s.status === 'PENDING' && parsedHint && s.date === parsedHint.date && s.start_time === parsedHint.start && s.end_time === parsedHint.end) {
+            const sBrand = String(s.custom_brand_name || s.title || '').toLowerCase();
+            if (invBrandNorm && invBrandNorm.length >= 2 && sBrand.includes(invBrandNorm)) return true;
+          }
           return false;
         });
       };
@@ -8749,7 +8845,6 @@ const togglePortfolioVisibility = () => {
         const rawEnd = timeToMinutes(row.end);
         const crosses = rawEnd > 0 && rawEnd < sMin;
         const eMinToday = rawEnd <= sMin ? 1440 : rawEnd;
-        const prevDate = addDaysToDateStr(row.date, -1);
         const nextDate = addDaysToDateStr(row.date, 1);
 
         const activePool = (Array.isArray(schedulePool) ? schedulePool : []).filter(s =>
@@ -8779,7 +8874,6 @@ const togglePortfolioVisibility = () => {
           if (hitNext) return { conflict: hitNext, tightWarning: '' };
         }
 
-        // Cek jeda persiapan pasca-shift (peringatan ringan, tidak memblokir Admin)
         const rules = getHostScheduleRules();
         const postBufMin = Math.max(0, rules.postBufH * 60);
         const tightHit = todayCov.find(ex => {
@@ -8822,7 +8916,13 @@ const togglePortfolioVisibility = () => {
             promoTag: ''
           }));
         }
-        const parsed = parseScheduleSummaryFallback(inv.scheduleSummary);
+        // Cek daftar sesi multi-hari dari catatan Paket Bulanan (mendukung order lama sebelum V45.0!)
+        const fromNotes = parsePlannedSessionsFromNotesFallback(inv);
+        if (fromNotes.length > 0) {
+          return fromNotes;
+        }
+        // Cek tanggal & jam tunggal dari scheduleSummary (mendukung format ID/EN, dengan atau tanpa tahun)
+        const parsed = parseScheduleSummaryFallback(inv.scheduleSummary, inv.createdAt || realTodayStr);
         if (parsed) {
           return [{
             id: `ps_p_${inv.id}_0`,
@@ -8838,6 +8938,15 @@ const togglePortfolioVisibility = () => {
         return [];
       };
 
+      const scrollBillingModalToTop = () => {
+        setTimeout(() => {
+          if (billingModalBodyRef.current) {
+            try { billingModalBodyRef.current.scrollTo({ top: 0, behavior: 'smooth' }); }
+            catch (e) { billingModalBodyRef.current.scrollTop = 0; }
+          }
+        }, 40);
+      };
+
       const openCalendarSyncPanelForInvoice = (inv, paymentStatus = 'DP_PAID') => {
         if (!inv) return;
         const defType = inferSessionTypeFromInvoice(inv);
@@ -8849,9 +8958,11 @@ const togglePortfolioVisibility = () => {
         );
         let rows = extractDraftSessionsForInvoice(inv);
         if (rows.length === 0) {
-          const altsToday = findAlternativeSlotsOnDate(realTodayStr, 120, 4);
-          const fallbackDate = altsToday.length > 0 ? realTodayStr : addDaysToDateStr(realTodayStr, 1);
-          const altsUse = altsToday.length > 0 ? altsToday : findAlternativeSlotsOnDate(fallbackDate, 120, 4);
+          const hintedDate = parseDateFromTextFlex(inv.scheduleSummary, inv.createdAt || realTodayStr);
+          const baseDate = (hintedDate && hintedDate >= realTodayStr) ? hintedDate : realTodayStr;
+          const altsBase = findAlternativeSlotsOnDate(baseDate, 120, 4);
+          const fallbackDate = altsBase.length > 0 ? baseDate : addDaysToDateStr(baseDate, 1);
+          const altsUse = altsBase.length > 0 ? altsBase : findAlternativeSlotsOnDate(fallbackDate, 120, 4);
           const firstSlot = altsUse[0] || { start: '13:00', end: '15:00' };
           rows = [{
             id: `ps_new_${Date.now()}`,
@@ -8875,13 +8986,14 @@ const togglePortfolioVisibility = () => {
           sessions: rows
         });
         setBillingTab('list');
+        scrollBillingModalToTop();
       };
 
       const commitInvoiceSessionsToCalendar = async (inv, sessionRows, nextStatus, invoicesBaseList = null, overrideColor = null) => {
-        if (!inv) return { ok: false, error: 'Data kwitansi tidak ditemukan.' };
+        if (!inv) return { ok: false, isConflict: false, error: 'Data kwitansi tidak ditemukan.' };
         const enabledRows = (Array.isArray(sessionRows) ? sessionRows : []).filter(r => r && r.enabled !== false && r.date && r.start && r.end && r.start !== r.end);
         if (enabledRows.length === 0) {
-          return { ok: false, error: 'Centang minimal 1 jadwal untuk dikunci ke kalender.' };
+          return { ok: false, isConflict: false, error: 'Centang minimal 1 jadwal untuk dikunci ke kalender.' };
         }
 
         let latestSchedules = Array.isArray(schedules) ? [...schedules] : [];
@@ -8955,12 +9067,12 @@ const togglePortfolioVisibility = () => {
         });
 
         if (addedEntries.length === 0) {
-          return { ok: false, error: 'Semua slot terpilih bentrok dengan jadwal lain di kalender.', skippedConflicts };
+          return { ok: false, isConflict: true, error: 'Semua slot terpilih bentrok dengan jadwal lain di kalender.', skippedConflicts };
         }
 
         const saveSchRes = await saveSchedulesToCloud([...baseOthers, ...addedEntries]);
         if (!saveSchRes || !saveSchRes.ok) {
-          return { ok: false, error: saveSchRes?.error || 'Gagal menyimpan ke kalender Firebase.' };
+          return { ok: false, isConflict: false, error: saveSchRes?.error || 'Gagal menyimpan ke kalender Firebase.' };
         }
 
         const nowStamp = getRealtimeWibStamp(new Date());
@@ -9002,6 +9114,7 @@ const togglePortfolioVisibility = () => {
 
         return {
           ok: true,
+          isConflict: false,
           count: addedEntries.length,
           firstDate: firstEntry.date,
           firstRange: `${firstEntry.start_time}–${firstEntry.end_time} WIB`,
@@ -9291,7 +9404,7 @@ const togglePortfolioVisibility = () => {
               h('div', { className: 'lux-admin-dock-head' },
                 h('div', { className: 'flex items-center gap-2' },
                   h('span', { className: 'lux-admin-pill-tag' }, '✦ ADMIN STUDIO'),
-                  h('span', { className: 'font-mono', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 700 } }, 'V45.0'),
+                  h('span', { className: 'font-mono', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 700 } }, 'V45.1'),
                   unreadInvCount > 0 && h('span', { className: 'pf-nav-new-dot', title: 'Order baru masuk' }, `+${unreadInvCount}`)
                 ),
                 h('button', {
@@ -18709,6 +18822,8 @@ const togglePortfolioVisibility = () => {
               customScheduleText: '',
               reasonText: `berdekatan dengan shift live sebelumnya sehingga butuh jeda persiapan ${getHostScheduleRules().postBufH} jam`
             });
+            setCalendarSyncDraft(null);
+            scrollBillingModalToTop();
           };
 
           const buildRescheduleOfferWaText = (inv, offer) => {
@@ -18768,17 +18883,29 @@ const togglePortfolioVisibility = () => {
             setActiveInvoiceDraft(toSave);
             setPreviewInvoiceId(toSave.id);
 
-            // Jika Admin langsung menyimpan dengan status DP_PAID / PAID & ada 1 jadwal parseable yang belum dikunci -> auto-kunci ke kalender!
-            if ((toSave.status === 'DP_PAID' || toSave.status === 'PAID') && !toSave.calendarSynced) {
+            // 🔒 V45.1: Jika Admin menyimpan dengan status DP_PAID / PAID -> LANGSUNG kunci semua sesi ke kalender work.html!
+            if (toSave.status === 'DP_PAID' || toSave.status === 'PAID') {
               const draftRows = extractDraftSessionsForInvoice(toSave);
-              if (draftRows.length === 1 && toSave.bookingMode !== 'monthly') {
+              if (draftRows.length >= 1) {
                 const syncRes = await commitInvoiceSessionsToCalendar(toSave, draftRows, toSave.status, nextList);
                 if (syncRes.ok) {
-                  notify(`✅ Kwitansi tersimpan & slot otomatis DIKUNCI ke kalender (${formatPrettyDate(syncRes.firstDate, false)} • ${syncRes.firstRange}).`);
+                  const skipNote = syncRes.skippedConflicts?.length > 0 ? ` (${syncRes.skippedConflicts.length} bentrok dilewati)` : '';
+                  notify(syncRes.count === 1
+                    ? `✅ Kwitansi tersimpan & slot langsung masuk ke work.html (${formatPrettyDate(syncRes.firstDate, false)} • ${syncRes.firstRange}).`
+                    : `✅ Kwitansi tersimpan & ${syncRes.count} sesi langsung masuk ke work.html${skipNote}.`);
                   if (goToPreview) setBillingTab('preview');
                   return;
                 }
+                openCalendarSyncPanelForInvoice(toSave, toSave.status);
+                notify(syncRes.isConflict
+                  ? '⚠️ Kwitansi tersimpan, tapi jam bentrok — pilih jam pengganti di panel hijau lalu klik Kunci.'
+                  : `⚠️ Kwitansi tersimpan, tapi gagal tulis ke kalender (${syncRes.error || 'cek Firebase'}).`);
+                return;
               }
+              // Belum ada tanggal/jam di kwitansi -> langsung buka panel pilih tanggal agar bisa masuk work.html
+              openCalendarSyncPanelForInvoice(toSave, toSave.status);
+              notify('🗓️ Kwitansi tersimpan! Pilih tanggal & jam di panel hijau agar langsung masuk ke work.html.');
+              return;
             }
             notify('✅ Kwitansi tersimpan dan siap diunduh.');
             if (goToPreview) setBillingTab('preview');
@@ -18807,13 +18934,12 @@ const togglePortfolioVisibility = () => {
               setActiveInvoiceDraft(updatedObj);
             }
 
-            // 🔒 V45.0: HUBUNGKAN LANGSUNG KE KALENDER WORK.HTML SAAT DP MASUK / LUNAS / BATAL
+            // 🔒 V45.1: LANGSUNG MASUKKAN KE KALENDER WORK.HTML (SATUAN MAUPUN PAKET BULANAN!) PADA KLIK PERTAMA DP MASUK / LUNAS
             if (updatedObj && (nextStatus === 'DP_PAID' || nextStatus === 'PAID')) {
               const alreadyLinked = getLinkedSchedulesForInvoice(updatedObj, schedules);
               const isAlreadyConfirmedInCal = updatedObj.calendarSynced && alreadyLinked.length > 0 && alreadyLinked.every(s => s.status !== 'PENDING');
 
               if (isAlreadyConfirmedInCal) {
-                // Sudah terkunci di kalender -> perbarui label DP/LUNAS di semua sesi terkait
                 const curRows = alreadyLinked.map((s, idx) => ({
                   id: `ps_upd_${idx}`,
                   enabled: true,
@@ -18823,34 +18949,40 @@ const togglePortfolioVisibility = () => {
                   statusType: s.status,
                   title: s.title
                 }));
-                await commitInvoiceSessionsToCalendar(updatedObj, curRows, nextStatus, nextList);
-                notify(nextStatus === 'PAID'
-                  ? `✅ LUNAS — Status ${alreadyLinked.length} sesi di kalender work.html ikut diperbarui!`
-                  : `💎 DP Diterima — ${alreadyLinked.length} sesi di kalender tetap terkunci aman.`);
+                const updRes = await commitInvoiceSessionsToCalendar(updatedObj, curRows, nextStatus, nextList);
+                if (updRes.ok) {
+                  notify(nextStatus === 'PAID'
+                    ? `✅ LUNAS — Status ${alreadyLinked.length} sesi di work.html ikut diperbarui!`
+                    : `💎 DP Diterima — ${alreadyLinked.length} sesi di work.html tetap terkunci aman.`);
+                } else {
+                  notify(`⚠️ Status kwitansi tersimpan, tapi gagal update kalender: ${updRes.error || 'cek koneksi'}`);
+                }
                 return;
               }
 
               const draftRows = extractDraftSessionsForInvoice(updatedObj);
-              if (draftRows.length === 1 && updatedObj.bookingMode !== 'monthly') {
-                // Booking satuan (1 sesi): langsung auto-blokir di kalender work.html tanpa klik tambahan!
+              if (draftRows.length >= 1) {
+                // LANGSUNG kunci semua sesi (baik 1 sesi satuan MAUPUN multi-sesi Paket Bulanan!) ke alisya_schedules
                 const syncRes = await commitInvoiceSessionsToCalendar(updatedObj, draftRows, nextStatus, nextList);
                 if (syncRes.ok) {
-                  notify(nextStatus === 'PAID'
-                    ? `✅ LUNAS & Slot otomatis DIKUNCI ke kalender (${formatPrettyDate(syncRes.firstDate, false)} • ${syncRes.firstRange})!`
-                    : `💎 DP Masuk & Slot otomatis DIKUNCI ke kalender (${formatPrettyDate(syncRes.firstDate, false)} • ${syncRes.firstRange})!`);
+                  const skipNote = syncRes.skippedConflicts?.length > 0
+                    ? ` (${syncRes.skippedConflicts.length} sesi bentrok dilewati — klik Atur Slot untuk sesuaikan)`
+                    : '';
+                  notify(syncRes.count === 1
+                    ? `${nextStatus === 'PAID' ? '✅ LUNAS' : '💎 DP Masuk'} & Slot LANGSUNG masuk work.html (${formatPrettyDate(syncRes.firstDate, false)} • ${syncRes.firstRange})!`
+                    : `${nextStatus === 'PAID' ? '✅ LUNAS' : '💎 DP Masuk'} & ${syncRes.count} sesi LANGSUNG dikunci di work.html${skipNote}!`);
                   return;
                 }
-                // Jika bentrok dengan jadwal lain, buka panel pilih jam pengganti
                 openCalendarSyncPanelForInvoice(updatedObj, nextStatus);
-                notify(`⚠️ ${nextStatus === 'PAID' ? 'LUNAS' : 'DP Masuk'} tercatat, tapi jam awal bentrok — pilih jam pengganti lalu klik Kunci ke Kalender.`);
+                notify(syncRes.isConflict
+                  ? `⚠️ ${nextStatus === 'PAID' ? 'LUNAS' : 'DP Masuk'} tercatat, tapi jam bentrok — pilih jam pengganti di panel hijau lalu klik Kunci.`
+                  : `⚠️ ${nextStatus === 'PAID' ? 'LUNAS' : 'DP Masuk'} tercatat, tapi gagal tulis ke work.html (${syncRes.error || 'cek Rules Firebase'}).`);
                 return;
               }
 
-              // Paket bulanan (multi-sesi) atau invoice tanpa tanggal -> buka Panel Kunci ke Kalender agar Admin bisa cek/centang lalu 1-klik kunci
+              // Invoice manual tanpa tanggal/jam sama sekali -> buka Panel Kunci ke Kalender & otomatis scroll ke atas agar langsung terlihat
               openCalendarSyncPanelForInvoice(updatedObj, nextStatus);
-              notify(nextStatus === 'PAID'
-                ? '✅ LUNAS! Cek daftar sesi di bawah lalu klik "Kunci ke Kalender" untuk memblokir jadwal.'
-                : '💎 DP Masuk! Cek daftar sesi di bawah lalu klik "Kunci ke Kalender" untuk memblokir jadwal.');
+              notify(`🗓️ ${nextStatus === 'PAID' ? 'LUNAS' : 'DP Masuk'} tercatat! Order ini belum punya tanggal/jam — pilih di panel hijau di atas lalu klik Kunci ke Kalender.`);
               return;
             }
 
@@ -18981,7 +19113,7 @@ const togglePortfolioVisibility = () => {
               ),
 
               // BODY
-              h('div', { className: 'pf-editor-body' },
+              h('div', { className: 'pf-editor-body', ref: billingModalBodyRef },
                 // =============================================================
                 // TAB 1: DAFTAR KWITANSI & ORDER MASUK RATE CARD
                 // =============================================================
@@ -19019,7 +19151,7 @@ const togglePortfolioVisibility = () => {
                       background: '#EFF6FF', border: '1px solid #BFDBFE', borderLeft: '4px solid #2563EB',
                       borderRadius: '11px', padding: '8px 12px', fontSize: '11.5px', fontWeight: 600, color: '#1E3A8A', lineHeight: 1.45
                     }
-                  }, 'ℹ️ Order Rate Card otomatis masuk ke daftar ini. Saat klik 💎 DP Masuk atau ✅ Lunas, slot satuan otomatis DIKUNCI ke kalender work.html (untuk paket bulanan muncul pratinjau sesi untuk dikunci dalam 1 klik).'),
+                  }, 'ℹ️ Order Rate Card otomatis masuk ke daftar ini. Saat klik 💎 DP Masuk atau ✅ Lunas, jadwal satuan maupun paket bulanan LANGSUNG masuk & terkunci di kalender work.html.'),
 
                   // Search + Filter
                   h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
@@ -19489,8 +19621,9 @@ const togglePortfolioVisibility = () => {
                                   h('span', { style: { fontSize: '15px', fontWeight: 800, color: '#11151E' } }, inv.brandName || 'Tanpa Nama Brand'),
                                   h('span', { style: { fontSize: '10px', fontWeight: 800, background: meta.bg, color: meta.col, border: `1px solid ${meta.br}`, padding: '2px 8px', borderRadius: '999px' } }, meta.label),
                                   fromRateCard && h('span', { className: 'pf-bill-source-pill' }, '🛒 Order Rate Card'),
-                                  isLockedInCalendar && h('span', { className: 'pf-bill-synced-pill' }, `🔒 Terkunci di Kalender (${confirmedLinkedCount})`),
-                                  !isLockedInCalendar && linkedSchList.length > 0 && h('span', { style: { fontSize: '9.5px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: '#FFFBEB', color: '#92400E', border: '1px solid #FCD34D' } }, '⏳ Hold Sementara'),
+                                  isLockedInCalendar && h('span', { className: 'pf-bill-synced-pill' }, `🔒 Masuk Kalender (${confirmedLinkedCount})`),
+                                  !isLockedInCalendar && (inv.status === 'DP_PAID' || inv.status === 'PAID') && h('span', { style: { fontSize: '9.5px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FCA5A5' } }, '⚠️ Belum Masuk work.html'),
+                                  !isLockedInCalendar && inv.status !== 'DP_PAID' && inv.status !== 'PAID' && linkedSchList.length > 0 && h('span', { style: { fontSize: '9.5px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: '#FFFBEB', color: '#92400E', border: '1px solid #FCD34D' } }, '⏳ Hold Sementara'),
                                   inv.isUnread && h('span', { className: 'pf-bill-unread-pill' }, '🆕 BARU')
                                 ),
                                 h('div', { style: { fontSize: '11.5px', color: '#475569', fontWeight: 600, display: 'flex', flexWrap: 'wrap', gap: '4px 10px' } },
