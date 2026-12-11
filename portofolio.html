@@ -45,7 +45,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
-/* ✦ V49.0 DEDUPLICATED & OPTIMIZED EXECUTIVE STYLESHEET */
+/* ✦ V50.0 DEDUPLICATED & AUDITED EXECUTIVE STYLESHEET */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html { scroll-behavior: smooth; touch-action: pan-x pan-y pinch-zoom; -webkit-text-size-adjust: 100%; }
 body { max-width: 100%; touch-action: pan-x pan-y pinch-zoom; }
@@ -804,7 +804,7 @@ body { background-size: auto !important; padding-bottom: 105px !important; }
   .lux-exec-footer-wrap { padding: 0 10px 24px; }
   .lux-exec-footer { padding: 20px 18px 16px; border-radius: 20px; }
   .lux-exec-footer-grid { grid-template-columns: 1fr; gap: 20px; }
-  .pf-floating-cart-bar { bottom: 12px !important; width: calc(100% - 16px) !important; }
+  .pf-floating-cart-bar { bottom: calc(12px + env(safe-area-inset-bottom)) !important; width: calc(100% - 16px) !important; }
 }
 @media (max-width: 540px) {
   .lux-explore-grid { grid-template-columns: 1fr !important; }
@@ -855,7 +855,7 @@ body { background-size: auto !important; padding-bottom: 105px !important; }
 .pf-inv-highlight-box.tone-gold { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #78350F; }
 .pf-inv-highlight-box.tone-blue { background: #EFF6FF; border: 1.5px solid #60A5FA; color: #1E3A8A; }
 .pf-inv-highlight-box.tone-green { background: #DCFCE7; border: 1.5px solid #34D399; color: #065F46; }
-    .pf-inv-highlight-box.tone-red { background: #FEF2F2; border: 1.5px solid #F87171; color: #991B1B; }
+.pf-inv-highlight-box.tone-red { background: #FEF2F2; border: 1.5px solid #F87171; color: #991B1B; }
 .pf-inv-sign-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1.5px solid #E5DCCB; position: relative; z-index: 2; }
 .pf-admin-kwitansi-fab-wrap { position: fixed; right: 18px; bottom: 22px; z-index: 62; display: flex; align-items: center; gap: 6px; }
 .pf-admin-kwitansi-fab { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 999px; background: linear-gradient(135deg, #11151E 0%, #1F2738 100%); color: #F6E6C2; border: 2px solid #C99132; font-size: 13px; font-weight: 800; box-shadow: 0 12px 28px rgba(17, 21, 30, 0.38), 0 0 0 3px rgba(201, 145, 50, 0.2); }
@@ -1531,7 +1531,6 @@ body { background-color: #EDE8DF !important; background-image: radial-gradient(c
 .pf-reschedule-panel { background: linear-gradient(180deg, #F5F7FF 0%, #FAF8F4 100%) !important; border: 2px solid #4F46E5 !important; border-left: 5px solid #4F46E5 !important; box-shadow: 0 12px 28px rgba(79, 70, 229, 0.14) !important; }
 .pf-calsync-panel { background: linear-gradient(180deg, #ECFDF5 0%, #FAF8F4 100%) !important; border: 2px solid #059669 !important; border-left: 5px solid #047857 !important; box-shadow: 0 12px 28px rgba(4, 120, 87, 0.15) !important; }
 .pf-refund-panel { background: linear-gradient(180deg, #FFF5F5 0%, #FAF8F4 100%) !important; border: 2px solid #DC2626 !important; border-left: 5px solid #B91C1C !important; box-shadow: 0 12px 28px rgba(185, 28, 28, 0.14) !important; }
-.pf-inv-highlight-box.tone-red { background: #FEF2F2; border: 1.5px solid #F87171; color: #991B1B; }
 .pf-calsync-row { display: grid; grid-template-columns: auto minmax(130px, 1.05fr) minmax(94px, 0.8fr) minmax(94px, 0.8fr) minmax(98px, 0.85fr) auto; gap: 6px; align-items: center; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 11px; padding: 8px 9px; }
 .pf-calsync-row.has-conflict { background: #FFF8F8; border-color: #FCA5A5; }
 .pf-calsync-row.is-disabled { opacity: 0.52; background: #F8FAFC; }
@@ -2508,11 +2507,18 @@ body { background-color: #EDE8DF !important; background-image: radial-gradient(c
       "Data performa akun TikTok, Instagram, dan Shopee lengkap dengan tangkapan layar asli (klik gambar untuk memperbesar).": "TikTok, Instagram, and Shopee performance metrics with verified screenshots (click any image to zoom).",
     };
 
+    const _EN_TRANSLATE_CACHE = new Map();
     const translateTextToEN = (input) => {
       if (typeof input !== 'string' || !input) return input;
+      const cached = _EN_TRANSLATE_CACHE.get(input);
+      if (cached !== undefined) return cached;
       const trimmed = input.trim();
       if (!trimmed) return input;
-      if (EN_EXACT_MAP[trimmed]) return EN_EXACT_MAP[trimmed];
+      if (EN_EXACT_MAP[trimmed]) {
+        const res = EN_EXACT_MAP[trimmed];
+        if (_EN_TRANSLATE_CACHE.size < 4000) _EN_TRANSLATE_CACHE.set(input, res);
+        return res;
+      }
 
       let s = input;
       // Dynamic template replacements (Indonesian -> natural English)
@@ -2725,6 +2731,7 @@ body { background-color: #EDE8DF !important; background-image: radial-gradient(c
         .replace(/\bEkstra Slot\b/g, 'Extra Slots')
         .replace(/\bDP (\d+)%/g, '$1% Deposit')
         .replace(/\bFull Payment\b/g, 'Full Payment');
+      if (_EN_TRANSLATE_CACHE.size < 4000) _EN_TRANSLATE_CACHE.set(input, s);
       return s;
     };
 
@@ -3926,7 +3933,6 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const COLLAB_BRAND_SHOWCASE = [
         {
           src: 'brand/momuung-brand-9.jpg',
-          fallbackSrc: 'brand/momuung-brand-9',
           name: 'Mom Uung',
           cat: 'mom_baby',
           categoryLabel: 'Mom & Baby Nutrition',
@@ -4325,43 +4331,50 @@ const [pinInputModal, setPinInputModal] = useState(false);
           setInvoices(normalized);
           try { localStorage.setItem('alisya_invoices_cache', JSON.stringify(normalized)); } catch (e) {}
         });
-        // 🛡️ V33.0-SECURITY: Drain write-only public booking invoice drafts into private admin invoice ledger
+        // 🛡️ V50.0-SECURITY: Atomic mutex drain for public booking invoice drafts (anti-race multi-tab)
         const refPublicInbox = firebaseDb.ref('alisya_public_invoice_inbox');
+        let inboxDrainBusy = false;
         refPublicInbox.on('value', async snap => {
+          if (inboxDrainBusy) return;
           const inboxVal = snap.val();
           if (!inboxVal || typeof inboxVal !== 'object') return;
           const entries = Object.entries(inboxVal).filter(([, v]) => v && typeof v === 'object' && !v._isEmptyMarker);
           if (entries.length === 0) return;
+          inboxDrainBusy = true;
           try {
             const refInv = firebaseDb.ref('alisya_invoices_v1');
-            const invSnap = await refInv.once('value');
-            const existing = normalizeInvoicesList(invSnap.val());
-            const existingIds = new Set(existing.map(x => x.id));
-            let workingList = [...existing];
-            let addedCount = 0;
+            const txRes = await refInv.transaction(curVal => {
+              const existing = normalizeInvoicesList(curVal);
+              const existingIds = new Set(existing.map(x => x.id));
+              let workingList = [...existing];
+              let addedCount = 0;
 
-            entries.forEach(([key, rawDraft]) => {
-              const draftId = rawDraft.id || key;
-              if (!existingIds.has(draftId)) {
-                const finalized = {
-                  ...rawDraft,
-                  id: draftId,
-                  invoiceNo: rawDraft.invoiceNo || generateNextInvoiceNumber(workingList, rawDraft.createdAt || realTodayStr)
-                };
-                workingList = [finalized, ...workingList];
-                existingIds.add(draftId);
-                addedCount++;
-              }
-            });
+              entries.forEach(([key, rawDraft]) => {
+                const draftId = rawDraft.id || key;
+                if (!existingIds.has(draftId)) {
+                  const finalized = {
+                    ...rawDraft,
+                    id: draftId,
+                    invoiceNo: rawDraft.invoiceNo || generateNextInvoiceNumber(workingList, rawDraft.createdAt || realTodayStr)
+                  };
+                  workingList = [finalized, ...workingList];
+                  existingIds.add(draftId);
+                  addedCount++;
+                }
+              });
 
-            if (addedCount > 0) {
+              if (addedCount === 0) return curVal;
               workingList.sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
-              await refInv.set(workingList);
+              return stripUndefinedDeep(workingList);
+            });
+            if (txRes && txRes.committed) {
+              await Promise.all(entries.map(([key]) => firebaseDb.ref(`alisya_public_invoice_inbox/${key}`).remove()));
             }
-            await Promise.all(entries.map(([key]) => firebaseDb.ref(`alisya_public_invoice_inbox/${key}`).remove()));
           } catch (err) {
-            console.warn('[V37] Gagal memindahkan draft invoice dari inbox publik:', err);
+            console.warn('[V50] Gagal memindahkan draft invoice dari inbox publik:', err);
             notify('⚠️ Ada draft invoice masuk yang gagal disinkronkan. Cek Rules Firebase.');
+          } finally {
+            inboxDrainBusy = false;
           }
         });
 
@@ -4547,7 +4560,12 @@ const [pinInputModal, setPinInputModal] = useState(false);
         const merged = { ...DEFAULT_BILLING_SETTINGS, ...nextCfg };
         setBillingSettings(merged);
         try { localStorage.setItem('alisya_billing_cfg_cache', JSON.stringify(merged)); } catch (e) {}
-        if (firebaseDb) firebaseDb.ref('alisya_billing_settings_v1').set(merged);
+        if (firebaseDb) {
+          firebaseDb.ref('alisya_billing_settings_v1').set(stripUndefinedDeep(merged)).catch(err => {
+            console.warn('[V50] Gagal simpan pengaturan billing:', err);
+            notify('⚠️ Gagal menyimpan pengaturan rekening ke server Firebase.');
+          });
+        }
       };
 
       const generateNextInvoiceNumber = (existingList = invoices, refDateStr = realTodayStr) => {
@@ -4791,7 +4809,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const getInvoiceFilename = (inv, ext = 'pdf', stampObj = null) => {
         const safeBrand = String(inv?.brandName || 'Client').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 28);
         const safeNo = String(inv?.invoiceNo || 'INV').replace(/[^a-zA-Z0-9_-]+/g, '-');
-        const docPrefix = inv?.status === 'PAID' ? 'Kwitansi_Lunas' : inv?.status === 'DP_PAID' ? 'Bukti_DP' : 'Invoice';
+        const docPrefix = inv?.status === 'REFUNDED' ? 'Konfirmasi_Refund' : inv?.status === 'CANCELLED' ? 'Konfirmasi_Pembatalan' : inv?.status === 'PAID' ? 'Kwitansi_Lunas' : inv?.status === 'DP_PAID' ? 'Bukti_DP' : 'Invoice';
         const timeSuffix = stampObj?.fileTimeTag ? `_${stampObj.fileTimeTag}WIB` : '';
         return `${docPrefix}_${safeBrand}_${safeNo}${timeSuffix}.${ext}`;
       };
@@ -4935,6 +4953,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
     .pf-inv-highlight-box.tone-gold { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #78350F; }
     .pf-inv-highlight-box.tone-blue { background: #EFF6FF; border: 1.5px solid #60A5FA; color: #1E3A8A; }
     .pf-inv-highlight-box.tone-green { background: #DCFCE7; border: 1.5px solid #34D399; color: #065F46; }
+    .pf-inv-highlight-box.tone-red { background: #FEF2F2; border: 1.5px solid #F87171; color: #991B1B; }
     .pf-inv-status-stamp-box { display: inline-flex; flex-direction: column; align-items: center; padding: 6px 14px; border: 3px solid currentColor; outline: 1.5px dashed currentColor; outline-offset: -6px; border-radius: 10px; transform: rotate(-6deg); background: rgba(255,255,255,0.92); }
     .pf-inv-sign-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1.5px solid #E5DCCB; position: relative; z-index: 2; }
     .pf-inv-auth-block { position: relative; display: flex; align-items: center; justify-content: flex-end; min-width: 245px; padding-left: 72px; }
@@ -4946,15 +4965,23 @@ const [pinInputModal, setPinInputModal] = useState(false);
         doc.close();
 
         notify('🖨️ Membuka dialog cetak A4...');
-        setTimeout(() => {
+        const cleanupPrintIframe = () => { try { if (iframe.parentNode) document.body.removeChild(iframe); } catch (e) {} };
+        const triggerIframePrint = () => {
           try {
-            iframe.contentWindow.focus();
-            iframe.contentWindow.print();
+            if (iframe.contentWindow) {
+              iframe.contentWindow.addEventListener('afterprint', cleanupPrintIframe, { once: true });
+              iframe.contentWindow.focus();
+              iframe.contentWindow.print();
+            }
           } catch (e) {
             window.print();
           }
-          setTimeout(() => { try { document.body.removeChild(iframe); } catch (e) {} }, 2500);
-        }, 650);
+          setTimeout(cleanupPrintIframe, 15000);
+        };
+        const fontWait = (doc.fonts && doc.fonts.ready)
+          ? Promise.race([doc.fonts.ready, new Promise(r => setTimeout(r, 1400))])
+          : new Promise(r => setTimeout(r, 650));
+        fontWait.then(() => setTimeout(triggerIframePrint, 120));
       };
 
       const buildInvoiceWaMessage = (inv, mode = 'auto') => {
@@ -5127,7 +5154,12 @@ const [pinInputModal, setPinInputModal] = useState(false);
           try { localStorage.setItem('alisya_pf_photo_int_cache', String(normalizedPf.profilePhotoIntervalSec)); } catch (e) {}
         }
         setPortfolioData(normalizedPf);
-        if (firebaseDb) firebaseDb.ref('alisya_portfolio_v1').set(normalizedPf);
+        if (firebaseDb) {
+          firebaseDb.ref('alisya_portfolio_v1').set(stripUndefinedDeep(normalizedPf)).catch(err => {
+            console.warn('[V50] Gagal simpan portofolio:', err);
+            notify('⚠️ Gagal menyinkronkan perubahan Portofolio ke Firebase. Pastikan sesi Admin aktif.');
+          });
+        }
       };
 
       // 🔄 HELPER IDENTITAS STABIL (ID) & SINKRONISASI REAL-TIME RATECARD <-> PAKET BULANAN
@@ -5135,13 +5167,19 @@ const [pinInputModal, setPinInputModal] = useState(false);
         const raw = String(priceStr || '').trim();
         if (!raw) return 0;
         const pricePart = raw.split('/')[0].toLowerCase().replace(/\s+/g, '');
-        if (/\d+(?:[.,]\d+)?\s*(?:jt|juta)\b/i.test(pricePart)) {
-          const m = pricePart.match(/(\d+(?:[.,]\d+)?)/);
-          return m ? Math.round(parseFloat(m[1].replace(',', '.')) * 1000000) : 0;
+        const mJt = pricePart.match(/([\d.,]+)(?:jt|juta)/);
+        if (mJt) {
+          let jtVal = mJt[1];
+          if (/^\d{1,2}[.,]\d{3}$/.test(jtVal)) jtVal = jtVal.replace(/[.,]/g, '');
+          else jtVal = jtVal.replace(',', '.');
+          return Math.round(parseFloat(jtVal) * 1000000) || 0;
         }
-        if (/\d+(?:[.,]\d+)?\s*k\b/i.test(pricePart)) {
-          const m = pricePart.match(/(\d+(?:[.,]\d+)?)/);
-          return m ? Math.round(parseFloat(m[1].replace(',', '.')) * 1000) : 0;
+        const mK = pricePart.match(/([\d.,]+)k\b/);
+        if (mK) {
+          let kVal = mK[1];
+          if (/^\d{1,3}[.,]\d{3}$/.test(kVal)) kVal = kVal.replace(/[.,]/g, '');
+          else kVal = kVal.replace(',', '.');
+          return Math.round(parseFloat(kVal) * 1000) || 0;
         }
         const cleanedNum = pricePart.replace(/rp\.?/gi, '');
         if (/^\d{1,3}(?:\.\d{3})+$/.test(cleanedNum)) return Number(cleanedNum.replace(/\./g, ''));
@@ -5508,7 +5546,8 @@ const [pinInputModal, setPinInputModal] = useState(false);
         portfolioEditModal,
         portfolioDraft?.socialMediaRates,
         portfolioDraft?.liveSellingRates,
-        portfolioDraft?.yellowCartAddFee
+        portfolioDraft?.yellowCartAddFee,
+        portfolioDraft?.exclusiveSurchargePct
       ]);
       // 🕵️ V6.3-PRO: VISITOR & ADMIN AUDIT LOG (AUTO-TRIM 200 LOG + IP GEO FALLBACK)
 
@@ -5633,7 +5672,12 @@ const togglePortfolioVisibility = () => {
      if (!isAdmin) { setPinInputModal(true); return; }
      const nextVal = !showPortfolioPublic;
      setShowPortfolioPublic(nextVal);
-     if (firebaseDb) firebaseDb.ref('alisya_show_portfolio').set(nextVal);
+     if (firebaseDb) {
+       firebaseDb.ref('alisya_show_portfolio').set(nextVal).catch(() => {
+         setShowPortfolioPublic(!nextVal);
+         notify('⚠️ Gagal memperbarui visibilitas Portofolio di server.');
+       });
+     }
      notify(nextVal ? '✨ Tab Portofolio DITAMPILKAN ke Brand/Partner!' : '🙈 Tab Portofolio DISEMBUNYIKAN.');
    };
 
@@ -5641,7 +5685,12 @@ const togglePortfolioVisibility = () => {
      if (!isAdmin) { setPinInputModal(true); return; }
      const nextVal = !showRateCardPublic;
      setShowRateCardPublic(nextVal);
-     if (firebaseDb) firebaseDb.ref('alisya_show_ratecard').set(nextVal);
+     if (firebaseDb) {
+       firebaseDb.ref('alisya_show_ratecard').set(nextVal).catch(() => {
+         setShowRateCardPublic(!nextVal);
+         notify('⚠️ Gagal memperbarui visibilitas Rate Card di server.');
+       });
+     }
      notify(nextVal ? '💳 Daftar Harga / Rate Card DITAMPILKAN di Portofolio!' : '🔒 Rate Card DISEMBUNYIKAN (Hanya tampil Portofolio & Profil).');
    };
 
@@ -5649,7 +5698,12 @@ const togglePortfolioVisibility = () => {
      if (!isAdmin) { setPinInputModal(true); return; }
      const nextVal = !showEngagementPublic;
      setShowEngagementPublic(nextVal);
-     if (firebaseDb) firebaseDb.ref('alisya_show_engagement').set(nextVal);
+     if (firebaseDb) {
+       firebaseDb.ref('alisya_show_engagement').set(nextVal).catch(() => {
+         setShowEngagementPublic(!nextVal);
+         notify('⚠️ Gagal memperbarui visibilitas Insight di server.');
+       });
+     }
      notify(nextVal ? '📊 Bagian Engagement & History Live DITAMPILKAN ke Brand!' : '🙈 Bagian Engagement & History Live DISEMBUNYIKAN dari Klien.');
    };
       const handleBookFromPortfolio = (serviceName, priceLabel, collabType = 'Live Streaming Session', extraDetailNotes = '', preferredSlot = null, invoiceSnapshot = null, monthlyMeta = null) => {
@@ -5664,7 +5718,10 @@ const togglePortfolioVisibility = () => {
           monthlyMeta?.isExclusive ||
           /\[exclusive\]|eksklusif/i.test(String(serviceName || ''))
         );
-        const effectiveDpPct = Math.max(10, Math.min(100, Number(invoiceSnapshot?.dpPercent ?? portfolioData.dpPercent ?? 50) || 50));
+        const minSplitOrd = Math.max(0, Number(portfolioData.dpMinOrderForSplit ?? 200000) || 0);
+        const estBookAmt = isHourlyUnit && !isMonthlyMode ? fallbackUnit * 2 : fallbackUnit;
+        const baseDpPct = Math.max(10, Math.min(100, Number(invoiceSnapshot?.dpPercent ?? portfolioData.dpPercent ?? 50) || 50));
+        const effectiveDpPct = (!invoiceSnapshot && estBookAmt > 0 && estBookAmt < minSplitOrd) ? 100 : baseDpPct;
 
         pendingBookingInvoiceRef.current = invoiceSnapshot || {
           items: [{
@@ -5822,24 +5879,27 @@ const togglePortfolioVisibility = () => {
       };
 
       const liveTracker = useMemo(() => {
-        const todayList = schedules
-          .filter(s => s.date === realTodayStr && s.status !== 'OFF' && s.status !== 'SAKIT' && s.status !== 'Sakit / Medis' && s.brand_id !== 'b_sakit')
-          .sort((a, b) => a.start_time.localeCompare(b.start_time));
+        const prevDateStr = addDaysToDateStr(realTodayStr, -1);
+        const todayList = [];
+        schedules.forEach(s => {
+          if (!s || s.status === 'CANCELLED' || s.status === 'REJECTED' || s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit') return;
+          const sM = timeToMinutes(s.start_time);
+          const rawE = timeToMinutes(s.end_time);
+          const crosses = rawE > 0 && rawE < sM;
+          if (s.date === realTodayStr) {
+            todayList.push({ ...s, effStartMin: sM, effEndMin: rawE <= sM ? 1440 : rawE });
+          } else if (s.date === prevDateStr && crosses) {
+            todayList.push({ ...s, effStartMin: 0, effEndMin: rawE, isOvernightCarry: true });
+          }
+        });
+        todayList.sort((a, b) => a.effStartMin - b.effStartMin);
 
         const nowTotalSeconds = wibNow.nowTotalSeconds;
-        const toSec = (tStr) => {
-          if (!tStr) return 0;
-          if (tStr === '23:59') return 24 * 3600;
-          const [hr, mn] = tStr.split(':').map(Number);
-          return hr * 3600 + mn * 60;
-        };
-
         let activeItem = null, nextItem = null, completedCount = 0;
 
         todayList.forEach(item => {
-          const sSec = toSec(item.start_time);
-          let eSec = toSec(item.end_time);
-          if (eSec <= sSec) eSec = 24 * 3600;
+          const sSec = (Number(item.effStartMin) || 0) * 60;
+          const eSec = (Number(item.effEndMin) || 1440) * 60;
 
           if (nowTotalSeconds >= sSec && nowTotalSeconds < eSec) {
             const remSec = eSec - nowTotalSeconds;
@@ -7757,7 +7817,7 @@ const togglePortfolioVisibility = () => {
             clientPhone: contactPolicy.skipPhone ? '' : (bookingData.clientPhone || phoneClean || ''),
             source: 'ratecard_co',
             bookingMode: 'monthly',
-            brandIdHint: finalBrandId,
+            brandIdHint: resolved.brand_id,
             brandColorHint: effectiveBrandColor,
             collabTypeHint: bookingData.collabType || 'Event / Brand Campaign',
             plannedSessions: plannedMonthlyRows,
@@ -7880,14 +7940,22 @@ const togglePortfolioVisibility = () => {
             const rawEndMin = timeToMinutes(pendingItem.end_time);
             const reqEndMin = rawEndMin <= reqStartMin ? 1440 : rawEndMin;
             const prevDayBooking = addDaysToDateStr(pendingItem.date, -1);
+            const nextDayBooking = addDaysToDateStr(pendingItem.date, 1);
+            const txRules = getHostScheduleRules();
+            const bkDtObj = new Date(pendingItem.date + 'T00:00:00');
+            const isWeeklyOffTx = !Number.isNaN(bkDtObj.getTime()) && txRules.weeklyOffDays.includes(bkDtObj.getDay());
 
             const txResult = await firebaseDb.ref('alisya_schedules').transaction(currentVal => {
+              if (isWeeklyOffTx) return undefined;
               const baseList = Array.isArray(currentVal)
                 ? currentVal.filter(s => s && !isPendingExpired(s))
                 : [];
 
               const hasServerConflict = baseList.some(s => {
                 if (s.status === 'CANCELLED' || s.status === 'REJECTED') return false;
+                const isWorkBuf = isActiveWorkShiftForBuffer(s);
+                const preM = isWorkBuf ? txRules.preBufMins : 0;
+                const postM = isWorkBuf ? txRules.postBufMins : 0;
                 if (s.date === pendingItem.date) {
                   if (s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit') {
                     return true;
@@ -7895,13 +7963,25 @@ const togglePortfolioVisibility = () => {
                   const sM = timeToMinutes(s.start_time);
                   const eRaw = timeToMinutes(s.end_time);
                   const eM = eRaw <= sM ? 1440 : eRaw;
-                  return reqStartMin < eM && reqEndMin > sM;
+                  return reqStartMin < Math.min(1440, eM + postM) && reqEndMin > Math.max(0, sM - preM);
                 }
                 if (s.date === prevDayBooking) {
                   const sM = timeToMinutes(s.start_time);
                   const eRaw = timeToMinutes(s.end_time);
                   if (eRaw <= sM && eRaw > 0) {
-                    return reqStartMin < eRaw && reqEndMin > 0;
+                    return reqStartMin < Math.min(1440, eRaw + postM) && reqEndMin > 0;
+                  }
+                  if (postM > 0) {
+                    const prevEnd = eRaw <= sM ? 1440 : eRaw;
+                    const spill = (prevEnd + postM) - 1440;
+                    if (spill > 0 && reqStartMin < spill) return true;
+                  }
+                }
+                if (s.date === nextDayBooking && preM > 0) {
+                  const nsStart = timeToMinutes(s.start_time);
+                  if (nsStart < preM) {
+                    const carryPre = preM - nsStart;
+                    if (reqEndMin > Math.max(0, 1440 - carryPre)) return true;
                   }
                 }
                 return false;
@@ -7986,7 +8066,7 @@ const togglePortfolioVisibility = () => {
         notify('⏳ Menyimpan pengajuan jadwal...');
 
         const adminMsg =
-          `*🔔 BOOKING BARU MASUK ANTREAN — ALISYA*\n` +
+          `*🔔 BOOKING BARU MASUK ANTREAN — ${String(portfolioData.displayName || 'LISY').toUpperCase()}*\n` +
           `────────────────────────\n` +
           `• *Brand / PIC :* ${brandText}${contactPolicy.pic ? ` (${contactPolicy.pic})` : ''}\n` +
           `• *No. WA Brand :* ${contactPolicy.skipPhone ? 'Tidak perlu WA (Mom Uung)' : (phoneClean || '-')}\n` +
@@ -8509,7 +8589,7 @@ const togglePortfolioVisibility = () => {
         const nextInvoices = baseInvArr.map(x => x.id === inv.id ? {
           ...x,
           brandColorHint: finalColor,
-          brandIdHint: resolved.brand_id,
+          brandIdHint: finalBrandId,
           scheduleSummary: nextSummary,
           plannedSessions: sortedEntries.map((e, i) => ({
             id: `ps_locked_${i}`,
@@ -8892,7 +8972,7 @@ const togglePortfolioVisibility = () => {
               h('div', { className: 'lux-admin-dock-head' },
                 h('div', { className: 'flex items-center gap-2' },
                   h('span', { className: 'lux-admin-pill-tag' }, '✦ ADMIN STUDIO'),
-                  h('span', { className: 'font-mono', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 700 } }, 'V49.0'),
+                  h('span', { className: 'font-mono', style: { fontSize: '10.5px', color: '#94A3B8', fontWeight: 700 } }, 'V50.0'),
                   unreadInvCount > 0 && h('span', { className: 'pf-nav-new-dot', title: 'Order baru masuk' }, `+${unreadInvCount}`)
                 ),
                 h('button', {
@@ -9231,30 +9311,7 @@ const togglePortfolioVisibility = () => {
 
             // ✨ SMART CAMPAIGN RECOMMENDER FOR BRANDS (4-AXIS 100% REAL-TIME LINKED TO LIVE RATE CARD)
             showRateCardPublic && brandQuizOpen && (() => {
-              const parseNumLive = (priceStr) => {
-                const raw = String(priceStr || '').trim();
-                if (!raw) return 0;
-                const pricePart = raw.split('/')[0].toLowerCase().replace(/\s+/g, '');
-                const mJt = pricePart.match(/([\d.,]+)(?:jt|juta)/);
-                if (mJt) {
-                  let jtVal = mJt[1];
-                  if (/^\d{1,2}[.,]\d{3}$/.test(jtVal)) jtVal = jtVal.replace(/[.,]/g, '');
-                  else jtVal = jtVal.replace(',', '.');
-                  return Math.round(parseFloat(jtVal) * 1000000);
-                }
-                const mK = pricePart.match(/([\d.,]+)k/);
-                if (mK) {
-                  let kVal = mK[1];
-                  if (/^\d{1,3}[.,]\d{3}$/.test(kVal)) kVal = kVal.replace(/[.,]/g, '');
-                  else kVal = kVal.replace(',', '.');
-                  return Math.round(parseFloat(kVal) * 1000);
-                }
-                const cleanedNum = pricePart.replace(/rp\.?/gi, '');
-                if (/^\d{1,3}(?:\.\d{3})+$/.test(cleanedNum)) return Number(cleanedNum.replace(/\./g, ''));
-                if (/^\d{1,3}(?:,\d{3})+$/.test(cleanedNum)) return Number(cleanedNum.replace(/,/g, ''));
-                const digits = cleanedNum.replace(/\D/g, '');
-                return digits ? Number(digits) : 0;
-              };
+              const parseNumLive = (priceStr) => parseRateUnitRp(priceStr);
 
               const formatRpExact = (val) => `Rp ${(Number(val) || 0).toLocaleString('id-ID')}`;
               const formatCompactK = (numVal) => {
@@ -10356,34 +10413,7 @@ const togglePortfolioVisibility = () => {
                 return h('span', { className: 'pf-plat-pill pf-plat-tt' }, renderPlatformLogo('tiktok', 11), 'TikTok');
               };
 
-              const parseRateNumber = (priceStr) => {
-                const raw = String(priceStr || '').trim();
-                if (!raw) return 0;
-                const pricePart = raw.split('/')[0].toLowerCase().replace(/\s+/g, '');
-                const mJt = pricePart.match(/([\d.,]+)(?:jt|juta)/);
-                if (mJt) {
-                  let jtVal = mJt[1];
-                  if (/^\d{1,2}[.,]\d{3}$/.test(jtVal)) jtVal = jtVal.replace(/[.,]/g, '');
-                  else jtVal = jtVal.replace(',', '.');
-                  return Math.round(parseFloat(jtVal) * 1000000);
-                }
-                const mK = pricePart.match(/([\d.,]+)k/);
-                if (mK) {
-                  let kVal = mK[1];
-                  if (/^\d{1,3}[.,]\d{3}$/.test(kVal)) kVal = kVal.replace(/[.,]/g, '');
-                  else kVal = kVal.replace(',', '.');
-                  return Math.round(parseFloat(kVal) * 1000);
-                }
-                const cleanedNum = pricePart.replace(/rp\.?/gi, '');
-                if (/^\d{1,3}(?:\.\d{3})+$/.test(cleanedNum)) {
-                  return Number(cleanedNum.replace(/\./g, ''));
-                }
-                if (/^\d{1,3}(?:,\d{3})+$/.test(cleanedNum)) {
-                  return Number(cleanedNum.replace(/,/g, ''));
-                }
-                const digits = cleanedNum.replace(/\D/g, '');
-                return digits ? Number(digits) : 0;
-              };
+              const parseRateNumber = (priceStr) => parseRateUnitRp(priceStr);
 
               const toRupiahLabel = (priceStr) => {
                 const raw = String(priceStr || '').trim();
@@ -10920,7 +10950,8 @@ const togglePortfolioVisibility = () => {
 
               // Helper UI: Reusable Live Slot Picker (dipakai di Quick Checker Rate Card & di dalam Official Quotation)
               const renderLiveSlotPickerUI = (isCompactChecker = false) => {
-                const busyListOnPref = getSchedulesCoveringDate(rcPrefDate);
+                const prefBlkInfo = getBookingBlockingIntervals(rcPrefDate);
+                const busyListOnPref = prefBlkInfo.rawItems;
                 return h('div', {
                   className: `pf-slot-picker-card ${!hasMonthlyPkgInCart && rcSlotIsBlocked ? 'has-conflict' : !hasMonthlyPkgInCart && rcSlotIsTight ? 'has-tight' : ''}`
                 },
@@ -11033,9 +11064,12 @@ const togglePortfolioVisibility = () => {
                             },
                               START_TIME_OPTIONS.map(tm => {
                                 const candM = timeToMinutes(tm);
-                                const hit = busyListOnPref.find(s => s.status === 'OFF' || (candM >= s.effStartMin && candM < s.effEndMin));
+                                const isPastTm = rcPrefDate === realTodayStr && candM < wibNow.nowMin;
+                                const blkHit = prefBlkInfo.isDayOff
+                                  ? { label: prefBlkInfo.offReason || 'Libur' }
+                                  : prefBlkInfo.blocks.find(b => candM >= b.start && candM < b.end);
                                 return h('option', { key: tm, value: tm },
-                                  hit ? `🔒 ${tm} (${getPrivacySafeBusyLabel(hit)})` : `🟢 ${tm} WIB`
+                                  isPastTm ? `⏳ ${tm} (Lewat)` : blkHit ? `🔒 ${tm} (${blkHit.label})` : `🟢 ${tm} WIB`
                                 );
                               })
                             )
@@ -11052,9 +11086,11 @@ const togglePortfolioVisibility = () => {
                                 const stM = timeToMinutes(rcPrefStart);
                                 const enM = timeToMinutes(tm);
                                 const isOrderErr = enM <= stM;
-                                const hit = !isOrderErr && busyListOnPref.find(s => s.status === 'OFF' || (stM < s.effEndMin && enM > s.effStartMin));
+                                const blkHit = !isOrderErr && (prefBlkInfo.isDayOff
+                                  ? { label: prefBlkInfo.offReason || 'Libur' }
+                                  : prefBlkInfo.blocks.find(b => stM < b.end && enM > b.start));
                                 return h('option', { key: tm, value: tm },
-                                  isOrderErr ? `⛔ ${tm}` : hit ? `🔒 ${tm} (Bentrok)` : `🟢 ${tm} WIB`
+                                  isOrderErr ? `⛔ ${tm}` : blkHit ? `🔒 ${tm} (${blkHit.kind === 'session' ? 'Bentrok' : 'Jeda'})` : `🟢 ${tm} WIB`
                                 );
                               })
                             )
@@ -18723,7 +18759,7 @@ const togglePortfolioVisibility = () => {
               // HEADER RINGKAS
               h('div', { className: 'pf-editor-header' },
                 h('div', null,
-                  h('div', { style: { fontSize: '10px', fontWeight: 800, color: '#E8C06F', letterSpacing: '0.07em', textTransform: 'uppercase' } }, '🧾 KWITANSI & TAGIHAN ADMIN • V49.0'),
+                  h('div', { style: { fontSize: '10px', fontWeight: 800, color: '#E8C06F', letterSpacing: '0.07em', textTransform: 'uppercase' } }, '🧾 KWITANSI & TAGIHAN ADMIN • V50.0'),
                   h('h3', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '15.5px' : '18px', fontWeight: 800, color: '#FFFFFF', marginTop: '2px' } }, 'Kelola Order Rate Card & Kwitansi PDF')
                 ),
                 h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
