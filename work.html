@@ -1841,6 +1841,15 @@ const handleApplyBulkMonth = () => {
       const [openSlotsModalOpen, setOpenSlotsModalOpen] = useState(false);
       const [openSlotsDays, setOpenSlotsDays] = useState('month_end');
       const [openSlotsDaytimeOnly, setOpenSlotsDaytimeOnly] = useState(false);
+      const [openSlotsRestBuffer, setOpenSlotsRestBuffer] = useState(true);
+      const [moellModalOpen, setMoellModalOpen] = useState(false);
+      const [moellRangeMode, setMoellRangeMode] = useState('month_end'); // 'month_end' | 'next_month' | 7 | 14
+      const [moellStartHour, setMoellStartHour] = useState(6);  // Moell tidak ada 00:00-06:00
+      const [moellEndHour, setMoellEndHour] = useState(24);     // 24:00 (bisa ubah 22:00 / 23:00 / 24:00)
+      const [moellRestBufMin, setMoellRestBufMin] = useState(60); // 1 jam istirahat sebelum & sesudah
+      const [moellMinRest24h, setMoellMinRest24h] = useState(6);  // < 6 jam istirahat/24j => Full
+      const [moellSkipPastToday, setMoellSkipPastToday] = useState(true);
+      const [moellCustomDraft, setMoellCustomDraft] = useState(null);
       const [showGuideBanner, setShowGuideBanner] = useState(true);
       const [bookingData, setBookingData] = useState({
         date: realTodayStr,
@@ -2052,7 +2061,7 @@ const handleApplyBulkMonth = () => {
         const hasModal = Boolean(
           pinInputModal || rejectModalItem || modalOpen || bookingModalOpen ||
           bulkModalOpen || cloneModalOpen || reminderLogModalOpen ||
-          accessLogModalOpen || openSlotsModalOpen || guideModalOpen
+          accessLogModalOpen || openSlotsModalOpen || moellModalOpen || guideModalOpen
         );
         if (!hasModal) return;
         const onKeyEsc = (e) => {
@@ -2065,6 +2074,7 @@ const handleApplyBulkMonth = () => {
           if (cloneModalOpen) { setCloneModalOpen(false); return; }
           if (reminderLogModalOpen) { setReminderLogModalOpen(false); return; }
           if (accessLogModalOpen) { setAccessLogModalOpen(false); setConfirmClearLogs(false); return; }
+          if (moellModalOpen) { setMoellModalOpen(false); return; }
           if (openSlotsModalOpen) { setOpenSlotsModalOpen(false); return; }
           if (guideModalOpen) { setGuideModalOpen(false); return; }
         };
@@ -2073,7 +2083,7 @@ const handleApplyBulkMonth = () => {
       }, [
         pinInputModal, rejectModalItem, modalOpen, bookingModalOpen,
         bulkModalOpen, cloneModalOpen, reminderLogModalOpen,
-        accessLogModalOpen, openSlotsModalOpen, guideModalOpen
+        accessLogModalOpen, openSlotsModalOpen, moellModalOpen, guideModalOpen
       ]);
 
       const detectDeviceSummary = () => {
@@ -2824,11 +2834,12 @@ const handleApplyBulkMonth = () => {
         return crWhite >= crDark ? '#FFFFFF' : '#0F172A';
       };
 
-      // 📤 V18.1: MESIN PEMBUAT DAFTAR JADWAL KOSONG REAL-TIME (HANYA SLOT KOSONG, DARI HARI INI S/D AKHIR BULAN)
-      const buildOpenSlotsRangeText = (startDateStr, endDateStr, daytimeOnly = false) => {
+      // 📤 V18.2: MESIN PEMBUAT DAFTAR JADWAL KOSONG REAL-TIME (+ JEDA ISTIRAHAT 1 JAM SEBELUM & SESUDAH JADWAL TERISI)
+      const buildOpenSlotsRangeText = (startDateStr, endDateStr, daytimeOnly = false, restBufferMin = 60) => {
         const winStart = daytimeOnly ? 420 : 0;      // 07:00 atau 00:00
         const winEnd = daytimeOnly ? 1380 : 1440;    // 23:00 atau 23:59
         const nowMin = wibNow.nowMin;
+        const bufMin = Math.max(0, Number(restBufferMin) || 0);
 
         const toHHMM = (m) => {
           const clamped = Math.max(0, Math.min(1440, Math.round(m)));
@@ -2846,6 +2857,12 @@ const handleApplyBulkMonth = () => {
           return new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(y, m - 1, d));
         };
 
+        const isOffStatus = (s) => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit';
+        const isSleepStatus = (s) => {
+          const tLow = String(s.title || '').toLowerCase();
+          return s.status === 'Tidur' || s.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo');
+        };
+
         const lines = [];
         let totalOpenDays = 0;
         let cursorDate = startDateStr;
@@ -2859,13 +2876,40 @@ const handleApplyBulkMonth = () => {
           if (dStr < realTodayStr) continue;
 
           const dayItems = getSchedulesCoveringDate(dStr);
-          const isDayOff = dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
-          if (isDayOff) continue;
+          if (dayItems.some(isOffStatus)) continue;
 
-          const busy = dayItems.map(s => ({
-            start: Math.max(winStart, s.effStartMin),
-            end: Math.min(winEnd, s.effEndMin)
-          })).filter(b => b.end > b.start).sort((a, b) => a.start - b.start);
+          const prevDateStr = addDaysToDateStr(dStr, -1);
+          const nextDateStr = addDaysToDateStr(dStr, 1);
+          const busy = [];
+
+          const pushInterval = (rawStart, rawEnd, applyBuf) => {
+            const pad = applyBuf ? bufMin : 0;
+            const st = Math.max(winStart, rawStart - pad);
+            const en = Math.min(winEnd, rawEnd + pad);
+            if (en > st) busy.push({ start: st, end: en });
+          };
+
+          // Jadwal di tanggal kemarin, hari ini, dan besok (agar jeda istirahat ±1 jam tetap akurat lintas tengah malam)
+          schedules.forEach(s => {
+            if (!s || !s.date) return;
+            if (s.date !== prevDateStr && s.date !== dStr && s.date !== nextDateStr) return;
+
+            const sM = timeToMinutes(s.start_time);
+            const rawE = timeToMinutes(s.end_time);
+            const endAbsLocal = rawE <= sM ? (rawE === 0 ? 1440 : rawE + 1440) : rawE;
+            const dayOffset = s.date === prevDateStr ? -1440 : (s.date === nextDateStr ? 1440 : 0);
+            const absStart = sM + dayOffset;
+            const absEnd = endAbsLocal + dayOffset;
+
+            if (isOffStatus(s)) return;
+            const applyRestBuffer = !isSleepStatus(s);
+            if (absEnd + (applyRestBuffer ? bufMin : 0) <= winStart) return;
+            if (absStart - (applyRestBuffer ? bufMin : 0) >= winEnd) return;
+
+            pushInterval(absStart, absEnd, applyRestBuffer);
+          });
+
+          busy.sort((a, b) => a.start - b.start);
 
           let cursorMin = dStr === realTodayStr ? Math.max(winStart, Math.ceil(nowMin / 30) * 30) : winStart;
           const freeRanges = [];
@@ -2916,7 +2960,7 @@ const handleApplyBulkMonth = () => {
         };
       };
 
-      // 📤 V18.1: GENERATOR TEKS SLOT KOSONG REAL-TIME (AMAN PRIVASI UNTUK DIKIRIM KE KLIEN)
+      // 📤 V18.2: GENERATOR TEKS SLOT KOSONG REAL-TIME (AMAN PRIVASI + JEDA ISTIRAHAT ±1 JAM)
       const generatedOpenSlotsText = useMemo(() => {
         let startStr = realTodayStr;
         let endStr = realTodayStr;
@@ -2939,8 +2983,8 @@ const handleApplyBulkMonth = () => {
           endStr = addDaysToDateStr(realTodayStr, nDays - 1);
         }
 
-        return buildOpenSlotsRangeText(startStr, endStr, openSlotsDaytimeOnly).text;
-      }, [schedules, realTodayStr, nowTime, openSlotsDays, openSlotsDaytimeOnly, currentYear, currentMonth, daysInMonth, t.locale, lang, portfolioData.displayName]);
+        return buildOpenSlotsRangeText(startStr, endStr, openSlotsDaytimeOnly, openSlotsRestBuffer ? 60 : 0).text;
+      }, [schedules, realTodayStr, nowTime, openSlotsDays, openSlotsDaytimeOnly, openSlotsRestBuffer, currentYear, currentMonth, daysInMonth, t.locale, lang, portfolioData.displayName]);
 
       const handleCopyOpenSlots = () => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2960,8 +3004,234 @@ const handleApplyBulkMonth = () => {
           return;
         }
         const startStr = monthFirstStr < realTodayStr ? realTodayStr : monthFirstStr;
-        const { text } = buildOpenSlotsRangeText(startStr, monthEndStr, false);
+        const { text } = buildOpenSlotsRangeText(startStr, monthEndStr, false, 60);
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      };
+
+      // ✨ V18.3: GENERATOR JADWAL KHUSUS MOELL (TANPA 00:00-06:00, SLOT PER 2 JAM, JEDA ±1 JAM, FULL JIKA ISTIRAHAT 24J < 6 JAM, OFF JIKA LIBUR)
+      const generatedMoellText = useMemo(() => {
+        const winStart = Math.max(360, Math.min(720, (Number(moellStartHour) || 6) * 60)); // minimal 06:00 WIB (Moell tidak ada 00:00-06:00)
+        const winEnd = Math.max(winStart + 120, Math.min(1440, (Number(moellEndHour) || 24) * 60));
+        const bufMin = Math.max(0, Number(moellRestBufMin) || 0);
+        const minRest24Mins = Math.max(0, Number(moellMinRest24h) || 6) * 60;
+        const nowMin = wibNow.nowMin;
+
+        const toSlotHHMM = (m) => {
+          const clamped = Math.max(0, Math.min(1440, Math.round(m)));
+          if (clamped === 1440) return '24:00';
+          return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+        };
+
+        const formatIdDayDate = (dStr) => {
+          const [y, m, d] = dStr.split('-').map(Number);
+          const dt = new Date(y, m - 1, d);
+          const hariId = new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(dt);
+          const blnId = new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(dt);
+          return `${hariId}, ${d} ${blnId}`;
+        };
+
+        const isOffStatus = (s) => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit';
+        const isSleepStatus = (s) => {
+          const tLow = String(s.title || '').toLowerCase();
+          return s.status === 'Tidur' || s.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo');
+        };
+        const isTravelItem = (s) => Boolean(s.is_travel_block) || s.status === 'Perjalanan' || String(s.title || '').toLowerCase().includes('perjalanan');
+
+        // Tentukan rentang tanggal mulai dari hari real-time s/d akhir bulan
+        let startStr = realTodayStr;
+        let endStr = realTodayStr;
+        const wpNow = getWibParts(nowTime);
+
+        if (moellRangeMode === 'month_end') {
+          const monthFirst = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`;
+          const monthLast = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+          if (monthLast >= realTodayStr) {
+            startStr = monthFirst < realTodayStr ? realTodayStr : monthFirst;
+            endStr = monthLast;
+          } else {
+            const curLastDay = new Date(wpNow.year, wpNow.month, 0).getDate();
+            startStr = realTodayStr;
+            endStr = `${wpNow.year}-${String(wpNow.month).padStart(2, '0')}-${String(curLastDay).padStart(2, '0')}`;
+          }
+        } else if (moellRangeMode === 'next_month') {
+          const nxtY = wpNow.month === 12 ? wpNow.year + 1 : wpNow.year;
+          const nxtM = wpNow.month === 12 ? 1 : wpNow.month + 1;
+          const nxtLastDay = new Date(nxtY, nxtM, 0).getDate();
+          startStr = `${nxtY}-${String(nxtM).padStart(2, '0')}-01`;
+          endStr = `${nxtY}-${String(nxtM).padStart(2, '0')}-${String(nxtLastDay).padStart(2, '0')}`;
+        } else {
+          const nDays = Math.max(1, Number(moellRangeMode) || 7);
+          startStr = realTodayStr;
+          endStr = addDaysToDateStr(realTodayStr, nDays - 1);
+        }
+
+        const mergeIntervals = (arr) => {
+          const sorted = arr.filter(x => x.end > x.start).sort((a, b) => a.start - b.start);
+          const out = [];
+          sorted.forEach(iv => {
+            if (out.length === 0 || iv.start > out[out.length - 1].end) out.push({ start: iv.start, end: iv.end });
+            else out[out.length - 1].end = Math.max(out[out.length - 1].end, iv.end);
+          });
+          return out;
+        };
+
+        const lines = [];
+        let cursorDate = startStr;
+        let guard = 0;
+
+        while (cursorDate <= endStr && guard < 62) {
+          guard++;
+          const dStr = cursorDate;
+          cursorDate = addDaysToDateStr(cursorDate, 1);
+
+          if (dStr < realTodayStr) continue;
+
+          const dayLabel = formatIdDayDate(dStr);
+          const dayItems = getSchedulesCoveringDate(dStr);
+
+          // 1. Jika ada OFF / Sakit -> langsung tulis OFF
+          if (dayItems.some(isOffStatus)) {
+            lines.push(`*${dayLabel}* = *OFF*`);
+            continue;
+          }
+
+          const prevDateStr = addDaysToDateStr(dStr, -1);
+          const nextDateStr = addDaysToDateStr(dStr, 1);
+
+          // Kumpulkan jadwal sekitar dStr (kemarin, hari ini, besok) dalam koordinat menit terhadap dStr (0..1440)
+          const relatedItems = [];
+          schedules.forEach(s => {
+            if (!s || !s.date) return;
+            if (s.date !== prevDateStr && s.date !== dStr && s.date !== nextDateStr) return;
+            if (isOffStatus(s)) return;
+            const sM = timeToMinutes(s.start_time);
+            const rawE = timeToMinutes(s.end_time);
+            const endAbsLocal = rawE <= sM ? (rawE === 0 ? 1440 : rawE + 1440) : rawE;
+            const dayOffset = s.date === prevDateStr ? -1440 : (s.date === nextDateStr ? 1440 : 0);
+            relatedItems.push({
+              ...s,
+              absStart: sM + dayOffset,
+              absEnd: endAbsLocal + dayOffset,
+              _isSleep: isSleepStatus(s),
+              _isTravel: isTravelItem(s)
+            });
+          });
+
+          const travelItemsRel = relatedItems.filter(x => x._isTravel);
+
+          // Hitung total beban kerja+OTW selama 24 jam (0..1440) & blokir slot (dengan jeda istirahat ±1 jam)
+          const workIntervals24h = [];
+          const blockedForMoell = [];
+
+          relatedItems.forEach(it => {
+            const isMomWork = !it._isTravel && !it._isSleep && (it.brand_id === 'b_momuung' || String(it.title || '').toLowerCase().includes('mom uung'));
+            let effStart = it.absStart;
+            let effEnd = it.absEnd;
+
+            // Jika shift Mom Uung belum punya blok OTW di kalender, otomatis tambah cadangan PP 1 jam (60 mnt) sebelum & sesudah agar jam kosong konsisten (mis. Shift 4 00:00-06:00 -> OTW 06:00-07:00 -> istirahat 07:00-08:00 -> kosong 08:00)
+            if (isMomWork) {
+              const hasPreOtw = travelItemsRel.some(tr => tr.parent_travel_for === it.id && tr.absEnd <= it.absStart + 5 && tr.absEnd >= it.absStart - 5)
+                || travelItemsRel.some(tr => Math.abs(tr.absEnd - it.absStart) <= 5);
+              const hasPostOtw = travelItemsRel.some(tr => tr.parent_travel_for === it.id && tr.absStart >= it.absEnd - 5 && tr.absStart <= it.absEnd + 5)
+                || travelItemsRel.some(tr => Math.abs(tr.absStart - it.absEnd) <= 5);
+              if (!hasPreOtw) effStart -= 60;
+              if (!hasPostOtw) effEnd += 60;
+            }
+
+            // Beban kerja 24 jam (tidak termasuk tidur)
+            if (!it._isSleep) {
+              const wS = Math.max(0, effStart);
+              const wE = Math.min(1440, effEnd);
+              if (wE > wS) workIntervals24h.push({ start: wS, end: wE });
+            }
+
+            // Blokir slot Moell (+ jeda istirahat ±1 jam untuk non-tidur)
+            const pad = it._isSleep ? 0 : bufMin;
+            const bS = Math.max(winStart, effStart - pad);
+            const bE = Math.min(winEnd, effEnd + pad);
+            if (bE > bS) blockedForMoell.push({ start: bS, end: bE });
+          });
+
+          const mergedWork24h = mergeIntervals(workIntervals24h);
+          const occupiedWorkMins24h = mergedWork24h.reduce((sum, iv) => sum + (iv.end - iv.start), 0);
+          const remainingRest24hMins = 1440 - occupiedWorkMins24h;
+
+          // 2. Jika sisa istirahat dalam 24 jam kurang dari 6 jam (atau mengambil 1 sesi live 2 jam membuat istirahat 24 jam < 6 jam) -> Full
+          if (remainingRest24hMins < minRest24Mins || (remainingRest24hMins - 120) < minRest24Mins) {
+            lines.push(`*${dayLabel}* = *FULL*`);
+            continue;
+          }
+
+          // 3. Hitung slot kosong per 2 jam dalam rentang jam Moell (06:00 - 24:00)
+          const mergedBlocked = mergeIntervals(blockedForMoell);
+          let cursorMin = (dStr === realTodayStr && moellSkipPastToday)
+            ? Math.max(winStart, Math.ceil(nowMin / 60) * 60)
+            : winStart;
+
+          const freeSlots2h = [];
+          const pushTwoHourChunks = (gapStart, gapEnd) => {
+            let cur = gapStart;
+            while (cur + 120 <= gapEnd) {
+              freeSlots2h.push(`${toSlotHHMM(cur)}-${toSlotHHMM(cur + 120)}`);
+              cur += 120;
+            }
+          };
+
+          mergedBlocked.forEach(b => {
+            if (b.start - cursorMin >= 120) {
+              pushTwoHourChunks(cursorMin, b.start);
+            }
+            cursorMin = Math.max(cursorMin, b.end);
+          });
+          if (winEnd - cursorMin >= 120) {
+            pushTwoHourChunks(cursorMin, winEnd);
+          }
+
+          if (freeSlots2h.length === 0) {
+            lines.push(`*${dayLabel}* = *FULL*`);
+            continue;
+          }
+
+          // Label shift/agenda utama pada tanggal ini (tanpa OTW & tanpa Tidur)
+          const ownWorkItems = schedules
+            .filter(s => s && s.date === dStr && !isOffStatus(s) && !isSleepStatus(s) && !isTravelItem(s))
+            .sort((a, b) => a.start_time.localeCompare(b.start_time));
+
+          const shiftTitles = [];
+          ownWorkItems.forEach(w => {
+            const cleanT = String(w.title || '').replace(/^\[WAITING\]\s*/i, '').trim();
+            if (cleanT && !shiftTitles.includes(cleanT)) shiftTitles.push(cleanT);
+          });
+
+          const shiftSuffix = shiftTitles.length > 0 ? ` — ${shiftTitles.join(' + ')}` : '';
+          lines.push(`*${dayLabel}*${shiftSuffix}\nJam kosong: ${freeSlots2h.join(', ')}`);
+        }
+
+        const headerMonth = startStr.slice(0, 7) === endStr.slice(0, 7)
+          ? new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(new Date(Number(startStr.slice(0, 4)), Number(startStr.slice(5, 7)) - 1, 1)).toUpperCase()
+          : `${formatIdDayDate(startStr)} – ${formatIdDayDate(endStr)}`.toUpperCase();
+
+        return (
+          `*JADWAL KOSONG • ${headerMonth}*\n` +
+          `────────────────────\n\n` +
+          (lines.length > 0 ? lines.join('\n\n') : 'Belum ada jadwal kosong pada periode ini.')
+        );
+      }, [
+        schedules, realTodayStr, nowTime, currentYear, currentMonth, daysInMonth,
+        moellRangeMode, moellStartHour, moellEndHour, moellRestBufMin, moellMinRest24h,
+        moellSkipPastToday, portfolioData.displayName
+      ]);
+
+      const activeMoellText = moellCustomDraft !== null ? moellCustomDraft : generatedMoellText;
+
+      const handleCopyMoellText = () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(activeMoellText)
+            .then(() => notify('📋 Jadwal khusus Moell berhasil disalin! Silakan tempel di WA kamu.'))
+            .catch(() => notify('⚠️ Gagal menyalin otomatis, silakan salin manual dari kotak teks.'));
+        } else {
+          notify('⚠️ Silakan blok & salin teks dari kotak pratinjau.');
+        }
       };
       const exportElementAsPNG = async (elementId, filenameLabel) => {
         const el = document.getElementById(elementId);
@@ -4707,6 +4977,12 @@ const formatMinutesWrap = (mins) => {
               ),
 
               h('div', { className: 'nav-actions-rail' },
+                isAdmin && h('button', {
+                  type: 'button',
+                  className: 'btn btn-gold',
+                  onClick: () => { setMoellCustomDraft(null); setMoellModalOpen(true); },
+                  title: 'Buat & salin jadwal kosong khusus untuk dikirim manual ke Moell'
+                }, '✨ Jadwal Moell'),
                 h('button', {
                   className: 'btn btn-soft',
                   onClick: () => setOpenSlotsModalOpen(true)
@@ -5399,6 +5675,12 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         style: { padding: '9px 14px', fontSize: '13px' },
                         onClick: handleOpenBulkModal
                       }, '⚡ Input 1 Bulan'),
+                      isAdmin && h('button', {
+                        type: 'button',
+                        className: 'btn',
+                        style: { padding: '9px 14px', fontSize: '13px', background: '#6F4221', color: '#FEF3C7', borderColor: '#D97706' },
+                        onClick: () => { setMoellCustomDraft(null); setMoellModalOpen(true); }
+                      }, '✨ Share Moell'),
                       h('button', {
                         type: 'button',
                         className: 'btn btn-emerald',
@@ -6401,6 +6683,132 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           )
         ),
                // =================================================================
+        // ✨ V18.3: MODAL KHUSUS SHARE JADWAL KE MOELL (SALIN MANUAL KE WA)
+        // =================================================================
+        moellModalOpen && isAdmin && h('div', { className: 'modal-overlay' },
+          h('div', { className: 'modal-box', style: { maxWidth: '600px', display: 'flex', flexDirection: 'column', gap: '11px' } },
+            h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
+              h('div', null,
+                h('span', { style: { fontSize: '11.5px', fontWeight: 900, color: '#6F4221', background: '#FEF3C7', border: '1px solid #F59E0B', padding: '2px 9px', borderRadius: '999px', textTransform: 'uppercase' } }, '✨ MENU KHUSUS MOELL • KIRIM MANUAL VIA WA'),
+                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '4px' } }, '📋 Generator Jadwal Kosong untuk Moell')
+              ),
+              h('button', { className: 'btn btn-soft', onClick: () => setMoellModalOpen(false) }, '✕')
+            ),
+
+            // Pilih Rentang Periode
+            h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+              h('div', { className: 'flex items-center gap-1 flex-wrap' },
+                [
+                  { id: 'month_end', l: '📅 Sisa Bulan Ini' },
+                  { id: 7, l: '7 Hari' },
+                  { id: 14, l: '14 Hari' },
+                  { id: 'next_month', l: 'Bulan Depan' }
+                ].map(op => h('button', {
+                  key: op.id,
+                  type: 'button',
+                  onClick: () => { setMoellRangeMode(op.id); setMoellCustomDraft(null); },
+                  className: `btn ${moellRangeMode === op.id ? 'btn-pink' : 'btn-soft'}`,
+                  style: { padding: '5px 10px', fontSize: '12px' }
+                }, op.l))
+              ),
+              moellCustomDraft !== null && h('button', {
+                type: 'button',
+                className: 'btn btn-soft',
+                style: { padding: '5px 9px', fontSize: '11.5px' },
+                onClick: () => setMoellCustomDraft(null)
+              }, '↺ Reset Teks Otomatis')
+            ),
+
+            // Pengaturan Ringkas Jam Moell, Jeda & Batas Istirahat 24 Jam
+            h('div', {
+              style: {
+                background: '#FAF7F2', border: '1.5px solid #E5DDD0', borderRadius: '13px',
+                padding: '10px 12px', display: 'grid',
+                gridTemplateColumns: displayMode === 'mobile' ? '1fr 1fr' : 'repeat(3, 1fr)',
+                gap: '8px'
+              }
+            },
+              h('div', null,
+                h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 800, color: '#475569', marginBottom: '3px' } }, '🕒 Jam Live Moell (Mulai)'),
+                h('select', {
+                  className: 'font-mono',
+                  value: moellStartHour,
+                  onChange: e => { setMoellStartHour(Number(e.target.value)); setMoellCustomDraft(null); },
+                  style: { width: '100%', padding: '6px 8px', fontSize: '12.5px' }
+                },
+                  [6, 7, 8, 9, 10].map(hr => h('option', { key: hr, value: hr }, `${String(hr).padStart(2, '0')}:00 WIB`))
+                )
+              ),
+              h('div', null,
+                h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 800, color: '#475569', marginBottom: '3px' } }, '🏁 Jam Live Moell (Sampai)'),
+                h('select', {
+                  className: 'font-mono',
+                  value: moellEndHour,
+                  onChange: e => { setMoellEndHour(Number(e.target.value)); setMoellCustomDraft(null); },
+                  style: { width: '100%', padding: '6px 8px', fontSize: '12.5px' }
+                },
+                  [20, 21, 22, 23, 24].map(hr => h('option', { key: hr, value: hr }, `${String(hr).padStart(2, '0')}:00 WIB`))
+                )
+              ),
+              h('div', null,
+                h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 800, color: '#475569', marginBottom: '3px' } }, '☕ Jeda Istirahat (±)'),
+                h('select', {
+                  className: 'font-mono',
+                  value: moellRestBufMin,
+                  onChange: e => { setMoellRestBufMin(Number(e.target.value)); setMoellCustomDraft(null); },
+                  style: { width: '100%', padding: '6px 8px', fontSize: '12.5px' }
+                },
+                  [
+                    { v: 60, l: '1 Jam (Default)' },
+                    { v: 90, l: '1,5 Jam' },
+                    { v: 120, l: '2 Jam' },
+                    { v: 0, l: 'Tanpa Jeda' }
+                  ].map(x => h('option', { key: x.v, value: x.v }, x.l))
+                )
+              )
+            ),
+
+            h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { fontSize: '12px' } },
+              h('label', { className: 'flex items-center gap-1-5', style: { fontWeight: 800, color: '#065F46', cursor: 'pointer' } },
+                h('input', {
+                  type: 'checkbox',
+                  checked: moellSkipPastToday,
+                  onChange: e => { setMoellSkipPastToday(e.target.checked); setMoellCustomDraft(null); }
+                }),
+                'Lewati jam hari ini yang sudah terlewat'
+              ),
+              h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: '#64748B' } },
+                `😴 Istirahat < ${moellMinRest24h}j/24j = Full • Libur = OFF`
+              )
+            ),
+
+            // Kotak Teks Siap Edit & Salin Manual
+            h('textarea', {
+              rows: 11,
+              className: 'font-mono',
+              value: activeMoellText,
+              onChange: e => setMoellCustomDraft(e.target.value),
+              style: { width: '100%', fontSize: '12.5px', lineHeight: 1.5, background: '#FFFFFF', color: '#0F172A' }
+            }),
+
+            h('div', { style: { display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '8px' } },
+              h('button', {
+                type: 'button',
+                className: 'btn btn-emerald',
+                style: { padding: '11px', fontSize: '13.5px' },
+                onClick: handleCopyMoellText
+              }, '📋 Salin Teks (Kirim Manual di WA)'),
+              h('button', {
+                type: 'button',
+                className: 'btn btn-soft',
+                style: { padding: '11px', fontSize: '13px' },
+                onClick: () => window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(activeMoellText)}`, '_blank', 'noopener,noreferrer')
+              }, '📲 Buka WA')
+            )
+          )
+        ),
+
+        // =================================================================
         // 📤 V2.10: MODAL GENERATOR & SHARE SLOT KOSONG (PRIVACY-SAFE)
         // =================================================================
         openSlotsModalOpen && h('div', { className: 'modal-overlay' },
@@ -6429,16 +6837,29 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   style: { padding: '5px 10px', fontSize: '12px' }
                 }, op.l))
               ),
-              h('label', {
-                className: 'flex items-center gap-1',
-                style: { fontSize: '12px', fontWeight: 800, color: '#1E293B', cursor: 'pointer' }
-              },
-                h('input', {
-                  type: 'checkbox',
-                  checked: openSlotsDaytimeOnly,
-                  onChange: e => setOpenSlotsDaytimeOnly(e.target.checked)
-                }),
-                'Jam 07:00–23:00 saja'
+              h('div', { className: 'flex items-center gap-3 flex-wrap' },
+                h('label', {
+                  className: 'flex items-center gap-1',
+                  style: { fontSize: '12px', fontWeight: 800, color: '#065F46', cursor: 'pointer' }
+                },
+                  h('input', {
+                    type: 'checkbox',
+                    checked: openSlotsRestBuffer,
+                    onChange: e => setOpenSlotsRestBuffer(e.target.checked)
+                  }),
+                  lang === 'en' ? '☕ 1h rest before/after busy' : '☕ Jeda istirahat ±1 jam'
+                ),
+                h('label', {
+                  className: 'flex items-center gap-1',
+                  style: { fontSize: '12px', fontWeight: 800, color: '#1E293B', cursor: 'pointer' }
+                },
+                  h('input', {
+                    type: 'checkbox',
+                    checked: openSlotsDaytimeOnly,
+                    onChange: e => setOpenSlotsDaytimeOnly(e.target.checked)
+                  }),
+                  lang === 'en' ? '07:00–23:00 only' : 'Jam 07:00–23:00 saja'
+                )
               )
             ),
 
