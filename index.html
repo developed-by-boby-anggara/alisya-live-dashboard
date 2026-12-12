@@ -641,6 +641,103 @@
     @media (max-width: 640px) {
       .cust-grid { grid-template-columns: repeat(3, 1fr); }
     }
+    /* ================= MULTI-USER PIN LOGIN & MABAR HUB ================= */
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 80; min-height: 100dvh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.2), transparent 50%),
+        radial-gradient(circle at 82% 85%, rgba(244, 114, 182, 0.16), transparent 48%),
+        linear-gradient(180deg, #050C1B 0%, #0A1D38 55%, #050C1B 100%);
+      overflow-y: auto;
+    }
+    .auth-card {
+      width: 100%; max-width: 390px; border-radius: 28px; padding: 22px 18px;
+      background: rgba(8, 20, 40, 0.88); border: 1px solid rgba(186, 230, 253, 0.24);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72); animation: modalPop 0.24s ease;
+    }
+    .profile-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .profile-card {
+      position: relative; padding: 14px 10px; border-radius: 22px;
+      background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 255, 255, 0.14);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .profile-card:active { transform: scale(0.95); }
+    .profile-card.is-online { border-color: rgba(94, 234, 212, 0.55); background: rgba(45, 212, 191, 0.09); }
+    .profile-av {
+      width: 62px; height: 62px; border-radius: 999px; overflow: hidden;
+      border: 2.5px solid #5EEAD4; display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif); font-size: 24px; font-weight: 700; color: #050C1B;
+    }
+    .profile-av img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .online-dot {
+      width: 9px; height: 9px; border-radius: 999px; background: #34D399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.9); display: inline-block; flex-shrink: 0;
+    }
+    .offline-dot { width: 8px; height: 8px; border-radius: 999px; background: #64748B; display: inline-block; flex-shrink: 0; }
+    .pin-dots { display: flex; gap: 12px; justify-content: center; margin: 4px 0; }
+    .pin-dot {
+      width: 15px; height: 15px; border-radius: 999px;
+      border: 2px solid rgba(186, 230, 253, 0.45); background: transparent;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+    .pin-dot.filled { background: #5EEAD4; border-color: #FFFFFF; transform: scale(1.14); box-shadow: 0 0 12px rgba(94, 234, 212, 0.7); }
+    .pin-dot.err { background: #FB7185; border-color: #FFE4E6; }
+    .pin-pad { width: 100%; max-width: 276px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .pin-key {
+      height: 54px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(226, 242, 255, 0.18);
+      font-family: var(--mono); font-size: 20px; font-weight: 800; color: #F8FAFC;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pin-key.is-fn { font-family: var(--sans); font-size: 12px; font-weight: 700; color: #CBD5E1; background: rgba(255, 255, 255, 0.04); }
+    .pin-key:active { transform: scale(0.92); background: rgba(94, 234, 212, 0.28); }
+
+    .mabar-live-bar {
+      width: min(100%, 490px); padding: 7px 12px; border-radius: 18px;
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.24), rgba(124, 58, 237, 0.24));
+      border: 1.5px solid rgba(94, 234, 212, 0.55);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+    }
+    .mabar-duel-banner {
+      width: min(100%, 490px); padding: 7px 12px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(236, 72, 153, 0.18));
+      border: 1px solid rgba(253, 230, 138, 0.5);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px;
+    }
+    .h2h-strip {
+      width: min(100%, 560px); padding: 6px 12px; border-radius: 14px;
+      background: rgba(8, 20, 39, 0.72); border: 1px solid rgba(226, 242, 255, 0.14);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;
+    }
+    .invite-float {
+      position: fixed; left: 50%; transform: translateX(-50%); top: calc(54px + env(safe-area-inset-top)); z-index: 126;
+      width: min(92vw, 420px); padding: 12px 14px; border-radius: 22px;
+      background: linear-gradient(135deg, rgba(10, 26, 52, 0.96), rgba(34, 20, 66, 0.96));
+      border: 1.5px solid #FDE68A; box-shadow: 0 16px 42px rgba(0, 0, 0, 0.78);
+      display: flex; flex-direction: column; gap: 9px; animation: modalPop 0.22s ease;
+    }
+    .ping-float {
+      position: fixed; left: 50%; transform: translateX(-50%); top: calc(54px + env(safe-area-inset-top)); z-index: 125;
+      width: min(90vw, 390px); padding: 10px 14px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.95), rgba(56, 189, 248, 0.95));
+      border: 1.5px solid rgba(255, 255, 255, 0.48); color: #FFFFFF;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6); animation: modalPop 0.22s ease;
+    }
+    .h2h-score-card {
+      width: 100%; border-radius: 22px; padding: 14px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(236, 72, 153, 0.16));
+      border: 1px solid rgba(186, 230, 253, 0.26);
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center;
+    }
+    .mabar-tab-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+
   </style>
 </head>
 <body>
@@ -790,7 +887,9 @@
         hold: 'M6 4h12v16l-6-4-6 4V4z',
         target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
         swap: 'M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4',
-        palette: 'M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5A4.5 4.5 0 0 0 12 3zm-4.5 7h.01M9.5 7h.01M14.5 7h.01'
+        palette: 'M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5A4.5 4.5 0 0 0 12 3zm-4.5 7h.01M9.5 7h.01M14.5 7h.01',
+        users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87m-3-12.13a4 4 0 0 1 0 7.75',
+        trophy: 'M8 21h8m-4-4v4m-5-9V4h10v8a5 5 0 0 1-10 0zm-4-6h4v4a3 3 0 0 1-4-3V6zm14 0h4v1a3 3 0 0 1-4 3V6z'
       };
       const Icon = memo(function Icon({ name, size = 18, stroke = 1.9, fill = 'none', style = null }) {
         return h('svg', {
@@ -1382,7 +1481,8 @@
         water: () => { playTone(460, 0.12, 'sine', 0.072, 0, 920); playTone(580, 0.16, 'sine', 0.072, 0.1, 1180); haptic(10); },
         meow: () => { playTone(540, 0.12, 'triangle', 0.078, 0, 860); playTone(860, 0.18, 'triangle', 0.068, 0.11, 610); haptic(10); },
         ring: () => { haptic([120, 80, 120]); [783.99, 987.77, 1479.98].forEach((f, i) => playTone(f, 0.48, 'sine', 0.062, i * 0.1)); },
-        merge: (tier = 1) => { const f = PENTATONIC[Math.min(PENTATONIC.length - 1, tier)]; playTone(f * 0.75, 0.15, 'sine', 0.082, 0, f * 1.2); playTone(f * 1.5, 0.2, 'triangle', 0.068, 0.045); haptic(12 + Math.min(18, tier * 3)); }
+        merge: (tier = 1) => { const f = PENTATONIC[Math.min(PENTATONIC.length - 1, tier)]; playTone(f * 0.75, 0.15, 'sine', 0.082, 0, f * 1.2); playTone(f * 1.5, 0.2, 'triangle', 0.068, 0.045); haptic(12 + Math.min(18, tier * 3)); },
+        supernova: () => { [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => { playTone(f, 0.42, 'triangle', 0.075, i * 0.07); playTone(f * 0.5, 0.48, 'sine', 0.045, i * 0.07); }); haptic([18, 28, 22, 32, 48]); }
       };
 
       const VoiceBus = {
@@ -1947,6 +2047,67 @@
       });
 
       const STORAGE_KEY = 'alisya_lemuria_game_v3';
+      const ACTIVE_UID_KEY = 'lemuria_active_uid_v1';
+      const PROFILES_KEY = 'lemuria_profiles_v1';
+      const PIN_STORE_KEY = 'lemuria_pins_v1';
+
+      const DEFAULT_PROFILES = [
+        { id: 'lisy', name: 'Lisy', accent: '#F472B6', avatar: './img/chibi-rafayel.jpg', tagline: 'Atelier Host', defaultTab: 'home' },
+        { id: 'boby', name: 'Boby', accent: '#38BDF8', avatar: './img/baru-rafael-15.jpg', tagline: 'Arcade Challenger', defaultTab: 'arcade' }
+      ];
+
+      const GAME_META = {
+        suika:  { id: 'suika',  label: 'Merge 2D',     unit: 'Skor',   bestKey: 'suika',       liveSec: 120, liveDesc: 'Balapan skor 2 menit & pantau bola terbesar lawan' },
+        tetris: { id: 'tetris', label: 'Tetris Neon',  unit: 'Skor',   bestKey: 'tetris',      liveSec: 150, liveDesc: 'Tetris Battle: hapus 2–4 baris untuk kirim gangguan ke lawan!' },
+        worm:   { id: 'worm',   label: 'Cacing Buah',  unit: 'Ukuran', bestKey: 'worm',        liveSec: 120, liveDesc: 'Time Attack 2 menit: adu ukuran cacing terbesar!' },
+        zuma:   { id: 'zuma',   label: 'Zuma Laut',    unit: 'Skor',   bestKey: 'zuma',        liveSec: 120, liveDesc: 'Time Attack 2 menit: adu tembakan & kombo tertinggi!' },
+        match3: { id: 'match3', label: 'Kristal 3D',   unit: 'Skor',   bestKey: 'match3',      liveSec: 120, liveDesc: 'Papan Kembar: susunan awal sama persis, murni adu strategi!' },
+        claw:   { id: 'claw',   label: 'Jepit Boneka', unit: 'Boneka', bestKey: 'clawCatches', liveSec: 0,   liveDesc: 'Tantangan tangkap boneka terbanyak' }
+      };
+
+      const QUICK_PINGS = [
+        'Ayo mabar sekarang!',
+        'Keren banget skornya!',
+        'Siap-siap aku salip ya!',
+        'Semangat hari ini!',
+        'Tanding ulang yuk!'
+      ];
+
+      const hashPin = (uid, pin) => {
+        const s = `lemuria_salt_2026::${String(uid).toLowerCase()}::${String(pin)}`;
+        let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+        for (let i = 0; i < s.length; i++) {
+          const ch = s.charCodeAt(i);
+          h1 ^= ch; h1 = Math.imul(h1, 0x01000193);
+          h2 ^= (ch + i * 31); h2 = Math.imul(h2, 0x85ebca6b);
+        }
+        return ((h1 >>> 0).toString(16).padStart(8, '0')) + ((h2 >>> 0).toString(16).padStart(8, '0'));
+      };
+
+      const loadStoredProfiles = () => {
+        try {
+          const raw = localStorage.getItem(PROFILES_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          const map = new Map();
+          DEFAULT_PROFILES.forEach(p => map.set(p.id, p));
+          if (Array.isArray(arr)) arr.forEach(p => { if (p && p.id && p.name) map.set(p.id, { ...p }); });
+          return Array.from(map.values());
+        } catch (e) { return DEFAULT_PROFILES; }
+      };
+      const saveStoredProfiles = (list) => {
+        try { localStorage.setItem(PROFILES_KEY, JSON.stringify(list)); } catch (e) {}
+      };
+      const loadLocalPinMap = () => {
+        try { return JSON.parse(localStorage.getItem(PIN_STORE_KEY) || '{}') || {}; } catch (e) { return {}; }
+      };
+      const saveLocalPinHash = (uid, hStr) => {
+        try { const cur = loadLocalPinMap(); cur[uid] = hStr; localStorage.setItem(PIN_STORE_KEY, JSON.stringify(cur)); } catch (e) {}
+      };
+      const loadSavedActiveUid = () => {
+        try { return localStorage.getItem(ACTIVE_UID_KEY) || ''; } catch (e) { return ''; }
+      };
+      const userStorageKey = (uid) => `alisya_lemuria_user_${uid || 'lisy'}_v1`;
+
       const STARTER_NEW_IDS = ['baru-rafael-1', 'baru-rafael-2', 'baru-rafael-3'];
       const ensureStarterUnlocked = (arr) => {
         const base = Array.isArray(arr) && arr.length > 0 ? arr : ['rafael1', 'chibi', 'stiker1', 'stiker2', 'stiker3', 'stiker4'];
@@ -1960,33 +2121,124 @@
         unlockedStickers: ['baru-rafael-1', 'baru-rafael-2', 'baru-rafael-3', 'rafael1', 'chibi', 'stiker1', 'stiker2', 'stiker3', 'stiker4'],
         plushies: [], plushCounts: {}, vouchers: [],
         upgrades: { clawGrip: 0, feverBoost: 0, pearlBonus: 0, extraShield: 0, extraMoves: 0, arcadeOverdrive: 0 },
-        claimedAchievements: [], completedChats: [],
+        claimedAchievements: [], completedChats: [], duelWins: 0,
         bestScores: { match3: 0, match3Stage: 1, suika: 0, tetris: 0, worm: 0, zuma: 0, clawCatches: 0 },
         daily: {}, updatedAt: 0
       };
-      const loadInitialGameState = () => {
+      const normalizeGameState = (parsed) => {
+        if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_GAME_STATE };
+        const eq = !parsed.portraitV10Locked ? 'rafael1' : (parsed.equippedStickerId || 'rafael1');
+        return {
+          ...DEFAULT_GAME_STATE, ...parsed,
+          equippedStickerId: eq,
+          portraitV10Locked: true,
+          duelWins: Number(parsed.duelWins || 0),
+          wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown', ...(parsed.wormStyle || {}) },
+          upgrades: { ...DEFAULT_GAME_STATE.upgrades, ...(parsed.upgrades || {}) },
+          bestScores: { ...DEFAULT_GAME_STATE.bestScores, ...(parsed.bestScores || {}) },
+          unlockedStickers: ensureStarterUnlocked(parsed.unlockedStickers),
+          plushies: Array.isArray(parsed.plushies) ? parsed.plushies : [],
+          plushCounts: parsed.plushCounts && typeof parsed.plushCounts === 'object' ? parsed.plushCounts : {},
+          claimedAchievements: Array.isArray(parsed.claimedAchievements) ? parsed.claimedAchievements : [],
+          completedChats: Array.isArray(parsed.completedChats) ? parsed.completedChats : [],
+          vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : [],
+          daily: parsed.daily && typeof parsed.daily === 'object' ? parsed.daily : {}
+        };
+      };
+      const loadUserGameState = (uid) => {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('alisya_lemuria_game_v2') || localStorage.getItem('alisya_lemuria_game_v1');
-          if (!raw) return DEFAULT_GAME_STATE;
-          const parsed = JSON.parse(raw);
-          // Always restore beloved full-screen hero portrait rafael1.jpg (matching user's exact preferred look!)
-          const eq = !parsed.portraitV10Locked ? 'rafael1' : (parsed.equippedStickerId || 'rafael1');
-          return {
-            ...DEFAULT_GAME_STATE, ...parsed,
-            equippedStickerId: eq,
-            portraitV10Locked: true,
-            wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown', ...(parsed.wormStyle || {}) },
-            upgrades: { ...DEFAULT_GAME_STATE.upgrades, ...(parsed.upgrades || {}) },
-            bestScores: { ...DEFAULT_GAME_STATE.bestScores, ...(parsed.bestScores || {}) },
-            unlockedStickers: ensureStarterUnlocked(parsed.unlockedStickers),
-            plushies: Array.isArray(parsed.plushies) ? parsed.plushies : [],
-            plushCounts: parsed.plushCounts && typeof parsed.plushCounts === 'object' ? parsed.plushCounts : {},
-            claimedAchievements: Array.isArray(parsed.claimedAchievements) ? parsed.claimedAchievements : [],
-            completedChats: Array.isArray(parsed.completedChats) ? parsed.completedChats : [],
-            vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : [],
-            daily: parsed.daily && typeof parsed.daily === 'object' ? parsed.daily : {}
-          };
-        } catch (e) { return DEFAULT_GAME_STATE; }
+          const uKey = userStorageKey(uid);
+          let raw = localStorage.getItem(uKey);
+          if (!raw && uid === 'lisy') {
+            raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('alisya_lemuria_game_v2') || localStorage.getItem('alisya_lemuria_game_v1');
+            if (raw) { try { localStorage.setItem(uKey, raw); } catch (e) {} }
+          }
+          if (!raw) return normalizeGameState(null);
+          return normalizeGameState(JSON.parse(raw));
+        } catch (e) { return normalizeGameState(null); }
+      };
+
+      const makeSeededRng = (seedNum) => {
+        let s = (Number(seedNum) || 123456) >>> 0;
+        return () => {
+          s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      };
+
+      const formatAgo = (ts) => {
+        if (!ts) return 'Belum pernah aktif';
+        const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diff < 65) return 'Online sekarang';
+        if (diff < 3600) return `Aktif ${Math.floor(diff / 60)} mnt lalu`;
+        if (diff < 86400) return `Aktif ${Math.floor(diff / 3600)} jam lalu`;
+        return `Aktif ${Math.floor(diff / 86400)} hr lalu`;
+      };
+
+      const safeMergeGameState = (localRaw, incomingRaw) => {
+        const a = normalizeGameState(localRaw);
+        const b = normalizeGameState(incomingRaw);
+        const aNewer = (a.updatedAt || 0) >= (b.updatedAt || 0);
+        const primary = aNewer ? a : b;
+        const secondary = aNewer ? b : a;
+        const usePrimaryWallet = (primary.updatedAt || 0) > 0;
+        const mergedBest = {};
+        Object.keys({ ...DEFAULT_GAME_STATE.bestScores, ...a.bestScores, ...b.bestScores }).forEach(k => {
+          mergedBest[k] = Math.max(Number(a.bestScores?.[k] || 0), Number(b.bestScores?.[k] || 0));
+        });
+        const mergedUp = {};
+        Object.keys({ ...DEFAULT_GAME_STATE.upgrades, ...a.upgrades, ...b.upgrades }).forEach(k => {
+          mergedUp[k] = Math.max(Number(a.upgrades?.[k] || 0), Number(b.upgrades?.[k] || 0));
+        });
+        const mergedPlushCounts = {};
+        Object.keys({ ...(a.plushCounts || {}), ...(b.plushCounts || {}) }).forEach(k => {
+          mergedPlushCounts[k] = Math.max(Number(a.plushCounts?.[k] || 0), Number(b.plushCounts?.[k] || 0));
+        });
+        const vMap = new Map();
+        [...(secondary.vouchers || []), ...(primary.vouchers || [])].forEach(v => { if (v && v.uid) vMap.set(v.uid, v); });
+        const mergedDaily = { ...(secondary.daily || {}), ...(primary.daily || {}) };
+        return normalizeGameState({
+          ...secondary,
+          ...primary,
+          pearls: usePrimaryWallet ? primary.pearls : Math.max(a.pearls || 0, b.pearls || 0),
+          tickets: usePrimaryWallet ? primary.tickets : Math.max(a.tickets || 0, b.tickets || 0),
+          affinityExp: Math.max(Number(a.affinityExp || 0), Number(b.affinityExp || 0)),
+          duelWins: Math.max(Number(a.duelWins || 0), Number(b.duelWins || 0)),
+          bestScores: mergedBest,
+          upgrades: mergedUp,
+          unlockedStickers: ensureStarterUnlocked([...(a.unlockedStickers || []), ...(b.unlockedStickers || [])]),
+          plushies: Array.from(new Set([...(a.plushies || []), ...(b.plushies || [])])),
+          plushCounts: mergedPlushCounts,
+          claimedAchievements: Array.from(new Set([...(a.claimedAchievements || []), ...(b.claimedAchievements || [])])),
+          completedChats: Array.from(new Set([...(a.completedChats || []), ...(b.completedChats || [])])),
+          vouchers: Array.from(vMap.values()).slice(0, 40),
+          daily: mergedDaily,
+          updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0)
+        });
+      };
+
+      const pausedRunKey = (uid, gameId) => `lemuria_paused_${uid || 'lisy'}_${gameId}_v1`;
+      const loadPausedRun = (uid, gameId, cloudSnap = null) => {
+        let loc = null;
+        try { const r = localStorage.getItem(pausedRunKey(uid, gameId)); if (r) loc = JSON.parse(r); } catch (e) {}
+        const cl = cloudSnap && typeof cloudSnap === 'object' && cloudSnap.savedAt ? cloudSnap : null;
+        if (loc && cl) return (cl.savedAt || 0) > (loc.savedAt || 0) ? cl : loc;
+        return cl || loc || null;
+      };
+      const persistPausedRun = (uid, gameId, payload) => {
+        if (!uid || !gameId || !payload) return;
+        const stamped = { ...payload, savedAt: Date.now() };
+        try { localStorage.setItem(pausedRunKey(uid, gameId), JSON.stringify(stamped)); } catch (e) {}
+        if (firebaseDb) {
+          try { firebaseDb.ref(`lemuria_users/${uid}/pausedRuns/${gameId}`).set(stamped); } catch (e) {}
+        }
+      };
+      const clearPausedRun = (uid, gameId) => {
+        if (!uid || !gameId) return;
+        try { localStorage.removeItem(pausedRunKey(uid, gameId)); } catch (e) {}
+        if (firebaseDb) {
+          try { firebaseDb.ref(`lemuria_users/${uid}/pausedRuns/${gameId}`).remove(); } catch (e) {}
+        }
       };
 
 
@@ -2196,7 +2448,9 @@
         return h('div', { className: 'cust-preview-wrap' }, h('canvas', { ref: cvRef, className: 'game-canvas-2d' }));
       });
 
-      const WormArenaGame = memo(function WormArenaGame({ bestLength, upgrades, wormStyle, onChangeWormStyle, isFS, onToggleFS, onFinish }) {
+      const WormArenaGame = memo(function WormArenaGame({ uid, cloudPausedRun, bestLength, upgrades, wormStyle, onChangeWormStyle, isFS, onToggleFS, onFinish, onLiveScore }) {
+        const uidRef = useRef(uid); uidRef.current = uid;
+        const onLiveRef = useRef(onLiveScore); onLiveRef.current = onLiveScore;
         const canvasRef = useRef(null);
         const boxRef = useRef(null);
         const stRef = useRef(null);
@@ -2225,6 +2479,15 @@
         const [hud, setHud] = useState({ mass: 20, kills: 0, rank: 6, total: 13, shield: false, magnet: false, dbl: false, fever: 0, streak: 0 });
         const [react, setReact] = useState({ mood: 'chill', text: 'Ayo berburu buah! Makan sebanyak mungkin dan hindari bertabrakan dengan cacing lain.' });
         const [result, setResult] = useState(null);
+        const [savedSnap, setSavedSnap] = useState(() => loadPausedRun(uid, 'worm', cloudPausedRun));
+        useEffect(() => { if (!playing) setSavedSnap(loadPausedRun(uid, 'worm', cloudPausedRun)); }, [uid, cloudPausedRun, playing]);
+        const saveWormProgress = useCallback(() => {
+          const g = stRef.current; if (!g || !g.running || !g.player) return;
+          const p = g.player;
+          const snap = { mass: Number(p.mass.toFixed(1)), angle: p.angle, kills: g.kills, shield: !!g.shield, magnetLeft: Number(g.magnetLeft.toFixed(1)), dblLeft: Number(g.dblLeft.toFixed(1)), feverLeft: Number(g.feverLeft.toFixed(1)), streak: g.streak || 0, segs: p.segs.slice(0, 140).map(sg => [Math.round(sg.x), Math.round(sg.y)]) };
+          persistPausedRun(uidRef.current, 'worm', snap);
+          setSavedSnap({ ...snap, savedAt: Date.now() });
+        }, []);
 
         const resetFixedJoy = useCallback(() => {
           fixedJoyRef.current.active = false;
@@ -2239,14 +2502,24 @@
             boostRef.current = false; setBoosting(false);
             floatJoyRef.current.active = false; floatJoyRef.current.pointerId = null;
             resetFixedJoy();
+            saveWormProgress();
           }
           if (!n && stRef.current) stRef.current.lastTs = performance.now();
-        }, [resetFixedJoy]);
+        }, [resetFixedJoy, saveWormProgress]);
 
         useEffect(() => {
           const onVis = () => { if (document.hidden && stRef.current && stRef.current.running) togglePause(true); };
-          document.addEventListener('visibilitychange', onVis); return () => document.removeEventListener('visibilitychange', onVis);
-        }, [togglePause]);
+          const onFlush = () => { if (stRef.current && stRef.current.running) saveWormProgress(); };
+          document.addEventListener('visibilitychange', onVis);
+          window.addEventListener('pagehide', onFlush);
+          window.addEventListener('lemuria-flush-saves', onFlush);
+          return () => {
+            onFlush();
+            document.removeEventListener('visibilitychange', onVis);
+            window.removeEventListener('pagehide', onFlush);
+            window.removeEventListener('lemuria-flush-saves', onFlush);
+          };
+        }, [togglePause, saveWormProgress]);
 
         // Spacebar / Shift boost support on PC!
         useEffect(() => {
@@ -2299,7 +2572,9 @@
           };
         };
 
-        const startGame = () => {
+        const startGame = (resumeData = null) => {
+          const isRes = !!(resumeData && resumeData.mass && Array.isArray(resumeData.segs));
+          if (!isRes) { clearPausedRun(uidRef.current, 'worm'); setSavedSnap(null); }
           SFX.win(); setResult(null); setCustOpen(false); pausedRef.current = false; setPaused(false); boostRef.current = false; setBoosting(false);
           floatJoyRef.current = { active: false, pointerId: null, ox: 0, oy: 0, kx: 0, ky: 0, moved: false, alpha: 0, mode: 'free' };
           resetFixedJoy();
@@ -2320,28 +2595,46 @@
             const a = (Math.PI * 2 * i) / 5 + 0.4, d = 280 + Math.random() * 880;
             powerups.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, kind: i % 3 === 0 ? 'shield' : i % 3 === 1 ? 'magnet' : 'dbl' });
           }
-          const player = makeWorm(0, 0, -Math.PI / 2, 20, pSkin, pStyle.head, pStyle.acc, 'Alisya', true, false);
+          const initMass = isRes ? Math.max(20, Number(resumeData.mass) || 20) : 20;
+          const initAng = isRes && isFinite(resumeData.angle) ? resumeData.angle : -Math.PI / 2;
+          const hx = isRes && resumeData.segs[0] ? resumeData.segs[0][0] : 0;
+          const hy = isRes && resumeData.segs[0] ? resumeData.segs[0][1] : 0;
+          if (isRes) {
+            foods.forEach(f => { f.x += hx; f.y += hy; });
+            mines.forEach(mn => { mn.x += hx; mn.y += hy; });
+            powerups.forEach(pw => { pw.x += hx; pw.y += hy; });
+          }
+          const player = makeWorm(hx, hy, initAng, initMass, pSkin, pStyle.head, pStyle.acc, 'Pemain', true, false);
+          if (isRes && resumeData.segs.length >= 4) {
+            player.segs = resumeData.segs.map(([sx, sy]) => ({ x: sx, y: sy }));
+            player.invuln = 2.4;
+          }
           const bots = WORM_AI_NAMES.map((nm, i) => {
             const isBoss = i >= 10;
             const a = (Math.PI * 2 * i) / 12, d = 360 + Math.random() * 920;
             const sk = WORM_SKINS[(i + 1) % WORM_SKINS.length];
             const hd = WORM_HEADS[(i + 2) % WORM_HEADS.length].id;
-            return makeWorm(Math.cos(a) * d, Math.sin(a) * d, a + Math.PI * 0.7, isBoss ? 68 + Math.random() * 30 : 18 + Math.random() * 28, sk, hd, isBoss ? 'crown' : 'none', nm, false, isBoss);
+            return makeWorm(hx + Math.cos(a) * d, hy + Math.sin(a) * d, a + Math.PI * 0.7, isBoss ? 68 + Math.random() * 30 : 18 + Math.random() * 28, sk, hd, isBoss ? 'crown' : 'none', nm, false, isBoss);
           });
 
           stRef.current = {
             W, H, running: true, player, bots, foods, mines, powerups,
-            kills: 0, shield: false, magnetLeft: 0, dblLeft: 0,
-            feverLeft: 0, streak: 0, streakTimer: 0, goldFruit: null, goldTimer: 10,
+            kills: isRes ? Number(resumeData.kills || 0) : 0,
+            shield: isRes ? !!resumeData.shield : false,
+            magnetLeft: isRes ? Number(resumeData.magnetLeft || 0) : 0,
+            dblLeft: isRes ? Number(resumeData.dblLeft || 0) : 0,
+            feverLeft: isRes ? Number(resumeData.feverLeft || 0) : 0,
+            streak: isRes ? Number(resumeData.streak || 0) : 0, streakTimer: 0, goldFruit: null, goldTimer: 10,
             sparks: [], uiAcc: 0, hintLeft: 3.8, pops: [], leaders: [], lastTs: performance.now()
           };
-          setHud({ mass: 20, kills: 0, rank: 7, total: 13, shield: false, magnet: false, dbl: false, fever: 0, streak: 0 });
+          setHud({ mass: Math.round(initMass), kills: isRes ? Number(resumeData.kills || 0) : 0, rank: 7, total: 13, shield: isRes ? !!resumeData.shield : false, magnet: false, dbl: false, fever: 0, streak: 0 });
           setReact({ mood: 'cheer', text: ctrlModeRef.current === 'fixed' ? 'Arahkan lewat analog kiri atau sentuh layar. Tahan NGEBUT untuk memotong jalur lawan.' : 'Geser di mana saja untuk berbelok, lalu tahan NGEBUT untuk menyalip lawan.' });
           setPlaying(true);
         };
 
         const finishGame = useCallback((reason) => {
           const g = stRef.current; if (!g || !g.running) return;
+          clearPausedRun(uidRef.current, 'worm'); setSavedSnap(null);
           g.running = false; boostRef.current = false; setBoosting(false); setPlaying(false);
           floatJoyRef.current.active = false; floatJoyRef.current.pointerId = null; resetFixedJoy(); SFX.bad();
           const finalMass = Math.round(g.player.mass);
@@ -2599,7 +2892,7 @@
             g.leaders = ranked.slice(0, 5);
             const myRank = ranked.findIndex(r => r.me) + 1;
             g.uiAcc += dt;
-            if (g.uiAcc >= 0.15) { g.uiAcc = 0; setHud({ mass: Math.round(p.mass), kills: g.kills, rank: myRank, total: ranked.length, shield: g.shield, magnet: g.magnetLeft > 0, dbl: g.dblLeft > 0, fever: Math.ceil(g.feverLeft), streak: g.streak }); }
+            if (g.uiAcc >= 0.15) { g.uiAcc = 0; const rm = Math.round(p.mass); setHud({ mass: rm, kills: g.kills, rank: myRank, total: ranked.length, shield: g.shield, magnet: g.magnetLeft > 0, dbl: g.dblLeft > 0, fever: Math.ceil(g.feverLeft), streak: g.streak }); if (onLiveRef.current) onLiveRef.current(rm, `${g.kills} KO`); }
 
             // RENDER INFINITE WORLD
             const zoom = Math.max(0.58, Math.min(1.02, 1.08 - (pRad - 11.2) * 0.022));
@@ -2920,23 +3213,30 @@
             }),
             playing && paused && !custOpen && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', color: '#BAE6FD' } }, 'Permainan Dijeda'),
-              h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.tap(); togglePause(false); } }, 'Lanjutkan')
+              h('div', { style: { fontSize: '12px', color: '#6EE7B7', fontWeight: 700 } }, 'Progres otomatis tersimpan di profilmu'),
+              h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
+                h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.tap(); togglePause(false); } }, 'Lanjutkan'),
+                h('button', { type: 'button', className: 'btn btn-soft', onClick: () => startGame(null) }, 'Mulai Baru')
+              )
             ),
             !playing && h('div', { className: 'stage-overlay' },
               result ? h(React.Fragment, null,
                 h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#FDE68A' } }, result.reason),
                 h('div', { className: 'font-mono', style: { fontSize: '13px', color: '#BAE6FD' } }, `Ukuran ${result.mass} • ${result.kills} KO • +${result.pearls} Pearls`),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
-                  h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Main Lagi'),
+                  h('button', { type: 'button', className: 'btn btn-ice', onClick: () => startGame(null) }, 'Main Lagi'),
                   h('button', { type: 'button', className: 'btn btn-pink', onClick: openCustomizer }, h(Icon, { name: 'palette', size: 14 }), 'Ganti Gaya')
                 )
               ) : h(React.Fragment, null,
                 h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700 } }, 'Cacing Buah Tanpa Batas'),
-                h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '330px' } }, `Rekor: ${bestLength} • Makan buah agar makin panjang dan besar, lalu potong jalur lawan.`),
+                savedSnap
+                  ? h('p', { style: { fontSize: '12.5px', color: '#6EE7B7', fontWeight: 700 } }, `Permainan tersimpan: Ukuran ${Math.round(savedSnap.mass)} • ${savedSnap.kills || 0} KO`)
+                  : h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '330px' } }, `Rekor: ${bestLength} • Makan buah agar makin panjang dan besar, lalu potong jalur lawan.`),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
-                  h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Mulai Main'),
+                  savedSnap && h('button', { type: 'button', className: 'btn btn-gold', onClick: () => startGame(savedSnap) }, 'Lanjutkan'),
+                  h('button', { type: 'button', className: savedSnap ? 'btn btn-soft' : 'btn btn-ice', onClick: () => startGame(null) }, savedSnap ? 'Mulai Baru' : 'Mulai Main'),
                   h('button', { type: 'button', className: 'btn btn-pink', onClick: openCustomizer }, h(Icon, { name: 'palette', size: 14 }), 'Gaya Cacing'),
-                  !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'landscape'); startGame(); } }, h(Icon, { name: 'expand', size: 14 }), 'Layar Penuh')
+                  !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'landscape'); startGame(savedSnap || null); } }, h(Icon, { name: 'expand', size: 14 }), 'Layar Penuh')
                 )
               )
             )
@@ -3039,7 +3339,9 @@
         return { x: a.x + (b.x - a.x) * frac, y: a.y + (b.y - a.y) * frac };
       };
 
-      const ZumaLemuriaGame = memo(function ZumaLemuriaGame({ bestScore, upgrades, isFS, onToggleFS, onFinish }) {
+      const ZumaLemuriaGame = memo(function ZumaLemuriaGame({ uid, cloudPausedRun, bestScore, upgrades, isFS, onToggleFS, onFinish, onLiveScore }) {
+        const uidRef = useRef(uid); uidRef.current = uid;
+        const onLiveRef = useRef(onLiveScore); onLiveRef.current = onLiveScore;
         const canvasRef = useRef(null);
         const boxRef = useRef(null);
         const stRef = useRef(null);
@@ -3056,17 +3358,36 @@
         const [hud, setHud] = useState({ stage: 1, score: 0, pct: 0, chain: 0, slowLeft: 0, feverPct: 0, wildReady: false });
         const [react, setReact] = useState({ mood: 'chill', text: 'Bidik dengan tepat. Saat barisan belakang pecah, barisan depan akan tertarik mundur.' });
         const [result, setResult] = useState(null);
+        const [savedSnap, setSavedSnap] = useState(() => loadPausedRun(uid, 'zuma', cloudPausedRun));
+        useEffect(() => { if (!playing) setSavedSnap(loadPausedRun(uid, 'zuma', cloudPausedRun)); }, [uid, cloudPausedRun, playing]);
+
+        const saveZumaProgress = useCallback(() => {
+          const s = stRef.current; if (!s || !s.running) return;
+          const snap = { stage: s.stage, score: s.score, spawnLeft: s.spawnLeft, curCol: s.curCol, nextCol: s.nextCol, curWild: !!s.curWild, feverCharge: Math.round(s.feverCharge || 0), slowLeft: Number((s.slowLeft || 0).toFixed(1)), revLeft: Number((s.revLeft || 0).toFixed(1)), chainCombo: s.chainCombo || 0, marbles: s.marbles.map(m => ({ col: m.col, pos: Math.round(m.pos * 10) / 10, power: m.power || null })) };
+          persistPausedRun(uidRef.current, 'zuma', snap);
+          setSavedSnap({ ...snap, savedAt: Date.now() });
+        }, []);
 
         const togglePause = useCallback((v = null) => {
           const n = typeof v === 'boolean' ? v : !pausedRef.current;
           pausedRef.current = n; setPaused(n);
+          if (n) saveZumaProgress();
           if (!n && stRef.current) stRef.current.lastTs = performance.now();
-        }, []);
+        }, [saveZumaProgress]);
 
         useEffect(() => {
           const onVis = () => { if (document.hidden && stRef.current && stRef.current.running) togglePause(true); };
-          document.addEventListener('visibilitychange', onVis); return () => document.removeEventListener('visibilitychange', onVis);
-        }, [togglePause]);
+          const onFlush = () => { if (stRef.current && stRef.current.running) saveZumaProgress(); };
+          document.addEventListener('visibilitychange', onVis);
+          window.addEventListener('pagehide', onFlush);
+          window.addEventListener('lemuria-flush-saves', onFlush);
+          return () => {
+            onFlush();
+            document.removeEventListener('visibilitychange', onVis);
+            window.removeEventListener('pagehide', onFlush);
+            window.removeEventListener('lemuria-flush-saves', onFlush);
+          };
+        }, [togglePause, saveZumaProgress]);
 
         useEffect(() => {
           const syncSize = () => {
@@ -3087,34 +3408,44 @@
           return present.length > 0 ? present[Math.floor(Math.random() * present.length)] : Math.floor(Math.random() * s.numColors);
         };
 
-        const startStage = useCallback((stageNum, carryScore = 0) => {
+        const startStage = useCallback((stageNum, carryScore = 0, resumeData = null) => {
+          const isRes = !!(resumeData && Array.isArray(resumeData.marbles));
+          const stNum = isRes ? (Number(resumeData.stage) || 1) : stageNum;
+          const initScore = isRes ? (Number(resumeData.score) || 0) : carryScore;
+          if (!isRes) { clearPausedRun(uidRef.current, 'zuma'); setSavedSnap(null); }
           SFX.win(); setResult(null); pausedRef.current = false; setPaused(false);
           const box = boxRef.current;
           const W = (box && box.clientWidth) || 560, H = (box && box.clientHeight) || 380;
-          const track = buildZumaTrack((stageNum - 1) % 3);
-          const numColors = stageNum === 1 ? 4 : 5;
-          const totalToSpawn = 36 + stageNum * 12;
+          const track = buildZumaTrack((stNum - 1) % 3);
+          const numColors = stNum === 1 ? 4 : 5;
+          const totalToSpawn = isRes ? Math.max(0, Number(resumeData.spawnLeft) || 0) : (36 + stNum * 12);
           const diam = 31;
-          const marbles = [];
-          let lastCol = Math.floor(Math.random() * numColors);
-          for (let i = 0; i < 16; i++) {
-            const col = Math.random() < 0.42 ? lastCol : Math.floor(Math.random() * numColors);
-            lastCol = col;
-            marbles.push({ id: i + 1, col, pos: (16 - i) * diam, power: null });
-          }
+          const marbles = isRes
+            ? resumeData.marbles.map((m, idx) => ({ id: idx + 1, col: m.col % numColors, pos: Number(m.pos) || 0, power: m.power || null }))
+            : (() => {
+                const arr = []; let lastCol = Math.floor(Math.random() * numColors);
+                for (let i = 0; i < 16; i++) { const col = Math.random() < 0.42 ? lastCol : Math.floor(Math.random() * numColors); lastCol = col; arr.push({ id: i + 1, col, pos: (16 - i) * diam, power: null }); }
+                return arr;
+              })();
           const bgBubbles = Array.from({ length: 18 }, () => ({ x: Math.random() * 800, y: Math.random() * 500, r: 2 + Math.random() * 4.5, spd: 14 + Math.random() * 22, sway: Math.random() * 6 }));
           const bgKoi = Array.from({ length: 3 }, (_, idx) => ({ ang: idx * 2.1, rad: 165 + idx * 72, spd: (idx % 2 === 0 ? 1 : -1) * (0.28 + idx * 0.08), col: idx === 0 ? '#5EEAD4' : idx === 1 ? '#F9A8D4' : '#FDE68A' }));
           stRef.current = {
-            W, H, stage: stageNum, track, diam, numColors, running: true,
-            score: carryScore, spawnLeft: totalToSpawn, seq: 100,
+            W, H, stage: stNum, track, diam, numColors, running: true,
+            score: initScore, spawnLeft: totalToSpawn, seq: 200,
             marbles, bullets: [], particles: [], shockwaves: [], pops: [],
             bgBubbles, bgKoi,
-            turretAng: -Math.PI / 2, recoil: 0, curCol: Math.floor(Math.random() * numColors), nextCol: Math.floor(Math.random() * numColors),
-            curWild: false, feverCharge: 0,
-            baseSpeed: 38 + stageNum * 9, slowLeft: 0, revLeft: 0, chainCombo: 0,
+            turretAng: -Math.PI / 2, recoil: 0,
+            curCol: isRes ? ((resumeData.curCol || 0) % numColors) : Math.floor(Math.random() * numColors),
+            nextCol: isRes ? ((resumeData.nextCol || 0) % numColors) : Math.floor(Math.random() * numColors),
+            curWild: isRes ? !!resumeData.curWild : false,
+            feverCharge: isRes ? (Number(resumeData.feverCharge) || 0) : 0,
+            baseSpeed: 38 + stNum * 9,
+            slowLeft: isRes ? (Number(resumeData.slowLeft) || 0) : 0,
+            revLeft: isRes ? (Number(resumeData.revLeft) || 0) : 0,
+            chainCombo: isRes ? (Number(resumeData.chainCombo) || 0) : 0,
             bonusCoin: null, coinTimer: 6.5, shake: 0, uiAcc: 0, lastTs: performance.now()
           };
-          setHud({ stage: stageNum, score: carryScore, pct: 0, chain: 0, slowLeft: 0, feverPct: 0, wildReady: false });
+          setHud({ stage: stNum, score: initScore, pct: 0, chain: 0, slowLeft: 0, feverPct: isRes ? (Number(resumeData.feverCharge) || 0) : 0, wildReady: isRes ? !!resumeData.curWild : false });
           setReact({ mood: 'cheer', text: stageNum === 1 ? 'Tembak bola dengan warna yang sama. Incar kombo beruntun agar cepat selesai.' : `Stage ${stageNum}! Laju bola makin cepat, fokus incar kombo.` });
           setPlaying(true);
         }, []);
@@ -3326,6 +3657,7 @@
             }
 
             if (g.spawnLeft === 0 && g.marbles.length === 0) {
+              clearPausedRun(uidRef.current, 'zuma'); setSavedSnap(null);
               g.running = false; setPlaying(false); SFX.ssr();
               const bonus = 160 + g.stage * 50, pearls = Math.min(340, Math.round(g.score * 0.08 + bonus * 0.4));
               setResult({ kind: 'win', stage: g.stage, score: g.score + bonus, pearls });
@@ -3333,6 +3665,7 @@
               onFinRef.current(g.score + bonus, 'SS', pearls); return;
             }
             if (g.marbles.length > 0 && g.marbles[0].pos >= g.track.total - 10) {
+              clearPausedRun(uidRef.current, 'zuma'); setSavedSnap(null);
               g.running = false; setPlaying(false); SFX.bad();
               const rank = g.score >= 1800 ? 'S' : g.score >= 900 ? 'A' : 'B', pearls = Math.max(35, Math.min(260, Math.round(g.score * 0.09) + 25));
               setResult({ kind: 'lose', stage: g.stage, score: g.score, rank, pearls });
@@ -3349,6 +3682,7 @@
               g.uiAcc = 0;
               const tot = 36 + g.stage * 12 + 16;
               setHud({ stage: g.stage, score: g.score, pct: Math.max(0, Math.min(100, Math.round(((tot - g.spawnLeft - g.marbles.length) / Math.max(1, tot)) * 100))), chain: g.chainCombo, slowLeft: Math.ceil(g.slowLeft), feverPct: Math.round(g.feverCharge), wildReady: !!g.curWild });
+              if (onLiveRef.current) onLiveRef.current(g.score, `Stage ${g.stage}`);
             }
 
             // 5. RENDER GORGEOUS SUNKEN LEMURIA ZUMA!
@@ -3625,7 +3959,11 @@
             }),
             playing && paused && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', color: '#BAE6FD' } }, 'Permainan Dijeda'),
-              h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.tap(); togglePause(false); } }, 'Lanjutkan')
+              h('div', { style: { fontSize: '12px', color: '#6EE7B7', fontWeight: 700 } }, 'Progres otomatis tersimpan di profilmu'),
+              h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
+                h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.tap(); togglePause(false); } }, 'Lanjutkan'),
+                h('button', { type: 'button', className: 'btn btn-soft', onClick: () => startStage(1, 0) }, 'Mulai Baru')
+              )
             ),
             !playing && h('div', { className: 'stage-overlay' },
               result ? h(React.Fragment, null,
@@ -3636,10 +3974,13 @@
                   : h('button', { type: 'button', className: 'btn btn-ice', onClick: () => startStage(1, 0) }, 'Main Lagi')
               ) : h(React.Fragment, null,
                 h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700 } }, 'Zuma Laut Lemuria'),
-                h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '310px' } }, 'Cocokkan 3 bola sewarna sebelum masuk pusaran. Kamu bisa mengganti maskot Duyung atau Kodok di atas.'),
+                savedSnap
+                  ? h('p', { style: { fontSize: '12.5px', color: '#6EE7B7', fontWeight: 700 } }, `Permainan tersimpan: Stage ${savedSnap.stage} • Skor ${savedSnap.score}`)
+                  : h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '310px' } }, 'Cocokkan 3 bola sewarna sebelum masuk pusaran. Kamu bisa mengganti maskot Duyung atau Kodok di atas.'),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
-                  h('button', { type: 'button', className: 'btn btn-ice', onClick: () => startStage(1, 0) }, 'Mulai Main'),
-                  !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'landscape'); startStage(1, 0); } }, h(Icon, { name: 'expand', size: 14 }), 'Layar Penuh')
+                  savedSnap && h('button', { type: 'button', className: 'btn btn-gold', onClick: () => startStage(1, 0, savedSnap) }, 'Lanjutkan'),
+                  h('button', { type: 'button', className: savedSnap ? 'btn btn-soft' : 'btn btn-ice', onClick: () => startStage(1, 0) }, savedSnap ? 'Mulai Baru' : 'Mulai Main'),
+                  !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'landscape'); startStage(1, 0, savedSnap || null); } }, h(Icon, { name: 'expand', size: 14 }), 'Layar Penuh')
                 )
               )
             )
@@ -3665,11 +4006,16 @@
         { id: 'S', main: '#34D399', hi: '#D1FAE5', dk: '#047857', m: [[0,1,1],[1,1,0],[0,0,0]] },
         { id: 'Z', main: '#FB7185', hi: '#FFE4E6', dk: '#BE123C', m: [[1,1,0],[0,1,1],[0,0,0]] },
         { id: 'J', main: '#60A5FA', hi: '#DBEAFE', dk: '#1D4ED8', m: [[1,0,0],[1,1,1],[0,0,0]] },
-        { id: 'L', main: '#FB923C', hi: '#FFEDD5', dk: '#C2410C', m: [[0,0,1],[1,1,1],[0,0,0]] }
+        { id: 'L', main: '#FB923C', hi: '#FFEDD5', dk: '#C2410C', m: [[0,0,1],[1,1,1],[0,0,0]] },
+        { id: 'G', main: '#64748B', hi: '#CBD5E1', dk: '#334155', m: [[1]] }
       ];
       const rotMatCW = (mat) => mat[0].map((_, c) => mat.map(r => r[c]).reverse());
 
-      const TetrisNeonGame = memo(function TetrisNeonGame({ bestScore, isFS, onToggleFS, onFinish }) {
+      const TetrisNeonGame = memo(function TetrisNeonGame({ uid, cloudPausedRun, bestScore, isFS, onToggleFS, onFinish, onLiveScore, onSendAttack, incomingAttack }) {
+        const uidRef = useRef(uid); uidRef.current = uid;
+        const onLiveRef = useRef(onLiveScore); onLiveRef.current = onLiveScore;
+        const onAtkRef = useRef(onSendAttack); onAtkRef.current = onSendAttack;
+        const lastAtkIdRef = useRef('');
         const canvasRef = useRef(null);
         const boxRef = useRef(null);
         const stRef = useRef(null);
@@ -3689,18 +4035,59 @@
         const [hud, setHud] = useState({ score: 0, lines: 0, level: 1 });
         const [react, setReact] = useState({ mood: 'chill', text: 'Susun balok dengan rapi agar tidak ada celah. Gunakan Layar Penuh biar makin nyaman.' });
         const [result, setResult] = useState(null);
+        const [savedSnap, setSavedSnap] = useState(() => loadPausedRun(uid, 'tetris', cloudPausedRun));
+        useEffect(() => { if (!playing) setSavedSnap(loadPausedRun(uid, 'tetris', cloudPausedRun)); }, [uid, cloudPausedRun, playing]);
+
+        const saveTetrisProgress = useCallback(() => {
+          const s = stRef.current; if (!s || !s.running) return;
+          const snap = {
+            grid: s.grid.map(row => row.map(c => (c === null ? -1 : c))),
+            cur: s.cur ? { idx: s.cur.idx, m: s.cur.m, x: s.cur.x, y: s.cur.y } : null,
+            holdIdx: s.holdIdx === null ? -1 : s.holdIdx, canHold: !!s.canHold,
+            queue: (s.queue || []).slice(0, 10), score: s.score, lines: s.lines, level: s.level, combo: s.combo || 0, lastWasTetris: !!s.lastWasTetris
+          };
+          persistPausedRun(uidRef.current, 'tetris', snap);
+          setSavedSnap({ ...snap, savedAt: Date.now() });
+        }, []);
 
         const togglePause = useCallback((v = null) => {
           const n = typeof v === 'boolean' ? v : !pausedRef.current;
           pausedRef.current = n; setPaused(n);
-          if (n) stopHoldRepeat();
+          if (n) { stopHoldRepeat(); saveTetrisProgress(); }
           if (!n && stRef.current) stRef.current.lastTs = performance.now();
-        }, [stopHoldRepeat]);
+        }, [stopHoldRepeat, saveTetrisProgress]);
 
         useEffect(() => {
           const onVis = () => { if (document.hidden && stRef.current && stRef.current.running) togglePause(true); };
-          document.addEventListener('visibilitychange', onVis); return () => document.removeEventListener('visibilitychange', onVis);
-        }, [togglePause]);
+          const onFlush = () => { if (stRef.current && stRef.current.running) saveTetrisProgress(); };
+          document.addEventListener('visibilitychange', onVis);
+          window.addEventListener('pagehide', onFlush);
+          window.addEventListener('lemuria-flush-saves', onFlush);
+          return () => {
+            onFlush();
+            document.removeEventListener('visibilitychange', onVis);
+            window.removeEventListener('pagehide', onFlush);
+            window.removeEventListener('lemuria-flush-saves', onFlush);
+          };
+        }, [togglePause, saveTetrisProgress]);
+
+        useEffect(() => {
+          if (!incomingAttack || !incomingAttack.id || incomingAttack.id === lastAtkIdRef.current) return;
+          lastAtkIdRef.current = incomingAttack.id;
+          const s = stRef.current; if (!s || !s.running) return;
+          const cnt = Math.min(4, Math.max(1, Number(incomingAttack.count) || 1));
+          const hole = Math.floor(Math.random() * TET_W);
+          for (let k = 0; k < cnt; k++) {
+            s.grid.shift();
+            const row = Array(TET_W).fill(7);
+            row[hole] = null;
+            s.grid.push(row);
+          }
+          if (s.cur) s.cur.y = Math.max(-1, s.cur.y - cnt);
+          s.shake = Math.max(s.shake, 7); SFX.bad();
+          s.pops.push({ text: `GANGGUAN +${cnt}!`, col: '#FB7185', y: 0.3, life: 48 });
+          setReact({ mood: 'tease', text: `Lawan mengirim ${cnt} baris gangguan! Cepat bersihkan baris bawah.` });
+        }, [incomingAttack]);
 
         useEffect(() => {
           const syncSize = () => {
@@ -3738,6 +4125,7 @@
           s.cur = { idx, tpl, m, x: px, y: py, vx: px, vy: py, lockSecs: 0 };
           s.canHold = forcedIdx === null;
           if (collides(s.grid, m, px, py + 1)) {
+            clearPausedRun(uidRef.current, 'tetris'); setSavedSnap(null);
             stopHoldRepeat(); s.running = false; setPlaying(false); SFX.bad();
             const rank = s.score >= 3000 ? 'SS' : s.score >= 1600 ? 'S' : s.score >= 700 ? 'A' : 'B';
             const pearls = Math.max(35, Math.min(320, Math.round(s.score * 0.08 + s.lines * 6)));
@@ -3746,6 +4134,7 @@
             onFinRef.current(s.score, rank, pearls);
           }
           setHud({ score: s.score, lines: s.lines, level: s.level });
+          if (onLiveRef.current) onLiveRef.current(s.score, `${s.lines} Baris`);
         }, [stopHoldRepeat]);
 
         const lockAndClear = useCallback((s) => {
@@ -3777,6 +4166,11 @@
             const label = isB2B ? `BACK-TO-BACK! +${pts}` : cleared.length >= 4 ? `TETRIS! +${pts}` : s.combo >= 2 ? `COMBO x${s.combo} +${pts}` : `+${pts}`;
             s.pops.push({ text: label, col: cleared.length >= 4 ? '#FDE047' : '#5EEAD4', y: 0.45, life: 44 });
             if (s.level > prevLv) { s.pops.push({ text: `LEVEL ${s.level}!`, col: '#F9A8D4', y: 0.34, life: 52 }); SFX.coin(); }
+            if (cleared.length >= 2 && onAtkRef.current) {
+              const sendCnt = cleared.length >= 4 ? 4 : cleared.length === 3 ? 2 : 1;
+              onAtkRef.current(sendCnt);
+              s.pops.push({ text: `KIRIM +${sendCnt}!`, col: '#F9A8D4', y: 0.36, life: 46 });
+            }
             if (cleared.length >= 4) { SFX.ult(); setReact({ mood: 'impressed', text: 'Empat baris sekaligus! Susunanmu sangat rapi.' }); }
             else SFX.match(cleared.length + s.combo);
           } else { s.combo = 0; SFX.tap(); }
@@ -3834,20 +4228,41 @@
           s.canHold = false;
         }, [spawnPiece]);
 
-        const startGame = useCallback(() => {
+        const startGame = useCallback((resumeData = null) => {
+          const isRes = !!(resumeData && Array.isArray(resumeData.grid) && resumeData.grid.length === TET_H);
+          if (!isRes) { clearPausedRun(uidRef.current, 'tetris'); setSavedSnap(null); }
           const box = boxRef.current;
           const W = (box && box.clientWidth) || 360, H = (box && box.clientHeight) || 480;
           SFX.win(); setResult(null); pausedRef.current = false; setPaused(false);
+          const restoredGrid = isRes
+            ? resumeData.grid.map(row => Array.from({ length: TET_W }, (_, c) => { const v = row && row[c]; return (v === null || v === undefined || v < 0) ? null : Number(v); }))
+            : Array.from({ length: TET_H }, () => Array(TET_W).fill(null));
           const s = {
             W, H, running: true,
-            grid: Array.from({ length: TET_H }, () => Array(TET_W).fill(null)),
-            queue: [], holdIdx: null, canHold: true, cur: null,
-            score: 0, lines: 0, level: 1, combo: 0, dropAcc: 0, shake: 0,
+            grid: restoredGrid,
+            queue: isRes && Array.isArray(resumeData.queue) ? [...resumeData.queue] : [],
+            holdIdx: isRes && resumeData.holdIdx >= 0 ? resumeData.holdIdx : null,
+            canHold: isRes ? !!resumeData.canHold : true,
+            cur: null,
+            score: isRes ? (Number(resumeData.score) || 0) : 0,
+            lines: isRes ? (Number(resumeData.lines) || 0) : 0,
+            level: isRes ? Math.max(1, Number(resumeData.level) || 1) : 1,
+            combo: isRes ? (Number(resumeData.combo) || 0) : 0,
+            lastWasTetris: isRes ? !!resumeData.lastWasTetris : false,
+            dropAcc: 0, shake: 0,
             trails: [], flashes: [], particles: [], pops: [], lastTs: performance.now()
           };
           stRef.current = s;
-          spawnPiece(s); setPlaying(true);
-          setReact({ mood: 'cheer', text: 'Mulai! Geser untuk memindahkan, ketuk untuk memutar, dan tarik ke bawah untuk menjatuhkan.' });
+          if (isRes && resumeData.cur && TET_SHAPES[resumeData.cur.idx]) {
+            const c = resumeData.cur;
+            s.cur = { idx: c.idx, tpl: TET_SHAPES[c.idx], m: c.m.map(r => [...r]), x: c.x, y: c.y, vx: c.x, vy: c.y, lockSecs: 0 };
+            refillQueue(s);
+            setHud({ score: s.score, lines: s.lines, level: s.level });
+          } else {
+            spawnPiece(s);
+          }
+          setPlaying(true);
+          setReact({ mood: 'cheer', text: isRes ? 'Melanjutkan permainan Tetris terakhirmu!' : 'Mulai! Geser untuk memindahkan, ketuk untuk memutar, dan tarik ke bawah untuk menjatuhkan.' });
         }, [spawnPiece]);
 
         useEffect(() => {
@@ -4060,19 +4475,26 @@
             h('canvas', { ref: canvasRef, className: 'game-canvas-2d', onPointerDown: onTDown, onPointerMove: onTMove, onPointerUp: onTUp, onPointerCancel: () => { touchRef.current.active = false; } }),
             playing && paused && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', color: '#BAE6FD' } }, 'Permainan Dijeda'),
-              h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.tap(); togglePause(false); } }, 'Lanjutkan')
+              h('div', { style: { fontSize: '12px', color: '#6EE7B7', fontWeight: 700 } }, 'Progres otomatis tersimpan di profilmu'),
+              h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
+                h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.tap(); togglePause(false); } }, 'Lanjutkan'),
+                h('button', { type: 'button', className: 'btn btn-soft', onClick: () => startGame(null) }, 'Mulai Baru')
+              )
             ),
             !playing && h('div', { className: 'stage-overlay' },
               result ? h(React.Fragment, null,
                 h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700, color: '#FDE68A' } }, `Peringkat ${result.rank} • ${result.score}`),
                 h('div', { style: { fontSize: '12.5px', color: '#BAE6FD' } }, `${result.lines} Baris • Lv.${result.level} • +${result.pearls} Pearls`),
-                h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Main Lagi')
+                h('button', { type: 'button', className: 'btn btn-ice', onClick: () => startGame(null) }, 'Main Lagi')
               ) : h(React.Fragment, null,
                 h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700 } }, 'Tetris Neon'),
-                h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '250px' } }, `Rekor: ${bestScore} • Susun balok hingga baris penuh. Tersedia fitur Simpan dan pratinjau 3 balok berikutnya.`),
+                savedSnap
+                  ? h('p', { style: { fontSize: '12.5px', color: '#6EE7B7', fontWeight: 700 } }, `Permainan tersimpan: Skor ${savedSnap.score} • ${savedSnap.lines} Baris • Lv.${savedSnap.level}`)
+                  : h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '250px' } }, `Rekor: ${bestScore} • Susun balok hingga baris penuh. Tersedia fitur Simpan dan pratinjau 3 balok berikutnya.`),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
-                  h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Mulai Main'),
-                  !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'portrait'); startGame(); } }, h(Icon, { name: 'expand', size: 14 }), 'Layar Penuh')
+                  savedSnap && h('button', { type: 'button', className: 'btn btn-gold', onClick: () => startGame(savedSnap) }, 'Lanjutkan'),
+                  h('button', { type: 'button', className: savedSnap ? 'btn btn-soft' : 'btn btn-ice', onClick: () => startGame(null) }, savedSnap ? 'Mulai Baru' : 'Mulai Main'),
+                  !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'portrait'); startGame(savedSnap || null); } }, h(Icon, { name: 'expand', size: 14 }), 'Layar Penuh')
                 )
               )
             )
@@ -4098,7 +4520,8 @@
         top: { label: 'Atas', pos: [0, 7.1, 1.55], look: [0, 0.4, 0.05] }
       };
 
-      const ClawMachine3DGame = memo(function ClawMachine3DGame({ upgrades, plushies, plushCounts, isFS, onToggleFS, onWinPrize, onRoundBonus, notify }) {
+      const ClawMachine3DGame = memo(function ClawMachine3DGame({ uid, cloudPausedRun, upgrades, plushies, plushCounts, isFS, onToggleFS, onWinPrize, onRoundBonus, notify }) {
+        const uidRef = useRef(uid); uidRef.current = uid;
         const mountRef = useRef(null);
         const stRef = useRef(null);
         const joyRef = useRef({ active: false, dx: 0, dz: 0, cx: 0, cy: 0 });
@@ -4113,12 +4536,22 @@
         const [layout, setLayout] = useState('pit'); // 'pit' (Tumpukan) | 'tower' (Menara)
         const layoutRef = useRef('pit'); layoutRef.current = layout;
         const [busy, setBusy] = useState(false);
-        const [coins, setCoins] = useState(5);
-        const [roundWins, setRoundWins] = useState(0);
+        const initClawSnap = useMemo(() => loadPausedRun(uid, 'claw', cloudPausedRun), [uid, cloudPausedRun]);
+        const [coins, setCoins] = useState(() => (initClawSnap && initClawSnap.coins > 0 ? initClawSnap.coins : 5));
+        const [roundWins, setRoundWins] = useState(() => (initClawSnap && initClawSnap.coins > 0 ? (initClawSnap.roundWins || 0) : 0));
         const [roundGoal, setRoundGoal] = useState(2);
         const [roundOver, setRoundOver] = useState(false);
-        const [misses, setMisses] = useState(0);
-        const [nudges, setNudges] = useState(1);
+        const [misses, setMisses] = useState(() => (initClawSnap && initClawSnap.coins > 0 ? (initClawSnap.misses || 0) : 0));
+        const [nudges, setNudges] = useState(() => (initClawSnap && initClawSnap.coins > 0 ? (initClawSnap.nudges ?? 1) : 1));
+        useEffect(() => {
+          const st = stRef.current;
+          if (st) { st.coins = coins; st.roundWins = roundWins; }
+          if (coins > 0 && (coins < 5 || roundWins > 0)) {
+            persistPausedRun(uidRef.current, 'claw', { coins, roundWins, misses, nudges, layout: layoutRef.current });
+          } else if (coins <= 0) {
+            clearPausedRun(uidRef.current, 'claw');
+          }
+        }, [coins, roundWins, misses, nudges]);
         const [aimStatus, setAimStatus] = useState('empty'); // 'empty' | 'edge' | 'center' | 'chute'
         const aimStatusRef = useRef('empty');
         const [pops, setPops] = useState([]);
@@ -4989,7 +5422,10 @@
         ctx.restore();
       };
 
-      const PearlMerge2DGame = memo(function PearlMerge2DGame({ bestScore, upgrades, isFS, onToggleFS, onFinish }) {
+      const PearlMerge2DGame = memo(function PearlMerge2DGame({ uid, cloudPausedRun, bestScore, upgrades, isFS, onToggleFS, onFinish, onLiveScore }) {
+        const uidRef = useRef(uid); uidRef.current = uid;
+        const cloudSnapRef = useRef(cloudPausedRun); cloudSnapRef.current = cloudPausedRun;
+        const onLiveRef = useRef(onLiveScore); onLiveRef.current = onLiveScore;
         const canvasRef = useRef(null);
         const boxRef = useRef(null);
         const stRef = useRef(null);
@@ -5010,6 +5446,27 @@
         });
         const [react, setReact] = useState({ mood: 'chill', text: 'Geser santai di layar, lalu lepas untuk menjatuhkan bola. Gabungkan hingga menjadi Sea God bermahkota.' });
         const [result, setResult] = useState(null);
+        const [paused, setPaused] = useState(false);
+        const pausedRef = useRef(false);
+
+        const saveMergeProgress = useCallback(() => {
+          const s = stRef.current; if (!s || !s.running) return;
+          if (s.score <= 0 && s.balls.length === 0) return;
+          const snap = {
+            mode: s.mode, score: s.score, curTier: s.curTier, nextTier: s.nextTier,
+            shakes: s.shakes, popsLeft: s.popsLeft, swapCd: s.swapCd, maxTier: s.maxTier,
+            combo: s.combo || 0, missionIdx: s.missionIdx || 0, nextBonus: s.nextBonus || 1200, dropsCount: s.dropsCount || 0,
+            balls: s.balls.map(b => ({ tier: b.tier, x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, vx: Math.round(b.vx), vy: Math.round(b.vy), rot: Number((b.rot || 0).toFixed(2)), age: Number((b.age || 1).toFixed(2)), landed: !!b.landed, isFrozen: !!b.isFrozen }))
+          };
+          persistPausedRun(uidRef.current, 'suika', snap);
+        }, []);
+
+        const togglePause = useCallback((v = null) => {
+          const s = stRef.current; if (!s || !s.running) return;
+          const n = typeof v === 'boolean' ? v : !pausedRef.current;
+          pausedRef.current = n; setPaused(n);
+          if (n) { aimRef.current = false; saveMergeProgress(); }
+        }, [saveMergeProgress]);
 
         const LOGICAL_W = 360, LOGICAL_H = 460;
         const WALL_PAD = 12, FLOOR_Y = LOGICAL_H - 12, DROP_Y = 42, DANGER_Y = 90;
@@ -5030,19 +5487,32 @@
           });
         };
 
-        const initRun = useCallback((forcedMode = null) => {
+        const initRun = useCallback((forcedMode = null, resumeData = null) => {
           const s = stRef.current; if (!s) return;
-          const m = forcedMode || modeRef.current;
-          SFX.tap(); setResult(null);
+          const isRes = !!(resumeData && Array.isArray(resumeData.balls) && (resumeData.balls.length > 0 || resumeData.score > 0));
+          const m = isRes ? (resumeData.mode || 'classic') : (forcedMode || modeRef.current);
+          if (isRes) { setMode(m); modeRef.current = m; }
+          else { clearPausedRun(uidRef.current, 'suika'); }
+          if (!isRes) SFX.tap();
+          setResult(null);
+          pausedRef.current = isRes; setPaused(isRes);
           const ov = upRef.current?.arcadeOverdrive || 0;
           const sh = 1 + (ov >= 1 ? 1 : 0), popUses = 1 + (ov >= 2 ? 1 : 0);
-          const cT = randT(0), nT = randT(0);
+          const cT = isRes ? Math.min(4, Math.max(0, Number(resumeData.curTier) || 0)) : randT(0);
+          const nT = isRes ? Math.min(4, Math.max(0, Number(resumeData.nextTier) || 0)) : randT(0);
+          const rScore = isRes ? (Number(resumeData.score) || 0) : 0;
+          const rSh = isRes ? (resumeData.shakes ?? sh) : sh;
+          const rPop = isRes ? (resumeData.popsLeft ?? popUses) : popUses;
+          const rSwap = isRes ? (Number(resumeData.swapCd) || 0) : 0;
+          const rMaxT = isRes ? (Number(resumeData.maxTier) || cT) : cT;
+          const rMiss = isRes ? (Number(resumeData.missionIdx) || 0) : 0;
           s.mode = m; s.running = true; s.aimX = LOGICAL_W / 2; s.curTier = cT; s.nextTier = nT;
-          s.dropCd = 0; s.dropsCount = 0; s.swapCd = 0; s.score = 0; s.maxTier = cT;
-          s.nextBonus = 1200; s.missionIdx = 0; s.shakes = sh; s.popsLeft = popUses; s.popMode = false;
+          s.dropCd = 0; s.dropsCount = isRes ? (Number(resumeData.dropsCount) || 0) : 0; s.swapCd = rSwap; s.score = rScore; s.maxTier = rMaxT;
+          s.nextBonus = isRes ? (Number(resumeData.nextBonus) || 1200) : 1200; s.missionIdx = rMiss; s.shakes = rSh; s.popsLeft = rPop; s.popMode = false;
           s.combo = 0; s.comboTimer = 0; s.dangerSecs = 0; s.lastTickInt = -1; s.nudgeX = 0; s.nudgeVx = 0;
-          s.balls = []; s.rings = []; s.dots = []; s.pops = []; s.uiAcc = 0;
-          setHud({ score: 0, curTier: cT, nextTier: nT, shakes: sh, popsLeft: popUses, popMode: false, swapCd: 0, maxTier: cT, dangerLeft: 0, combo: 0, missionIdx: 0, over: false });
+          s.balls = isRes ? resumeData.balls.map(b => { const t = Math.max(0, Math.min(8, Number(b.tier) || 0)); return { id: s.seq++, tier: t, r: MERGE2D_TIERS[t].r, x: Number(b.x) || 180, y: Number(b.y) || 300, vx: Number(b.vx) || 0, vy: Number(b.vy) || 0, rot: Number(b.rot) || 0, age: Math.max(1, Number(b.age) || 1), landed: !!b.landed, squash: 0, isFrozen: !!b.isFrozen }; }) : [];
+          s.rings = []; s.dots = []; s.pops = []; s.novas = []; s.stars = []; s.uiAcc = 0;
+          setHud({ score: rScore, curTier: cT, nextTier: nT, shakes: rSh, popsLeft: rPop, popMode: false, swapCd: rSwap, maxTier: rMaxT, dangerLeft: 0, combo: 0, missionIdx: rMiss, over: false });
           setReact({
             mood: 'chill',
             text: m === 'challenge'
@@ -5141,10 +5611,11 @@
             dropCd: 0, dropsCount: 0, swapCd: 0, score: 0, maxTier: 0, nextBonus: 1200,
             missionIdx: 0, shakes: 1, popsLeft: 1, popMode: false, combo: 0, comboTimer: 0,
             dangerSecs: 0, lastTickInt: -1, nudgeX: 0, nudgeVx: 0, seq: 1, uiAcc: 0,
-            balls: [], rings: [], dots: [], pops: []
+            balls: [], rings: [], dots: [], pops: [], novas: [], stars: []
           };
           stRef.current = st;
-          initRun(modeRef.current);
+          const saved = loadPausedRun(uidRef.current, 'suika', cloudSnapRef.current);
+          initRun(modeRef.current, saved);
 
           const syncSize = () => {
             if (!box || !cv) return;
@@ -5179,7 +5650,7 @@
               const isCream = themeRef.current === 'cream';
               s.nudgeVx += -90 * s.nudgeX * dt; s.nudgeVx *= Math.pow(0.82, dt * 60); s.nudgeX += s.nudgeVx * dt;
 
-              if (s.running) {
+              if (s.running && !pausedRef.current) {
                 if (s.dropCd > 0) s.dropCd = Math.max(0, s.dropCd - dt);
                 if (s.comboTimer > 0) { s.comboTimer -= dt; if (s.comboTimer <= 0) { s.combo = 0; setHud(p => (p.combo ? { ...p, combo: 0 } : p)); } }
 
@@ -5229,22 +5700,46 @@
                             const ny = Math.min(FLOOR_Y - sp.r, my);
                             toAdd.push({ id: s.seq++, tier: nt, r: sp.r, x: nx, y: ny, vx: (a.vx + b.vx) * 0.22, vy: -45, rot: 0, age: 0.35, landed: true, squash: 0.3, isFrozen: false });
                             const gained = Math.round(sp.pts * cMult); s.score += gained; if (nt > s.maxTier) s.maxTier = nt;
-                            if (nt === 8) SFX.ssr(); else SFX.merge(nt);
+                            if (nt === 8) {
+                              SFX.supernova();
+                              s.rings.push({ x: nx, y: ny, r: sp.r * 0.7, maxR: sp.r * 2.1, col: '#FACC15', life: 0.52, maxLife: 0.52 });
+                              s.rings.push({ x: nx, y: ny, r: sp.r * 0.4, maxR: sp.r * 1.55, col: '#5EEAD4', life: 0.42, maxLife: 0.42 });
+                              for (let k = 0; k < 14; k++) {
+                                const ang = (Math.PI * 2 * k) / 14;
+                                s.stars.push({ x: nx, y: ny, vx: Math.cos(ang) * (95 + (k % 3) * 32), vy: Math.sin(ang) * (95 + (k % 3) * 32) - 45, sz: 6 + (k % 3) * 2.2, rot: ang, vr: (k % 2 ? 1 : -1) * 4.5, col: ['#FDE047', '#F472B6', '#5EEAD4', '#FFFFFF'][k % 4], life: 0.85, maxLife: 0.85 });
+                              }
+                            } else SFX.merge(nt);
                             s.rings.push({ x: nx, y: ny, r: sp.r * 0.6, maxR: sp.r * 1.65, col: sp.fill, life: 0.28, maxLife: 0.28 });
                             for (let d = 0; d < 5; d++) {
                               const ang = (Math.PI * 2 * d) / 5 + 0.3;
                               s.dots.push({ x: nx, y: ny, vx: Math.cos(ang) * 85, vy: Math.sin(ang) * 85, r: 3.2, col: d % 2 === 0 ? sp.fill : '#FDE047', life: 0.32, maxLife: 0.32 });
                             }
                             const popCol = nt === 8 || s.combo >= 2 ? (isCream ? '#B45309' : '#FDE68A') : (isCream ? sp.creamStroke : sp.hi);
-                            s.pops.push({ x: nx, y: ny - sp.r * 0.45, text: nt === 8 ? `👑 Sea God +${gained}` : s.combo >= 2 ? `×${s.combo} +${gained}` : `+${gained}`, col: popCol, life: 0.78, maxLife: 0.78 });
+                            s.pops.push({ x: nx, y: ny - sp.r * 0.45, text: nt === 8 ? `👑 Sea God +${gained}` : s.combo >= 2 ? `×${s.combo} +${gained}` : `+${gained}`, col: popCol, life: 0.82, maxLife: 0.82 });
                             if (nt === 6) setReact({ mood: 'chill', text: 'Mekel muncul! Jaga ruang kosong di sisi lainnya ya.' });
                             else if (nt === 7) { setReact({ mood: 'impressed', text: 'Putri Laut sudah jadi! Satu tingkat lagi menuju Sea God bermahkota.' }); VoiceBus.playByKey('proud', 'bubble'); }
-                            else if (nt === 8) { setReact({ mood: 'impressed', text: 'Luar biasa! Sea God bermahkota berhasil terbentuk.' }); VoiceBus.playByKey('treat2', 'bubble'); }
+                            else if (nt === 8) { setReact({ mood: 'impressed', text: 'Luar biasa! Sea God bermahkota berhasil terbentuk. Gabungkan 2 Sea God untuk Royal Supernova!' }); VoiceBus.playByKey('treat2', 'bubble'); }
                             checkMission(s, nt, s.combo);
                           } else {
-                            s.score += 1500; SFX.ssr(); VoiceBus.playByKey('treat2', 'bubble');
-                            s.rings.push({ x: mx, y: my, r: 35, maxR: 130, col: '#F59E0B', life: 0.4, maxLife: 0.4 });
-                            s.pops.push({ x: LOGICAL_W / 2, y: my, text: '👑 Supernova +1500', col: isCream ? '#B45309' : '#FDE68A', life: 1.0, maxLife: 1.0 });
+                            // EPIC 2-STAGE ROYAL SUPERNOVA ANIMATION (Tier 8 + Tier 8!)
+                            const sxM = Math.max(84, Math.min(LOGICAL_W - 84, mx));
+                            const syM = Math.max(150, Math.min(FLOOR_Y - 82, my));
+                            s.score += 1500;
+                            if (s.popsLeft < 3) s.popsLeft++; else if (s.shakes < 3) s.shakes++;
+                            SFX.supernova(); VoiceBus.playByKey('treat2', 'bubble');
+                            let clearedTiny = 0;
+                            for (let k = 0; k < s.balls.length && clearedTiny < 2; k++) {
+                              const cl = s.balls[k];
+                              if (!mSet.has(cl.id) && cl.tier <= 1 && Math.hypot(cl.x - sxM, cl.y - syM) < 165) {
+                                mSet.add(cl.id); clearedTiny++;
+                                s.rings.push({ x: cl.x, y: cl.y, r: 8, maxR: 38, col: '#FDE047', life: 0.38, maxLife: 0.38 });
+                              }
+                            }
+                            s.novas.push({
+                              ax: a.x, ay: a.y, bx: b.x, by: b.y, mx: sxM, my: syM,
+                              t: 0, dur: 1.75, bursted: false, bonusTxt: '+1500 • +1 Bantuan'
+                            });
+                            setReact({ mood: 'impressed', text: 'ROYAL SUPERNOVA! Dua Sea God bersatu jadi ledakan mahkota emas (+1500 & +1 Bantuan)!' });
                             checkMission(s, 8, s.combo);
                           }
                           if (s.score >= s.nextBonus) {
@@ -5253,6 +5748,7 @@
                             s.pops.push({ x: LOGICAL_W / 2, y: 120, text: '+1 Bantuan', col: '#0D9488', life: 0.85, maxLife: 0.85 });
                           }
                           setHud(p => ({ ...p, score: s.score, shakes: s.shakes, popsLeft: s.popsLeft, maxTier: s.maxTier, combo: s.combo, missionIdx: s.missionIdx }));
+                          if (onLiveRef.current) onLiveRef.current(s.score, MERGE2D_TIERS[s.maxTier]?.name || '');
                           break;
                         } else {
                           const nx = dist > 0.001 ? dx / dist : 1, ny = dist > 0.001 ? dy / dist : 0;
@@ -5290,6 +5786,7 @@
                   s.dangerSecs += dt;
                   const ts = Math.floor(s.dangerSecs); if (ts !== s.lastTickInt) { s.lastTickInt = ts; SFX.softTick(); }
                   if (s.dangerSecs >= 2.5) {
+                    clearPausedRun(uidRef.current, 'suika');
                     s.running = false; SFX.bad();
                     const rank = s.score >= 2400 ? 'SS' : s.score >= 1300 ? 'S' : s.score >= 650 ? 'A' : 'B';
                     const pearls = Math.max(35, Math.min(320, Math.round(s.score * 0.1) + 30));
@@ -5373,6 +5870,92 @@
                 ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
                 if (d.life <= 0) s.dots.splice(i, 1);
               }
+              for (let i = s.stars.length - 1; i >= 0; i--) {
+                const stP = s.stars[i]; stP.life -= dt; stP.x += stP.vx * dt; stP.y += stP.vy * dt; stP.vy += 170 * dt; stP.rot += stP.vr * dt;
+                const al = Math.max(0, stP.life / stP.maxLife);
+                ctx.save(); ctx.translate(stP.x, stP.y); ctx.rotate(stP.rot); ctx.globalAlpha = al;
+                ctx.fillStyle = stP.col;
+                const sz = stP.sz * (0.45 + 0.55 * al);
+                ctx.beginPath();
+                for (let k = 0; k < 8; k++) {
+                  const ang = (Math.PI * 2 * k) / 8, rd = k % 2 === 0 ? sz : sz * 0.34;
+                  if (k === 0) ctx.moveTo(Math.cos(ang) * rd, Math.sin(ang) * rd); else ctx.lineTo(Math.cos(ang) * rd, Math.sin(ang) * rd);
+                }
+                ctx.closePath(); ctx.fill(); ctx.restore();
+                if (stP.life <= 0) s.stars.splice(i, 1);
+              }
+
+              for (let i = s.novas.length - 1; i >= 0; i--) {
+                const nv = s.novas[i]; nv.t += dt;
+                if (nv.t < 0.52) {
+                  const p = easeOutCubic(nv.t / 0.52);
+                  const ax = nv.ax + (nv.mx - nv.ax) * p, ay = nv.ay + (nv.my - nv.ay) * p;
+                  const bx = nv.bx + (nv.mx - nv.bx) * p, by = nv.by + (nv.my - nv.by) * p;
+                  const sc = 1 - p * 0.28 + Math.sin(p * Math.PI * 3) * 0.05;
+                  const ag = ctx.createRadialGradient(nv.mx, nv.my, 8, nv.mx, nv.my, 95 * (0.5 + p * 0.7));
+                  ag.addColorStop(0, 'rgba(253, 224, 71, 0.55)'); ag.addColorStop(0.55, 'rgba(94, 234, 212, 0.25)'); ag.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                  ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(nv.mx, nv.my, 110, 0, Math.PI * 2); ctx.fill();
+                  ctx.save(); ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 4 + p * 5; ctx.globalAlpha = 0.75;
+                  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
+                  drawMerge2DOrb(ctx, ax, ay, 8, { rot: -p * 0.8, sx: sc, sy: sc, isCream });
+                  drawMerge2DOrb(ctx, bx, by, 8, { rot: p * 0.8, sx: sc, sy: sc, isCream });
+                  ctx.save(); ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 2.6; ctx.setLineDash([8, 6]);
+                  ctx.beginPath(); ctx.arc(nv.mx, nv.my, 96 * (1 - p * 0.52), nv.t * 5, nv.t * 5 + Math.PI * 2); ctx.stroke(); ctx.restore();
+                } else {
+                  if (!nv.bursted) {
+                    nv.bursted = true;
+                    s.nudgeVx += 26;
+                    s.balls.forEach(ob => {
+                      const dx = ob.x - nv.mx, dy = ob.y - nv.my, d = Math.max(20, Math.hypot(dx, dy));
+                      if (d < 185) { ob.vx += (dx / d) * 145; ob.vy += (dy / d) * 115 - 65; }
+                    });
+                    s.rings.push({ x: nv.mx, y: nv.my, r: 24, maxR: 175, col: '#FACC15', life: 0.65, maxLife: 0.65 });
+                    s.rings.push({ x: nv.mx, y: nv.my, r: 16, maxR: 138, col: '#5EEAD4', life: 0.55, maxLife: 0.55 });
+                    s.rings.push({ x: nv.mx, y: nv.my, r: 10, maxR: 105, col: '#F472B6', life: 0.45, maxLife: 0.45 });
+                    const starCols = ['#FDE047', '#F59E0B', '#5EEAD4', '#F472B6', '#C084FC', '#FFFFFF'];
+                    for (let k = 0; k < 28; k++) {
+                      const ang = (Math.PI * 2 * k) / 28 + (Math.random() - 0.5) * 0.2;
+                      const spd = 85 + Math.random() * 145;
+                      s.stars.push({ x: nv.mx, y: nv.my, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 65, sz: 6 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 9, col: starCols[k % starCols.length], life: 0.95 + Math.random() * 0.4, maxLife: 1.35 });
+                    }
+                  }
+                  const bp = Math.min(1, (nv.t - 0.52) / (nv.dur - 0.52));
+                  const fade = bp < 0.18 ? bp / 0.18 : Math.max(0, 1 - (bp - 0.18) / 0.82);
+                  ctx.save(); ctx.translate(nv.mx, nv.my); ctx.rotate(bp * 1.1); ctx.globalAlpha = fade * 0.52;
+                  for (let rIdx = 0; rIdx < 12; rIdx++) {
+                    ctx.rotate((Math.PI * 2) / 12);
+                    const rayLen = 68 + easeOutCubic(bp) * 84;
+                    const rg = ctx.createLinearGradient(0, 0, rayLen, 0);
+                    rg.addColorStop(0, rIdx % 2 === 0 ? '#FEF08A' : '#99F6E4'); rg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                    ctx.fillStyle = rg;
+                    ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(rayLen, 0); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill();
+                  }
+                  ctx.restore();
+                  const crownY = nv.my - 10 - easeOutCubic(bp) * 42;
+                  const crownSc = (bp < 0.22 ? 0.5 + (bp / 0.22) * 0.72 : 1.22 - (bp - 0.22) * 0.24);
+                  ctx.save(); ctx.translate(nv.mx, crownY); ctx.scale(crownSc, crownSc); ctx.rotate(Math.sin(bp * Math.PI * 3) * 0.08); ctx.globalAlpha = fade;
+                  ctx.fillStyle = '#FDE047'; ctx.strokeStyle = '#92400E'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+                  ctx.beginPath();
+                  ctx.moveTo(-26, 14); ctx.lineTo(-32, -10); ctx.lineTo(-14, 2); ctx.lineTo(0, -22); ctx.lineTo(14, 2); ctx.lineTo(32, -10); ctx.lineTo(26, 14); ctx.closePath();
+                  ctx.fill(); ctx.stroke();
+                  ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(0, -22, 4.5, 0, Math.PI * 2); ctx.fill();
+                  ctx.fillStyle = '#FB7185'; ctx.beginPath(); ctx.arc(-32, -10, 3.8, 0, Math.PI * 2); ctx.arc(32, -10, 3.8, 0, Math.PI * 2); ctx.fill();
+                  ctx.fillStyle = '#0EA5E9'; ctx.beginPath(); ctx.arc(0, 3, 4.2, 0, Math.PI * 2); ctx.fill();
+                  ctx.restore();
+                  const banY = Math.max(115, nv.my + 26 - easeOutCubic(bp) * 18);
+                  ctx.save(); ctx.globalAlpha = fade;
+                  ctx.fillStyle = isCream ? 'rgba(146, 64, 14, 0.92)' : 'rgba(15, 23, 42, 0.92)';
+                  ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 2;
+                  ctx.beginPath(); ctx.roundRect(LOGICAL_W / 2 - 118, banY - 16, 236, 36, 999); ctx.fill(); ctx.stroke();
+                  ctx.fillStyle = '#FEF08A'; ctx.font = '800 12.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                  ctx.fillText('ROYAL SUPERNOVA!', LOGICAL_W / 2, banY - 3);
+                  ctx.fillStyle = '#5EEAD4'; ctx.font = '700 10.5px "Plus Jakarta Sans", sans-serif';
+                  ctx.fillText(nv.bonusTxt, LOGICAL_W / 2, banY + 11);
+                  ctx.restore();
+                }
+                if (nv.t >= nv.dur) s.novas.splice(i, 1);
+              }
+
               for (let i = s.pops.length - 1; i >= 0; i--) {
                 const pp = s.pops[i]; pp.life -= dt; pp.y -= 26 * dt;
                 ctx.save(); ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
@@ -5387,8 +5970,21 @@
             }
           };
           rafId = requestAnimationFrame(loop);
-          return () => { if (rafId) cancelAnimationFrame(rafId); if (ro) ro.disconnect(); window.removeEventListener('resize', syncSize); };
-        }, [initRun]);
+          const onVis = () => { if (document.hidden && stRef.current && stRef.current.running) togglePause(true); };
+          const onFlush = () => { if (stRef.current && stRef.current.running) saveMergeProgress(); };
+          document.addEventListener('visibilitychange', onVis);
+          window.addEventListener('pagehide', onFlush);
+          window.addEventListener('lemuria-flush-saves', onFlush);
+          return () => {
+            onFlush();
+            if (rafId) cancelAnimationFrame(rafId);
+            if (ro) ro.disconnect();
+            window.removeEventListener('resize', syncSize);
+            document.removeEventListener('visibilitychange', onVis);
+            window.removeEventListener('pagehide', onFlush);
+            window.removeEventListener('lemuria-flush-saves', onFlush);
+          };
+        }, [initRun, togglePause, saveMergeProgress]);
 
         const nextSpec = MERGE2D_TIERS[hud.nextTier] || MERGE2D_TIERS[0];
         const activeMission = mode === 'challenge' ? (MERGE2D_MISSIONS[hud.missionIdx] || null) : null;
@@ -5406,7 +6002,8 @@
             ),
             h('div', { style: { display: 'flex', gap: '5px', alignItems: 'center' } },
               hud.combo >= 2 && h('span', { className: 'glass-chip is-teal font-mono' }, `×${hud.combo}`),
-              h('span', { className: 'glass-chip is-gold font-mono' }, `${hud.score} • Rekor ${bestScore}`)
+              h('span', { className: 'glass-chip is-gold font-mono' }, `${hud.score} • Rekor ${bestScore}`),
+              !hud.over && h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { SFX.tap(); togglePause(); }, title: 'Jeda & Simpan' }, h(Icon, { name: paused ? 'play' : 'pause', size: 14 }))
             )
           ),
           h('div', { style: { width: 'min(100%, 400px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' } },
@@ -5436,11 +6033,19 @@
             hud.dangerLeft > 0 && !hud.over && h('div', { className: 'calm-warn-banner' }, `Hampir penuh • ${hud.dangerLeft.toFixed(1)} dtk`),
             h('canvas', {
               ref: canvasRef, className: 'game-canvas-2d', style: { cursor: hud.popMode ? 'crosshair' : 'pointer' },
-              onPointerDown: (e) => { e.preventDefault(); if (tryPopAt(e)) return; aimRef.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} setAimFromPtr(e); },
-              onPointerMove: (e) => { if (!aimRef.current) return; e.preventDefault(); setAimFromPtr(e); },
-              onPointerUp: (e) => { if (!aimRef.current) return; e.preventDefault(); setAimFromPtr(e); aimRef.current = false; dropBall(); },
+              onPointerDown: (e) => { if (pausedRef.current) return; e.preventDefault(); if (tryPopAt(e)) return; aimRef.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} setAimFromPtr(e); },
+              onPointerMove: (e) => { if (!aimRef.current || pausedRef.current) return; e.preventDefault(); setAimFromPtr(e); },
+              onPointerUp: (e) => { if (!aimRef.current || pausedRef.current) return; e.preventDefault(); setAimFromPtr(e); aimRef.current = false; dropBall(); },
               onPointerCancel: () => { aimRef.current = false; }
             }),
+            paused && !result && h('div', { className: 'stage-overlay' },
+              h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#BAE6FD' } }, 'Permainan Dijeda'),
+              h('div', { className: 'font-mono', style: { fontSize: '13px', color: '#FDE68A', fontWeight: 700 } }, `Skor ${hud.score} • Tersimpan di profil`),
+              h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
+                h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.tap(); togglePause(false); } }, 'Lanjutkan'),
+                h('button', { type: 'button', className: 'btn btn-soft', onClick: () => initRun() }, 'Mulai Baru')
+              )
+            ),
             result && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#FDE68A' } }, 'Wadah Penuh'),
               h('div', { className: 'font-mono', style: { fontSize: '13.5px', color: '#FFFFFF', fontWeight: 800 } }, `Peringkat ${result.rank} • Skor ${result.score}`),
@@ -5520,7 +6125,11 @@
         return best;
       };
 
-      const Match3DGame = memo(function Match3DGame({ bestScore, upgrades, isFS, onToggleFS, onStageClear, onRunEnd }) {
+      const Match3DGame = memo(function Match3DGame({ uid, cloudPausedRun, bestScore, upgrades, isFS, onToggleFS, onStageClear, onRunEnd, onLiveScore, boardSeed }) {
+        const uidRef = useRef(uid); uidRef.current = uid;
+        const cloudSnapRef = useRef(cloudPausedRun); cloudSnapRef.current = cloudPausedRun;
+        const onLiveRef = useRef(onLiveScore); onLiveRef.current = onLiveScore;
+        const seedRef = useRef(boardSeed); seedRef.current = boardSeed;
         const mountRef = useRef(null);
         const stRef = useRef(null);
         const onClearRef = useRef(onStageClear); onClearRef.current = onStageClear;
@@ -5531,6 +6140,26 @@
         const [react, setReact] = useState({ mood: 'chill', text: 'Jumlah langkah terbatas, perhatikan susunan yang bisa memicu kombo.' });
         const [pops, setPops] = useState([]);
         const [modal, setModal] = useState(null);
+        const [paused, setPaused] = useState(false);
+        const pausedRef = useRef(false);
+
+        const saveM3Progress = useCallback(() => {
+          const st = stRef.current; if (!st || !st.board || st.board.length !== M3_SIZE || st.phase === 'over' || st.moves <= 0) return;
+          if (st.stage === 1 && st.score <= 0) return;
+          const snap = {
+            stage: st.stage, score: st.score, target: st.target, moves: st.moves,
+            brushCharge: Math.round(st.brushCharge || 0), shuffles: st.shuffles || 0,
+            board: st.board.map(row => row.map(c => c ? { type: c.type, special: c.special || null, ice: !!c.ice } : { type: 0, special: null, ice: false }))
+          };
+          persistPausedRun(uidRef.current, 'match3', snap);
+        }, []);
+
+        const togglePause = useCallback((v = null) => {
+          const st = stRef.current; if (!st || st.phase === 'over') return;
+          const n = typeof v === 'boolean' ? v : !pausedRef.current;
+          pausedRef.current = n; setPaused(n);
+          if (n) saveM3Progress();
+        }, [saveM3Progress]);
 
         const pushPop = useCallback((x, y, z, text, color = '#99F6E4') => {
           const st = stRef.current; if (!st || !st.camera) return;
@@ -5547,6 +6176,7 @@
             iceLeft: st.board.flat().filter(c => c && c.ice).length,
             brush: Math.min(100, Math.round(st.brushCharge)), brushMode: st.brushMode, shuffles: st.shuffles || 0
           });
+          if (onLiveRef.current) onLiveRef.current(st.score, `Stage ${st.stage}`);
         }, []);
 
         const disposeMesh = (group, parent) => {
@@ -5568,40 +6198,48 @@
           st.board.flat().forEach(cell => { if (cell && cell.mesh) disposeMesh(cell.mesh, st.gemRoot); });
         }, []);
 
-        const initStage = useCallback((nextSt, carryScore = 0) => {
+        const initStage = useCallback((nextSt, carryScore = 0, resumeData = null) => {
           const st = stRef.current; if (!st) return;
-          SFX.tap();
+          const isRes = !!(resumeData && Array.isArray(resumeData.board) && resumeData.board.length === M3_SIZE);
+          if (!isRes) { clearPausedRun(uidRef.current, 'match3'); SFX.tap(); }
           clearBoardMeshes(st);
+          const stNum = isRes ? (Number(resumeData.stage) || 1) : nextSt;
           const ex = (upRef.current?.extraMoves || 0) * 2;
-          const tgt = 650 + nextSt * 350 + (nextSt - 1) * 140;
-          const mv = Math.max(14, 18 - Math.floor(nextSt / 3)) + ex;
+          const tgt = isRes ? (Number(resumeData.target) || (650 + stNum * 350)) : (650 + stNum * 350 + (stNum - 1) * 140);
+          const mv = isRes ? Math.max(1, Number(resumeData.moves) || 10) : (Math.max(14, 18 - Math.floor(stNum / 3)) + ex);
 
           let board = null;
-          for (let tries = 0; tries < 18; tries++) {
-            const tmp = [];
-            for (let r = 0; r < M3_SIZE; r++) {
-              const row = [];
-              for (let c = 0; c < M3_SIZE; c++) {
-                let t = Math.floor(Math.random() * 5);
-                while ((c >= 2 && row[c - 1].type === t && row[c - 2].type === t) || (r >= 2 && tmp[r - 1][c].type === t && tmp[r - 2][c].type === t)) t = (t + 1) % 5;
-                const ice = nextSt >= 2 && r >= 2 && r <= 4 && c >= 1 && c <= 4 && Math.random() < Math.min(0.55, 0.22 + nextSt * 0.08);
-                row.push({ type: t, special: null, ice });
+          if (isRes) {
+            board = resumeData.board;
+          } else {
+            const rng = seedRef.current ? makeSeededRng(Number(seedRef.current) + stNum * 7919) : Math.random;
+            for (let tries = 0; tries < 18; tries++) {
+              const tmp = [];
+              for (let r = 0; r < M3_SIZE; r++) {
+                const row = [];
+                for (let c = 0; c < M3_SIZE; c++) {
+                  let t = Math.floor(rng() * 5);
+                  while ((c >= 2 && row[c - 1].type === t && row[c - 2].type === t) || (r >= 2 && tmp[r - 1][c].type === t && tmp[r - 2][c].type === t)) t = (t + 1) % 5;
+                  const ice = stNum >= 2 && r >= 2 && r <= 4 && c >= 1 && c <= 4 && rng() < Math.min(0.55, 0.22 + stNum * 0.08);
+                  row.push({ type: t, special: null, ice });
+                }
+                tmp.push(row);
               }
-              tmp.push(row);
+              if (findBestM3Move(tmp)) { board = tmp; break; }
             }
-            if (findBestM3Move(tmp)) { board = tmp; break; }
-          }
-          if (!board) {
-            board = Array.from({ length: M3_SIZE }, (_, r) => Array.from({ length: M3_SIZE }, (_, c) => ({ type: (r * 2 + c) % 5, special: null, ice: false })));
-            board[0][0].type = 0; board[0][1].type = 0; board[1][2].type = 0;
+            if (!board) {
+              board = Array.from({ length: M3_SIZE }, (_, r) => Array.from({ length: M3_SIZE }, (_, c) => ({ type: (r * 2 + c) % 5, special: null, ice: false })));
+              board[0][0].type = 0; board[0][1].type = 0; board[1][2].type = 0;
+            }
           }
 
-          st.board = board.map((row, r) => row.map((d, c) => spawnGemCell(st, d.type, r, c, null, d.ice, m3GridTo3D(r, c).y + (M3_SIZE - r) * 0.8 + c * 0.2)));
-          st.stage = nextSt; st.score = carryScore; st.target = tgt; st.moves = mv; st.shuffles = 1;
-          if (nextSt === 1) st.brushCharge = 0;
-          st.brushMode = false; st.phase = 'falling'; st.selected = null; st.drag = null; st.swap = null; st.popData = null;
+          st.board = board.map((row, r) => row.map((d, c) => spawnGemCell(st, d.type, r, c, d.special || null, !!d.ice, isRes ? m3GridTo3D(r, c).y : (m3GridTo3D(r, c).y + (M3_SIZE - r) * 0.8 + c * 0.2))));
+          st.stage = stNum; st.score = isRes ? (Number(resumeData.score) || 0) : carryScore; st.target = tgt; st.moves = mv; st.shuffles = isRes ? (Number(resumeData.shuffles) || 0) : 1;
+          st.brushCharge = isRes ? (Number(resumeData.brushCharge) || 0) : (stNum === 1 ? 0 : st.brushCharge);
+          st.brushMode = false; st.phase = isRes ? 'idle' : 'falling'; st.selected = null; st.drag = null; st.swap = null; st.popData = null;
           st.chain = 0; st.idleSecs = 0; st.hintPair = null; st.shake = 0; st.hitStop = 0;
           setModal(null);
+          pausedRef.current = isRes; setPaused(isRes);
           setReact({ mood: 'chill', text: nextSt >= 2 ? `Stage ${nextSt}! Lapisan es bertambah, gunakan langkah dengan bijak.` : 'Cocokkan 4 kristal untuk memicu laser baris dan kolom.' });
           syncHud(st);
         }, [clearBoardMeshes, spawnGemCell, syncHud]);
@@ -5740,7 +6378,8 @@
             chain: 0, idleSecs: 0, hintPair: null, shake: 0, hitStop: 0,
             shards: [], beams: [], lastTs: performance.now()
           };
-          initStage(1, 0);
+          const savedM3 = !seedRef.current ? loadPausedRun(uidRef.current, 'match3', cloudSnapRef.current) : null;
+          initStage(1, 0, savedM3);
 
           const onResize = () => {
             if (!el) return;
@@ -5918,6 +6557,7 @@
                       onClearRef.current(st.stage, st.score, pearls);
                       setModal({ kind: 'win', score: st.score, stage: st.stage, pearls }); syncHud(st);
                     } else if (st.moves <= 0) {
+                      clearPausedRun(uidRef.current, 'match3');
                       st.phase = 'over'; const pearls = Math.max(25, Math.min(180, Math.round(st.score * 0.08))); SFX.bad();
                       setReact({ mood: 'tease', text: 'Sedikit lagi tercapai! Yuk coba sekali lagi.' });
                       onEndRef.current(st.stage, st.score, pearls);
@@ -5978,9 +6618,22 @@
             rafId = requestAnimationFrame(loop);
           };
           rafId = requestAnimationFrame(loop);
-
-          return () => { if (rafId) cancelAnimationFrame(rafId); if (ro) ro.disconnect(); window.removeEventListener('resize', onResize); disposeThree(scene, renderer); };
-        }, [initStage, beginPop, spawnGemCell, pushPop, syncHud]);
+          const onVis = () => { if (document.hidden && stRef.current && stRef.current.phase !== 'over') togglePause(true); };
+          const onFlush = () => { if (stRef.current && stRef.current.phase !== 'over') saveM3Progress(); };
+          document.addEventListener('visibilitychange', onVis);
+          window.addEventListener('pagehide', onFlush);
+          window.addEventListener('lemuria-flush-saves', onFlush);
+          return () => {
+            onFlush();
+            if (rafId) cancelAnimationFrame(rafId);
+            if (ro) ro.disconnect();
+            window.removeEventListener('resize', onResize);
+            document.removeEventListener('visibilitychange', onVis);
+            window.removeEventListener('pagehide', onFlush);
+            window.removeEventListener('lemuria-flush-saves', onFlush);
+            disposeThree(scene, renderer);
+          };
+        }, [initStage, beginPop, spawnGemCell, pushPop, syncHud, togglePause, saveM3Progress]);
 
         const raycastBoard = (e) => {
           const st = stRef.current, el = mountRef.current; if (!st || !el) return null;
@@ -6080,13 +6733,22 @@
               h('button', { type: 'button', className: 'btn btn-soft', style: { minHeight: '36px', padding: '0 11px' }, onClick: () => { const st = stRef.current; if (!st || st.phase !== 'idle') return; const mv = findBestM3Move(st.board); if (mv) { st.hintPair = mv; st.idleSecs = 4; SFX.tap(); } } }, h(Icon, { name: 'hint', size: 16 })),
               h('button', { type: 'button', className: 'btn btn-soft', disabled: hud.shuffles <= 0, style: { minHeight: '36px', padding: '0 10px', fontSize: '11.5px' }, onClick: () => { const st = stRef.current; if (!st || st.phase !== 'idle' || st.shuffles <= 0) return; st.shuffles--; SFX.swap(); st.board.forEach((row, r) => row.forEach((g, c) => { if (!g) return; const sp = g.special, ic = g.ice; disposeMesh(g.mesh, st.gemRoot); st.board[r][c] = spawnGemCell(st, Math.floor(Math.random() * 5), r, c, sp, ic, m3GridTo3D(r, c).y + 1.4); })); pushPop(0, 0, 0.8, 'ACAK PAPAN!', '#FDE68A'); st.phase = 'falling'; syncHud(st); } }, h(Icon, { name: 'swap', size: 14 }), `Acak`),
               h('button', { type: 'button', className: isFS ? 'glass-chip is-teal' : 'btn btn-ice', style: isFS ? null : { minHeight: '36px', padding: '0 11px', fontSize: '11.5px' }, onClick: () => onToggleFS(!isFS, 'portrait') }, h(Icon, { name: isFS ? 'shrink' : 'expand', size: 14 }), isFS ? 'Keluar' : 'Penuh'),
-              h('button', { type: 'button', className: 'btn btn-soft', style: { minHeight: '36px', padding: '0 13px' }, onClick: () => initStage(1, 0) }, h(Icon, { name: 'refresh', size: 15 }))
+              h('button', { type: 'button', className: 'btn btn-soft', style: { minHeight: '36px', padding: '0 11px' }, onClick: () => { SFX.tap(); togglePause(); }, title: 'Jeda & Simpan' }, h(Icon, { name: paused ? 'play' : 'pause', size: 15 })),
+              h('button', { type: 'button', className: 'btn btn-soft', style: { minHeight: '36px', padding: '0 11px' }, onClick: () => initStage(1, 0), title: 'Mulai Baru' }, h(Icon, { name: 'refresh', size: 15 }))
             )
           ),
           h('div', { className: `stage-box ${isFS ? 'portrait-main-stage' : ''}` },
-            h('div', { ref: mountRef, className: 'stage-mount', onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp }),
+            h('div', { ref: mountRef, className: 'stage-mount', onPointerDown: (e) => { if (!pausedRef.current) onDown(e); }, onPointerMove: (e) => { if (!pausedRef.current) onMove(e); }, onPointerUp: (e) => { if (!pausedRef.current) onUp(e); }, onPointerCancel: onUp }),
             h('div', { className: 'pop-3d-layer' },
               pops.map(p => h('span', { key: p.id, className: 'pop-3d-text', style: { left: `${p.left}%`, top: `${p.top}%`, color: p.color } }, p.text))
+            ),
+            paused && !modal && h('div', { className: 'stage-overlay' },
+              h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#BAE6FD' } }, 'Permainan Dijeda'),
+              h('div', { className: 'font-mono', style: { fontSize: '13px', color: '#FDE68A', fontWeight: 700 } }, `Stage ${hud.stage} • Skor ${hud.score} • Sisa ${hud.moves} Gerak`),
+              h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
+                h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.tap(); togglePause(false); } }, 'Lanjutkan'),
+                h('button', { type: 'button', className: 'btn btn-soft', onClick: () => initStage(1, 0) }, 'Mulai Baru')
+              )
             ),
             modal && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#FDE68A' } }, modal.kind === 'win' ? `Stage ${modal.stage} Selesai` : 'Hampir Berhasil!'),
@@ -6187,18 +6849,203 @@
       });
 
       /* =====================================================================
-         12. MAIN APP: LEMURIAN SANCTUARY V9.0 (FULLSCREEN + ORIENTATION-SMART)
+         11B. MULTI-USER PROFILE & PIN LOGIN GATE (LISY / BOBY / PROFIL BARU)
+         ===================================================================== */
+      const PROFILE_ACCENTS = ['#F472B6', '#38BDF8', '#5EEAD4', '#C084FC', '#FACC15', '#FB923C'];
+
+      const PinLoginGate = memo(function PinLoginGate({ profiles, summaries, onAddProfile, onAuthenticated, onBack }) {
+        const [selected, setSelected] = useState(null);
+        const [pin, setPin] = useState('');
+        const [pinMode, setPinMode] = useState('loading'); // loading | setup | verify
+        const [storedHash, setStoredHash] = useState('');
+        const [errMsg, setErrMsg] = useState('');
+        const [creating, setCreating] = useState(false);
+        const [newName, setNewName] = useState('');
+        const [newAccent, setNewAccent] = useState('#5EEAD4');
+
+        const pickProfile = async (prof) => {
+          SFX.tap();
+          setSelected(prof); setPin(''); setErrMsg(''); setPinMode('loading');
+          let hFound = loadLocalPinMap()[prof.id] || '';
+          try {
+            const db = await initFirebaseLazy();
+            if (db) {
+              const snap = await db.ref(`lemuria_auth/${prof.id}`).once('value');
+              const cloudH = snap.val();
+              if (typeof cloudH === 'string' && cloudH.length >= 8) {
+                hFound = cloudH;
+                saveLocalPinHash(prof.id, cloudH);
+              }
+            }
+          } catch (e) {}
+          setStoredHash(hFound);
+          setPinMode(hFound ? 'verify' : 'setup');
+        };
+
+        const submitPin = async (digits) => {
+          if (!selected) return;
+          const hVal = hashPin(selected.id, digits);
+          if (pinMode === 'setup') {
+            saveLocalPinHash(selected.id, hVal);
+            try {
+              const db = await initFirebaseLazy();
+              if (db) db.ref(`lemuria_auth/${selected.id}`).set(hVal);
+            } catch (e) {}
+            SFX.win();
+            onAuthenticated(selected.id);
+          } else {
+            if (hVal === storedHash) {
+              SFX.win();
+              onAuthenticated(selected.id);
+            } else {
+              SFX.bad();
+              setErrMsg('PIN salah, coba lagi ya.');
+              setTimeout(() => { setPin(''); setErrMsg(''); }, 680);
+            }
+          }
+        };
+
+        const pressDigit = (d) => {
+          if (pinMode === 'loading' || pin.length >= 4) return;
+          SFX.tap();
+          const next = pin + String(d);
+          setPin(next);
+          if (next.length === 4) setTimeout(() => submitPin(next), 120);
+        };
+
+        const createNewProfile = () => {
+          const cleanName = String(newName || '').trim().slice(0, 16);
+          if (cleanName.length < 2) { SFX.bad(); setErrMsg('Nama minimal 2 huruf ya.'); return; }
+          const id = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) || `user${Date.now().toString().slice(-4)}`;
+          if (profiles.some(p => p.id === id)) { SFX.bad(); setErrMsg('Nama profil sudah ada.'); return; }
+          const prof = { id, name: cleanName, accent: newAccent, avatar: '', tagline: 'Pemain Lemuria', defaultTab: 'arcade' };
+          onAddProfile(prof);
+          setCreating(false); setNewName(''); setErrMsg('');
+          pickProfile(prof);
+        };
+
+        return h('div', { className: 'auth-screen' },
+          h('div', { className: 'auth-card' },
+            h('span', { className: 'portal-eyebrow' }, "Mo's Atelier • Multi-User"),
+            h('h1', { className: 'font-serif', style: { fontSize: '30px', fontWeight: 700, lineHeight: 1.08 } },
+              creating ? 'Buat Profil Baru' : selected ? `PIN ${selected.name}` : 'Pilih Akun Pemain'
+            ),
+            !selected && !creating && h(React.Fragment, null,
+              h('p', { style: { fontSize: '12.5px', color: '#CBD5E1', maxWidth: '300px' } },
+                'Setiap akun punya data, koleksi, dan rekor terpisah, serta bisa saling tantang & mabar berdua.'
+              ),
+              h('div', { className: 'profile-grid' },
+                profiles.map(p => {
+                  const sum = summaries[p.id];
+                  const isOn = !!(sum && sum.onlineAt && (Date.now() - sum.onlineAt) < 70000);
+                  return h('button', {
+                    key: p.id, type: 'button',
+                    className: `profile-card ${isOn ? 'is-online' : ''}`,
+                    onClick: () => pickProfile(p)
+                  },
+                    h('div', { className: 'profile-av', style: { borderColor: p.accent || '#5EEAD4', background: p.accent || '#5EEAD4' } },
+                      p.avatar
+                        ? h('img', { src: p.avatar, alt: p.name, onError: handleImgFallback })
+                        : p.name.slice(0, 1).toUpperCase()
+                    ),
+                    h('div', { style: { fontWeight: 800, fontSize: '15px', color: '#FFFFFF' } }, p.name),
+                    h('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '10.5px', color: isOn ? '#6EE7B7' : '#94A3B8', fontWeight: 600 } },
+                      h('span', { className: isOn ? 'online-dot' : 'offline-dot' }),
+                      isOn ? 'Online' : (p.tagline || 'Siap Main')
+                    ),
+                    sum && (sum.duelWins || 0) > 0 && h('span', { className: 'font-mono', style: { fontSize: '10px', color: '#FDE68A', fontWeight: 700 } }, `🏆 ${sum.duelWins} Menang`)
+                  );
+                })
+              ),
+              h('button', {
+                type: 'button', className: 'btn btn-soft', style: { width: '100%' },
+                onClick: () => { SFX.tap(); setErrMsg(''); setCreating(true); }
+              }, h(Icon, { name: 'users', size: 15 }), '+ Tambah Profil Baru'),
+              onBack && h('button', {
+                type: 'button', className: 'btn btn-soft', style: { width: '100%', opacity: 0.82 },
+                onClick: () => { SFX.tap(); onBack(); }
+              }, h(Icon, { name: 'chevL', size: 15 }), 'Kembali ke Beranda')
+            ),
+
+            creating && h(React.Fragment, null,
+              h('input', {
+                type: 'text', className: 'sync-input', placeholder: 'Masukkan nama pemain...',
+                value: newName, maxLength: 16, onChange: (e) => setNewName(e.target.value)
+              }),
+              h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' } },
+                PROFILE_ACCENTS.map(col => h('button', {
+                  key: col, type: 'button',
+                  onClick: () => { SFX.tap(); setNewAccent(col); },
+                  style: { width: '32px', height: '32px', borderRadius: '999px', background: col, border: newAccent === col ? '3px solid #FFFFFF' : '2px solid rgba(255,255,255,0.25)' }
+                }))
+              ),
+              errMsg && h('div', { style: { fontSize: '12px', color: '#FDA4AF', fontWeight: 700 } }, errMsg),
+              h('div', { style: { width: '100%', display: 'flex', gap: '8px' } },
+                h('button', { type: 'button', className: 'btn btn-soft', style: { flex: 1 }, onClick: () => { SFX.tap(); setCreating(false); setErrMsg(''); } }, 'Batal'),
+                h('button', { type: 'button', className: 'btn btn-ice', style: { flex: 1.4 }, onClick: createNewProfile }, 'Lanjut Set PIN')
+              )
+            ),
+
+            selected && h(React.Fragment, null,
+              h('div', { className: 'profile-av', style: { width: '58px', height: '58px', borderColor: selected.accent || '#5EEAD4', background: selected.accent || '#5EEAD4' } },
+                selected.avatar
+                  ? h('img', { src: selected.avatar, alt: selected.name, onError: handleImgFallback })
+                  : selected.name.slice(0, 1).toUpperCase()
+              ),
+              h('p', { style: { fontSize: '12.5px', color: errMsg ? '#FDA4AF' : '#CBD5E1', fontWeight: errMsg ? 700 : 500 } },
+                errMsg || (pinMode === 'loading' ? 'Memeriksa PIN akun...' : pinMode === 'setup' ? `Buat PIN 4 digit pertama untuk ${selected.name}` : `Masukkan 4 digit PIN untuk masuk sebagai ${selected.name}`)
+              ),
+              h('div', { className: 'pin-dots' },
+                [0, 1, 2, 3].map(i => h('span', { key: i, className: `pin-dot ${i < pin.length ? (errMsg ? 'err' : 'filled') : ''}` }))
+              ),
+              h('div', { className: 'pin-pad' },
+                [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => h('button', { key: d, type: 'button', className: 'pin-key', onClick: () => pressDigit(d) }, d)),
+                h('button', { type: 'button', className: 'pin-key is-fn', onClick: () => { SFX.tap(); setSelected(null); setPin(''); setErrMsg(''); } }, 'Kembali'),
+                h('button', { type: 'button', className: 'pin-key', onClick: () => pressDigit(0) }, '0'),
+                h('button', { type: 'button', className: 'pin-key is-fn', onClick: () => { SFX.tap(); setPin(p => p.slice(0, -1)); } }, 'Hapus')
+              )
+            )
+          )
+        );
+      });
+
+      /* =====================================================================
+         12. MAIN APP — MULTI-USER PIN + MABAR & TANTANGAN HUB
          ===================================================================== */
       function LemuriaApp() {
+        const [profiles, setProfiles] = useState(loadStoredProfiles);
+        const [activeUid, setActiveUid] = useState(loadSavedActiveUid);
+        const activeUidRef = useRef(activeUid); activeUidRef.current = activeUid;
+
         const [entered, setEntered] = useState(false);
         const [tab, setTab] = useState('home'); // home | chat | arcade | wish | gallery
-        const [arcadeGame, setArcadeGame] = useState('worm'); // worm | zuma | tetris | claw | suika | match3
+        const [arcadeGame, setArcadeGame] = useState('suika'); // suika | worm | zuma | tetris | claw | match3
         const [gameFS, setGameFS] = useState(false);
         const [sheet, setSheet] = useState(null);
+        const [mabarTab, setMabarTab] = useState('duel'); // duel | coop | live
         const [galleryTab, setGalleryTab] = useState('photos');
         const [photoFilter, setPhotoFilter] = useState('all');
         const [lightboxSrc, setLightboxSrc] = useState(null);
-        const [game, setGame] = useState(loadInitialGameState);
+        const [game, setGame] = useState(() => loadUserGameState(loadSavedActiveUid() || 'lisy'));
+
+        const [summaries, setSummaries] = useState({});
+        const [partnerId, setPartnerId] = useState('');
+        const [challenges, setChallenges] = useState([]);
+        const [coopData, setCoopData] = useState({ rounds: {}, score: {}, claimed: {} });
+        const [liveRoom, setLiveRoom] = useState(null);
+        const [liveLeftSecs, setLiveLeftSecs] = useState(0);
+        const [liveResultModal, setLiveResultModal] = useState(null);
+        const [incomingPing, setIncomingPing] = useState(null);
+        const [activeDuel, setActiveDuel] = useState(null);
+        const [lastRun, setLastRun] = useState(null);
+        const [pausedRuns, setPausedRuns] = useState({});
+        const cloudSyncedUidRef = useRef('');
+        const [tetrisAttackIn, setTetrisAttackIn] = useState(null);
+        const [pinDraft, setPinDraft] = useState('');
+        const lastLivePushRef = useRef(0);
+        const resolvedRoomRef = useRef('');
+        const lastPingIdRef = useRef('');
+        const liveRoomRef = useRef(null); liveRoomRef.current = liveRoom;
         const [workSchedules, setWorkSchedules] = useState([]);
         const [bgmMuted, setBgmMuted] = useState(false);
         const [toast, setToast] = useState('');
@@ -6269,31 +7116,109 @@
           return () => clearInterval(iv);
         }, [breakRunning, notify]);
 
-        const mergeIncoming = useCallback((val) => ({
-          ...DEFAULT_GAME_STATE, ...val,
-          portraitV10Locked: true,
-          wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown', ...(val.wormStyle || {}) },
-          upgrades: { ...DEFAULT_GAME_STATE.upgrades, ...(val.upgrades || {}) },
-          bestScores: { ...DEFAULT_GAME_STATE.bestScores, ...(val.bestScores || {}) },
-          unlockedStickers: ensureStarterUnlocked(val.unlockedStickers),
-          plushies: Array.isArray(val.plushies) ? val.plushies : [],
-          plushCounts: val.plushCounts && typeof val.plushCounts === 'object' ? val.plushCounts : {},
-          claimedAchievements: Array.isArray(val.claimedAchievements) ? val.claimedAchievements : [],
-          completedChats: Array.isArray(val.completedChats) ? val.completedChats : [],
-          vouchers: Array.isArray(val.vouchers) ? val.vouchers : [],
-          daily: val.daily && typeof val.daily === 'object' ? val.daily : {}
-        }), []);
+        const activeProfile = useMemo(() => profiles.find(p => p.id === activeUid) || profiles[0] || DEFAULT_PROFILES[0], [profiles, activeUid]);
+        const otherProfiles = useMemo(() => profiles.filter(p => p.id !== activeUid), [profiles, activeUid]);
+        const activePartner = useMemo(() => otherProfiles.find(p => p.id === partnerId) || otherProfiles[0] || DEFAULT_PROFILES.find(p => p.id !== activeUid) || DEFAULT_PROFILES[1], [otherProfiles, partnerId, activeUid]);
+        const partnerSum = summaries[activePartner?.id] || null;
+        const partnerOnline = !!(partnerSum && partnerSum.onlineAt && (Date.now() - partnerSum.onlineAt) < 70000);
+
+        const mergeIncoming = useCallback((val) => normalizeGameState(val), []);
+
+        const pushUserSummary = useCallback((uid, profObj, st, actLabel = null) => {
+          if (!uid || !firebaseDb) return;
+          try {
+            const refSum = firebaseDb.ref(`lemuria_users/${uid}/summary`);
+            if (cloudSyncedUidRef.current !== uid) {
+              refSum.update({ id: uid, name: profObj?.name || uid, accent: profObj?.accent || '#5EEAD4', avatar: profObj?.avatar || '', onlineAt: Date.now(), activity: actLabel || 'Di Atelier' });
+            } else {
+              refSum.update({
+                id: uid, name: profObj?.name || uid, accent: profObj?.accent || '#5EEAD4', avatar: profObj?.avatar || '',
+                bestScores: st?.bestScores || DEFAULT_GAME_STATE.bestScores,
+                duelWins: Number(st?.duelWins || 0),
+                onlineAt: Date.now(), activity: actLabel || 'Di Atelier'
+              });
+            }
+          } catch (e) {}
+        }, []);
 
         const saveGame = useCallback((updater) => {
+          const uid = activeUidRef.current || 'lisy';
           setGame(prev => {
             const next = typeof updater === 'function' ? updater(prev) : updater;
-            const stamped = { ...next, portraitV10Locked: true, wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown', ...(next.wormStyle || prev.wormStyle || {}) }, updatedAt: Date.now() };
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped)); } catch (e) {}
+            const merged = safeMergeGameState(prev, next);
+            const stamped = {
+              ...merged,
+              pearls: next.pearls,
+              tickets: next.tickets,
+              equippedStickerId: next.equippedStickerId || merged.equippedStickerId,
+              vouchers: Array.isArray(next.vouchers) ? next.vouchers : merged.vouchers,
+              wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown', ...(next.wormStyle || merged.wormStyle || {}) },
+              updatedAt: Date.now()
+            };
+            try { localStorage.setItem(userStorageKey(uid), JSON.stringify(stamped)); } catch (e) {}
+            if (firebaseDb && activeUidRef.current) {
+              try {
+                firebaseDb.ref(`lemuria_users/${uid}/state`).set(stamped);
+                const pr = profiles.find(p => p.id === uid) || DEFAULT_PROFILES[0];
+                firebaseDb.ref(`lemuria_users/${uid}/summary`).update({
+                  id: uid, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '',
+                  bestScores: stamped.bestScores, duelWins: Number(stamped.duelWins || 0), onlineAt: Date.now()
+                });
+              } catch (e) {}
+            }
             const room = syncCodeRef.current;
             if (firebaseDb && room) { try { firebaseDb.ref(`alisya_game_rooms/${room}`).set(stamped); } catch (e) {} }
             return stamped;
           });
+        }, [profiles]);
+
+        const handleAddProfile = useCallback((prof) => {
+          setProfiles(prev => {
+            const next = [...prev.filter(x => x.id !== prof.id), prof];
+            saveStoredProfiles(next);
+            initFirebaseLazy().then(db => { if (db) try { db.ref(`lemuria_profiles_list/${prof.id}`).set(prof); } catch (e) {} });
+            return next;
+          });
         }, []);
+
+        const handleAuthenticated = useCallback((uid) => {
+          try { localStorage.setItem(ACTIVE_UID_KEY, uid); } catch (e) {}
+          cloudSyncedUidRef.current = '';
+          const loaded = loadUserGameState(uid);
+          setActiveUid(uid);
+          setGame(loaded);
+          setPausedRuns({});
+          setActiveDuel(null);
+          setLastRun(null);
+          setEntered(true);
+          setTab('arcade');
+          const pr = profiles.find(p => p.id === uid);
+          notify(`Selamat datang, ${pr ? pr.name : uid}! Data & rekor siap.`);
+        }, [profiles, notify]);
+
+        const handleLogoutSwitch = useCallback(() => {
+          SFX.tap();
+          try { window.dispatchEvent(new Event('lemuria-flush-saves')); } catch (e) {}
+          if (gameFS) toggleGameFS(false);
+          VoiceBus.stopVoice(false);
+          setSheet(null); setSyncModalOpen(false); setActiveDuel(null);
+          setPausedRuns({});
+          cloudSyncedUidRef.current = '';
+          try { localStorage.removeItem(ACTIVE_UID_KEY); } catch (e) {}
+          setActiveUid('');
+          setEntered(true);
+          setTab('arcade');
+        }, [gameFS, toggleGameFS]);
+
+        const handleChangePin = async () => {
+          const clean = String(pinDraft || '').replace(/[^0-9]/g, '');
+          if (clean.length !== 4) { SFX.bad(); notify('PIN harus terdiri dari 4 angka.'); return; }
+          const uid = activeUidRef.current; if (!uid) return;
+          const hVal = hashPin(uid, clean);
+          saveLocalPinHash(uid, hVal);
+          try { const db = await initFirebaseLazy(); if (db) await db.ref(`lemuria_auth/${uid}`).set(hVal); } catch (e) {}
+          setPinDraft(''); SFX.win(); notify('PIN akun berhasil diperbarui!');
+        };
 
         useEffect(() => {
           VoiceBus.homeSpeechListener = (txt) => { if (homeSpeechRef.current) homeSpeechRef.current.textContent = `"${txt}"`; };
@@ -6333,6 +7258,295 @@
           });
           return () => { act = false; if (rr && orr) rr.off('value', orr); };
         }, [syncCode, mergeIncoming]);
+
+        useEffect(() => {
+          let act = true; const offs = [];
+          initFirebaseLazy().then(db => {
+            if (!act || !db) return;
+            const rProf = db.ref('lemuria_profiles_list');
+            const oProf = (s) => {
+              const v = s.val();
+              if (v && typeof v === 'object') {
+                setProfiles(prev => {
+                  const map = new Map();
+                  DEFAULT_PROFILES.forEach(p => map.set(p.id, p));
+                  prev.forEach(p => map.set(p.id, p));
+                  Object.values(v).forEach(p => { if (p && p.id && p.name) map.set(p.id, p); });
+                  const list = Array.from(map.values());
+                  saveStoredProfiles(list);
+                  return list;
+                });
+              }
+            };
+            rProf.on('value', oProf); offs.push([rProf, oProf]);
+
+            const rUsers = db.ref('lemuria_users');
+            const oUsers = (s) => {
+              const v = s.val() || {}, next = {};
+              Object.keys(v).forEach(k => { if (v[k] && v[k].summary) next[k] = v[k].summary; });
+              setSummaries(next);
+            };
+            rUsers.on('value', oUsers); offs.push([rUsers, oUsers]);
+          });
+          return () => { act = false; offs.forEach(([r, fn]) => r.off('value', fn)); };
+        }, []);
+
+        useEffect(() => {
+          if (!activeUid) return;
+          let act = true; const offs = [];
+          initFirebaseLazy().then(db => {
+            if (!act || !db) return;
+            const rState = db.ref(`lemuria_users/${activeUid}/state`);
+            const oState = (s) => {
+              const val = s.val();
+              cloudSyncedUidRef.current = activeUid;
+              if (val && typeof val === 'object') {
+                setGame(prev => {
+                  const m = safeMergeGameState(prev, val);
+                  try { localStorage.setItem(userStorageKey(activeUid), JSON.stringify(m)); } catch (e) {}
+                  const pr = profiles.find(p => p.id === activeUid) || DEFAULT_PROFILES[0];
+                  try { db.ref(`lemuria_users/${activeUid}/summary`).update({ id: activeUid, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '', bestScores: m.bestScores, duelWins: Number(m.duelWins || 0), onlineAt: Date.now() }); } catch (e) {}
+                  return m;
+                });
+              } else {
+                const loc = loadUserGameState(activeUid);
+                if ((loc.updatedAt || 0) > 0) {
+                  try { rState.set(loc); } catch (e) {}
+                }
+              }
+            };
+            rState.on('value', oState); offs.push([rState, oState]);
+
+            const rPaused = db.ref(`lemuria_users/${activeUid}/pausedRuns`);
+            const oPaused = (s) => {
+              const v = s.val();
+              if (v && typeof v === 'object') setPausedRuns(v);
+              else setPausedRuns({});
+            };
+            rPaused.on('value', oPaused); offs.push([rPaused, oPaused]);
+
+            const rCh = db.ref('lemuria_challenges');
+            const oCh = (s) => {
+              const v = s.val() || {};
+              const arr = Object.values(v).filter(x => x && x.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 24);
+              setChallenges(arr);
+            };
+            rCh.on('value', oCh); offs.push([rCh, oCh]);
+
+            const rCoop = db.ref(`lemuria_coop/${todayWib}`);
+            const oCoop = (s) => {
+              const v = s.val() || {};
+              setCoopData({ rounds: v.rounds || {}, score: v.score || {}, claimed: v.claimed || {} });
+            };
+            rCoop.on('value', oCoop); offs.push([rCoop, oCoop]);
+
+            const rLive = db.ref('lemuria_live_room');
+            const oLive = (s) => {
+              const v = s.val();
+              if (!v || !v.id || (v.createdAt && Date.now() - v.createdAt > 1800000)) { setLiveRoom(null); return; }
+              setLiveRoom(v);
+              if (v.attack && v.attack.from !== activeUid && v.attack.id) {
+                setTetrisAttackIn({ id: v.attack.id, count: v.attack.count || 1 });
+              }
+            };
+            rLive.on('value', oLive); offs.push([rLive, oLive]);
+
+            const rPing = db.ref(`lemuria_pings/${activeUid}`);
+            const oPing = (s) => {
+              const v = s.val();
+              if (v && v.id && v.id !== lastPingIdRef.current && (Date.now() - (v.ts || 0) < 90000)) {
+                lastPingIdRef.current = v.id;
+                SFX.coin();
+                setIncomingPing(v);
+              }
+            };
+            rPing.on('value', oPing); offs.push([rPing, oPing]);
+          });
+          return () => { act = false; offs.forEach(([r, fn]) => r.off('value', fn)); };
+        }, [activeUid, todayWib]);
+
+        useEffect(() => {
+          if (!activeUid) return;
+          const actTxt = tab === 'arcade' ? `Main ${GAME_META[arcadeGame]?.label || 'Game'}` : tab === 'chat' ? 'Di Chat' : tab === 'wish' ? 'Di Undian' : tab === 'gallery' ? 'Di Album' : 'Di Beranda';
+          const beat = () => { initFirebaseLazy().then(db => { if (db) pushUserSummary(activeUid, activeProfile, game, actTxt); }); };
+          beat();
+          const iv = setInterval(beat, 25000);
+          return () => clearInterval(iv);
+        }, [activeUid, activeProfile, tab, arcadeGame, pushUserSummary]);
+
+        const isMyLiveMatch = !!(liveRoom && activeUid && (liveRoom.hostId === activeUid || liveRoom.guestId === activeUid));
+        const liveOpponentId = isMyLiveMatch ? (liveRoom.hostId === activeUid ? liveRoom.guestId : liveRoom.hostId) : null;
+        const liveOpponentName = isMyLiveMatch ? (liveRoom.hostId === activeUid ? liveRoom.guestName : liveRoom.hostName) : '';
+        const myLiveScore = isMyLiveMatch ? Number((liveRoom.scores && liveRoom.scores[activeUid]) || 0) : 0;
+        const oppLiveScore = isMyLiveMatch && liveOpponentId ? Number((liveRoom.scores && liveRoom.scores[liveOpponentId]) || 0) : 0;
+        const oppLiveNote = isMyLiveMatch && liveOpponentId ? ((liveRoom.notes && liveRoom.notes[liveOpponentId]) || '') : '';
+
+        useEffect(() => {
+          if (!isMyLiveMatch || !liveRoom || liveRoom.status !== 'active' || !liveRoom.endsAt) { setLiveLeftSecs(0); return; }
+          const tick = () => {
+            const rem = Math.max(0, Math.ceil((liveRoom.endsAt - Date.now()) / 1000));
+            setLiveLeftSecs(rem);
+            if (rem <= 0 && resolvedRoomRef.current !== liveRoom.id) {
+              resolvedRoomRef.current = liveRoom.id;
+              const mine = Number((liveRoom.scores && liveRoom.scores[activeUid]) || 0);
+              const opp = Number((liveRoom.scores && liveRoom.scores[liveOpponentId]) || 0);
+              const won = mine > opp, draw = mine === opp;
+              const rwP = won ? 220 : draw ? 140 : 100, rwT = won ? 1 : 0;
+              SFX[won ? 'ssr' : 'win']();
+              saveGame(prev => ({ ...prev, pearls: prev.pearls + rwP, tickets: prev.tickets + rwT, duelWins: (prev.duelWins || 0) + (won ? 1 : 0), affinityExp: prev.affinityExp + 30 }));
+              setLiveResultModal({ gameLabel: GAME_META[liveRoom.gameId]?.label || 'Mabar', myName: activeProfile.name, oppName: liveOpponentName, myScore: mine, oppScore: opp, won, draw, rwP, rwT });
+              if (liveRoom.hostId === activeUid && firebaseDb) {
+                try { firebaseDb.ref('lemuria_live_room/status').set('finished'); } catch (e) {}
+              }
+            }
+          };
+          tick();
+          const iv = setInterval(tick, 500);
+          return () => clearInterval(iv);
+        }, [isMyLiveMatch, liveRoom, activeUid, liveOpponentId, liveOpponentName, activeProfile.name, saveGame]);
+
+        const contributeCoopAndCheckDuel = useCallback((gameId, scoreVal) => {
+          const uid = activeUidRef.current; if (!uid) return;
+          setLastRun({ gameId, score: scoreVal, ts: Date.now() });
+          initFirebaseLazy().then(db => {
+            if (!db) return;
+            const rCoop = db.ref(`lemuria_coop/${todayWib}`);
+            rCoop.child(`rounds/${uid}`).transaction(cur => (cur || 0) + 1);
+            rCoop.child(`score/${uid}`).transaction(cur => (cur || 0) + Math.max(0, Math.round(scoreVal || 0)));
+          });
+          if (activeDuel && activeDuel.gameId === gameId && activeDuel.status === 'pending') {
+            if (scoreVal > activeDuel.targetScore) {
+              SFX.ssr();
+              saveGame(prev => ({ ...prev, pearls: prev.pearls + 180, tickets: prev.tickets + 1, duelWins: (prev.duelWins || 0) + 1, affinityExp: prev.affinityExp + 35 }));
+              initFirebaseLazy().then(db => {
+                if (db) {
+                  db.ref(`lemuria_challenges/${activeDuel.id}`).update({ status: 'won', challengerScore: scoreVal, winnerId: uid, resolvedAt: Date.now() });
+                  db.ref(`lemuria_pings/${activeDuel.fromId}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Aku berhasil mengalahkan tantangan ${GAME_META[gameId]?.label} (${scoreVal} vs ${activeDuel.targetScore})!`, ts: Date.now() });
+                }
+              });
+              notify(`Tantangan berhasil! Skor ${scoreVal} mengalahkan ${activeDuel.targetScore}. +180 Pearls & +1 Tiket!`);
+              setActiveDuel(null);
+            } else {
+              notify(`Belum melewati target ${activeDuel.targetScore} (skormu ${scoreVal}). Coba lagi!`);
+            }
+          }
+        }, [todayWib, activeDuel, saveGame, activeProfile.name, notify]);
+
+        const sendScoreChallenge = useCallback(async (gameId, targetScore) => {
+          if (!activePartner) return;
+          const sc = Math.max(10, Math.round(Number(targetScore) || 0));
+          const db = await initFirebaseLazy();
+          if (!db) { notify('Perangkat sedang offline.'); return; }
+          const id = `ch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const payload = {
+            id, gameId, targetScore: sc,
+            fromId: activeUid, fromName: activeProfile.name,
+            toId: activePartner.id, toName: activePartner.name,
+            status: 'pending', createdAt: Date.now()
+          };
+          await db.ref(`lemuria_challenges/${id}`).set(payload);
+          await db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Menantangmu di ${GAME_META[gameId]?.label} — kalahkan skor ${sc}!`, ts: Date.now() });
+          SFX.win(); notify(`Tantangan ${GAME_META[gameId]?.label} (${sc}) terkirim ke ${activePartner.name}!`);
+        }, [activePartner, activeUid, activeProfile.name, notify]);
+
+        const acceptChallenge = useCallback((ch) => {
+          SFX.win();
+          setActiveDuel(ch);
+          setArcadeGame(ch.gameId);
+          setTab('arcade');
+          setSheet(null);
+          notify(`Tantangan diterima! Kalahkan skor ${ch.targetScore} di ${GAME_META[ch.gameId]?.label}.`);
+        }, [notify]);
+
+        const claimCoopQuest = useCallback(async (qId) => {
+          const db = await initFirebaseLazy();
+          const uid = activeUidRef.current; if (!uid) return;
+          const totalR = Object.values(coopData.rounds || {}).reduce((a, b) => a + Number(b || 0), 0);
+          const totalS = Object.values(coopData.score || {}).reduce((a, b) => a + Number(b || 0), 0);
+          const already = !!(coopData.claimed && coopData.claimed[`${qId}_${uid}`]);
+          if (already) return;
+          if (qId === 'rounds4' && totalR >= 4) {
+            SFX.ssr();
+            saveGame(prev => ({ ...prev, pearls: prev.pearls + 150, tickets: prev.tickets + 1, affinityExp: prev.affinityExp + 30 }));
+            if (db) db.ref(`lemuria_coop/${todayWib}/claimed/rounds4_${uid}`).set(true);
+            notify('Misi Duet 4 Ronde selesai! +150 Pearls & +1 Tiket.');
+          } else if (qId === 'score3k' && totalS >= 3000) {
+            SFX.ssr();
+            saveGame(prev => ({ ...prev, pearls: prev.pearls + 200, affinityExp: prev.affinityExp + 35 }));
+            if (db) db.ref(`lemuria_coop/${todayWib}/claimed/score3k_${uid}`).set(true);
+            notify('Misi Duet 3.000 Skor selesai! +200 Pearls.');
+          }
+        }, [coopData, todayWib, saveGame, notify]);
+
+        const sendQuickPing = useCallback(async (text) => {
+          if (!activePartner) return;
+          SFX.tap();
+          const db = await initFirebaseLazy();
+          if (!db) { notify('Perangkat sedang offline.'); return; }
+          await db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text, ts: Date.now() });
+          notify(`Pesan singkat terkirim ke ${activePartner.name}!`);
+        }, [activePartner, activeProfile.name, notify]);
+
+        const createLiveMatch = useCallback(async (gameId) => {
+          if (!activePartner) return;
+          const meta = GAME_META[gameId]; if (!meta || !meta.liveSec) return;
+          const db = await initFirebaseLazy();
+          if (!db) { notify('Perangkat sedang offline.'); return; }
+          const id = `lr_${Date.now()}`;
+          const seed = Math.floor(10000 + Math.random() * 89999);
+          const roomObj = {
+            id, gameId, seed, durationSec: meta.liveSec,
+            hostId: activeUid, hostName: activeProfile.name,
+            guestId: activePartner.id, guestName: activePartner.name,
+            status: 'waiting', createdAt: Date.now(), endsAt: 0,
+            scores: { [activeUid]: 0, [activePartner.id]: 0 },
+            notes: { [activeUid]: '', [activePartner.id]: '' }
+          };
+          resolvedRoomRef.current = '';
+          await db.ref('lemuria_live_room').set(roomObj);
+          SFX.win();
+          setArcadeGame(gameId); setTab('arcade'); setSheet(null);
+          notify(`Undangan Mabar Live ${meta.label} terkirim ke ${activePartner.name}!`);
+        }, [activePartner, activeUid, activeProfile.name, notify]);
+
+        const joinLiveMatch = useCallback(async (rm) => {
+          if (!rm) return;
+          const db = await initFirebaseLazy();
+          if (!db) { notify('Perangkat sedang offline.'); return; }
+          resolvedRoomRef.current = '';
+          const endsAt = Date.now() + (rm.durationSec || 120) * 1000;
+          await db.ref('lemuria_live_room').update({ status: 'active', startedAt: Date.now(), endsAt });
+          SFX.ssr();
+          setArcadeGame(rm.gameId); setTab('arcade'); setSheet(null);
+          notify(`Mabar Live ${GAME_META[rm.gameId]?.label} dimulai! Ayo kalahkan ${rm.hostName}!`);
+        }, [notify]);
+
+        const cancelLiveMatch = useCallback(async () => {
+          SFX.tap();
+          const db = await initFirebaseLazy();
+          if (db) await db.ref('lemuria_live_room').remove();
+          setLiveRoom(null);
+        }, []);
+
+        const emitLiveScore = useCallback((sc, note = '') => {
+          const rm = liveRoomRef.current, uid = activeUidRef.current;
+          if (!rm || rm.status !== 'active' || !uid || (rm.hostId !== uid && rm.guestId !== uid) || !firebaseDb) return;
+          const now = Date.now();
+          if (now - lastLivePushRef.current < 420) return;
+          lastLivePushRef.current = now;
+          try {
+            firebaseDb.ref(`lemuria_live_room/scores/${uid}`).set(Math.max(0, Math.round(sc || 0)));
+            if (note) firebaseDb.ref(`lemuria_live_room/notes/${uid}`).set(String(note));
+          } catch (e) {}
+        }, []);
+
+        const emitTetrisAttack = useCallback((count) => {
+          const rm = liveRoomRef.current, uid = activeUidRef.current;
+          if (!rm || rm.status !== 'active' || rm.gameId !== 'tetris' || !uid || !firebaseDb) return;
+          try {
+            firebaseDb.ref('lemuria_live_room/attack').set({ id: `atk_${Date.now()}_${Math.random()}`, from: uid, count, ts: Date.now() });
+          } catch (e) {}
+        }, []);
 
         const applySyncCode = async (raw) => {
           const clean = sanitizeSyncRoom(raw);
@@ -6521,14 +7735,14 @@
           notify(newSt ? `Foto baru terbuka: ${newSt.name}!` : `Berhasil menangkap ${prize.name}!`);
           if (byRaf) VoiceBus.playByKey('proud', 'bubble');
         }, [saveGame, todayWib, unlockRandomSticker, notify]);
-        const handleClawRoundBonus = useCallback((p, t) => { saveGame(prev => ({ ...prev, pearls: prev.pearls + p, tickets: prev.tickets + t, affinityExp: prev.affinityExp + 24 })); }, [saveGame]);
-        const handleZumaFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 24, bestScores: { ...prev.bestScores, zuma: Math.max(prev.bestScores.zuma || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
-        const handleTetrisFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, tetris: Math.max(prev.bestScores.tetris || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
+        const handleClawRoundBonus = useCallback((p, t) => { saveGame(prev => ({ ...prev, pearls: prev.pearls + p, tickets: prev.tickets + t, affinityExp: prev.affinityExp + 24 })); contributeCoopAndCheckDuel('claw', 2); }, [saveGame, contributeCoopAndCheckDuel]);
+        const handleZumaFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 24, bestScores: { ...prev.bestScores, zuma: Math.max(prev.bestScores.zuma || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('zuma', sc); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
+        const handleTetrisFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, tetris: Math.max(prev.bestScores.tetris || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('tetris', sc); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
         const handleChangeWormStyle = useCallback((st) => { saveGame(prev => ({ ...prev, wormStyle: st })); }, [saveGame]);
-        const handleWormFin = useCallback((len, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, worm: Math.max(prev.bestScores.worm || 0, len) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
-        const handleSuikaFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, suika: Math.max(prev.bestScores.suika || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
-        const handleM3Clear = useCallback((st, sc, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (st % 2 === 0 ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, match3: Math.max(prev.bestScores.match3 || 0, sc), match3Stage: Math.max(prev.bestScores.match3Stage || 1, st) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
-        const handleM3End = useCallback((st, sc, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), affinityExp: prev.affinityExp + 12, bestScores: { ...prev.bestScores, match3: Math.max(prev.bestScores.match3 || 0, sc), match3Stage: Math.max(prev.bestScores.match3Stage || 1, st) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
+        const handleWormFin = useCallback((len, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, worm: Math.max(prev.bestScores.worm || 0, len) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('worm', len); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
+        const handleSuikaFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, suika: Math.max(prev.bestScores.suika || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('suika', sc); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
+        const handleM3Clear = useCallback((st, sc, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (st % 2 === 0 ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, match3: Math.max(prev.bestScores.match3 || 0, sc), match3Stage: Math.max(prev.bestScores.match3Stage || 1, st) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('match3', sc); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
+        const handleM3End = useCallback((st, sc, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), affinityExp: prev.affinityExp + 12, bestScores: { ...prev.bestScores, match3: Math.max(prev.bestScores.match3 || 0, sc), match3Stage: Math.max(prev.bestScores.match3Stage || 1, st) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('match3', sc); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
 
         const buyUpgrade = (up) => {
           const lv = game.upgrades?.[up.id] || 0; if (lv >= up.maxLv) return;
@@ -6586,7 +7800,7 @@
           window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
         }, [lightboxSrc, syncModalOpen, sheet, unlockedList]);
 
-        /* ==================== PORTAL (FULL-SCREEN EDGE-TO-EDGE PORTRAIT LIKE SCREENSHOT!) ==================== */
+        /* ==================== PORTAL AWAL (ORIGINAL — RAMAH KLIEN BRAND: JADWAL LIVE & RATE CARD!) ==================== */
         if (!entered) {
           return h('div', { className: 'portal-screen' },
             h('img', { src: equipped.src, alt: '', className: 'portal-ambient', onError: handleImgFallback }),
@@ -6610,6 +7824,23 @@
           );
         }
 
+        /* ==================== LOGIN PIN HANYA MUNCUL SAAT MASUK RUANG MAIN / MABAR ==================== */
+        if (!activeUid && (tab === 'arcade' || sheet === 'mabar')) {
+          return h(PinLoginGate, {
+            profiles, summaries,
+            onAddProfile: handleAddProfile,
+            onAuthenticated: handleAuthenticated,
+            onBack: () => { setSheet(null); setTab('home'); }
+          });
+        }
+
+        const pendingIncomingDuels = challenges.filter(c => c.toId === activeUid && c.status === 'pending');
+        const hasLiveInvite = !!(liveRoom && liveRoom.guestId === activeUid && liveRoom.status === 'waiting');
+        const mabarBadgeCount = pendingIncomingDuels.length + (hasLiveInvite ? 1 : 0);
+        const totalCoopRounds = Object.values(coopData.rounds || {}).reduce((a, b) => a + Number(b || 0), 0);
+        const totalCoopScore = Object.values(coopData.score || {}).reduce((a, b) => a + Number(b || 0), 0);
+        const liveFmt = `${String(Math.floor(liveLeftSecs / 60)).padStart(2, '0')}:${String(liveLeftSecs % 60).padStart(2, '0')}`;
+
         const activeCall = RAFAYEL_CALL_SCENARIOS[callModal.scenarioIdx] || RAFAYEL_CALL_SCENARIOS[0];
         const breakFmt = `${String(Math.floor(breakSecs / 60)).padStart(2, '0')}:${String(breakSecs % 60).padStart(2, '0')}`;
 
@@ -6617,20 +7848,57 @@
           h(VoiceBubbleHUD, { avatarSrc: equipped.src }),
           toast && h('div', { className: 'toast-pill' }, toast),
 
+          hasLiveInvite && h('div', { className: 'invite-float' },
+            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
+              h('div', { style: { fontWeight: 800, fontSize: '13.5px', color: '#FEF08A' } }, `${liveRoom.hostName} mengajak Mabar Live!`),
+              h('span', { className: 'glass-chip is-teal', style: { minHeight: '24px', fontSize: '10px', padding: '2px 8px' } }, GAME_META[liveRoom.gameId]?.label || 'Game')
+            ),
+            h('div', { style: { fontSize: '12px', color: '#E2E8F0' } }, GAME_META[liveRoom.gameId]?.liveDesc || 'Ayo tanding skor secara bersamaan!'),
+            h('div', { style: { display: 'flex', gap: '8px' } },
+              h('button', { type: 'button', className: 'btn btn-ice', style: { flex: 1, minHeight: '38px' }, onClick: () => joinLiveMatch(liveRoom) }, 'Gabung Sekarang'),
+              h('button', { type: 'button', className: 'btn btn-soft', style: { minHeight: '38px' }, onClick: cancelLiveMatch }, 'Nanti')
+            )
+          ),
+
+          incomingPing && !hasLiveInvite && h('div', { className: 'ping-float' },
+            h('div', { style: { minWidth: 0, flex: 1 } },
+              h('div', { style: { fontSize: '10.5px', fontWeight: 800, opacity: 0.9 } }, `Pesan dari ${incomingPing.fromName}`),
+              h('div', { style: { fontSize: '12.5px', fontWeight: 700, lineHeight: 1.3 } }, incomingPing.text)
+            ),
+            h('button', { type: 'button', className: 'glass-chip is-icon', style: { width: '28px', height: '28px' }, onClick: () => setIncomingPing(null) }, h(Icon, { name: 'close', size: 13 }))
+          ),
+
           h('header', { className: 'top-bar' },
             h('div', { className: 'top-bar-inner' },
               h('div', { className: 'top-cluster' },
-                h('span', { className: 'glass-chip is-teal' }, h(Icon, { name: 'heart', size: 13, fill: 'currentColor' }), `Lv.${affinity.level}`),
+                h('button', {
+                  type: 'button', className: 'glass-chip',
+                  style: { borderColor: activeUid ? (activeProfile.accent || '#5EEAD4') : 'rgba(226,242,255,0.28)', paddingLeft: '8px' },
+                  onClick: () => { SFX.tap(); if (!activeUid) { setTab('arcade'); } else { setSyncDraft(syncCode); setSyncModalOpen(true); } },
+                  title: activeUid ? 'Akun & Ganti User' : 'Masuk Profil Pemain'
+                },
+                  h('span', { className: activeUid ? 'online-dot' : 'offline-dot', style: activeUid ? { background: activeProfile.accent || '#5EEAD4' } : null }),
+                  h('span', null, activeUid ? activeProfile.name : 'Masuk')
+                ),
                 h('span', { className: 'glass-chip is-gold font-mono' }, h(Icon, { name: 'pearl', size: 13 }), game.pearls),
-                h('span', { className: 'glass-chip is-violet font-mono' }, h(Icon, { name: 'ticket', size: 13 }), game.tickets)
+                h('span', { className: 'glass-chip is-violet font-mono hide-sm' }, h(Icon, { name: 'ticket', size: 13 }), game.tickets)
               ),
               h('div', { className: 'top-cluster' },
+                h('button', {
+                  type: 'button', className: `glass-chip ${mabarBadgeCount > 0 ? 'is-live-timer' : 'is-teal'}`,
+                  style: { position: 'relative' },
+                  onClick: () => { SFX.tap(); setSheet('mabar'); },
+                  title: 'Mabar & Tantangan Berdua'
+                },
+                  h(Icon, { name: 'users', size: 14 }),
+                  h('span', null, mabarBadgeCount > 0 ? `Mabar (${mabarBadgeCount})` : 'Mabar'),
+                  partnerOnline && h('span', { className: 'online-dot', style: { width: '7px', height: '7px' } })
+                ),
                 h('button', { type: 'button', className: `glass-chip ${breakSecs > 0 ? 'is-live-timer' : ''}`, onClick: () => { SFX.tap(); setSheet('timer'); }, title: 'Pengingat Jeda Live' },
                   h(Icon, { name: 'clock', size: 14 }),
                   h('span', { className: breakSecs > 0 ? 'font-mono' : 'hide-sm' }, breakSecs > 0 ? breakFmt : 'Jeda')
                 ),
-                h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { const m = VoiceBus.toggleBgmMute(); setBgmMuted(m); notify(m ? 'Musik latar dimatikan' : 'Musik latar dinyalakan'); }, title: 'Musik' }, h(Icon, { name: bgmMuted ? 'musicOff' : 'music', size: 14 })),
-                h('button', { type: 'button', className: `glass-chip is-icon ${syncCode ? 'is-teal' : ''}`, onClick: () => { SFX.tap(); setSyncDraft(syncCode); setSyncModalOpen(true); }, title: 'Simpan Data' }, h(Icon, { name: syncCode ? 'cloud' : 'lock', size: 14 }))
+                h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { const m = VoiceBus.toggleBgmMute(); setBgmMuted(m); notify(m ? 'Musik latar dimatikan' : 'Musik latar dinyalakan'); }, title: 'Musik' }, h(Icon, { name: bgmMuted ? 'musicOff' : 'music', size: 14 }))
               )
             )
           ),
@@ -6698,39 +7966,89 @@
           tab !== 'home' && h('main', { className: 'page-scroll' },
             tab === 'chat' && h(ChatMessengerView, { completedChats: game.completedChats || [], onRewardChat: handleChatReward, onOpenPhoto: (src) => { SFX.tap(); setLightboxSrc(src); }, onOpenCall: () => openCall() }),
 
-            tab === 'arcade' && h(React.Fragment, null,
-              h('div', { className: 'arcade-header-chrome', style: { display: 'flex', flexDirection: 'column', gap: '9px' } },
-                h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
-                  h('h2', { className: 'font-serif', style: { fontSize: '25px', fontWeight: 700 } }, 'Ruang Main'),
-                  h('span', { style: { fontSize: '11px', color: '#94A3B8', fontWeight: 600 } }, 'Mendukung Layar Penuh')
+            tab === 'arcade' && (() => {
+              const curMeta = GAME_META[arcadeGame] || GAME_META.suika;
+              const myBest = Number((game.bestScores && game.bestScores[curMeta.bestKey]) || 0);
+              const oppBest = Number((partnerSum && partnerSum.bestScores && partnerSum.bestScores[curMeta.bestKey]) || 0);
+              const leaderTxt = myBest === 0 && oppBest === 0 ? 'Belum ada rekor' : myBest >= oppBest ? `👑 ${activeProfile.name} unggul (${myBest} vs ${oppBest})` : `👑 ${activePartner.name} unggul (${oppBest} vs ${myBest})`;
+              const inThisLive = isMyLiveMatch && liveRoom && liveRoom.gameId === arcadeGame && (liveRoom.status === 'active' || liveRoom.status === 'waiting');
+              return h(React.Fragment, null,
+                h('div', { className: 'arcade-header-chrome', style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                  h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
+                    h('h2', { className: 'font-serif', style: { fontSize: '25px', fontWeight: 700 } }, 'Ruang Main'),
+                    h('button', { type: 'button', className: 'btn btn-pink', style: { minHeight: '32px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => { SFX.tap(); setSheet('mabar'); } }, h(Icon, { name: 'trophy', size: 13 }), 'Duel & Mabar')
+                  ),
+                  h('div', { className: 'arcade-pill-row' },
+                    [
+                      { id: 'suika', icon: 'pearl', label: 'Merge 2D', tag: '2D' },
+                      { id: 'worm', icon: 'worm', label: 'Cacing Buah', tag: '2D' },
+                      { id: 'zuma', icon: 'target', label: 'Zuma Laut', tag: '2D' },
+                      { id: 'tetris', icon: 'grid', label: 'Tetris Neon', tag: '2D' },
+                      { id: 'claw', icon: 'gift', label: 'Jepit Boneka', tag: '3D' },
+                      { id: 'match3', icon: 'cube', label: 'Kristal 3D', tag: '3D' }
+                    ].map(g => h('button', { key: g.id, type: 'button', className: `game-pill ${arcadeGame === g.id ? 'active' : ''}`, onClick: () => { SFX.tap(); setArcadeGame(g.id); } },
+                      h(Icon, { name: g.icon, size: 15 }), g.label, h('span', { className: 'badge-tag' }, g.tag)
+                    ))
+                  ),
+                  h('div', { className: 'h2h-strip', style: { alignSelf: 'center' } },
+                    h('span', { style: { color: '#FDE68A', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, leaderTxt),
+                    h('button', {
+                      type: 'button', className: 'glass-chip is-teal', style: { minHeight: '24px', padding: '2px 9px', fontSize: '10.5px', flexShrink: 0 },
+                      onClick: () => sendScoreChallenge(arcadeGame, Math.max(myBest, 100))
+                    }, `Tantang ${activePartner.name}`)
+                  )
                 ),
-                h('div', { className: 'arcade-pill-row' },
-                  [
-                    { id: 'worm', icon: 'worm', label: 'Cacing Buah', tag: '2D' },
-                    { id: 'zuma', icon: 'target', label: 'Zuma Laut', tag: '2D' },
-                    { id: 'tetris', icon: 'grid', label: 'Tetris Neon', tag: '2D' },
-                    { id: 'claw', icon: 'gift', label: 'Jepit Boneka', tag: '3D' },
-                    { id: 'suika', icon: 'pearl', label: 'Merge 2D', tag: '2D' },
-                    { id: 'match3', icon: 'cube', label: 'Kristal 3D', tag: '3D' }
-                  ].map(g => h('button', { key: g.id, type: 'button', className: `game-pill ${arcadeGame === g.id ? 'active' : ''}`, onClick: () => { SFX.tap(); setArcadeGame(g.id); } },
-                    h(Icon, { name: g.icon, size: 15 }), g.label, h('span', { className: 'badge-tag' }, g.tag)
-                  ))
-                )
-              ),
-              !hasThree() && (arcadeGame === 'claw' || arcadeGame === 'match3')
-                ? h('div', { className: 'surface', style: { textAlign: 'center', padding: '26px' } },
-                    h('div', { className: 'font-serif', style: { fontSize: '22px', color: '#BAE6FD' } }, 'Sedang memuat tampilan 3D...'),
-                    h('button', { type: 'button', className: 'btn btn-ice', style: { marginTop: '12px' }, onClick: () => window.location.reload() }, 'Refresh')
+
+                inThisLive && h('div', { className: 'mabar-live-bar', style: { alignSelf: 'center' } },
+                  liveRoom.status === 'waiting'
+                    ? h(React.Fragment, null,
+                        h('span', { style: { fontSize: '12px', fontWeight: 700, color: '#FEF08A' } }, `Menunggu ${liveOpponentName} bergabung ke ${curMeta.label}...`),
+                        h('button', { type: 'button', className: 'btn btn-rose', style: { minHeight: '28px', padding: '0 10px', fontSize: '11px' }, onClick: cancelLiveMatch }, 'Batal')
+                      )
+                    : h(React.Fragment, null,
+                        h('div', { style: { textAlign: 'left' } },
+                          h('div', { style: { fontSize: '10px', color: '#94A3B8', fontWeight: 700 } }, `${activeProfile.name} ${myLiveScore >= oppLiveScore ? '👑' : ''}`),
+                          h('div', { className: 'font-mono', style: { fontSize: '15px', fontWeight: 800, color: '#5EEAD4' } }, myLiveScore)
+                        ),
+                        h('div', { style: { textAlign: 'center' } },
+                          h('div', { className: 'font-mono', style: { fontSize: '14px', fontWeight: 800, color: liveLeftSecs <= 15 ? '#FB7185' : '#FEF08A' } }, `⏱ ${liveFmt}`),
+                          h('div', { style: { fontSize: '9.5px', color: '#CBD5E1' } }, 'MABAR LIVE')
+                        ),
+                        h('div', { style: { textAlign: 'right' } },
+                          h('div', { style: { fontSize: '10px', color: '#94A3B8', fontWeight: 700 } }, `${oppLiveScore > myLiveScore ? '👑 ' : ''}${liveOpponentName}`),
+                          h('div', { className: 'font-mono', style: { fontSize: '15px', fontWeight: 800, color: '#F9A8D4' } }, `${oppLiveScore}${oppLiveNote ? ` • ${oppLiveNote}` : ''}`)
+                        )
+                      )
+                ),
+
+                activeDuel && activeDuel.gameId === arcadeGame && h('div', { className: 'mabar-duel-banner', style: { alignSelf: 'center' } },
+                  h('span', { style: { fontWeight: 700, color: '#FEF08A' } }, `⚔️ Tantangan ${activeDuel.fromName}: Kalahkan ${activeDuel.targetScore} (+180 Pearls & +1 Tiket)`),
+                  h('button', { type: 'button', className: 'glass-chip is-icon', style: { width: '24px', height: '24px' }, onClick: () => setActiveDuel(null) }, h(Icon, { name: 'close', size: 12 }))
+                ),
+
+                lastRun && lastRun.gameId === arcadeGame && (Date.now() - lastRun.ts < 45000) && !inThisLive && h('div', { className: 'mabar-duel-banner', style: { alignSelf: 'center', borderColor: 'rgba(94,234,212,0.45)', background: 'rgba(13,148,136,0.16)' } },
+                  h('span', { style: { fontWeight: 700, color: '#E0F2FE' } }, `Skor terakhirmu: ${lastRun.score}`),
+                  h('div', { style: { display: 'flex', gap: '6px' } },
+                    h('button', { type: 'button', className: 'btn btn-gold', style: { minHeight: '28px', padding: '0 11px', fontSize: '11px' }, onClick: () => { sendScoreChallenge(lastRun.gameId, lastRun.score); setLastRun(null); } }, `Tantang ${activePartner.name}!`),
+                    h('button', { type: 'button', className: 'glass-chip is-icon', style: { width: '26px', height: '26px' }, onClick: () => setLastRun(null) }, h(Icon, { name: 'close', size: 12 }))
                   )
-                : h(React.Fragment, null,
-                    arcadeGame === 'worm' && h(WormArenaGame, { bestLength: game.bestScores.worm || 0, upgrades: game.upgrades, wormStyle: game.wormStyle, onChangeWormStyle: handleChangeWormStyle, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleWormFin }),
-                    arcadeGame === 'zuma' && h(ZumaLemuriaGame, { bestScore: game.bestScores.zuma || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleZumaFin }),
-                    arcadeGame === 'tetris' && h(TetrisNeonGame, { bestScore: game.bestScores.tetris || 0, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleTetrisFin }),
-                    arcadeGame === 'claw' && h(ClawMachine3DGame, { upgrades: game.upgrades, plushies: game.plushies, plushCounts: game.plushCounts, isFS: gameFS, onToggleFS: toggleGameFS, onWinPrize: handleClawWin, onRoundBonus: handleClawRoundBonus, notify }),
-                    arcadeGame === 'suika' && h(PearlMerge2DGame, { bestScore: game.bestScores.suika || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleSuikaFin }),
-                    arcadeGame === 'match3' && h(Match3DGame, { bestScore: game.bestScores.match3 || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onStageClear: handleM3Clear, onRunEnd: handleM3End })
-                  )
-            ),
+                ),
+
+                !hasThree() && (arcadeGame === 'claw' || arcadeGame === 'match3')
+                  ? h('div', { className: 'surface', style: { textAlign: 'center', padding: '26px' } },
+                      h('div', { className: 'font-serif', style: { fontSize: '22px', color: '#BAE6FD' } }, 'Sedang memuat tampilan 3D...'),
+                      h('button', { type: 'button', className: 'btn btn-ice', style: { marginTop: '12px' }, onClick: () => window.location.reload() }, 'Refresh')
+                    )
+                  : h(React.Fragment, null,
+                      arcadeGame === 'worm' && h(WormArenaGame, { key: `worm_${activeUid}`, uid: activeUid, cloudPausedRun: pausedRuns.worm || null, bestLength: game.bestScores.worm || 0, upgrades: game.upgrades, wormStyle: game.wormStyle, onChangeWormStyle: handleChangeWormStyle, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleWormFin, onLiveScore: emitLiveScore }),
+                      arcadeGame === 'zuma' && h(ZumaLemuriaGame, { key: `zuma_${activeUid}`, uid: activeUid, cloudPausedRun: pausedRuns.zuma || null, bestScore: game.bestScores.zuma || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleZumaFin, onLiveScore: emitLiveScore }),
+                      arcadeGame === 'tetris' && h(TetrisNeonGame, { key: `tetris_${activeUid}`, uid: activeUid, cloudPausedRun: pausedRuns.tetris || null, bestScore: game.bestScores.tetris || 0, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleTetrisFin, onLiveScore: emitLiveScore, onSendAttack: inThisLive && liveRoom.status === 'active' ? emitTetrisAttack : null, incomingAttack: tetrisAttackIn }),
+                      arcadeGame === 'claw' && h(ClawMachine3DGame, { key: `claw_${activeUid}`, uid: activeUid, cloudPausedRun: pausedRuns.claw || null, upgrades: game.upgrades, plushies: game.plushies, plushCounts: game.plushCounts, isFS: gameFS, onToggleFS: toggleGameFS, onWinPrize: handleClawWin, onRoundBonus: handleClawRoundBonus, notify }),
+                      arcadeGame === 'suika' && h(PearlMerge2DGame, { key: `suika_${activeUid}`, uid: activeUid, cloudPausedRun: pausedRuns.suika || null, bestScore: game.bestScores.suika || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleSuikaFin, onLiveScore: emitLiveScore }),
+                      arcadeGame === 'match3' && h(Match3DGame, { key: inThisLive ? `m3_${activeUid}_${liveRoom.seed}` : `m3_${activeUid}`, uid: activeUid, cloudPausedRun: pausedRuns.match3 || null, bestScore: game.bestScores.match3 || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onStageClear: handleM3Clear, onRunEnd: handleM3End, onLiveScore: emitLiveScore, boardSeed: inThisLive ? liveRoom.seed : null })
+                    )
+              );
+            })(),
 
             tab === 'wish' && h('div', { className: 'view-anim', style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
               h('div', { className: 'wish-hero' },
@@ -6974,19 +8292,181 @@
             );
           })(),
 
+          sheet === 'mabar' && h('div', { className: 'sheet-backdrop', onClick: () => setSheet(null) },
+            h('div', { className: 'bottom-sheet', onClick: (e) => e.stopPropagation() },
+              h('div', { className: 'sheet-handle' }),
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' } },
+                h('h3', { className: 'font-serif', style: { fontSize: '23px', fontWeight: 700 } }, 'Mabar & Tantangan Berdua'),
+                h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => setSheet(null) }, h(Icon, { name: 'close', size: 15 }))
+              ),
+
+              otherProfiles.length > 1 && h('div', { style: { display: 'flex', gap: '6px', overflowX: 'auto' } },
+                otherProfiles.map(op => h('button', {
+                  key: op.id, type: 'button', className: `topic-pill ${activePartner.id === op.id ? 'active' : ''}`,
+                  onClick: () => { SFX.tap(); setPartnerId(op.id); }
+                }, `Lawan: ${op.name}`))
+              ),
+
+              h('div', { className: 'h2h-score-card' },
+                h('div', null,
+                  h('div', { style: { fontWeight: 800, fontSize: '14px', color: activeProfile.accent || '#5EEAD4' } }, activeProfile.name),
+                  h('div', { className: 'font-mono', style: { fontSize: '24px', fontWeight: 800, color: '#FFFFFF' } }, game.duelWins || 0),
+                  h('div', { style: { fontSize: '10px', color: '#6EE7B7' } }, 'Kamu • Online')
+                ),
+                h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' } },
+                  h(Icon, { name: 'trophy', size: 22, style: { color: '#FDE68A' } }),
+                  h('span', { className: 'font-mono', style: { fontSize: '10px', color: '#94A3B8', fontWeight: 800 } }, 'DUEL')
+                ),
+                h('div', null,
+                  h('div', { style: { fontWeight: 800, fontSize: '14px', color: activePartner.accent || '#38BDF8' } }, activePartner.name),
+                  h('div', { className: 'font-mono', style: { fontSize: '24px', fontWeight: 800, color: '#FFFFFF' } }, Number(partnerSum?.duelWins || 0)),
+                  h('div', { style: { fontSize: '10px', color: partnerOnline ? '#6EE7B7' : '#94A3B8', display: 'inline-flex', alignItems: 'center', gap: '4px' } },
+                    h('span', { className: partnerOnline ? 'online-dot' : 'offline-dot', style: { width: '6px', height: '6px' } }),
+                    partnerOnline ? (partnerSum?.activity || 'Online') : formatAgo(partnerSum?.onlineAt)
+                  )
+                )
+              ),
+
+              h('div', { className: 'lads-mood-strip' },
+                QUICK_PINGS.map(txt => h('button', { key: txt, type: 'button', className: 'mood-pill', onClick: () => sendQuickPing(txt) }, txt))
+              ),
+
+              h('div', { className: 'mabar-tab-row' },
+                [
+                  { id: 'duel', lbl: `Tantangan${pendingIncomingDuels.length > 0 ? ` (${pendingIncomingDuels.length})` : ''}` },
+                  { id: 'coop', lbl: 'Misi Duet' },
+                  { id: 'live', lbl: 'Mabar Live' }
+                ].map(mt => h('button', {
+                  key: mt.id, type: 'button',
+                  className: `btn ${mabarTab === mt.id ? 'btn-ice' : 'btn-soft'}`,
+                  style: { minHeight: '36px', padding: '0 8px', fontSize: '11.5px' },
+                  onClick: () => { SFX.tap(); setMabarTab(mt.id); }
+                }, mt.lbl))
+              ),
+
+              mabarTab === 'duel' && h(React.Fragment, null,
+                pendingIncomingDuels.length > 0 && h(React.Fragment, null,
+                  h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#FDE68A' } }, 'Tantangan Masuk Untukmu'),
+                  pendingIncomingDuels.map(ch => h('div', { key: ch.id, className: 'sheet-row is-highlight' },
+                    h('div', { style: { flex: '1 1 160px' } },
+                      h('div', { style: { fontWeight: 800, fontSize: '13px' } }, `${GAME_META[ch.gameId]?.label || ch.gameId} • Target > ${ch.targetScore}`),
+                      h('div', { style: { fontSize: '11px', color: '#CBD5E1' } }, `Dari ${ch.fromName} • Hadiah +180 Pearls & +1 Tiket`)
+                    ),
+                    h('button', { type: 'button', className: 'btn btn-gold', style: { minHeight: '34px', padding: '0 13px', fontSize: '11.5px' }, onClick: () => acceptChallenge(ch) }, 'Terima')
+                  ))
+                ),
+                h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#5EEAD4' } }, `Papan Mahkota (${activeProfile.name} vs ${activePartner.name})`),
+                Object.values(GAME_META).map(gm => {
+                  const myB = Number((game.bestScores && game.bestScores[gm.bestKey]) || 0);
+                  const opB = Number((partnerSum && partnerSum.bestScores && partnerSum.bestScores[gm.bestKey]) || 0);
+                  return h('div', { key: gm.id, className: 'sheet-row' },
+                    h('div', { style: { flex: '1 1 165px' } },
+                      h('div', { style: { fontWeight: 700, fontSize: '13px' } }, gm.label),
+                      h('div', { className: 'font-mono', style: { fontSize: '11.5px', color: '#CBD5E1', marginTop: '2px' } },
+                        `${myB >= opB && myB > 0 ? '👑 ' : ''}${activeProfile.name} ${myB}  •  ${opB > myB ? '👑 ' : ''}${activePartner.name} ${opB}`
+                      )
+                    ),
+                    h('button', {
+                      type: 'button', className: 'btn btn-soft', style: { minHeight: '32px', padding: '0 11px', fontSize: '11px' },
+                      onClick: () => sendScoreChallenge(gm.id, Math.max(myB, 100))
+                    }, 'Tantang')
+                  );
+                })
+              ),
+
+              mabarTab === 'coop' && h(React.Fragment, null,
+                h('p', { style: { fontSize: '12px', color: '#CBD5E1' } }, 'Progres mainmu dan partner otomatis digabung setiap hari. Keduanya bisa mengklaim hadiah!'),
+                (() => {
+                  const rDone = totalCoopRounds >= 4, rClm = !!(coopData.claimed && coopData.claimed[`rounds4_${activeUid}`]);
+                  const sDone = totalCoopScore >= 3000, sClm = !!(coopData.claimed && coopData.claimed[`score3k_${activeUid}`]);
+                  const myR = Number((coopData.rounds && coopData.rounds[activeUid]) || 0), opR = Number((coopData.rounds && coopData.rounds[activePartner.id]) || 0);
+                  const myS = Number((coopData.score && coopData.score[activeUid]) || 0), opS = Number((coopData.score && coopData.score[activePartner.id]) || 0);
+                  return h(React.Fragment, null,
+                    h('div', { className: `sheet-row ${rDone && !rClm ? 'is-highlight' : ''}` },
+                      h('div', { style: { flex: '1 1 190px' } },
+                        h('div', { style: { fontWeight: 800, fontSize: '13px' } }, `Main Bersama 4 Ronde (${Math.min(4, totalCoopRounds)}/4)`),
+                        h('div', { style: { fontSize: '11px', color: '#94A3B8', marginTop: '2px' } }, `${activeProfile.name}: ${myR} • ${activePartner.name}: ${opR} • +150 Pearls & +1 Tiket`),
+                        h('div', { className: 'hp-track', style: { marginTop: '6px' } }, h('div', { className: 'hp-fill', style: { width: `${Math.min(100, (totalCoopRounds / 4) * 100)}%`, background: 'linear-gradient(90deg,#2DD4BF,#38BDF8)' } }))
+                      ),
+                      rClm ? h('span', { style: { fontSize: '11.5px', color: '#6EE7B7', fontWeight: 700 } }, 'Diambil')
+                        : h('button', { type: 'button', disabled: !rDone, className: `btn ${rDone ? 'btn-gold' : 'btn-soft'}`, style: { minHeight: '34px', padding: '0 13px', fontSize: '11.5px' }, onClick: () => claimCoopQuest('rounds4') }, 'Ambil')
+                    ),
+                    h('div', { className: `sheet-row ${sDone && !sClm ? 'is-highlight' : ''}` },
+                      h('div', { style: { flex: '1 1 190px' } },
+                        h('div', { style: { fontWeight: 800, fontSize: '13px' } }, `Skor Gabungan 3.000 (${Math.min(3000, totalCoopScore)}/3000)`),
+                        h('div', { style: { fontSize: '11px', color: '#94A3B8', marginTop: '2px' } }, `${activeProfile.name}: ${myS} • ${activePartner.name}: ${opS} • +200 Pearls`),
+                        h('div', { className: 'hp-track', style: { marginTop: '6px' } }, h('div', { className: 'hp-fill', style: { width: `${Math.min(100, (totalCoopScore / 3000) * 100)}%`, background: 'linear-gradient(90deg,#F59E0B,#F472B6)' } }))
+                      ),
+                      sClm ? h('span', { style: { fontSize: '11.5px', color: '#6EE7B7', fontWeight: 700 } }, 'Diambil')
+                        : h('button', { type: 'button', disabled: !sDone, className: `btn ${sDone ? 'btn-gold' : 'btn-soft'}`, style: { minHeight: '34px', padding: '0 13px', fontSize: '11.5px' }, onClick: () => claimCoopQuest('score3k') }, 'Ambil')
+                    )
+                  );
+                })()
+              ),
+
+              mabarTab === 'live' && h(React.Fragment, null,
+                h('p', { style: { fontSize: '12px', color: '#CBD5E1' } }, `Undang ${activePartner.name} bermain serentak di 2 HP. Skor tampil live dan pemenang dapat +220 Pearls & +1 Tiket!`),
+                isMyLiveMatch && liveRoom && (liveRoom.status === 'waiting' || liveRoom.status === 'active') && h('div', { className: 'sheet-row is-highlight' },
+                  h('div', { style: { flex: '1 1 170px' } },
+                    h('div', { style: { fontWeight: 800, fontSize: '13px', color: '#FEF08A' } }, `Ruang Aktif: ${GAME_META[liveRoom.gameId]?.label}`),
+                    h('div', { style: { fontSize: '11px', color: '#E2E8F0' } }, liveRoom.status === 'waiting' ? `Menunggu ${liveOpponentName} bergabung...` : `Sedang berlangsung • Sisa ${liveFmt}`)
+                  ),
+                  h('div', { style: { display: 'flex', gap: '6px' } },
+                    h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '32px', padding: '0 11px', fontSize: '11px' }, onClick: () => { setArcadeGame(liveRoom.gameId); setTab('arcade'); setSheet(null); } }, 'Buka'),
+                    h('button', { type: 'button', className: 'btn btn-rose', style: { minHeight: '32px', padding: '0 11px', fontSize: '11px' }, onClick: cancelLiveMatch }, 'Tutup')
+                  )
+                ),
+                ['suika', 'tetris', 'worm', 'zuma', 'match3'].map(gid => {
+                  const gm = GAME_META[gid];
+                  return h('div', { key: gid, className: 'sheet-row' },
+                    h('div', { style: { flex: '1 1 180px' } },
+                      h('div', { style: { fontWeight: 800, fontSize: '13px' } }, gm.label),
+                      h('div', { style: { fontSize: '11px', color: '#94A3B8', marginTop: '2px' } }, gm.liveDesc)
+                    ),
+                    h('button', { type: 'button', className: 'btn btn-pink', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => createLiveMatch(gid) }, 'Undang')
+                  );
+                })
+              )
+            )
+          ),
+
+          liveResultModal && h('div', { className: 'modal-backdrop', onClick: () => setLiveResultModal(null) },
+            h('div', { className: 'modal-card', style: { textAlign: 'center' }, onClick: (e) => e.stopPropagation() },
+              h(Icon, { name: 'trophy', size: 38, style: { color: liveResultModal.won ? '#FDE047' : '#7DD3FC' } }),
+              h('div', { className: 'font-serif', style: { fontSize: '28px', fontWeight: 700, color: '#FDE68A' } },
+                liveResultModal.won ? 'Kamu Menang Mabar!' : liveResultModal.draw ? 'Hasil Seri!' : `${liveResultModal.oppName} Menang!`
+              ),
+              h('div', { style: { fontSize: '12.5px', color: '#CBD5E1' } }, liveResultModal.gameLabel),
+              h('div', { className: 'h2h-score-card' },
+                h('div', null, h('div', { style: { fontSize: '12px', fontWeight: 700 } }, liveResultModal.myName), h('div', { className: 'font-mono', style: { fontSize: '22px', fontWeight: 800, color: '#5EEAD4' } }, liveResultModal.myScore)),
+                h('span', { className: 'font-mono', style: { fontSize: '12px', color: '#94A3B8' } }, 'VS'),
+                h('div', null, h('div', { style: { fontSize: '12px', fontWeight: 700 } }, liveResultModal.oppName), h('div', { className: 'font-mono', style: { fontSize: '22px', fontWeight: 800, color: '#F9A8D4' } }, liveResultModal.oppScore))
+              ),
+              h('div', { className: 'font-mono', style: { fontSize: '12.5px', color: '#6EE7B7', fontWeight: 700 } }, `Hadiah: +${liveResultModal.rwP} Pearls${liveResultModal.rwT ? ` & +${liveResultModal.rwT} Tiket` : ''}`),
+              h('div', { style: { display: 'flex', gap: '8px', width: '100%' } },
+                h('button', { type: 'button', className: 'btn btn-soft', style: { flex: 1 }, onClick: () => { sendQuickPing(liveResultModal.won ? 'Aku menang nih! Tanding ulang yuk!' : 'Keren banget! Aku mau tanding ulang!'); setLiveResultModal(null); } }, 'Kirim Reaksi'),
+                h('button', { type: 'button', className: 'btn btn-ice', style: { flex: 1 }, onClick: () => setLiveResultModal(null) }, 'Selesai')
+              )
+            )
+          ),
+
           syncModalOpen && h('div', { className: 'modal-backdrop', onClick: () => setSyncModalOpen(false) },
             h('div', { className: 'modal-card', style: { alignItems: 'stretch' }, onClick: (e) => e.stopPropagation() },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-                h('span', { className: 'font-serif', style: { fontSize: '21px', fontWeight: 700 } }, 'Simpan & Sinkron Data'),
+                h('span', { className: 'font-serif', style: { fontSize: '21px', fontWeight: 700 } }, `Akun ${activeProfile.name} & Data`),
                 h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => setSyncModalOpen(false) }, h(Icon, { name: 'close', size: 15 }))
               ),
-              h('p', { style: { fontSize: '12.5px', color: '#CBD5E1', lineHeight: 1.5 } },
-                syncCode ? `Terhubung dengan kode "${syncCode}".` : 'Data saat ini tersimpan lokal di perangkat ini. Buat kode pribadi (minimal 4 karakter) jika ingin sinkron ke perangkat lain.'
+              h('div', { className: 'sheet-row is-highlight' },
+                h('div', null,
+                  h('div', { style: { fontWeight: 800, fontSize: '13.5px' } }, activeProfile.name),
+                  h('div', { style: { fontSize: '11px', color: '#6EE7B7' } }, 'Sinkronisasi cloud otomatis aktif per akun')
+                ),
+                h('button', { type: 'button', className: 'btn btn-pink', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: handleLogoutSwitch }, h(Icon, { name: 'users', size: 14 }), 'Ganti Akun')
               ),
-              h('input', { type: 'text', className: 'sync-input', placeholder: 'contoh: alisya-atelier', value: syncDraft, onChange: (e) => setSyncDraft(e.target.value) }),
+              h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#BAE6FD' } }, 'Ubah PIN 4 Digit'),
               h('div', { style: { display: 'flex', gap: '8px' } },
-                h('button', { type: 'button', className: 'btn btn-ice', style: { flex: 1 }, onClick: () => { if (sanitizeSyncRoom(syncDraft).length < 4) { notify('Masukkan minimal 4 karakter.'); return; } applySyncCode(syncDraft); } }, 'Simpan Kode'),
-                syncCode && h('button', { type: 'button', className: 'btn btn-rose', onClick: () => applySyncCode('') }, 'Matikan')
+                h('input', { type: 'password', inputMode: 'numeric', maxLength: 4, className: 'sync-input', placeholder: '4 angka baru', value: pinDraft, onChange: (e) => setPinDraft(e.target.value.replace(/[^0-9]/g, '').slice(0, 4)) }),
+                h('button', { type: 'button', className: 'btn btn-ice', onClick: handleChangePin }, 'Simpan PIN')
               ),
               h('div', { style: { borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '10px', display: 'flex', gap: '8px' } },
                 h('button', { type: 'button', className: 'btn btn-soft', style: { flex: 1, fontSize: '11.5px' }, onClick: pullLegacyV3 }, 'Tarik Data Lama'),
