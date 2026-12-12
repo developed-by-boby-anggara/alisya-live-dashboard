@@ -562,6 +562,28 @@
       .joy-base { width: 90px; height: 90px; }
       .joy-knob { width: 38px; height: 38px; }
     }
+
+    /* ================= WORM CUSTOMIZER & INTERACTIVE PILLS ================= */
+    .cust-preview-wrap {
+      width: 100%; height: 112px; border-radius: 20px; overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #102B4D, #050C1B);
+      border: 1px solid rgba(94, 234, 212, 0.34); position: relative;
+    }
+    .cust-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .cust-chip {
+      padding: 8px 6px; border-radius: 14px; text-align: center;
+      background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 700; color: #E2E8F0;
+    }
+    .cust-chip.active {
+      background: rgba(45, 212, 191, 0.24); border-color: #5EEAD4; color: #FFFFFF;
+      box-shadow: 0 0 16px rgba(94, 234, 212, 0.32);
+    }
+    .swatch-dot { width: 24px; height: 24px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.72); }
+    @media (max-width: 640px) {
+      .cust-grid { grid-template-columns: repeat(3, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -709,7 +731,8 @@
         rotate: 'M20 12a8 8 0 1 1-2.3-5.6L20 9m0-5v5h-5',
         hold: 'M6 4h12v16l-6-4-6 4V4z',
         target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
-        swap: 'M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4'
+        swap: 'M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4',
+        palette: 'M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5A4.5 4.5 0 0 0 12 3zm-4.5 7h.01M9.5 7h.01M14.5 7h.01'
       };
       const Icon = memo(function Icon({ name, size = 18, stroke = 1.9, fill = 'none', style = null }) {
         return h('svg', {
@@ -1673,7 +1696,7 @@
         return h('div', { ref: mountRef, className: 'home-3d-layer' });
       });
 
-      const REACTION_FACES = { chill: './img/baru-rafael-1.jpg', impressed: './img/baru-rafael-4.jpg', tease: './img/baru-rafael-10.jpg', cheer: './img/baru-rafael-9.jpg' };
+      const REACTION_FACES = { chill: './img/rafael1.jpg', impressed: './img/baru-rafael-4.jpg', tease: './img/baru-rafael-10.jpg', cheer: './img/baru-rafael-9.jpg' };
       const GameReactionBar = memo(function GameReactionBar({ mood = 'chill', text }) {
         return h('div', { className: 'reaction-strip hide-in-fs' },
           h('div', { className: 'reaction-avatar' }, h('img', { src: REACTION_FACES[mood] || REACTION_FACES.chill, alt: 'Rafayel', onError: handleImgFallback })),
@@ -1692,8 +1715,9 @@
       };
       const DEFAULT_GAME_STATE = {
         pearls: 480, tickets: 3, affinityExp: 50,
-        equippedStickerId: 'baru-rafael-1',
-        portraitV9Restored: true,
+        equippedStickerId: 'rafael1',
+        portraitV10Locked: true,
+        wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown' },
         unlockedStickers: ['baru-rafael-1', 'baru-rafael-2', 'baru-rafael-3', 'rafael1', 'chibi', 'stiker1', 'stiker2', 'stiker3', 'stiker4'],
         plushies: [], plushCounts: {}, vouchers: [],
         upgrades: { clawGrip: 0, feverBoost: 0, pearlBonus: 0, extraShield: 0, extraMoves: 0, arcadeOverdrive: 0 },
@@ -1706,12 +1730,13 @@
           const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('alisya_lemuria_game_v2') || localStorage.getItem('alisya_lemuria_game_v1');
           if (!raw) return DEFAULT_GAME_STATE;
           const parsed = JSON.parse(raw);
-          // Restore the beloved full-screen portrait baru-rafael-1 if V8 auto-switched it to rafael1
-          const eq = !parsed.portraitV9Restored && parsed.equippedStickerId === 'rafael1' ? 'baru-rafael-1' : (parsed.equippedStickerId || 'baru-rafael-1');
+          // Always restore beloved full-screen hero portrait rafael1.jpg (matching user's exact preferred look!)
+          const eq = !parsed.portraitV10Locked ? 'rafael1' : (parsed.equippedStickerId || 'rafael1');
           return {
             ...DEFAULT_GAME_STATE, ...parsed,
             equippedStickerId: eq,
-            portraitV9Restored: true,
+            portraitV10Locked: true,
+            wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown', ...(parsed.wormStyle || {}) },
             upgrades: { ...DEFAULT_GAME_STATE.upgrades, ...(parsed.upgrades || {}) },
             bestScores: { ...DEFAULT_GAME_STATE.bestScores, ...(parsed.bestScores || {}) },
             unlockedStickers: ensureStarterUnlocked(parsed.unlockedStickers),
@@ -1725,15 +1750,214 @@
         } catch (e) { return DEFAULT_GAME_STATE; }
       };
 
+
       /* =====================================================================
-         6. GAME 1: CACING NEON (FULLSCREEN LANDSCAPE • MEGA MAP R=1650!)
-            12 AI Rivals + 2 Giant Bosses • Live Top-5 Leaderboard • 3 Powerups
-            Dynamic Live Viewport Resize (Portrait & Rotated Landscape!)
+         6. GAME 1 (V10 ULTIMATE!): CACING NEON — INFINITE FRUIT & CUSTOM WORM!
+            Endless Open Map • Grows Longer & THICKER • Dead Worms = Fruit Feast
+            Full Customizer (Skin/Head/Accessory) • Smart Evade+Attack AI
+            High-Contrast Spiked Mines • Fullscreen Landscape Mode!
          ===================================================================== */
-      const WORM_AI_COLS = ['#FB7185', '#FBBF24', '#C084FC', '#34D399', '#FB923C', '#60A5FA', '#F472B6', '#A3E635', '#22D3EE', '#E879F9', '#F87171', '#FDE047'];
+      const WORM_SKINS = [
+        { id: 'ocean', name: 'Laut Mint', c1: '#5EEAD4', c2: '#0EA5E9', pat: 'stripe' },
+        { id: 'coral', name: 'Sunset Pink', c1: '#F472B6', c2: '#FB923C', pat: 'grad' },
+        { id: 'galaxy', name: 'Galaxy', c1: '#C084FC', c2: '#4F46E5', pat: 'sparkle' },
+        { id: 'rainbow', name: 'Pelangi', c1: '#F43F5E', c2: '#38BDF8', pat: 'rainbow' },
+        { id: 'berry', name: 'Stroberi', c1: '#FB7185', c2: '#FFF1F2', pat: 'stripe' },
+        { id: 'dragon', name: 'Naga Emas', c1: '#FACC15', c2: '#10B981', pat: 'scale' },
+        { id: 'cyber', name: 'Cyber Neon', c1: '#22D3EE', c2: '#E879F9', pat: 'stripe' },
+        { id: 'matcha', name: 'Matcha', c1: '#86EFAC', c2: '#F9A8D4', pat: 'grad' }
+      ];
+      const WORM_HEADS = [
+        { id: 'kawaii', name: 'Imut' },
+        { id: 'cat', name: 'Mekel' },
+        { id: 'mermaid', name: 'Duyung' },
+        { id: 'cool', name: 'Kacamata' },
+        { id: 'fierce', name: 'Garang' },
+        { id: 'dragon', name: 'Naga' }
+      ];
+      const WORM_ACCS = [
+        { id: 'crown', name: 'Mahkota' },
+        { id: 'bow', name: 'Pita Pink' },
+        { id: 'halo', name: 'Halo Emas' },
+        { id: 'horns', name: 'Tanduk' },
+        { id: 'none', name: 'Polos' }
+      ];
+
+      const FRUIT_TYPES = ['watermelon', 'strawberry', 'orange', 'grape', 'apple', 'pineapple', 'cherry', 'banana'];
+
+      // Crisp Hand-Drawn 2.5D Juicy Fruits on Canvas!
+      const drawFruitIcon = (ctx, x, y, r, kind, now = 0) => {
+        ctx.save(); ctx.translate(x, y);
+        const bob = Math.sin(now * 0.005 + x * 0.05) * 1.4;
+        ctx.translate(0, bob);
+        // Subtle glow behind big loot fruits
+        if (r >= 9.5) {
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.38, 0, Math.PI * 2); ctx.fill();
+        }
+        if (kind === 'watermelon') {
+          ctx.fillStyle = '#15803D'; ctx.beginPath(); ctx.arc(0, -r * 0.15, r * 1.08, 0, Math.PI); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#DCFCE7'; ctx.beginPath(); ctx.arc(0, -r * 0.15, r * 0.94, 0, Math.PI); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#F43F5E'; ctx.beginPath(); ctx.arc(0, -r * 0.15, r * 0.82, 0, Math.PI); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#1E293B';
+          [-0.36, 0, 0.36].forEach(ox => { ctx.beginPath(); ctx.arc(ox * r, r * 0.25, r * 0.1, 0, Math.PI * 2); ctx.fill(); });
+        } else if (kind === 'strawberry') {
+          ctx.fillStyle = '#E11D48'; ctx.beginPath();
+          ctx.moveTo(0, r * 1.05); ctx.bezierCurveTo(-r * 1.05, r * 0.2, -r * 0.9, -r * 0.85, 0, -r * 0.72);
+          ctx.bezierCurveTo(r * 0.9, -r * 0.85, r * 1.05, r * 0.2, 0, r * 1.05); ctx.fill();
+          ctx.fillStyle = '#FDE047';
+          [[-0.28, -0.15], [0.28, -0.15], [0, 0.28], [-0.22, 0.4], [0.22, 0.4]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.arc(sx * r, sy * r, r * 0.08, 0, Math.PI * 2); ctx.fill(); });
+          ctx.fillStyle = '#22C55E'; ctx.beginPath(); ctx.ellipse(0, -r * 0.75, r * 0.48, r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === 'orange') {
+          const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+          g.addColorStop(0, '#FEF08A'); g.addColorStop(0.4, '#FB923C'); g.addColorStop(1, '#EA580C');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#22C55E'; ctx.beginPath(); ctx.ellipse(r * 0.26, -r * 0.86, r * 0.34, r * 0.17, -0.4, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === 'grape') {
+          ctx.fillStyle = '#A855F7';
+          [[-0.36, -0.25], [0.36, -0.25], [0, -0.35], [-0.25, 0.2], [0.25, 0.2], [0, 0.62]].forEach(([gx, gy]) => {
+            ctx.beginPath(); ctx.arc(gx * r, gy * r, r * 0.38, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.fillStyle = '#E9D5FF'; ctx.beginPath(); ctx.arc(-0.3 * r, -0.32 * r, r * 0.12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4ADE80'; ctx.fillRect(-r * 0.1, -r * 0.95, r * 0.2, r * 0.36);
+        } else if (kind === 'apple') {
+          const g = ctx.createRadialGradient(-r * 0.28, -r * 0.28, r * 0.1, 0, 0, r);
+          g.addColorStop(0, '#FDA4AF'); g.addColorStop(0.45, '#EF4444'); g.addColorStop(1, '#991B1B');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, r * 0.08, r * 0.92, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#78350F'; ctx.lineWidth = Math.max(1.5, r * 0.16); ctx.beginPath(); ctx.moveTo(0, -r * 0.72); ctx.lineTo(r * 0.1, -r * 1.05); ctx.stroke();
+          ctx.fillStyle = '#4ADE80'; ctx.beginPath(); ctx.ellipse(r * 0.35, -r * 0.82, r * 0.34, r * 0.17, -0.3, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === 'pineapple') {
+          ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.ellipse(0, r * 0.2, r * 0.72, r * 0.88, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#CA8A04'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 0.1); ctx.lineTo(r * 0.5, r * 0.5); ctx.moveTo(r * 0.5, -r * 0.1); ctx.lineTo(-r * 0.5, r * 0.5); ctx.stroke();
+          ctx.fillStyle = '#16A34A';
+          ctx.beginPath(); ctx.moveTo(0, -r * 1.15); ctx.lineTo(-r * 0.45, -r * 0.55); ctx.lineTo(r * 0.45, -r * 0.55); ctx.closePath(); ctx.fill();
+        } else if (kind === 'banana') {
+          ctx.strokeStyle = '#FDE047'; ctx.lineWidth = r * 0.62; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, -r * 0.3, r * 0.85, 0.25 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+          ctx.strokeStyle = '#FEF9C3'; ctx.lineWidth = r * 0.18;
+          ctx.beginPath(); ctx.arc(0, -r * 0.3, r * 0.8, 0.32 * Math.PI, 0.74 * Math.PI); ctx.stroke();
+        } else {
+          // Cherry pair!
+          ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(-r * 0.42, r * 0.2); ctx.quadraticCurveTo(0, -r * 0.9, r * 0.42, r * 0.2); ctx.stroke();
+          ctx.fillStyle = '#F43F5E';
+          ctx.beginPath(); ctx.arc(-r * 0.42, r * 0.35, r * 0.46, 0, Math.PI * 2); ctx.arc(r * 0.42, r * 0.35, r * 0.46, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(-r * 0.54, r * 0.22, r * 0.14, 0, Math.PI * 2); ctx.arc(r * 0.3, r * 0.22, r * 0.14, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      const getSkinSegColor = (skinObj, segIdx, now = 0) => {
+        if (!skinObj) return '#5EEAD4';
+        if (skinObj.pat === 'rainbow') return `hsl(${(segIdx * 18 - now * 0.08) % 360}, 92%, 64%)`;
+        if (skinObj.pat === 'stripe') return segIdx % 3 === 0 ? skinObj.c2 : skinObj.c1;
+        if (skinObj.pat === 'scale') return segIdx % 2 === 0 ? skinObj.c1 : skinObj.c2;
+        if (skinObj.pat === 'sparkle') return segIdx % 4 === 0 ? '#FEF08A' : (segIdx % 2 === 0 ? skinObj.c1 : skinObj.c2);
+        return segIdx % 2 === 0 ? skinObj.c1 : skinObj.c2;
+      };
+
+      const drawStyledWormHead = (ctx, hd, angle, baseR, style, isBoss = false) => {
+        ctx.save(); ctx.translate(hd.x, hd.y); ctx.rotate(angle);
+        const hType = (style && style.head) || 'kawaii';
+        const acc = (style && style.acc) || 'none';
+
+        // Ears / Side Fins based on Head Style
+        if (hType === 'cat') {
+          ctx.fillStyle = '#F59E0B';
+          ctx.beginPath(); ctx.moveTo(-baseR * 0.15, -baseR * 0.72); ctx.lineTo(-baseR * 0.72, -baseR * 1.32); ctx.lineTo(baseR * 0.35, -baseR * 0.85); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-baseR * 0.15, baseR * 0.72); ctx.lineTo(-baseR * 0.72, baseR * 1.32); ctx.lineTo(baseR * 0.35, baseR * 0.85); ctx.closePath(); ctx.fill();
+        } else if (hType === 'mermaid') {
+          ctx.fillStyle = '#99F6E4';
+          ctx.beginPath(); ctx.ellipse(-baseR * 0.15, -baseR * 1.02, baseR * 0.42, baseR * 0.22, -0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-baseR * 0.15, baseR * 1.02, baseR * 0.42, baseR * 0.22, 0.4, 0, Math.PI * 2); ctx.fill();
+        } else if (hType === 'dragon') {
+          ctx.fillStyle = '#FDE047';
+          ctx.beginPath(); ctx.moveTo(-baseR * 0.2, -baseR * 0.55); ctx.lineTo(-baseR * 1.2, -baseR * 1.15); ctx.lineTo(-baseR * 0.45, -baseR * 0.3); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-baseR * 0.2, baseR * 0.55); ctx.lineTo(-baseR * 1.2, baseR * 1.15); ctx.lineTo(-baseR * 0.45, baseR * 0.3); ctx.closePath(); ctx.fill();
+        }
+
+        // Eyes & Expression
+        const ex = baseR * 0.38, ey = baseR * 0.46, er = Math.max(3.6, baseR * 0.31);
+        if (hType === 'cool') {
+          ctx.fillStyle = '#09111F'; ctx.strokeStyle = '#5EEAD4'; ctx.lineWidth = Math.max(1.5, baseR * 0.12);
+          ctx.beginPath(); ctx.roundRect(ex - er * 0.8, -ey - er, er * 1.5, ey * 2 + er * 2, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(ex - er * 0.3, -ey - er * 0.5, er * 0.4, ey * 1.8);
+        } else {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(ex, -ey, er, 0, Math.PI * 2); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = hType === 'fierce' || hType === 'dragon' ? '#E11D48' : '#0F172A';
+          ctx.beginPath(); ctx.arc(ex + er * 0.26, -ey, er * 0.56, 0, Math.PI * 2); ctx.arc(ex + er * 0.26, ey, er * 0.56, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(ex + er * 0.44, -ey - er * 0.24, er * 0.22, 0, Math.PI * 2); ctx.arc(ex + er * 0.44, ey - er * 0.24, er * 0.22, 0, Math.PI * 2); ctx.fill();
+          if (hType === 'fierce' || hType === 'dragon') {
+            ctx.strokeStyle = '#0F172A'; ctx.lineWidth = Math.max(2, baseR * 0.14);
+            ctx.beginPath(); ctx.moveTo(ex - er, -ey - er * 0.9); ctx.lineTo(ex + er * 0.6, -ey + er * 0.2);
+            ctx.moveTo(ex - er, ey + er * 0.9); ctx.lineTo(ex + er * 0.6, ey - er * 0.2); ctx.stroke();
+          } else {
+            ctx.fillStyle = 'rgba(251, 113, 133, 0.48)';
+            ctx.beginPath(); ctx.arc(ex - er * 0.3, -ey - er * 0.95, er * 0.45, 0, Math.PI * 2);
+            ctx.arc(ex - er * 0.3, ey + er * 0.95, er * 0.45, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Accessories on Top/Back of Head
+        if (acc === 'crown' || isBoss) {
+          ctx.fillStyle = '#FDE047'; ctx.strokeStyle = '#B45309'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(-baseR * 0.35, -baseR * 0.5); ctx.lineTo(-baseR * 0.95, -baseR * 0.65); ctx.lineTo(-baseR * 0.65, -baseR * 0.15);
+          ctx.lineTo(-baseR * 1.05, 0); ctx.lineTo(-baseR * 0.65, baseR * 0.15); ctx.lineTo(-baseR * 0.95, baseR * 0.65); ctx.lineTo(-baseR * 0.35, baseR * 0.5); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else if (acc === 'bow') {
+          ctx.fillStyle = '#F472B6'; ctx.strokeStyle = '#FFF1F2'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.ellipse(-baseR * 0.55, -baseR * 0.45, baseR * 0.36, baseR * 0.24, -0.5, 0, Math.PI * 2);
+          ctx.ellipse(-baseR * 0.55, baseR * 0.45, baseR * 0.36, baseR * 0.24, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FDE047'; ctx.beginPath(); ctx.arc(-baseR * 0.52, 0, baseR * 0.2, 0, Math.PI * 2); ctx.fill();
+        } else if (acc === 'halo') {
+          ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = Math.max(2, baseR * 0.18);
+          ctx.beginPath(); ctx.ellipse(-baseR * 0.62, 0, baseR * 0.26, baseR * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (acc === 'horns') {
+          ctx.fillStyle = '#FB7185';
+          ctx.beginPath(); ctx.moveTo(-baseR * 0.3, -baseR * 0.45); ctx.lineTo(-baseR * 0.95, -baseR * 0.95); ctx.lineTo(-baseR * 0.52, -baseR * 0.2); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-baseR * 0.3, baseR * 0.45); ctx.lineTo(-baseR * 0.95, baseR * 0.95); ctx.lineTo(-baseR * 0.52, baseR * 0.2); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      };
+
       const WORM_AI_NAMES = ['Koral', 'Mekel', 'Vortex', 'Nautilus', 'Abyss', 'Lumi', 'Siren', 'Krak', 'Mochi', 'Tide', 'Raja Paus', 'Sea Boss'];
 
-      const WormArenaGame = memo(function WormArenaGame({ bestLength, upgrades, isFS, onToggleFS, onFinish }) {
+      const WormPreviewCanvas = memo(function WormPreviewCanvas({ style }) {
+        const cvRef = useRef(null);
+        useEffect(() => {
+          const cv = cvRef.current; if (!cv) return;
+          let rafId = null;
+          const skinObj = WORM_SKINS.find(s => s.id === style.skin) || WORM_SKINS[0];
+          const draw = (now) => {
+            const { ctx, w, h: hh } = syncCanvasDpr(cv, cv.clientWidth || 320, cv.clientHeight || 112);
+            ctx.clearRect(0, 0, w, hh);
+            const segs = [];
+            for (let i = 0; i < 16; i++) {
+              const x = w * 0.72 - i * 11.5;
+              const y = hh * 0.52 + Math.sin(now * 0.0055 - i * 0.48) * 12;
+              segs.push({ x, y });
+            }
+            for (let i = segs.length - 1; i >= 0; i--) {
+              const r = i === 0 ? 18 : Math.max(8, 17 * (1 - (i / segs.length) * 0.42));
+              ctx.fillStyle = getSkinSegColor(skinObj, i, now);
+              ctx.beginPath(); ctx.arc(segs[i].x, segs[i].y, r, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+            }
+            const ang = Math.atan2(segs[0].y - segs[1].y, segs[0].x - segs[1].x);
+            drawStyledWormHead(ctx, segs[0], ang, 17, style, false);
+            rafId = requestAnimationFrame(draw);
+          };
+          rafId = requestAnimationFrame(draw);
+          return () => { if (rafId) cancelAnimationFrame(rafId); };
+        }, [style]);
+        return h('div', { className: 'cust-preview-wrap' }, h('canvas', { ref: cvRef, className: 'game-canvas-2d' }));
+      });
+
+      const WormArenaGame = memo(function WormArenaGame({ bestLength, upgrades, wormStyle, onChangeWormStyle, isFS, onToggleFS, onFinish }) {
         const canvasRef = useRef(null);
         const boxRef = useRef(null);
         const stRef = useRef(null);
@@ -1743,13 +1967,15 @@
         const boostRef = useRef(false);
         const onFinRef = useRef(onFinish); onFinRef.current = onFinish;
         const upRef = useRef(upgrades); upRef.current = upgrades;
+        const styleRef = useRef(wormStyle); styleRef.current = wormStyle;
 
         const [playing, setPlaying] = useState(false);
         const [paused, setPaused] = useState(false);
         const pausedRef = useRef(false);
         const [boosting, setBoosting] = useState(false);
-        const [hud, setHud] = useState({ len: 18, kills: 0, rank: 6, total: 13, shield: false, magnet: false, dbl: false });
-        const [react, setReact] = useState({ mood: 'chill', text: 'Klik Full Layar terus miringin HP biar map raksasanya kelihatan lega banget!' });
+        const [custOpen, setCustOpen] = useState(false);
+        const [hud, setHud] = useState({ mass: 20, kills: 0, rank: 6, total: 13, shield: false, magnet: false, dbl: false });
+        const [react, setReact] = useState({ mood: 'chill', text: 'Map-nya sekarang tanpa batas! Bisa custom kepala & warna cacingmu, cacing mati juga jadi buah-buahan!' });
         const [result, setResult] = useState(null);
 
         const togglePause = useCallback((v = null) => {
@@ -1763,7 +1989,6 @@
           document.addEventListener('visibilitychange', onVis); return () => document.removeEventListener('visibilitychange', onVis);
         }, [togglePause]);
 
-        // Live Resize Observer so rotating phone to Landscape immediately expands the arena!
         useEffect(() => {
           const syncSize = () => {
             const box = boxRef.current, cv = canvasRef.current; if (!box || !cv) return;
@@ -1784,95 +2009,126 @@
           return () => { if (ro) ro.disconnect(); window.removeEventListener('resize', syncSize); window.removeEventListener('orientationchange', syncSize); };
         }, [isFS, playing]);
 
-        const makeWorm = (x, y, angle, len, color, name, isPlayer = false, isBoss = false) => {
+        const calcWormRadius = (mass, isBoss = false) => {
+          const base = isBoss ? 15.5 : 11.2;
+          return Math.min(isBoss ? 34 : 30, base + Math.sqrt(Math.max(0, mass - 16)) * 1.48);
+        };
+
+        const makeWorm = (x, y, angle, mass, skinObj, headId, accId, name, isPlayer = false, isBoss = false) => {
           const segs = [];
-          for (let i = 0; i < Math.floor(len); i++) segs.push({ x: x - Math.cos(angle) * i * 7, y: y - Math.sin(angle) * i * 7 });
-          return { name, color, isPlayer, isBoss, angle, targetAngle: angle, targetLen: len, segs, alive: true, aiTurn: 0, boosting: false, invuln: isPlayer ? 2.0 : 0.9 };
+          const count = Math.min(200, Math.max(12, Math.floor(mass * 0.75)));
+          for (let i = 0; i < count; i++) segs.push({ x: x - Math.cos(angle) * i * 7.5, y: y - Math.sin(angle) * i * 7.5 });
+          return { name, skinObj, style: { skin: skinObj.id, head: headId, acc: accId }, isPlayer, isBoss, angle, targetAngle: angle, mass, segs, alive: true, aiState: 'roam', aiTimer: 0, boosting: false, invuln: isPlayer ? 2.2 : 1.0 };
+        };
+
+        const spawnFruitNear = (cx, cy, minD, maxD, isBig = false) => {
+          const a = Math.random() * Math.PI * 2, d = minD + Math.random() * (maxD - minD);
+          return {
+            x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d,
+            kind: FRUIT_TYPES[Math.floor(Math.random() * FRUIT_TYPES.length)],
+            val: isBig ? 3.2 : (Math.random() < 0.25 ? 1.8 : 1.0),
+            r: isBig ? 12.5 : (Math.random() < 0.25 ? 9.5 : 7.2),
+            isLoot: isBig
+          };
         };
 
         const startGame = () => {
-          SFX.win(); setResult(null); pausedRef.current = false; setPaused(false); boostRef.current = false; setBoosting(false);
+          SFX.win(); setResult(null); setCustOpen(false); pausedRef.current = false; setPaused(false); boostRef.current = false; setBoosting(false);
           const box = boxRef.current;
           const W = (box && box.clientWidth) || 520, H = (box && box.clientHeight) || 360;
-          const R = 1650; // MEGA ARENA!
+          const pStyle = styleRef.current || { skin: 'ocean', head: 'kawaii', acc: 'crown' };
+          const pSkin = WORM_SKINS.find(s => s.id === pStyle.skin) || WORM_SKINS[0];
+
           const foods = [];
-          for (let i = 0; i < 240; i++) {
-            const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * (R - 70);
-            const big = Math.random() < 0.16;
-            foods.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, val: big ? 2.5 : 1, r: big ? 7.5 : 4.5, col: ['#5EEAD4', '#FDE68A', '#F9A8D4', '#7DD3FC', '#C4B5FD'][i % 5] });
-          }
+          for (let i = 0; i < 190; i++) foods.push(spawnFruitNear(0, 0, 75, 1350, false));
           const mines = [];
-          for (let i = 0; i < 22; i++) {
-            const a = (Math.PI * 2 * i) / 22 + Math.random() * 0.25, d = 310 + Math.random() * (R - 410);
-            mines.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, r: 16, phase: Math.random() * 6 });
+          for (let i = 0; i < 18; i++) {
+            const a = (Math.PI * 2 * i) / 18 + Math.random() * 0.2, d = 320 + Math.random() * 1050;
+            mines.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, r: 21, phase: Math.random() * 6 });
           }
           const powerups = [];
-          for (let i = 0; i < 6; i++) {
-            const a = (Math.PI * 2 * i) / 6 + 0.3, d = 280 + Math.random() * (R - 450);
+          for (let i = 0; i < 5; i++) {
+            const a = (Math.PI * 2 * i) / 5 + 0.4, d = 280 + Math.random() * 880;
             powerups.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, kind: i % 3 === 0 ? 'shield' : i % 3 === 1 ? 'magnet' : 'dbl' });
           }
-          const player = makeWorm(0, 0, -Math.PI / 2, 18, '#5EEAD4', 'Alisya', true, false);
-          const bots = WORM_AI_COLS.map((col, i) => {
+          const player = makeWorm(0, 0, -Math.PI / 2, 20, pSkin, pStyle.head, pStyle.acc, 'Alisya', true, false);
+          const bots = WORM_AI_NAMES.map((nm, i) => {
             const isBoss = i >= 10;
-            const a = (Math.PI * 2 * i) / 12, d = 360 + Math.random() * (R - 520);
-            const len = isBoss ? 58 + Math.floor(Math.random() * 24) : 14 + Math.floor(Math.random() * 22);
-            return makeWorm(Math.cos(a) * d, Math.sin(a) * d, a + Math.PI * 0.7, len, col, WORM_AI_NAMES[i], false, isBoss);
+            const a = (Math.PI * 2 * i) / 12, d = 360 + Math.random() * 920;
+            const sk = WORM_SKINS[(i + 1) % WORM_SKINS.length];
+            const hd = WORM_HEADS[(i + 2) % WORM_HEADS.length].id;
+            return makeWorm(Math.cos(a) * d, Math.sin(a) * d, a + Math.PI * 0.7, isBoss ? 68 + Math.random() * 30 : 18 + Math.random() * 28, sk, hd, isBoss ? 'crown' : 'none', nm, false, isBoss);
           });
+
           stRef.current = {
-            W, H, R, running: true, player, bots, foods, mines, powerups,
+            W, H, running: true, player, bots, foods, mines, powerups,
             kills: 0, shield: false, magnetLeft: 0, dblLeft: 0, uiAcc: 0, pops: [], leaders: [], lastTs: performance.now()
           };
-          setHud({ len: 18, kills: 0, rank: 8, total: 13, shield: false, magnet: false, dbl: false });
-          setReact({ mood: 'cheer', text: 'Ada 2 Boss Cacing bermahkota di arena! Potong jalannya biar meledak jadi harta karun!' });
+          setHud({ mass: 20, kills: 0, rank: 7, total: 13, shield: false, magnet: false, dbl: false });
+          setReact({ mood: 'cheer', text: 'Awas ranjau duri merah & cacing lawan yang suka motong jalan! Potong mereka jadi hujan buah!' });
           setPlaying(true);
         };
 
         const finishGame = useCallback((reason) => {
           const g = stRef.current; if (!g || !g.running) return;
           g.running = false; boostRef.current = false; setBoosting(false); setPlaying(false); SFX.bad();
-          const finalLen = Math.round(g.player.targetLen);
-          const rank = finalLen >= 110 ? 'SS' : finalLen >= 70 ? 'S' : finalLen >= 40 ? 'A' : 'B';
-          const pearls = Math.max(35, Math.min(340, Math.round(finalLen * 2.1 + g.kills * 38)));
-          setResult({ len: finalLen, kills: g.kills, rank, pearls, reason });
-          setReact({ mood: 'tease', text: `${reason} Mantap udah panjang ${finalLen} & ${g.kills} KO! Lagi yuk.` });
-          onFinRef.current(finalLen, rank, pearls);
+          const finalMass = Math.round(g.player.mass);
+          const rank = finalMass >= 140 ? 'SS' : finalMass >= 85 ? 'S' : finalMass >= 45 ? 'A' : 'B';
+          const pearls = Math.max(35, Math.min(350, Math.round(finalMass * 2.0 + g.kills * 40)));
+          setResult({ mass: finalMass, kills: g.kills, rank, pearls, reason });
+          setReact({ mood: 'tease', text: `${reason} Keren udah gede banget (${finalMass}) & ${g.kills} KO! Ulang yuk.` });
+          onFinRef.current(finalMass, rank, pearls);
         }, []);
 
         useEffect(() => {
           if (!playing) return;
           const cv = canvasRef.current; if (!cv) return;
 
-          const explodeWorm = (g, w) => {
+          // Explode dead worm into a HUGE JUICY FRUIT FEAST!
+          const explodeIntoFruits = (g, w) => {
             const step = w.isBoss ? 1 : 2;
             for (let i = 0; i < w.segs.length; i += step) {
-              g.foods.push({ x: w.segs[i].x + (Math.random() - 0.5) * 18, y: w.segs[i].y + (Math.random() - 0.5) * 18, val: w.isBoss ? 3.4 : 2.5, r: w.isBoss ? 9.5 : 8, col: w.isBoss ? '#FEF08A' : '#FDE68A' });
+              g.foods.push({
+                x: w.segs[i].x + (Math.random() - 0.5) * 24,
+                y: w.segs[i].y + (Math.random() - 0.5) * 24,
+                kind: FRUIT_TYPES[Math.floor(Math.random() * FRUIT_TYPES.length)],
+                val: w.isBoss ? 4.4 : 3.2,
+                r: w.isBoss ? 14.5 : 12.2,
+                isLoot: true
+              });
             }
           };
 
           const stepWorm = (g, w, dt) => {
             if (w.invuln > 0) w.invuln = Math.max(0, w.invuln - dt);
-            const boostCost = 4.4 / (1 + (upRef.current?.arcadeOverdrive || 0) * 0.14);
-            const canBoost = w.boosting && w.targetLen > 12;
-            const spd = canBoost ? 265 : (w.isBoss ? 128 : 148);
+            const boostCost = 4.2 / (1 + (upRef.current?.arcadeOverdrive || 0) * 0.14);
+            const canBoost = w.boosting && w.mass > 14;
+            const spd = canBoost ? 275 : (w.isBoss ? 132 : 152);
             if (canBoost) {
-              w.targetLen = Math.max(11, w.targetLen - boostCost * dt);
-              if (Math.random() < 0.22) { const tail = w.segs[w.segs.length - 1]; g.foods.push({ x: tail.x, y: tail.y, val: 0.9, r: 4, col: w.color }); }
+              w.mass = Math.max(13, w.mass - boostCost * dt);
+              if (Math.random() < 0.2) {
+                const tail = w.segs[w.segs.length - 1];
+                g.foods.push({ x: tail.x, y: tail.y, kind: 'cherry', val: 0.9, r: 6.5, isLoot: false });
+              }
             }
             let diff = w.targetAngle - w.angle;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            const maxTurn = (w.isPlayer ? 5.6 : w.isBoss ? 3.2 : 4.2) * dt;
-            w.angle += Math.max(-maxTurn, Math.min(maxTurn, diff));
+            const rad = calcWormRadius(w.mass, w.isBoss);
+            // Bigger thicker worms turn slightly wider, tiny worms are super agile!
+            const turnRate = (w.isPlayer ? Math.max(3.6, 5.8 - (rad - 11) * 0.08) : w.isBoss ? 3.0 : 4.4) * dt;
+            w.angle += Math.max(-turnRate, Math.min(turnRate, diff));
+
             const head = w.segs[0];
             head.x += Math.cos(w.angle) * spd * dt; head.y += Math.sin(w.angle) * spd * dt;
-            const gap = w.isBoss ? 8.5 : 7.0;
+            const segGap = Math.max(6.8, rad * 0.56);
             for (let i = 1; i < w.segs.length; i++) {
               const prev = w.segs[i - 1], cur = w.segs[i], dx = prev.x - cur.x, dy = prev.y - cur.y, d = Math.hypot(dx, dy);
-              if (d > gap) { cur.x = prev.x - (dx / d) * gap; cur.y = prev.y - (dy / d) * gap; }
+              if (d > segGap) { cur.x = prev.x - (dx / d) * segGap; cur.y = prev.y - (dy / d) * segGap; }
             }
-            const capSegs = Math.min(220, Math.floor(w.targetLen));
-            while (w.segs.length < capSegs) { const last = w.segs[w.segs.length - 1]; w.segs.push({ x: last.x, y: last.y }); }
-            while (w.segs.length > Math.max(10, capSegs)) w.segs.pop();
+            const targetCount = Math.min(200, Math.max(12, Math.floor(10 + w.mass * 0.68)));
+            while (w.segs.length < targetCount) { const last = w.segs[w.segs.length - 1]; w.segs.push({ x: last.x, y: last.y }); }
+            while (w.segs.length > targetCount) w.segs.pop();
           };
 
           const loop = (now) => {
@@ -1883,186 +2139,272 @@
 
             if (g.magnetLeft > 0) g.magnetLeft = Math.max(0, g.magnetLeft - dt);
             if (g.dblLeft > 0) g.dblLeft = Math.max(0, g.dblLeft - dt);
-            const p = g.player; p.boosting = boostRef.current;
-            stepWorm(g, p, dt);
 
-            g.bots.forEach((b) => {
-              const bh = b.segs[0]; b.aiTurn -= dt;
-              if (Math.hypot(bh.x, bh.y) > g.R - 140) { b.targetAngle = Math.atan2(-bh.y, -bh.x); b.boosting = false; }
-              else if (b.aiTurn <= 0) {
-                b.aiTurn = 0.28 + Math.random() * 0.4;
-                let danger = null;
-                for (let k = 0; k < p.segs.length; k += 2) if (Math.hypot(p.segs[k].x - bh.x, p.segs[k].y - bh.y) < 82) { danger = p.segs[k]; break; }
-                if (danger) { b.targetAngle = Math.atan2(bh.y - danger.y, bh.x - danger.x); b.boosting = !b.isBoss; }
-                else {
-                  let bestF = null, bestD = 380;
-                  for (let fi = 0; fi < g.foods.length; fi++) {
-                    const fd = g.foods[fi], d = Math.hypot(fd.x - bh.x, fd.y - bh.y) / (fd.val > 1.8 ? 2.3 : 1);
-                    if (d < bestD) { bestD = d; bestF = fd; }
+            const p = g.player;
+            p.boosting = boostRef.current;
+            // Live skin/head sync if player changed style!
+            if (styleRef.current) {
+              p.style = styleRef.current;
+              p.skinObj = WORM_SKINS.find(s => s.id === styleRef.current.skin) || WORM_SKINS[0];
+            }
+            stepWorm(g, p, dt);
+            const ph = p.segs[0], pRad = calcWormRadius(p.mass, false);
+
+            // INFINITE ENDLESS WORLD STREAMING AROUND PLAYER!
+            for (let i = g.foods.length - 1; i >= 0; i--) {
+              if (Math.hypot(g.foods[i].x - ph.x, g.foods[i].y - ph.y) > 1550) g.foods.splice(i, 1);
+            }
+            while (g.foods.length < 185) g.foods.push(spawnFruitNear(ph.x, ph.y, 480, 1400, false));
+
+            g.mines.forEach(mn => {
+              if (Math.hypot(mn.x - ph.x, mn.y - ph.y) > 1550) {
+                const a = Math.random() * Math.PI * 2, d = 700 + Math.random() * 750;
+                mn.x = ph.x + Math.cos(a) * d; mn.y = ph.y + Math.sin(a) * d;
+              }
+            });
+            g.powerups.forEach(pw => {
+              if (Math.hypot(pw.x - ph.x, pw.y - ph.y) > 1500) {
+                const a = Math.random() * Math.PI * 2, d = 550 + Math.random() * 820;
+                pw.x = ph.x + Math.cos(a) * d; pw.y = ph.y + Math.sin(a) * d;
+              }
+            });
+
+            // SMART AI BRAINS: Evade Mines/Bodies + Opportunistic Attack Cut-Off + Fruit Feast Rush!
+            const allWorms = [p, ...g.bots];
+            g.bots.forEach((b, bi) => {
+              const bh = b.segs[0], bRad = calcWormRadius(b.mass, b.isBoss);
+              // Teleport far-away bots smoothly back near player's infinite world sector
+              if (Math.hypot(bh.x - ph.x, bh.y - ph.y) > 1750) {
+                const a = Math.random() * Math.PI * 2, d = 780 + Math.random() * 580;
+                const sk = b.skinObj, hd = b.style.head;
+                g.bots[bi] = makeWorm(ph.x + Math.cos(a) * d, ph.y + Math.sin(a) * d, a + Math.PI, b.isBoss ? 68 + Math.random() * 30 : 18 + Math.random() * 32, sk, hd, b.isBoss ? 'crown' : 'none', b.name, false, b.isBoss);
+                return;
+              }
+              b.aiTimer -= dt;
+              if (b.aiTimer <= 0) {
+                b.aiTimer = 0.22 + Math.random() * 0.26;
+                // 1. EVADE HAZARD CHECK (Spiked Mines + Other Worm Bodies ahead!)
+                let threat = null, threatD = 125 + bRad * 1.6;
+                for (let mi = 0; mi < g.mines.length; mi++) {
+                  const d = Math.hypot(g.mines[mi].x - bh.x, g.mines[mi].y - bh.y);
+                  if (d < threatD) { threatD = d; threat = g.mines[mi]; }
+                }
+                for (let wi = 0; wi < allWorms.length; wi++) {
+                  const other = allWorms[wi]; if (other === b) continue;
+                  for (let k = 0; k < other.segs.length; k += 2) {
+                    const seg = other.segs[k], d = Math.hypot(seg.x - bh.x, seg.y - bh.y);
+                    if (d < threatD) { threatD = d; threat = seg; }
                   }
-                  if (bestF) b.targetAngle = Math.atan2(bestF.y - bh.y, bestF.x - bh.x);
-                  else b.targetAngle += (Math.random() - 0.5) * 1.3;
-                  b.boosting = bestF && bestF.val > 2.2 && b.targetLen > 18 && !b.isBoss;
+                }
+                if (threat) {
+                  // Smart swerve perpendicular/away from obstacle!
+                  b.targetAngle = Math.atan2(bh.y - threat.y, bh.x - threat.x) + (Math.random() - 0.5) * 0.55;
+                  b.boosting = threatD < 75 && b.mass > 20;
+                } else {
+                  // 2. ATTACK / CUT-OFF CHECK: Try to intercept player head when nearby!
+                  const dp = Math.hypot(ph.x - bh.x, ph.y - bh.y);
+                  if (!b.isBoss && dp > 90 && dp < 280 && b.mass > 22 && Math.random() < 0.34) {
+                    const aimX = ph.x + Math.cos(p.angle) * 115, aimY = ph.y + Math.sin(p.angle) * 115;
+                    b.targetAngle = Math.atan2(aimY - bh.y, aimX - bh.x);
+                    b.boosting = true;
+                  } else {
+                    // 3. SCAVENGE GIANT LOOT FRUITS OR NORMAL FRUITS!
+                    let bestF = null, bestScore = 9999;
+                    for (let fi = 0; fi < g.foods.length; fi++) {
+                      const fd = g.foods[fi], d = Math.hypot(fd.x - bh.x, fd.y - bh.y);
+                      if (d > 480) continue;
+                      const score = d / (fd.isLoot ? 3.2 : 1);
+                      if (score < bestScore) { bestScore = score; bestF = fd; }
+                    }
+                    if (bestF) {
+                      b.targetAngle = Math.atan2(bestF.y - bh.y, bestF.x - bh.x);
+                      b.boosting = bestF.isLoot && b.mass > 18 && bestScore < 130;
+                    } else {
+                      b.targetAngle += (Math.random() - 0.5) * 1.1; b.boosting = false;
+                    }
+                  }
                 }
               }
               stepWorm(g, b, dt);
             });
 
-            const ph = p.segs[0];
-            if (Math.hypot(ph.x, ph.y) > g.R - 12) {
-              if (g.shield) { g.shield = false; p.invuln = 1.6; p.angle += Math.PI; p.targetAngle = p.angle; SFX.ult(); g.pops.push({ x: ph.x, y: ph.y, text: 'SHIELD!', col: '#7DD3FC', life: 28 }); }
-              else { finishGame('Nabrak dinding arena!'); return; }
-            }
+            // Spiked Mine Collisions (Player & AI!)
             for (let mi = 0; mi < g.mines.length; mi++) {
               const mn = g.mines[mi];
-              if (p.invuln <= 0 && Math.hypot(ph.x - mn.x, ph.y - mn.y) < mn.r + 10) {
-                if (g.shield) { g.shield = false; p.invuln = 1.6; SFX.ult(); g.pops.push({ x: ph.x, y: ph.y, text: 'SHIELD!', col: '#7DD3FC', life: 28 }); }
-                else { finishGame('Kena ranjau laut!'); return; }
+              if (p.invuln <= 0 && Math.hypot(ph.x - mn.x, ph.y - mn.y) < mn.r + pRad * 0.78) {
+                if (g.shield) { g.shield = false; p.invuln = 1.8; SFX.ult(); g.pops.push({ x: ph.x, y: ph.y, text: 'SHIELD!', col: '#7DD3FC', life: 32 }); }
+                else { finishGame('Kena Ranjau Duri!'); return; }
               }
             }
+
+            // Powerups Pickup
             for (let i = g.powerups.length - 1; i >= 0; i--) {
               const pw = g.powerups[i];
-              if (Math.hypot(ph.x - pw.x, ph.y - pw.y) < 28) {
-                g.powerups.splice(i, 1); SFX.coin();
-                if (pw.kind === 'shield') { g.shield = true; g.pops.push({ x: ph.x, y: ph.y - 10, text: 'SHIELD!', col: '#7DD3FC', life: 34 }); }
-                else if (pw.kind === 'magnet') { g.magnetLeft = 8.0; g.pops.push({ x: ph.x, y: ph.y - 10, text: 'MAGNET 8s!', col: '#F9A8D4', life: 34 }); }
-                else { g.dblLeft = 8.0; g.pops.push({ x: ph.x, y: ph.y - 10, text: '2x TUMBUH!', col: '#FDE047', life: 34 }); }
-                const a = Math.random() * Math.PI * 2, d = 240 + Math.random() * (g.R - 360);
-                g.powerups.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, kind: ['shield', 'magnet', 'dbl'][Math.floor(Math.random() * 3)] });
+              if (Math.hypot(ph.x - pw.x, ph.y - pw.y) < pRad + 22) {
+                SFX.coin();
+                if (pw.kind === 'shield') { g.shield = true; g.pops.push({ x: ph.x, y: ph.y - 12, text: 'SHIELD!', col: '#7DD3FC', life: 36 }); }
+                else if (pw.kind === 'magnet') { g.magnetLeft = 8.5; g.pops.push({ x: ph.x, y: ph.y - 12, text: 'MAGNET 8s!', col: '#F9A8D4', life: 36 }); }
+                else { g.dblLeft = 8.5; g.pops.push({ x: ph.x, y: ph.y - 12, text: '2x BESAR!', col: '#FDE047', life: 36 }); }
+                const a = Math.random() * Math.PI * 2, d = 520 + Math.random() * 680;
+                pw.x = ph.x + Math.cos(a) * d; pw.y = ph.y + Math.sin(a) * d;
+                pw.kind = ['shield', 'magnet', 'dbl'][Math.floor(Math.random() * 3)];
               }
             }
 
-            const growMult = g.dblLeft > 0 ? 1.85 : 1.0;
+            // Fruit Eating + Magnet Pull
+            const growMult = g.dblLeft > 0 ? 1.9 : 1.0;
             for (let i = g.foods.length - 1; i >= 0; i--) {
               const f = g.foods[i], dp = Math.hypot(ph.x - f.x, ph.y - f.y);
-              if (g.magnetLeft > 0 && dp < 155) { f.x += (ph.x - f.x) * Math.min(1, dt * 8.5); f.y += (ph.y - f.y) * Math.min(1, dt * 8.5); }
-              if (dp < 17 + f.r) { p.targetLen += f.val * 0.72 * growMult; g.foods.splice(i, 1); SFX.pop(Math.floor(p.targetLen)); continue; }
+              if (g.magnetLeft > 0 && dp < 170 + pRad * 2) { f.x += (ph.x - f.x) * Math.min(1, dt * 9); f.y += (ph.y - f.y) * Math.min(1, dt * 9); }
+              if (dp < pRad + f.r + 3) { p.mass += f.val * 0.72 * growMult; g.foods.splice(i, 1); SFX.pop(Math.floor(p.mass)); continue; }
               for (let bi = 0; bi < g.bots.length; bi++) {
-                const bh = g.bots[bi].segs[0];
-                if (Math.hypot(bh.x - f.x, bh.y - f.y) < 16 + f.r) { g.bots[bi].targetLen += f.val * 0.55; g.foods.splice(i, 1); break; }
+                const b = g.bots[bi], bh = b.segs[0], br = calcWormRadius(b.mass, b.isBoss);
+                if (Math.hypot(bh.x - f.x, bh.y - f.y) < br + f.r) { b.mass += f.val * 0.58; g.foods.splice(i, 1); break; }
               }
-            }
-            while (g.foods.length < 235) {
-              const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * (g.R - 65), big = Math.random() < 0.14;
-              g.foods.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, val: big ? 2.4 : 1, r: big ? 7.5 : 4.5, col: ['#5EEAD4', '#FDE68A', '#F9A8D4', '#7DD3FC', '#C4B5FD'][Math.floor(Math.random() * 5)] });
             }
 
+            // Worm vs Worm Collisions (Player Kills + AI vs AI Kills + Player Hit!)
             for (let bi = 0; bi < g.bots.length; bi++) {
-              const b = g.bots[bi], bh = b.segs[0];
-              let botDied = false;
+              const b = g.bots[bi], bh = b.segs[0], bRad = calcWormRadius(b.mass, b.isBoss);
+              let botDied = false, killedByPlayer = false;
               if (b.invuln <= 0) {
-                for (let k = 1; k < p.segs.length; k++) if (Math.hypot(bh.x - p.segs[k].x, bh.y - p.segs[k].y) < (b.isBoss ? 18 : 15)) { botDied = true; break; }
+                for (let k = 1; k < p.segs.length; k++) {
+                  if (Math.hypot(bh.x - p.segs[k].x, bh.y - p.segs[k].y) < pRad * 0.85 + bRad * 0.55) { botDied = true; killedByPlayer = true; break; }
+                }
+                if (!botDied) {
+                  for (let oi = 0; oi < g.bots.length; oi++) {
+                    if (oi === bi) continue;
+                    const o = g.bots[oi], oRad = calcWormRadius(o.mass, o.isBoss);
+                    for (let k = 1; k < o.segs.length; k += 2) {
+                      if (Math.hypot(bh.x - o.segs[k].x, bh.y - o.segs[k].y) < oRad * 0.8 + bRad * 0.5) { botDied = true; break; }
+                    }
+                    if (botDied) break;
+                  }
+                }
               }
               if (botDied) {
-                explodeWorm(g, b); g.kills++; SFX.ult();
-                g.pops.push({ x: bh.x, y: bh.y, text: b.isBoss ? `BOSS KO!` : `KO ${b.name}!`, col: '#FDE047', life: 44 });
-                setReact({ mood: 'impressed', text: b.isBoss ? `GILA! ${b.name} tumbang!! Mutiara berhamburan semua!` : `BOOM! ${b.name} nabrak badanmu! Sikat mutiaranya!` });
-                const na = Math.random() * Math.PI * 2, nd = 520 + Math.random() * (g.R - 680);
-                g.bots[bi] = makeWorm(Math.cos(na) * nd, Math.sin(na) * nd, na + Math.PI, b.isBoss ? 56 : 16 + Math.floor(Math.random() * 16), b.color, b.name, false, b.isBoss);
+                explodeIntoFruits(g, b);
+                if (killedByPlayer) {
+                  g.kills++; SFX.ult();
+                  g.pops.push({ x: bh.x, y: bh.y, text: b.isBoss ? 'BOSS JADI BUAH!' : `KO ${b.name}!`, col: '#FDE047', life: 48 });
+                  setReact({ mood: 'impressed', text: b.isBoss ? `GILA!! ${b.name} meledak jadi pesta buah raksasa!! Buruan makan!` : `Mantap! ${b.name} jadi buah-buahan tuh, langsung sikat!` });
+                }
+                const na = Math.random() * Math.PI * 2, nd = 720 + Math.random() * 560;
+                g.bots[bi] = makeWorm(ph.x + Math.cos(na) * nd, ph.y + Math.sin(na) * nd, na + Math.PI, b.isBoss ? 68 : 18 + Math.random() * 24, b.skinObj, b.style.head, b.isBoss ? 'crown' : 'none', b.name, false, b.isBoss);
                 continue;
               }
               if (p.invuln <= 0) {
-                const radHit = b.isBoss ? 17 : 14;
                 for (let k = 0; k < b.segs.length; k++) {
-                  if (Math.hypot(ph.x - b.segs[k].x, ph.y - b.segs[k].y) < radHit) {
-                    if (g.shield) { g.shield = false; p.invuln = 1.6; SFX.ult(); g.pops.push({ x: ph.x, y: ph.y, text: 'SHIELD!', col: '#7DD3FC', life: 28 }); break; }
+                  if (Math.hypot(ph.x - b.segs[k].x, ph.y - b.segs[k].y) < bRad * 0.82 + pRad * 0.5) {
+                    if (g.shield) { g.shield = false; p.invuln = 1.8; SFX.ult(); g.pops.push({ x: ph.x, y: ph.y, text: 'SHIELD!', col: '#7DD3FC', life: 32 }); break; }
                     else { finishGame(`Nabrak ${b.name}!`); return; }
                   }
                 }
               }
             }
 
-            for (let i = g.pops.length - 1; i >= 0; i--) { g.pops[i].y -= 28 * dt; g.pops[i].life--; if (g.pops[i].life <= 0) g.pops.splice(i, 1); }
+            for (let i = g.pops.length - 1; i >= 0; i--) { g.pops[i].y -= 30 * dt; g.pops[i].life--; if (g.pops[i].life <= 0) g.pops.splice(i, 1); }
 
-            // Compute Live Leaderboard & Rank
-            const ranked = [p, ...g.bots].map(w => ({ name: w.name, len: Math.round(w.targetLen), me: w.isPlayer, col: w.color })).sort((a, b) => b.len - a.len);
+            const ranked = [p, ...g.bots].map(w => ({ name: w.name, mass: Math.round(w.mass), me: w.isPlayer })).sort((a, b) => b.mass - a.mass);
             g.leaders = ranked.slice(0, 5);
             const myRank = ranked.findIndex(r => r.me) + 1;
             g.uiAcc += dt;
-            if (g.uiAcc >= 0.15) { g.uiAcc = 0; setHud({ len: Math.round(p.targetLen), kills: g.kills, rank: myRank, total: ranked.length, shield: g.shield, magnet: g.magnetLeft > 0, dbl: g.dblLeft > 0 }); }
+            if (g.uiAcc >= 0.15) { g.uiAcc = 0; setHud({ mass: Math.round(p.mass), kills: g.kills, rank: myRank, total: ranked.length, shield: g.shield, magnet: g.magnetLeft > 0, dbl: g.dblLeft > 0 }); }
 
-            // RENDER PANORAMIC MEGA ARENA (Zooms out slightly as player grows!)
-            const zoom = Math.max(0.76, Math.min(1.02, 1.06 - (p.targetLen - 18) * 0.0022));
+            // RENDER INFINITE ENDLESS WORLD (Smooth Dynamic Zoom-Out as Player Fattens!)
+            const zoom = Math.max(0.58, Math.min(1.02, 1.08 - (pRad - 11.2) * 0.022));
             ctx.fillStyle = '#040C1C'; ctx.fillRect(0, 0, W, H);
-            ctx.save();
-            ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-ph.x, -ph.y);
+            ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-ph.x, -ph.y);
 
-            const halfVisW = (W / 2) / zoom + 70, halfVisH = (H / 2) / zoom + 70;
-            ctx.strokeStyle = 'rgba(125, 211, 252, 0.065)'; ctx.lineWidth = 1;
-            const gx0 = Math.floor((ph.x - halfVisW) / 64) * 64, gy0 = Math.floor((ph.y - halfVisH) / 64) * 64;
-            for (let x = gx0; x < ph.x + halfVisW; x += 64) { ctx.beginPath(); ctx.moveTo(x, ph.y - halfVisH); ctx.lineTo(x, ph.y + halfVisH); ctx.stroke(); }
-            for (let y = gy0; y < ph.y + halfVisH; y += 64) { ctx.beginPath(); ctx.moveTo(ph.x - halfVisW, y); ctx.lineTo(ph.x + halfVisW, y); ctx.stroke(); }
+            const halfVisW = (W / 2) / zoom + 85, halfVisH = (H / 2) / zoom + 85;
+            // Infinite soft glowing hex/tile background grid
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.07)'; ctx.lineWidth = 1.2;
+            const gx0 = Math.floor((ph.x - halfVisW) / 72) * 72, gy0 = Math.floor((ph.y - halfVisH) / 72) * 72;
+            for (let x = gx0; x < ph.x + halfVisW; x += 72) { ctx.beginPath(); ctx.moveTo(x, ph.y - halfVisH); ctx.lineTo(x, ph.y + halfVisH); ctx.stroke(); }
+            for (let y = gy0; y < ph.y + halfVisH; y += 72) { ctx.beginPath(); ctx.moveTo(ph.x - halfVisW, y); ctx.lineTo(ph.x + halfVisW, y); ctx.stroke(); }
 
-            ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 8;
-            ctx.beginPath(); ctx.arc(0, 0, g.R, 0, Math.PI * 2); ctx.stroke();
-
+            // Juicy Vector Fruits!
             g.foods.forEach(f => {
               if (Math.abs(f.x - ph.x) > halfVisW || Math.abs(f.y - ph.y) > halfVisH) return;
-              ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+              drawFruitIcon(ctx, f.x, f.y, f.r, f.kind, now);
             });
+
+            // Powerups
             g.powerups.forEach(pw => {
               if (Math.abs(pw.x - ph.x) > halfVisW || Math.abs(pw.y - ph.y) > halfVisH) return;
-              const sc = 1 + Math.sin(now * 0.008) * 0.14;
+              const sc = 1 + Math.sin(now * 0.008) * 0.14, col = pw.kind === 'shield' ? '#7DD3FC' : pw.kind === 'magnet' ? '#F9A8D4' : '#FDE047';
               ctx.save(); ctx.translate(pw.x, pw.y); ctx.scale(sc, sc);
-              const col = pw.kind === 'shield' ? '#7DD3FC' : pw.kind === 'magnet' ? '#F9A8D4' : '#FDE047';
-              ctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.stroke();
-              ctx.fillStyle = col; ctx.font = '800 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillStyle = 'rgba(7, 17, 34, 0.86)'; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+              ctx.fillStyle = col; ctx.font = '800 11.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.fillText(pw.kind === 'shield' ? 'SH' : pw.kind === 'magnet' ? 'MG' : '2X', 0, 1);
               ctx.restore();
             });
+
+            // ULTRA-CLEAR HIGH-CONTRAST SPIKED MINES (Ranjau Duri Berkilau!)
             g.mines.forEach(mn => {
               if (Math.abs(mn.x - ph.x) > halfVisW || Math.abs(mn.y - ph.y) > halfVisH) return;
-              ctx.save(); ctx.translate(mn.x, mn.y); ctx.rotate(now * 0.001 + mn.phase);
-              ctx.fillStyle = 'rgba(225, 29, 72, 0.34)'; ctx.beginPath(); ctx.arc(0, 0, mn.r + 5, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#FB7185'; ctx.beginPath();
-              for (let k = 0; k < 12; k++) { const a = (Math.PI * 2 * k) / 12, rd = k % 2 === 0 ? mn.r + 4 : mn.r - 4; if (k === 0) ctx.moveTo(Math.cos(a) * rd, Math.sin(a) * rd); else ctx.lineTo(Math.cos(a) * rd, Math.sin(a) * rd); }
-              ctx.closePath(); ctx.fill(); ctx.restore();
+              const pulse = 1 + Math.sin(now * 0.008 + mn.phase) * 0.12;
+              ctx.save(); ctx.translate(mn.x, mn.y);
+              // Outer warning ring
+              ctx.strokeStyle = 'rgba(251, 113, 133, 0.65)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+              ctx.beginPath(); ctx.arc(0, 0, (mn.r + 9) * pulse, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+              ctx.fillStyle = 'rgba(225, 29, 72, 0.28)'; ctx.beginPath(); ctx.arc(0, 0, mn.r + 6, 0, Math.PI * 2); ctx.fill();
+              ctx.rotate(now * 0.0014 + mn.phase);
+              // Sharp glowing metallic spikes
+              ctx.fillStyle = '#FB7185'; ctx.strokeStyle = '#FFE4E6'; ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              for (let k = 0; k < 20; k++) { const a = (Math.PI * 2 * k) / 20, rd = k % 2 === 0 ? mn.r + 8 : mn.r - 4; if (k === 0) ctx.moveTo(Math.cos(a) * rd, Math.sin(a) * rd); else ctx.lineTo(Math.cos(a) * rd, Math.sin(a) * rd); }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+              // Dark core + glowing red eye dot
+              ctx.fillStyle = '#1E1B4B'; ctx.beginPath(); ctx.arc(0, 0, mn.r * 0.56, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#FEF08A'; ctx.beginPath(); ctx.arc(0, 0, mn.r * 0.22, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
             });
 
             const drawWorm = (w) => {
-              const baseR = w.isBoss ? 15.5 : w.isPlayer ? 12.2 : 10.2;
+              const baseR = calcWormRadius(w.mass, w.isBoss);
               for (let i = w.segs.length - 1; i >= 0; i--) {
                 const seg = w.segs[i];
                 if (Math.abs(seg.x - ph.x) > halfVisW || Math.abs(seg.y - ph.y) > halfVisH) continue;
-                const r = i === 0 ? baseR + 2 : Math.max(5.5, baseR * (1 - (i / w.segs.length) * 0.4));
-                ctx.fillStyle = w.boosting && i % 2 === 0 ? '#FFFFFF' : w.color;
-                ctx.globalAlpha = w.invuln > 0 ? 0.55 + Math.sin(now * 0.02) * 0.3 : (i % 2 === 0 ? 1 : 0.84);
+                const r = i === 0 ? baseR * 1.08 : Math.max(6, baseR * (1 - (i / w.segs.length) * 0.36));
+                ctx.fillStyle = w.boosting && i % 2 === 0 ? '#FFFFFF' : getSkinSegColor(w.skinObj, i, now);
+                ctx.globalAlpha = w.invuln > 0 ? 0.55 + Math.sin(now * 0.02) * 0.3 : 0.96;
                 ctx.beginPath(); ctx.arc(seg.x, seg.y, r, 0, Math.PI * 2); ctx.fill();
+                if (i % 2 === 0) { ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke(); }
               }
               ctx.globalAlpha = 1;
               const hd = w.segs[0]; if (Math.abs(hd.x - ph.x) > halfVisW || Math.abs(hd.y - ph.y) > halfVisH) return;
-              const ea = w.angle, off = baseR * 0.56;
-              const ex1 = hd.x + Math.cos(ea + 0.55) * off, ey1 = hd.y + Math.sin(ea + 0.55) * off;
-              const ex2 = hd.x + Math.cos(ea - 0.55) * off, ey2 = hd.y + Math.sin(ea - 0.55) * off;
-              ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(ex1, ey1, 3.8, 0, Math.PI * 2); ctx.arc(ex2, ey2, 3.8, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#071122'; ctx.beginPath(); ctx.arc(ex1 + Math.cos(ea), ey1 + Math.sin(ea), 1.9, 0, Math.PI * 2); ctx.arc(ex2 + Math.cos(ea), ey2 + Math.sin(ea), 1.9, 0, Math.PI * 2); ctx.fill();
-              if (w.isPlayer && g.shield) { ctx.strokeStyle = '#7DD3FC'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(hd.x, hd.y, 22, 0, Math.PI * 2); ctx.stroke(); }
-              if (w.isBoss) { ctx.fillStyle = '#FEF08A'; ctx.font = '800 11px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`★ ${w.name}`, hd.x, hd.y - 22); }
-              else if (!w.isPlayer) { ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.font = '700 10px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(w.name, hd.x, hd.y - 16); }
+              drawStyledWormHead(ctx, hd, w.angle, baseR, w.style, w.isBoss);
+              if (w.isPlayer && g.shield) { ctx.strokeStyle = '#7DD3FC'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hd.x, hd.y, baseR + 10, 0, Math.PI * 2); ctx.stroke(); }
+              if (w.isBoss) { ctx.fillStyle = '#FEF08A'; ctx.font = '800 12px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`★ ${w.name}`, hd.x, hd.y - baseR - 12); }
+              else if (!w.isPlayer) { ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.font = '700 10.5px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(w.name, hd.x, hd.y - baseR - 9); }
             };
             g.bots.forEach(drawWorm); drawWorm(p);
-            g.pops.forEach(pp => { ctx.save(); ctx.globalAlpha = Math.max(0, pp.life / 34); ctx.fillStyle = pp.col; ctx.font = '800 15px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(pp.text, pp.x, pp.y); ctx.restore(); });
+            g.pops.forEach(pp => { ctx.save(); ctx.globalAlpha = Math.max(0, pp.life / 38); ctx.fillStyle = pp.col; ctx.font = '800 16px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(pp.text, pp.x, pp.y); ctx.restore(); });
             ctx.restore();
 
-            // Crisp Circular Radar (Top-Left below HUD in FS, or Top-Right in normal)
-            const rr = W > 560 ? 44 : 34;
-            const rx = W - rr - 14, ry = (isFS ? 60 : 14) + rr;
-            ctx.fillStyle = 'rgba(5, 13, 28, 0.72)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
-            g.bots.forEach(b => { ctx.fillStyle = b.isBoss ? '#FDE047' : b.color; ctx.beginPath(); ctx.arc(rx + (b.segs[0].x / g.R) * (rr - 5), ry + (b.segs[0].y / g.R) * (rr - 5), b.isBoss ? 3.2 : 2, 0, Math.PI * 2); ctx.fill(); });
-            ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(rx + (ph.x / g.R) * (rr - 5), ry + (ph.y / g.R) * (rr - 5), 3.4, 0, Math.PI * 2); ctx.fill();
+            // Relative Sector Radar (Shows Bosses, Rivals & Mines around you!)
+            const rr = W > 560 ? 44 : 34, rx = W - rr - 14, ry = (isFS ? 60 : 14) + rr, radRange = 1450;
+            ctx.fillStyle = 'rgba(5, 13, 28, 0.74)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(94, 234, 212, 0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+            g.mines.forEach(mn => {
+              const dx = (mn.x - ph.x) / radRange, dy = (mn.y - ph.y) / radRange;
+              if (Math.hypot(dx, dy) < 0.92) { ctx.fillStyle = '#FB7185'; ctx.fillRect(rx + dx * rr - 1.2, ry + dy * rr - 1.2, 2.4, 2.4); }
+            });
+            g.bots.forEach(b => {
+              const dx = (b.segs[0].x - ph.x) / radRange, dy = (b.segs[0].y - ph.y) / radRange;
+              if (Math.hypot(dx, dy) < 0.94) { ctx.fillStyle = b.isBoss ? '#FDE047' : b.skinObj.c1; ctx.beginPath(); ctx.arc(rx + dx * rr, ry + dy * rr, b.isBoss ? 3.5 : 2.2, 0, Math.PI * 2); ctx.fill(); }
+            });
+            ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(rx, ry, 3.5, 0, Math.PI * 2); ctx.fill();
 
-            // Mini Top-5 Leaderboard on wide/landscape view!
             if (W >= 460 && g.leaders.length) {
               const lx = 14, ly = isFS ? 58 : 14;
-              ctx.fillStyle = 'rgba(5, 13, 28, 0.62)'; ctx.beginPath(); ctx.roundRect(lx, ly, 128, 92, 12); ctx.fill();
+              ctx.fillStyle = 'rgba(5, 13, 28, 0.64)'; ctx.beginPath(); ctx.roundRect(lx, ly, 128, 92, 12); ctx.fill();
               ctx.font = '700 10.5px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
               g.leaders.forEach((ld, idx) => {
-                ctx.fillStyle = ld.me ? '#5EEAD4' : '#CBD5E1';
-                ctx.fillText(`${idx + 1}. ${ld.name}`, lx + 9, ly + 8 + idx * 16);
-                ctx.textAlign = 'right'; ctx.fillStyle = ld.me ? '#FDE68A' : '#94A3B8';
-                ctx.fillText(String(ld.len), lx + 120, ly + 8 + idx * 16);
+                ctx.fillStyle = ld.me ? '#5EEAD4' : '#CBD5E1'; ctx.fillText(`${idx + 1}. ${ld.name}`, lx + 9, ly + 8 + idx * 16);
+                ctx.textAlign = 'right'; ctx.fillStyle = ld.me ? '#FDE68A' : '#94A3B8'; ctx.fillText(String(ld.mass), lx + 120, ly + 8 + idx * 16);
                 ctx.textAlign = 'left';
               });
             }
@@ -2101,11 +2443,13 @@
           onPointerCancel: () => { boostRef.current = false; setBoosting(false); }
         };
 
+        const curStyle = wormStyle || { skin: 'ocean', head: 'kawaii', acc: 'crown' };
+
         return h('div', { className: `game-stage-wrap view-anim ${isFS ? 'fs-immersive' : ''}` },
           h(GameReactionBar, { mood: react.mood, text: react.text }),
           isFS ? h('div', { className: 'fs-hud-top' },
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-              h('span', { className: 'glass-chip is-gold font-mono' }, `Panjang ${hud.len}`),
+              h('span', { className: 'glass-chip is-gold font-mono' }, `Ukuran ${hud.mass}`),
               h('span', { className: 'glass-chip is-teal font-mono' }, `#${hud.rank}/${hud.total}`),
               hud.kills > 0 && h('span', { className: 'glass-chip is-violet font-mono' }, `KO ${hud.kills}`),
               hud.shield && h('span', { className: 'glass-chip is-teal' }, 'Shield'),
@@ -2113,18 +2457,20 @@
               hud.dbl && h('span', { className: 'glass-chip is-gold' }, '2x')
             ),
             h('div', { style: { display: 'flex', gap: '6px' } },
+              h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { SFX.tap(); if (playing) togglePause(true); setCustOpen(true); }, title: 'Ganti Gaya' }, h(Icon, { name: 'palette', size: 15 })),
               playing && h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { SFX.tap(); togglePause(); } }, h(Icon, { name: paused ? 'play' : 'pause', size: 15 })),
               h('button', { type: 'button', className: 'glass-chip is-teal', onClick: () => onToggleFS(false) }, h(Icon, { name: 'shrink', size: 14 }), 'Keluar')
             )
           ) : h('div', { style: { width: 'min(100%, 560px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
             h('div', { style: { display: 'flex', gap: '6px' } },
-              h('span', { className: 'glass-chip is-gold font-mono' }, `Panjang ${hud.len}`),
+              h('span', { className: 'glass-chip is-gold font-mono' }, `Ukuran ${hud.mass}`),
               h('span', { className: 'glass-chip is-teal font-mono' }, `#${hud.rank}/${hud.total}`),
               hud.kills > 0 && h('span', { className: 'glass-chip is-violet font-mono' }, `KO ${hud.kills}`)
             ),
-            h('div', { style: { display: 'flex', gap: '6px' } },
+            h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+              h('button', { type: 'button', className: 'btn btn-pink', style: { minHeight: '34px', padding: '0 11px', fontSize: '11.5px' }, onClick: () => { SFX.tap(); if (playing) togglePause(true); setCustOpen(true); } }, h(Icon, { name: 'palette', size: 14 }), 'Gaya Cacing'),
               playing && h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { SFX.tap(); togglePause(); } }, h(Icon, { name: paused ? 'play' : 'pause', size: 15 })),
-              h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => onToggleFS(true, 'landscape') }, h(Icon, { name: 'expand', size: 14 }), 'Full Layar (Miring)')
+              h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => onToggleFS(true, 'landscape') }, h(Icon, { name: 'expand', size: 14 }), 'Full Layar')
             )
           ),
           h('div', { ref: boxRef, className: `stage-box is-wide ${isFS ? 'fs-canvas-full' : ''}` },
@@ -2133,21 +2479,25 @@
               onPointerDown: (e) => { if (!playing) return; e.preventDefault(); steerFromCanvas(e); },
               onPointerMove: (e) => { if (!playing || e.buttons === 0) return; e.preventDefault(); steerFromCanvas(e); }
             }),
-            playing && paused && h('div', { className: 'stage-overlay' },
+            playing && paused && !custOpen && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', color: '#BAE6FD' } }, 'Dijeda Bentar'),
               h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.tap(); togglePause(false); } }, 'Lanjut Main')
             ),
             !playing && h('div', { className: 'stage-overlay' },
               result ? h(React.Fragment, null,
                 h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#FDE68A' } }, result.reason),
-                h('div', { className: 'font-mono', style: { fontSize: '13px', color: '#BAE6FD' } }, `Panjang ${result.len} • ${result.kills} KO • +${result.pearls} Pearls`),
-                h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Main Lagi')
-              ) : h(React.Fragment, null,
-                h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700 } }, 'Cacing Neon Mega Arena'),
-                h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '310px' } }, `Rekor: ${bestLength} • Map 5× lebih luas, 12 lawan + 2 Boss! Klik Full Layar & miringin HP biar makin puas.`),
+                h('div', { className: 'font-mono', style: { fontSize: '13px', color: '#BAE6FD' } }, `Ukuran ${result.mass} • ${result.kills} KO • +${result.pearls} Pearls`),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
-                  h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Masuk Arena'),
-                  !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'landscape'); startGame(); } }, h(Icon, { name: 'expand', size: 14 }), 'Main Full Layar')
+                  h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Main Lagi'),
+                  h('button', { type: 'button', className: 'btn btn-pink', onClick: () => { SFX.tap(); setCustOpen(true); } }, h(Icon, { name: 'palette', size: 14 }), 'Ganti Gaya')
+                )
+              ) : h(React.Fragment, null,
+                h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700 } }, 'Cacing Buah Tanpa Batas'),
+                h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '320px' } }, `Rekor: ${bestLength} • Map tak terbatas, makan buah bikin makin gede & tebal, cacing lawan bisa menghindar & nyerang!`),
+                h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
+                  h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Mulai'),
+                  h('button', { type: 'button', className: 'btn btn-pink', onClick: () => { SFX.tap(); setCustOpen(true); } }, h(Icon, { name: 'palette', size: 14 }), 'Custom Cacing'),
+                  !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'landscape'); startGame(); } }, h(Icon, { name: 'expand', size: 14 }), 'Full Layar')
                 )
               )
             )
@@ -2160,58 +2510,77 @@
           ) : h('div', { className: 'control-deck' },
             joyEl,
             h('button', { type: 'button', className: `big-action-btn is-blue ${boosting ? 'is-active' : ''}`, ...boostProps },
-              h(Icon, { name: 'zap', size: 20 }), h('span', null, 'TAHAN: NGEBUT!'), h('span', { style: { fontSize: '10px', opacity: 0.88, fontWeight: 600 } }, 'Salip & potong jalan cacing Boss')
+              h(Icon, { name: 'zap', size: 20 }), h('span', null, 'TAHAN: NGEBUT!'), h('span', { style: { fontSize: '10px', opacity: 0.88, fontWeight: 600 } }, 'Potong jalan lawan biar jadi pesta buah')
+            )
+          ),
+
+          // INTERACTIVE LIVE-PREVIEW WORM CUSTOMIZER MODAL!
+          custOpen && h('div', { className: 'modal-backdrop', onClick: () => { setCustOpen(false); if (playing) togglePause(false); } },
+            h('div', { className: 'modal-card', style: { maxWidth: '420px', alignItems: 'stretch' }, onClick: (e) => e.stopPropagation() },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+                h('span', { className: 'font-serif', style: { fontSize: '22px', fontWeight: 700 } }, 'Custom Gaya Cacing'),
+                h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { setCustOpen(false); if (playing) togglePause(false); } }, h(Icon, { name: 'close', size: 15 }))
+              ),
+              h(WormPreviewCanvas, { style: curStyle }),
+              h('div', { style: { fontSize: '11.5px', fontWeight: 800, color: '#5EEAD4' } }, 'Warna & Pola Badan'),
+              h('div', { className: 'cust-grid' },
+                WORM_SKINS.map(sk => h('button', {
+                  key: sk.id, type: 'button', className: `cust-chip ${curStyle.skin === sk.id ? 'active' : ''}`,
+                  onClick: () => { SFX.tap(); onChangeWormStyle({ ...curStyle, skin: sk.id }); }
+                }, h('span', { className: 'swatch-dot', style: { background: sk.pat === 'rainbow' ? 'linear-gradient(135deg,#F43F5E,#FACC15,#34D399,#38BDF8,#A855F7)' : `linear-gradient(135deg,${sk.c1},${sk.c2})` } }), sk.name))
+              ),
+              h('div', { style: { fontSize: '11.5px', fontWeight: 800, color: '#F9A8D4' } }, 'Gaya Kepala & Mata'),
+              h('div', { className: 'cust-grid', style: { gridTemplateColumns: 'repeat(3, 1fr)' } },
+                WORM_HEADS.map(hd => h('button', {
+                  key: hd.id, type: 'button', className: `cust-chip ${curStyle.head === hd.id ? 'active' : ''}`,
+                  onClick: () => { SFX.tap(); onChangeWormStyle({ ...curStyle, head: hd.id }); }
+                }, hd.name))
+              ),
+              h('div', { style: { fontSize: '11.5px', fontWeight: 800, color: '#FDE68A' } }, 'Aksesoris Kepala'),
+              h('div', { className: 'cust-grid', style: { gridTemplateColumns: 'repeat(5, 1fr)' } },
+                WORM_ACCS.map(ac => h('button', {
+                  key: ac.id, type: 'button', className: `cust-chip ${curStyle.acc === ac.id ? 'active' : ''}`,
+                  onClick: () => { SFX.tap(); onChangeWormStyle({ ...curStyle, acc: ac.id }); }
+                }, ac.name))
+              ),
+              h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.win(); setCustOpen(false); if (playing) togglePause(false); } }, 'Pakai Gaya Ini')
             )
           )
         );
       });
 
       /* =====================================================================
-         7. GAME 2 (NEW!): ZUMA LEMURIA (INTERACTIVE PEARL CHAIN SHOOTER!)
-            Landscape & Portrait Fullscreen • 3 Winding Ocean Spiral Tracks
-            Aim Laser + 1-Tap Swap • Magnetic Back-Roll Chain Combos!
-            Bomb / Slow / Reverse Power-Up Marbles + Bonus Gold Coins!
+         7. GAME 2 (V10 OVERHAULED!): ZUMA LEMURIA DELUXE!
+            Center Animated Mermaid / Frog Mascot Toggle • Ornate Rotating Jewel
+            Marbles • Authentic Magnetic Gap Roll-Back + Back-Break Pullback!
+            Sunken Ocean Temple Track • Bom/Slow/Mundur • Fullscreen Landscape!
          ===================================================================== */
       const ZUMA_COLORS = [
-        { main: '#38BDF8', hi: '#E0F2FE', dk: '#0369A1' }, // Ocean Blue
-        { main: '#F472B6', hi: '#FCE7F3', dk: '#9D174D' }, // Coral Pink
-        { main: '#FACC15', hi: '#FEFCE8', dk: '#A16207' }, // Sun Gold
-        { main: '#34D399', hi: '#D1FAE5', dk: '#047857' }, // Sea Mint
-        { main: '#A855F7', hi: '#F3E8FF', dk: '#6B21A8' }  // Deep Violet
+        { main: '#38BDF8', hi: '#E0F2FE', dk: '#0369A1', rune: 'wave' },
+        { main: '#F472B6', hi: '#FCE7F3', dk: '#9D174D', rune: 'heart' },
+        { main: '#FACC15', hi: '#FEFCE8', dk: '#A16207', rune: 'star' },
+        { main: '#34D399', hi: '#D1FAE5', dk: '#047857', rune: 'shell' },
+        { main: '#A855F7', hi: '#F3E8FF', dk: '#6B21A8', rune: 'swirl' }
       ];
 
-      // Build dense uniform arc-length sampled spline paths in normalized virtual space (800 x 500)
       const buildZumaTrack = (stageIdx) => {
-        const raw = [];
-        const N = 420;
+        const raw = [], N = 440;
         if (stageIdx === 0) {
-          // Stage 1: Classic Deep-Sea Spiral winding inward around center turret!
           for (let i = 0; i <= N; i++) {
-            const t = i / N;
-            const ang = -Math.PI * 0.85 + t * Math.PI * 4.25;
-            const rx = 355 - t * 235, ry = 212 - t * 138;
-            raw.push({ x: 400 + Math.cos(ang) * rx, y: 250 + Math.sin(ang) * ry });
+            const t = i / N, ang = -Math.PI * 0.85 + t * Math.PI * 4.25;
+            raw.push({ x: 400 + Math.cos(ang) * (356 - t * 234), y: 250 + Math.sin(ang) * (212 - t * 136) });
           }
         } else if (stageIdx === 1) {
-          // Stage 2: Twin Ocean Waves framing center turret
           for (let i = 0; i <= N; i++) {
-            const t = i / N;
-            const ang = -Math.PI + t * Math.PI * 3.85;
-            const wave = Math.sin(t * Math.PI * 6) * 24;
-            const rx = 345 - t * 220 + wave, ry = 205 - t * 128 + wave * 0.6;
-            raw.push({ x: 400 + Math.cos(ang) * rx, y: 250 + Math.sin(ang) * ry });
+            const t = i / N, ang = -Math.PI + t * Math.PI * 3.85, wave = Math.sin(t * Math.PI * 6) * 22;
+            raw.push({ x: 400 + Math.cos(ang) * (346 - t * 220 + wave), y: 250 + Math.sin(ang) * (205 - t * 128 + wave * 0.6) });
           }
         } else {
-          // Stage 3: Abyssal Figure-Loop Vortex (fast & intense!)
           for (let i = 0; i <= N; i++) {
-            const t = i / N;
-            const ang = Math.PI * 0.15 + t * Math.PI * 4.6;
-            const rx = 360 - t * 245, ry = 215 - t * 145;
-            const mod = 1 + Math.cos(ang * 2) * 0.08;
-            raw.push({ x: 400 + Math.cos(ang) * rx * mod, y: 250 + Math.sin(ang) * ry * mod });
+            const t = i / N, ang = Math.PI * 0.15 + t * Math.PI * 4.6, mod = 1 + Math.cos(ang * 2) * 0.08;
+            raw.push({ x: 400 + Math.cos(ang) * (360 - t * 244) * mod, y: 250 + Math.sin(ang) * (215 - t * 142) * mod });
           }
         }
-        // Compute cumulative arc length
         const pts = [{ x: raw[0].x, y: raw[0].y, dist: 0 }];
         let total = 0;
         for (let i = 1; i < raw.length; i++) {
@@ -2240,11 +2609,13 @@
         const onFinRef = useRef(onFinish); onFinRef.current = onFinish;
         const upRef = useRef(upgrades); upRef.current = upgrades;
 
+        const [mascot, setMascot] = useState('mermaid'); // 'mermaid' | 'frog'
+        const mascotRef = useRef('mermaid'); mascotRef.current = mascot;
         const [playing, setPlaying] = useState(false);
         const [paused, setPaused] = useState(false);
         const pausedRef = useRef(false);
         const [hud, setHud] = useState({ stage: 1, score: 0, pct: 0, chain: 0, slowLeft: 0 });
-        const [react, setReact] = useState({ mood: 'chill', text: 'Arahin lalu lepas buat nembak mutiara! Tap meriam tengah buat tukar warna bola.' });
+        const [react, setReact] = useState({ mood: 'chill', text: 'Sekarang di tengah ada Putri Duyung / Kodok! Hancurin barisan belakang biar yang depan ketarik balik!' });
         const [result, setResult] = useState(null);
 
         const togglePause = useCallback((v = null) => {
@@ -2274,8 +2645,7 @@
 
         const pickLiveColor = (s) => {
           const present = Array.from(new Set(s.marbles.map(m => m.col)));
-          if (present.length > 0) return present[Math.floor(Math.random() * present.length)];
-          return Math.floor(Math.random() * s.numColors);
+          return present.length > 0 ? present[Math.floor(Math.random() * present.length)] : Math.floor(Math.random() * s.numColors);
         };
 
         const startStage = useCallback((stageNum, carryScore = 0) => {
@@ -2284,8 +2654,8 @@
           const W = (box && box.clientWidth) || 560, H = (box && box.clientHeight) || 380;
           const track = buildZumaTrack((stageNum - 1) % 3);
           const numColors = stageNum === 1 ? 4 : 5;
-          const totalToSpawn = 34 + stageNum * 12;
-          const diam = 30;
+          const totalToSpawn = 36 + stageNum * 12;
+          const diam = 31;
           const marbles = [];
           let lastCol = Math.floor(Math.random() * numColors);
           for (let i = 0; i < 16; i++) {
@@ -2293,17 +2663,16 @@
             lastCol = col;
             marbles.push({ id: i + 1, col, pos: (16 - i) * diam, power: null });
           }
-          const st = {
+          stRef.current = {
             W, H, stage: stageNum, track, diam, numColors, running: true,
-            score: carryScore, goalScore: carryScore + 900 + stageNum * 450,
-            spawnLeft: totalToSpawn, seq: 100, marbles, bullets: [], particles: [], pops: [],
-            turretAng: -Math.PI / 2, curCol: Math.floor(Math.random() * numColors), nextCol: Math.floor(Math.random() * numColors),
+            score: carryScore, spawnLeft: totalToSpawn, seq: 100,
+            marbles, bullets: [], particles: [], shockwaves: [], pops: [],
+            turretAng: -Math.PI / 2, recoil: 0, curCol: Math.floor(Math.random() * numColors), nextCol: Math.floor(Math.random() * numColors),
             baseSpeed: 42 + stageNum * 10, slowLeft: 0, revLeft: 0, chainCombo: 0,
             bonusCoin: null, coinTimer: 7.5, shake: 0, uiAcc: 0, lastTs: performance.now()
           };
-          stRef.current = st;
           setHud({ stage: stageNum, score: carryScore, pct: 0, chain: 0, slowLeft: 0 });
-          setReact({ mood: 'cheer', text: stageNum === 1 ? 'Jangan sampai mutiaranya ketelan pusaran! Tembak 3 sewarna biar meledak!' : `Stage ${stageNum}! Jalurnya lebih cepat & ada 5 warna, siapin refleks!` });
+          setReact({ mood: 'cheer', text: stageNum === 1 ? 'Tembak bola sewarna! Kalau bagian belakang hancur, barisan depan ketarik balik lho!' : `Stage ${stageNum}! Makin cepat & 5 warna, incar kombo tarik balik!` });
           setPlaying(true);
         }, []);
 
@@ -2322,68 +2691,74 @@
 
         const fireMarble = (vx, vy) => {
           const s = stRef.current; if (!s || !s.running || pausedRef.current) return;
-          if (Math.hypot(vx - 400, vy - 250) < 38) { swapMarble(); return; } // Tap turret center to swap!
+          if (Math.hypot(vx - 400, vy - 250) < 42) { swapMarble(); return; }
           if (s.bullets.length >= 2) return;
           const ang = Math.atan2(vy - 250, vx - 400);
-          s.turretAng = ang;
-          s.bullets.push({ x: 400 + Math.cos(ang) * 30, y: 250 + Math.sin(ang) * 30, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, col: s.curCol });
+          s.turretAng = ang; s.recoil = 1.0;
+          s.bullets.push({ x: 400 + Math.cos(ang) * 34, y: 250 + Math.sin(ang) * 34, vx: Math.cos(ang) * 780, vy: Math.sin(ang) * 780, col: s.curCol });
           SFX.shoot();
-          s.curCol = s.nextCol;
-          s.nextCol = pickLiveColor(s);
+          s.curCol = s.nextCol; s.nextCol = pickLiveColor(s);
         };
 
         useEffect(() => {
           if (!playing) return;
           const cv = canvasRef.current; if (!cv) return;
 
-          const spawnBurst = (g, x, y, colHex, count = 10) => {
+          const spawnBurst = (g, x, y, colHex, count = 11) => {
+            g.shockwaves.push({ x, y, r: 8, maxR: 52, col: colHex, life: 0.28, maxLife: 0.28 });
             for (let i = 0; i < count; i++) {
-              const a = Math.random() * Math.PI * 2, spd = 65 + Math.random() * 140;
-              g.particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 3 + Math.random() * 4, col: colHex, life: 0.42, maxLife: 0.42 });
+              const a = Math.random() * Math.PI * 2, spd = 70 + Math.random() * 155;
+              g.particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 3 + Math.random() * 4, col: colHex, life: 0.44, maxLife: 0.44 });
             }
           };
 
-          // Resolve 3+ match at index idx, apply power-ups, and trigger magnetic chain checks!
           const resolveMatchesAt = (g, idx, isChain = false) => {
             if (idx < 0 || idx >= g.marbles.length) return false;
             const col = g.marbles[idx].col;
             let l = idx, r = idx;
-            while (l > 0 && g.marbles[l - 1].col === col && Math.abs(g.marbles[l - 1].pos - g.marbles[l].pos) <= g.diam * 1.38) l--;
-            while (r < g.marbles.length - 1 && g.marbles[r + 1].col === col && Math.abs(g.marbles[r].pos - g.marbles[r + 1].pos) <= g.diam * 1.38) r++;
+            while (l > 0 && g.marbles[l - 1].col === col && Math.abs(g.marbles[l - 1].pos - g.marbles[l].pos) <= g.diam * 1.45) l--;
+            while (r < g.marbles.length - 1 && g.marbles[r + 1].col === col && Math.abs(g.marbles[r].pos - g.marbles[r + 1].pos) <= g.diam * 1.45) r++;
             const count = r - l + 1;
             if (count < 3) return false;
 
             g.chainCombo = isChain ? g.chainCombo + 1 : 1;
             const mult = g.chainCombo;
-            let removed = g.marbles.slice(l, r + 1);
+            const removed = g.marbles.slice(l, r + 1);
             let bombCenter = null;
 
             removed.forEach(m => {
               const pt = sampleTrack(g.track, m.pos);
               spawnBurst(g, pt.x, pt.y, ZUMA_COLORS[m.col].main, 7);
               if (m.power === 'slow') { g.slowLeft = 5.5 + (upRef.current?.arcadeOverdrive || 0) * 1.2; g.pops.push({ x: pt.x, y: pt.y, text: 'SLOW!', col: '#7DD3FC', life: 36 }); }
-              else if (m.power === 'rev') { g.revLeft = 1.65; g.pops.push({ x: pt.x, y: pt.y, text: 'MUNDUR!', col: '#C4B5FD', life: 36 }); }
+              else if (m.power === 'rev') { g.revLeft = 2.0; g.pops.push({ x: pt.x, y: pt.y, text: 'MUNDUR!', col: '#C4B5FD', life: 36 }); }
               else if (m.power === 'bomb') bombCenter = pt;
             });
 
             g.marbles.splice(l, count);
-            if (bombCenter) {
-              SFX.ult(); g.shake = 10;
-              g.pops.push({ x: bombCenter.x, y: bombCenter.y, text: 'BOM LAUT!', col: '#FDE047', life: 40 });
-              for (let i = g.marbles.length - 1; i >= 0; i--) {
-                const pt = sampleTrack(g.track, g.marbles[i].pos);
-                if (Math.hypot(pt.x - bombCenter.x, pt.y - bombCenter.y) < 115) {
-                  spawnBurst(g, pt.x, pt.y, '#FDE047', 8); g.marbles.splice(i, 1); g.score += 35;
-                }
+            // Instant satisfying recoil pullback on front chunk whenever marbles behind it pop!
+            if (l > 0) {
+              const pullback = 16 + mult * 14;
+              for (let k = l - 1; k >= 0; k--) {
+                const floorPos = (l < g.marbles.length) ? g.marbles[l].pos + g.diam * (l - k) : g.diam * (l - k);
+                g.marbles[k].pos = Math.max(floorPos, g.marbles[k].pos - pullback);
               }
             }
 
-            const pts = count * 35 * mult;
-            g.score += pts; g.shake = Math.max(g.shake, Math.min(9, 2 + mult * 2.5));
-            if (mult >= 2) { SFX.ult(); setReact({ mood: 'impressed', text: `CHAIN x${mult}!! Mutiara ketarik balik langsung meledak!` }); }
+            if (bombCenter) {
+              SFX.ult(); g.shake = 10;
+              g.pops.push({ x: bombCenter.x, y: bombCenter.y, text: 'BOM LAUT!', col: '#FDE047', life: 42 });
+              for (let i = g.marbles.length - 1; i >= 0; i--) {
+                const pt = sampleTrack(g.track, g.marbles[i].pos);
+                if (Math.hypot(pt.x - bombCenter.x, pt.y - bombCenter.y) < 120) { spawnBurst(g, pt.x, pt.y, '#FDE047', 8); g.marbles.splice(i, 1); g.score += 35; }
+              }
+            }
+
+            const pts = count * 38 * mult;
+            g.score += pts; g.shake = Math.max(g.shake, Math.min(10, 2.5 + mult * 2.5));
+            if (mult >= 2) { SFX.ult(); setReact({ mood: 'impressed', text: `CHAIN x${mult}!! Barisan depan langsung ketarik balik & meledak!` }); }
             else SFX.match(count);
             const midPt = sampleTrack(g.track, removed[Math.floor(removed.length / 2)].pos);
-            g.pops.push({ x: midPt.x, y: midPt.y, text: mult >= 2 ? `CHAIN x${mult} +${pts}` : `+${pts}`, col: mult >= 2 ? '#FDE047' : '#99F6E4', life: 36 });
+            g.pops.push({ x: midPt.x, y: midPt.y, text: mult >= 2 ? `CHAIN x${mult} +${pts}` : `+${pts}`, col: mult >= 2 ? '#FDE047' : '#99F6E4', life: 38 });
             return true;
           };
 
@@ -2395,31 +2770,32 @@
 
             if (g.slowLeft > 0) g.slowLeft = Math.max(0, g.slowLeft - dt);
             if (g.revLeft > 0) g.revLeft = Math.max(0, g.revLeft - dt);
+            if (g.recoil > 0) g.recoil = Math.max(0, g.recoil - dt * 6);
             if (g.shake > 0) g.shake = Math.max(0, g.shake - 28 * dt);
 
-            // Bonus Golden Coin snipe event!
             g.coinTimer -= dt;
             if (!g.bonusCoin && g.coinTimer <= 0) {
               const a = Math.random() * Math.PI * 2;
-              g.bonusCoin = { x: 400 + Math.cos(a) * 140, y: 250 + Math.sin(a) * 95, life: 7.5 };
+              g.bonusCoin = { x: 400 + Math.cos(a) * 142, y: 250 + Math.sin(a) * 96, life: 7.5 };
               g.coinTimer = 14;
             }
             if (g.bonusCoin) { g.bonusCoin.life -= dt; if (g.bonusCoin.life <= 0) g.bonusCoin = null; }
 
-            // 1. Spawn new marbles at start of track until spawnLeft == 0
+            // 1. Spawn new marbles at start of track
             const lastM = g.marbles[g.marbles.length - 1];
             if (g.spawnLeft > 0 && (!lastM || lastM.pos >= g.diam)) {
               g.spawnLeft--;
               const prevCol = lastM ? lastM.col : Math.floor(Math.random() * g.numColors);
-              const col = Math.random() < 0.34 ? prevCol : Math.floor(Math.random() * g.numColors);
+              const col = Math.random() < 0.36 ? prevCol : Math.floor(Math.random() * g.numColors);
               const pwRoll = Math.random();
-              const power = pwRoll < 0.05 ? 'bomb' : pwRoll < 0.10 ? 'slow' : pwRoll < 0.14 ? 'rev' : null;
+              const power = pwRoll < 0.055 ? 'bomb' : pwRoll < 0.105 ? 'slow' : pwRoll < 0.15 ? 'rev' : null;
               g.marbles.push({ id: g.seq++, col, pos: 0, power });
             }
 
-            // 2. Advance Back Segment + Push Contiguous Chain + Magnetic Back-Roll Across Matching Gaps!
-            // Note: marbles[0] is FRONT (closest to portal/highest pos), marbles[len-1] is BACK (closest to start/lowest pos)
-            const curSpd = g.revLeft > 0 ? -150 : (g.slowLeft > 0 ? g.baseSpeed * 0.36 : g.baseSpeed);
+            // 2. TRUE ZUMA BACK-ROLL & GAP PHYSICS!
+            // marbles[0] = FRONT (near portal), marbles[len-1] = BACK (near spawn)
+            const curSpd = g.revLeft > 0 ? -165 : (g.slowLeft > 0 ? g.baseSpeed * 0.35 : g.baseSpeed);
+            const activeMagLinks = [];
             if (g.marbles.length > 0) {
               if (g.revLeft > 0) {
                 g.marbles[0].pos = Math.max(0, g.marbles[0].pos + curSpd * dt);
@@ -2427,36 +2803,42 @@
                   if (g.marbles[i].pos > g.marbles[i - 1].pos - g.diam) g.marbles[i].pos = Math.max(0, g.marbles[i - 1].pos - g.diam);
                 }
               } else {
-                // Move tail forward
-                g.marbles[g.marbles.length - 1].pos += curSpd * dt;
-                // Push forward whenever touching
+                // Only the BACK-MOST segment gets pushed forward by the track emitter!
+                // Any detached front chunk STOPS waiting or ROLLS BACKWARD!
+                if (g.spawnLeft > 0 || g.marbles[g.marbles.length - 1].pos < g.diam * 2) {
+                  g.marbles[g.marbles.length - 1].pos += curSpd * dt;
+                } else {
+                  g.marbles[g.marbles.length - 1].pos += curSpd * dt;
+                }
                 for (let i = g.marbles.length - 2; i >= 0; i--) {
                   if (g.marbles[i].pos < g.marbles[i + 1].pos + g.diam) g.marbles[i].pos = g.marbles[i + 1].pos + g.diam;
                 }
-                // Magnetic Back-Roll: if there's a gap AND both faces of the gap share the SAME color, pull front segment backward!
+                // Check EVERY gap: if destroyed back marbles left a gap, pull FRONT chunk backward!
+                // Matching colors = FAST magnetic pullback + chain combo! Even non-matching = gentle gravity rollback when gap is big!
                 for (let i = g.marbles.length - 2; i >= 0; i--) {
                   const gap = g.marbles[i].pos - g.marbles[i + 1].pos;
-                  if (gap > g.diam + 2 && g.marbles[i].col === g.marbles[i + 1].col) {
-                    const pull = Math.min(gap - g.diam, 320 * dt);
-                    // Pull the contiguous front chunk backward!
+                  if (gap > g.diam + 2) {
+                    const sameColor = g.marbles[i].col === g.marbles[i + 1].col;
+                    const pullSpd = sameColor ? 390 : 88; // Always rolls front chunk back toward the rear, super-fast when matching!
+                    const pull = Math.min(gap - g.diam, pullSpd * dt);
                     let k = i;
                     while (k >= 0) {
                       g.marbles[k].pos -= pull;
                       if (k > 0 && g.marbles[k - 1].pos - g.marbles[k].pos > g.diam + 2) break;
                       k--;
                     }
-                    if (g.marbles[i].pos - g.marbles[i + 1].pos <= g.diam + 2) {
-                      if (resolveMatchesAt(g, i, true)) break;
+                    if (sameColor) activeMagLinks.push({ a: sampleTrack(g.track, g.marbles[i].pos), b: sampleTrack(g.track, g.marbles[i + 1].pos), col: ZUMA_COLORS[g.marbles[i].col].main });
+                    if (g.marbles[i].pos - g.marbles[i + 1].pos <= g.diam + 2.5) {
+                      if (sameColor && resolveMatchesAt(g, i, true)) break;
                     }
                   }
                 }
               }
             }
 
-            // 3. Move Fired Bullets & Check Collisions (Bonus Coin + Chain Insert!)
+            // 3. Move Fired Bullets & Insert into Chain
             for (let bi = g.bullets.length - 1; bi >= 0; bi--) {
-              const b = g.bullets[bi];
-              b.x += b.vx * dt; b.y += b.vy * dt;
+              const b = g.bullets[bi]; b.x += b.vx * dt; b.y += b.vy * dt;
               if (b.x < -30 || b.x > 830 || b.y < -30 || b.y > 530) { g.bullets.splice(bi, 1); continue; }
               if (g.bonusCoin && Math.hypot(b.x - g.bonusCoin.x, b.y - g.bonusCoin.y) < 30) {
                 g.score += 250; SFX.coin(); spawnBurst(g, g.bonusCoin.x, g.bonusCoin.y, '#FDE047', 14);
@@ -2465,143 +2847,225 @@
               }
               let hitIdx = -1, hitDist = 999;
               for (let mi = 0; mi < g.marbles.length; mi++) {
-                const pt = sampleTrack(g.track, g.marbles[mi].pos);
-                const d = Math.hypot(b.x - pt.x, b.y - pt.y);
-                if (d < g.diam * 0.92 && d < hitDist) { hitDist = d; hitIdx = mi; }
+                const pt = sampleTrack(g.track, g.marbles[mi].pos), d = Math.hypot(b.x - pt.x, b.y - pt.y);
+                if (d < g.diam * 0.94 && d < hitDist) { hitDist = d; hitIdx = mi; }
               }
               if (hitIdx >= 0) {
-                // Determine insert BEFORE or AFTER hit marble based on track tangent!
-                const hm = g.marbles[hitIdx];
-                const pA = sampleTrack(g.track, hm.pos), pAhead = sampleTrack(g.track, Math.min(g.track.total, hm.pos + 8));
-                const tx = pAhead.x - pA.x, ty = pAhead.y - pA.y;
-                const dot = (b.x - pA.x) * tx + (b.y - pA.y) * ty;
+                const hm = g.marbles[hitIdx], pA = sampleTrack(g.track, hm.pos), pAhead = sampleTrack(g.track, Math.min(g.track.total, hm.pos + 8));
+                const dot = (b.x - pA.x) * (pAhead.x - pA.x) + (b.y - pA.y) * (pAhead.y - pA.y);
                 const insIdx = dot >= 0 ? hitIdx : hitIdx + 1;
-                const insPos = dot >= 0 ? hm.pos + g.diam * 0.5 : Math.max(0, hm.pos - g.diam * 0.5);
+                const insPos = dot >= 0 ? hm.pos + g.diam * 0.52 : Math.max(0, hm.pos - g.diam * 0.52);
                 g.marbles.splice(insIdx, 0, { id: g.seq++, col: b.col, pos: insPos, power: null });
-                // Push forward cleanly so zero overlap
-                for (let k = insIdx - 1; k >= 0; k--) {
-                  if (g.marbles[k].pos < g.marbles[k + 1].pos + g.diam) g.marbles[k].pos = g.marbles[k + 1].pos + g.diam;
-                }
+                for (let k = insIdx - 1; k >= 0; k--) if (g.marbles[k].pos < g.marbles[k + 1].pos + g.diam) g.marbles[k].pos = g.marbles[k + 1].pos + g.diam;
                 g.bullets.splice(bi, 1);
                 if (!resolveMatchesAt(g, insIdx, false)) SFX.tap();
               }
             }
 
-            // 4. Win / Lose Check!
             if (g.spawnLeft === 0 && g.marbles.length === 0) {
               g.running = false; setPlaying(false); SFX.ssr();
-              const bonus = 160 + g.stage * 50; const pearls = Math.min(340, Math.round(g.score * 0.08 + bonus * 0.4));
+              const bonus = 160 + g.stage * 50, pearls = Math.min(340, Math.round(g.score * 0.08 + bonus * 0.4));
               setResult({ kind: 'win', stage: g.stage, score: g.score + bonus, pearls });
-              setReact({ mood: 'impressed', text: `Stage ${g.stage} BERSIH! Kamu beneran jago Zuma ya!` });
-              onFinRef.current(g.score + bonus, 'SS', pearls);
-              return;
+              setReact({ mood: 'impressed', text: `Stage ${g.stage} BERSIH! Keren banget main Zuma-nya!` });
+              onFinRef.current(g.score + bonus, 'SS', pearls); return;
             }
             if (g.marbles.length > 0 && g.marbles[0].pos >= g.track.total - 10) {
               g.running = false; setPlaying(false); SFX.bad();
-              const rank = g.score >= 1800 ? 'S' : g.score >= 900 ? 'A' : 'B';
-              const pearls = Math.max(35, Math.min(260, Math.round(g.score * 0.09) + 25));
+              const rank = g.score >= 1800 ? 'S' : g.score >= 900 ? 'A' : 'B', pearls = Math.max(35, Math.min(260, Math.round(g.score * 0.09) + 25));
               setResult({ kind: 'lose', stage: g.stage, score: g.score, rank, pearls });
               setReact({ mood: 'tease', text: 'Ketelan pusaran! Kurang cepet dikit tadi, ayo balas dendam!' });
-              onFinRef.current(g.score, rank, pearls);
-              return;
+              onFinRef.current(g.score, rank, pearls); return;
             }
 
             for (let i = g.particles.length - 1; i >= 0; i--) { const pt = g.particles[i]; pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; if (pt.life <= 0) g.particles.splice(i, 1); }
+            for (let i = g.shockwaves.length - 1; i >= 0; i--) { const sw = g.shockwaves[i]; sw.life -= dt; sw.r += 160 * dt; if (sw.life <= 0) g.shockwaves.splice(i, 1); }
             for (let i = g.pops.length - 1; i >= 0; i--) { g.pops[i].y -= 28 * dt; g.pops[i].life--; if (g.pops[i].life <= 0) g.pops.splice(i, 1); }
 
             g.uiAcc += dt;
             if (g.uiAcc >= 0.14) {
               g.uiAcc = 0;
-              const tot = 34 + g.stage * 12 + 16;
-              const pct = Math.min(100, Math.round(((tot - g.spawnLeft - g.marbles.length) / Math.max(1, tot)) * 100));
-              setHud({ stage: g.stage, score: g.score, pct: Math.max(0, pct), chain: g.chainCombo, slowLeft: Math.ceil(g.slowLeft) });
+              const tot = 36 + g.stage * 12 + 16;
+              setHud({ stage: g.stage, score: g.score, pct: Math.max(0, Math.min(100, Math.round(((tot - g.spawnLeft - g.marbles.length) / Math.max(1, tot)) * 100))), chain: g.chainCombo, slowLeft: Math.ceil(g.slowLeft) });
             }
 
-            // 5. RENDER ZUMA LEMURIA (Scales cleanly to full Portrait OR Landscape!)
+            // 5. RENDER GORGEOUS SUNKEN LEMURIA ZUMA!
             ctx.fillStyle = '#040B1A'; ctx.fillRect(0, 0, W, H);
             const scale = Math.min(W / 800, H / 500);
             const ox = (W - 800 * scale) / 2 + (g.shake > 0 ? (Math.random() - 0.5) * g.shake : 0);
             const oy = (H - 500 * scale) / 2 + (g.shake > 0 ? (Math.random() - 0.5) * g.shake : 0);
-
             ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
 
-            // Deep-sea glowing backdrop
-            const bg = ctx.createRadialGradient(400, 250, 30, 400, 250, 420);
-            bg.addColorStop(0, '#102C52'); bg.addColorStop(1, '#040C1C');
+            // Sunken Temple Ocean Gradient + Glowing Caustic Rings
+            const bg = ctx.createRadialGradient(400, 250, 24, 400, 250, 440);
+            bg.addColorStop(0, '#133763'); bg.addColorStop(0.55, '#091E3C'); bg.addColorStop(1, '#040B1A');
             ctx.fillStyle = bg; ctx.fillRect(0, 0, 800, 500);
 
-            // Carved Ocean Track Groove
-            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-            ctx.strokeStyle = 'rgba(2, 10, 24, 0.85)'; ctx.lineWidth = 36;
-            ctx.beginPath(); g.track.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.stroke();
-            ctx.strokeStyle = g.slowLeft > 0 ? 'rgba(125, 211, 252, 0.45)' : 'rgba(94, 234, 212, 0.24)'; ctx.lineWidth = 2.5;
-            ctx.stroke();
+            // Decorative Temple Stone Circles under Mascot
+            ctx.strokeStyle = 'rgba(94, 234, 212, 0.12)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(400, 250, 68, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(400, 250, 145, 0, Math.PI * 2); ctx.stroke();
 
-            // Whirlpool Danger Portal at track end!
+            // Ornate Stone & Coral Carved Track
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.strokeStyle = 'rgba(94, 234, 212, 0.18)'; ctx.lineWidth = 44;
+            ctx.beginPath(); g.track.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.stroke();
+            ctx.strokeStyle = 'rgba(2, 10, 24, 0.9)'; ctx.lineWidth = 36; ctx.stroke();
+            ctx.strokeStyle = g.slowLeft > 0 ? 'rgba(125, 211, 252, 0.55)' : 'rgba(253, 230, 138, 0.25)'; ctx.lineWidth = 2; ctx.setLineDash([10, 14]); ctx.stroke(); ctx.setLineDash([]);
+
+            // Glowing Magnetic Pull-Back Beams across matching gaps!
+            activeMagLinks.forEach(lk => {
+              ctx.save(); ctx.strokeStyle = lk.col; ctx.lineWidth = 5; ctx.globalAlpha = 0.72;
+              ctx.beginPath(); ctx.moveTo(lk.a.x, lk.a.y); ctx.lineTo(lk.b.x, lk.b.y); ctx.stroke();
+              ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+            });
+
+            // Dramatic Spinning Golden Abyssal Whirlpool at End
             const endPt = g.track.pts[g.track.pts.length - 1];
-            const nearDanger = g.marbles.length > 0 && g.marbles[0].pos > g.track.total * 0.78;
-            ctx.save(); ctx.translate(endPt.x, endPt.y); ctx.rotate(now * (nearDanger ? 0.008 : 0.003));
-            ctx.fillStyle = nearDanger ? 'rgba(244, 63, 94, 0.42)' : 'rgba(124, 58, 237, 0.35)';
-            ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = nearDanger ? '#FB7185' : '#C4B5FD'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 1.45); ctx.stroke();
-            ctx.fillStyle = '#050B18'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+            const nearDanger = g.marbles.length > 0 && g.marbles[0].pos > g.track.total * 0.76;
+            ctx.save(); ctx.translate(endPt.x, endPt.y); ctx.rotate(now * (nearDanger ? 0.009 : 0.0035));
+            ctx.fillStyle = nearDanger ? 'rgba(244, 63, 94, 0.48)' : 'rgba(245, 158, 11, 0.28)';
+            ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = nearDanger ? '#FB7185' : '#FDE047'; ctx.lineWidth = 3.2;
+            ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 1.4); ctx.stroke();
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(0, 0, 17, Math.PI * 0.4, Math.PI * 1.8); ctx.stroke();
+            ctx.fillStyle = '#040A16'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
 
-            // Helper: Glossy 3D-shaded Pearl Marble
-            const drawMarble = (x, y, colIdx, r = 15, power = null) => {
+            // Helper: GORGEOUS ORNATE ROTATING JEWEL ORB!
+            const drawJewelOrb = (x, y, colIdx, r = 15.5, rot = 0, power = null) => {
               const c = ZUMA_COLORS[colIdx] || ZUMA_COLORS[0];
-              const gr = ctx.createRadialGradient(x - r * 0.32, y - r * 0.35, r * 0.1, x, y, r);
-              gr.addColorStop(0, c.hi); gr.addColorStop(0.45, c.main); gr.addColorStop(1, c.dk);
-              ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = 1.2; ctx.stroke();
-              if (power) {
-                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText(power === 'bomb' ? 'B' : power === 'slow' ? 'S' : '«', x, y + 1);
+              ctx.save(); ctx.translate(x, y);
+              // Drop shadow
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.42)'; ctx.beginPath(); ctx.arc(2, 3, r, 0, Math.PI * 2); ctx.fill();
+              // Rich jewel radial gradient
+              const gr = ctx.createRadialGradient(-r * 0.34, -r * 0.36, r * 0.08, 0, 0, r);
+              gr.addColorStop(0, c.hi); gr.addColorStop(0.42, c.main); gr.addColorStop(1, c.dk);
+              ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+              // Rotating carved inner jewel motif
+              ctx.save(); ctx.rotate(rot);
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)'; ctx.fillStyle = 'rgba(255, 255, 255, 0.32)'; ctx.lineWidth = 1.4;
+              if (c.rune === 'star') {
+                ctx.beginPath();
+                for (let k = 0; k < 8; k++) { const a = (Math.PI * 2 * k) / 8, rd = k % 2 === 0 ? r * 0.62 : r * 0.26; if (k === 0) ctx.moveTo(Math.cos(a) * rd, Math.sin(a) * rd); else ctx.lineTo(Math.cos(a) * rd, Math.sin(a) * rd); }
+                ctx.closePath(); ctx.fill();
+              } else if (c.rune === 'wave') {
+                ctx.beginPath(); ctx.arc(0, 0, r * 0.55, 0, Math.PI * 1.3); ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 0, r * 0.32, Math.PI, Math.PI * 2.2); ctx.stroke();
+              } else if (c.rune === 'heart') {
+                ctx.beginPath(); ctx.arc(-r * 0.2, -r * 0.08, r * 0.26, 0, Math.PI * 2); ctx.arc(r * 0.2, -r * 0.08, r * 0.26, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(-r * 0.42, 0); ctx.lineTo(0, r * 0.48); ctx.lineTo(r * 0.42, 0); ctx.fill();
+              } else if (c.rune === 'shell') {
+                for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(0, r * 0.45); ctx.lineTo(k * r * 0.45, -r * 0.38); ctx.stroke(); }
+              } else {
+                ctx.beginPath(); ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2); ctx.fill();
               }
+              ctx.restore();
+              // Crisp glass rim & glossy highlight
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, r - 0.6, 0, Math.PI * 2); ctx.stroke();
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'; ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.36, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill();
+
+              if (power) {
+                ctx.fillStyle = 'rgba(5, 12, 27, 0.72)'; ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#FEF08A'; ctx.font = '800 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(power === 'bomb' ? 'B' : power === 'slow' ? 'S' : '«', 0, 1);
+              }
+              ctx.restore();
             };
 
-            // Draw Chain Marbles
+            // Draw Rolling Chain Jewel Orbs!
             for (let i = g.marbles.length - 1; i >= 0; i--) {
               const m = g.marbles[i], pt = sampleTrack(g.track, m.pos);
-              drawMarble(pt.x, pt.y, m.col, g.diam * 0.5, m.power);
+              drawJewelOrb(pt.x, pt.y, m.col, g.diam * 0.5, m.pos * 0.06, m.power);
             }
 
-            // Bonus Golden Coin
             if (g.bonusCoin) {
-              const sc = 1 + Math.sin(now * 0.01) * 0.12;
+              const sc = 1 + Math.sin(now * 0.01) * 0.14;
               ctx.save(); ctx.translate(g.bonusCoin.x, g.bonusCoin.y); ctx.scale(sc, sc);
-              ctx.fillStyle = '#FDE047'; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
-              ctx.fillStyle = '#78350F'; ctx.font = '800 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#FDE047'; ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.2; ctx.stroke();
+              ctx.fillStyle = '#78350F'; ctx.font = '800 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               ctx.fillText('★', 0, 1); ctx.restore();
             }
 
-            // Aiming Laser Line from Center Turret!
+            // Aiming Laser Line
             ctx.save(); ctx.setLineDash([7, 7]);
-            ctx.strokeStyle = ZUMA_COLORS[g.curCol].main; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.moveTo(400 + Math.cos(g.turretAng) * 36, 250 + Math.sin(g.turretAng) * 36);
+            ctx.strokeStyle = ZUMA_COLORS[g.curCol].main; ctx.globalAlpha = 0.62; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.moveTo(400 + Math.cos(g.turretAng) * 44, 250 + Math.sin(g.turretAng) * 44);
             ctx.lineTo(400 + Math.cos(g.turretAng) * 340, 250 + Math.sin(g.turretAng) * 340); ctx.stroke();
             ctx.restore();
 
-            // Center Sea-God Pearl Turret (Shows current marble in mouth + next marble on crest!)
+            // CENTER ANIMATED MASCOT TURRET (PUTRI DUYUNG OR KODOK ZUMA!)
             ctx.save(); ctx.translate(400, 250); ctx.rotate(g.turretAng);
-            ctx.fillStyle = '#0B1D36'; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#5EEAD4'; ctx.lineWidth = 2.5; ctx.stroke();
-            // Pointer Nozzle
-            ctx.fillStyle = '#1E3A5F'; ctx.beginPath(); ctx.moveTo(20, -14); ctx.lineTo(42, 0); ctx.lineTo(20, 14); ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = '#99F6E4'; ctx.lineWidth = 1.6; ctx.stroke();
-            drawMarble(22, 0, g.curCol, 13.5);
-            drawMarble(-14, 0, g.nextCol, 8.5);
+            ctx.translate(-g.recoil * 7, 0);
+            // Lotus / Pearl Pedestal Base
+            ctx.fillStyle = 'rgba(7, 20, 42, 0.92)'; ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(94, 234, 212, 0.55)'; ctx.lineWidth = 2.2; ctx.stroke();
+
+            if (mascotRef.current === 'mermaid') {
+              // ADORABLE CHIBI LEMURIAN MERMAID!
+              // Shimmering Mermaid Tail curving gently behind
+              const wag = Math.sin(now * 0.006) * 5;
+              ctx.fillStyle = '#2DD4BF';
+              ctx.beginPath(); ctx.ellipse(-28, wag * 0.4, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#F9A8D4';
+              ctx.beginPath(); ctx.moveTo(-40, wag * 0.4); ctx.lineTo(-56, -15 + wag); ctx.lineTo(-48, wag * 0.4); ctx.lineTo(-56, 15 + wag); ctx.closePath(); ctx.fill();
+              // Flowing pastel pink/lavender mermaid hair
+              ctx.fillStyle = '#F472B6'; ctx.beginPath(); ctx.arc(-4, 0, 25, 0, Math.PI * 2); ctx.fill();
+              // Cute arms reaching forward holding the glowing jewel orb!
+              ctx.strokeStyle = '#FFE4D6'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(8, -16); ctx.lineTo(28, -13); ctx.moveTo(8, 16); ctx.lineTo(28, 13); ctx.stroke();
+              // Face & Cute Eyes
+              ctx.fillStyle = '#FFE4D6'; ctx.beginPath(); ctx.arc(4, 0, 17, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#3B1D5A';
+              ctx.beginPath(); ctx.arc(10, -7, 3.6, 0, Math.PI * 2); ctx.arc(10, 7, 3.6, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#FFFFFF';
+              ctx.beginPath(); ctx.arc(11.2, -8, 1.4, 0, Math.PI * 2); ctx.arc(11.2, 6, 1.4, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+              ctx.beginPath(); ctx.arc(6, -11, 3.2, 0, Math.PI * 2); ctx.arc(6, 11, 3.2, 0, Math.PI * 2); ctx.fill();
+              // Golden Sea-Shell Tiara holding the NEXT orb!
+              ctx.fillStyle = '#FDE047';
+              ctx.beginPath(); ctx.moveTo(-8, -14); ctx.lineTo(-16, 0); ctx.lineTo(-8, 14); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+              drawJewelOrb(30, 0, g.curCol, 14.5, now * 0.004);
+              drawJewelOrb(-14, 0, g.nextCol, 9, -now * 0.004);
+            } else {
+              // CLASSIC LUCU KODOK RAJA ZUMA!
+              // Cute webbed frog feet
+              ctx.fillStyle = '#15803D';
+              ctx.beginPath(); ctx.ellipse(-18, -24, 13, 8, -0.5, 0, Math.PI * 2); ctx.ellipse(-18, 24, 13, 8, 0.5, 0, Math.PI * 2); ctx.fill();
+              // Plump emerald frog body
+              const fg = ctx.createRadialGradient(-4, -4, 4, 0, 0, 30);
+              fg.addColorStop(0, '#4ADE80'); fg.addColorStop(0.7, '#16A34A'); fg.addColorStop(1, '#14532D');
+              ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(-2, 0, 29, 26, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#86EFAC'; ctx.lineWidth = 1.6; ctx.stroke();
+              // Big cute bulging Zuma frog eyes!
+              ctx.fillStyle = '#22C55E';
+              ctx.beginPath(); ctx.arc(11, -16, 10, 0, Math.PI * 2); ctx.arc(11, 16, 10, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#FFFFFF';
+              ctx.beginPath(); ctx.arc(13, -16, 7.2, 0, Math.PI * 2); ctx.arc(13, 16, 7.2, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#0F172A';
+              ctx.beginPath(); ctx.arc(15.5, -16, 3.8, 0, Math.PI * 2); ctx.arc(15.5, 16, 3.8, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#FFFFFF';
+              ctx.beginPath(); ctx.arc(16.8, -17.5, 1.5, 0, Math.PI * 2); ctx.arc(16.8, 14.5, 1.5, 0, Math.PI * 2); ctx.fill();
+              // Cute rosy cheeks + golden crown gem on back holding NEXT orb!
+              ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+              ctx.beginPath(); ctx.arc(4, -22, 4, 0, Math.PI * 2); ctx.arc(4, 22, 4, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#FDE047'; ctx.beginPath(); ctx.arc(-13, 0, 12.5, 0, Math.PI * 2); ctx.fill();
+              drawJewelOrb(30, 0, g.curCol, 14.5, now * 0.004);
+              drawJewelOrb(-13, 0, g.nextCol, 9.2, -now * 0.004);
+            }
             ctx.restore();
 
-            // Flying Bullets
-            g.bullets.forEach(b => drawMarble(b.x, b.y, b.col, 14));
-
-            // Burst Particles & Floating Popups
+            // Flying Bullets + Shockwaves + Particles + Popups
+            g.bullets.forEach(b => drawJewelOrb(b.x, b.y, b.col, 14.5, now * 0.015));
+            g.shockwaves.forEach(sw => {
+              ctx.save(); ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife) * 0.75;
+              ctx.strokeStyle = sw.col; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            });
             g.particles.forEach(pt => { ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.col; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); });
             ctx.globalAlpha = 1;
-            g.pops.forEach(pp => { ctx.save(); ctx.globalAlpha = Math.max(0, pp.life / 36); ctx.fillStyle = pp.col; ctx.font = '800 16px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(pp.text, pp.x, pp.y); ctx.restore(); });
+            g.pops.forEach(pp => { ctx.save(); ctx.globalAlpha = Math.max(0, pp.life / 38); ctx.fillStyle = pp.col; ctx.font = '800 17px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(pp.text, pp.x, pp.y); ctx.restore(); });
 
             ctx.restore();
             rafRef.current = requestAnimationFrame(loop);
@@ -2609,6 +3073,8 @@
           rafRef.current = requestAnimationFrame(loop);
           return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
         }, [playing]);
+
+        const toggleMascot = () => { SFX.tap(); setMascot(m => m === 'mermaid' ? 'frog' : 'mermaid'); };
 
         return h('div', { className: `game-stage-wrap view-anim ${isFS ? 'fs-immersive' : ''}` },
           h(GameReactionBar, { mood: react.mood, text: react.text }),
@@ -2619,6 +3085,7 @@
               hud.slowLeft > 0 && h('span', { className: 'glass-chip is-violet font-mono' }, `Slow ${hud.slowLeft}s`)
             ),
             h('div', { style: { display: 'flex', gap: '6px' } },
+              h('button', { type: 'button', className: 'glass-chip', onClick: toggleMascot }, mascot === 'mermaid' ? 'Duyung' : 'Kodok'),
               playing && h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { SFX.tap(); togglePause(); } }, h(Icon, { name: paused ? 'play' : 'pause', size: 15 })),
               h('button', { type: 'button', className: 'glass-chip is-teal', onClick: () => onToggleFS(false) }, h(Icon, { name: 'shrink', size: 14 }), 'Keluar')
             )
@@ -2627,9 +3094,10 @@
               h('span', { className: 'glass-chip is-gold font-mono' }, `Stage ${hud.stage} • ${hud.score}`),
               h('span', { className: 'glass-chip is-teal font-mono' }, `Best ${bestScore}`)
             ),
-            h('div', { style: { display: 'flex', gap: '6px' } },
+            h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+              h('button', { type: 'button', className: 'btn btn-pink', style: { minHeight: '34px', padding: '0 11px', fontSize: '11.5px' }, onClick: toggleMascot }, mascot === 'mermaid' ? 'Maskot: Duyung' : 'Maskot: Kodok'),
               playing && h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { SFX.tap(); togglePause(); } }, h(Icon, { name: paused ? 'play' : 'pause', size: 15 })),
-              h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => onToggleFS(true, 'landscape') }, h(Icon, { name: 'expand', size: 14 }), 'Full Layar (Miring)')
+              h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => onToggleFS(true, 'landscape') }, h(Icon, { name: 'expand', size: 14 }), 'Full Layar')
             )
           ),
           h('div', { ref: boxRef, className: `stage-box is-wide ${isFS ? 'fs-canvas-full' : ''}` },
@@ -2662,8 +3130,8 @@
                   ? h('button', { type: 'button', className: 'btn btn-gold', onClick: () => startStage(result.stage + 1, result.score) }, `Lanjut Stage ${result.stage + 1}`)
                   : h('button', { type: 'button', className: 'btn btn-ice', onClick: () => startStage(1, 0) }, 'Main Lagi')
               ) : h(React.Fragment, null,
-                h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700 } }, 'Zuma Lemuria'),
-                h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '300px' } }, 'Tembak 3 mutiara sewarna, picu Chain Kombo, & sikat bola Bom/Slow/Mundur! Enak banget dimainkan miring full layar.'),
+                h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700 } }, 'Zuma Lemuria Deluxe'),
+                h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '310px' } }, 'Pilih Putri Duyung atau Kodok di tengah! Hancurkan barisan belakang biar yang depan ketarik balik bikin Chain Kombo!'),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
                   h('button', { type: 'button', className: 'btn btn-ice', onClick: () => startStage(1, 0) }, 'Mulai'),
                   !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'landscape'); startStage(1, 0); } }, h(Icon, { name: 'expand', size: 14 }), 'Main Full Layar')
@@ -2679,7 +3147,6 @@
           )
         );
       });
-
       /* =====================================================================
          8. GAME 3 (OVERHAULED!): TETRIS NEON (HUGE FLUID LUMINOUS 2.5D TETRIS!)
             Fullscreen Portrait • Smooth Visual Slide • Lock Delay • SRS Kicks
@@ -3097,6 +3564,7 @@
           )
         );
       });
+
       /* =====================================================================
          6. GAME 1: JEPIT BONEKA 3D (REAL SKILL • LADS-STYLE 3D CLAW MACHINE!)
             No Free Auto-Win • Joystick + Front/Side/Top Cams • 5 Coins/Round
@@ -3523,6 +3991,7 @@
         );
       });
 
+
       /* =====================================================================
          7. GAME 2: MERGE KAWAII 3D (CHALLENGING REBALANCED 3D SUIKA!)
             Tighter Tank • Spawns Tiers 0–4 • Stone Blocker Hazard • Combo Mult
@@ -3536,7 +4005,7 @@
         const upRef = useRef(upgrades); upRef.current = upgrades;
 
         const [hud, setHud] = useState({ score: 0, nextTier: 1, shakes: 1, popsLeft: 1, popMode: false, maxTier: 0, dangerLeft: 0, combo: 0, over: false });
-        const [react, setReact] = useState({ mood: 'chill', text: 'Sekarang tangkinya lebih sempit & ada bola batu—jangan asal jatuhin ya!' });
+        const [react, setReact] = useState({ mood: 'chill', text: 'Tangkinya udah diperbesar biar lebih lega! Tetap awas bola batu & garis merah di atas ya.' });
         const [pops, setPops] = useState([]);
         const [result, setResult] = useState(null);
 
@@ -3559,7 +4028,7 @@
         const setHeldPreview = useCallback((st, tier) => {
           if (st.heldMesh) { st.tankGroup.remove(st.heldMesh); st.heldMesh.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
           st.heldMesh = build3DSuikaMesh(tier, false);
-          st.heldMesh.position.set(st.aimX, 2.9, 0);
+          st.heldMesh.position.set(st.aimX, 3.18, 0);
           st.tankGroup.add(st.heldMesh);
         }, []);
 
@@ -3596,28 +4065,28 @@
           const T = window.THREE, el = mountRef.current;
           const scene = new T.Scene();
           const camera = new T.PerspectiveCamera(44, (el.clientWidth || 420) / (el.clientHeight || 490), 0.1, 100);
-          camera.position.set(0, 0.35, 11.2); camera.lookAt(0, -0.05, 0);
+          camera.position.set(0, 0.1, 10.15); camera.lookAt(0, -0.25, 0);
           const renderer = create3DRenderer(el, true);
           addOceanStudioLights(scene);
 
           const tankGroup = new T.Group(); scene.add(tankGroup);
           // Tighter, truly challenging tank dimensions!
-          const halfW = 2.42, botY = -3.65, dangerY = 1.68;
-          const backGlass = new T.Mesh(new T.PlaneGeometry(halfW * 2, 7.1), new T.MeshStandardMaterial({ color: 0x0C2748, transparent: true, opacity: 0.32, roughness: 0.12 }));
+          const halfW = 3.25, botY = -3.85, dangerY = 2.18;
+          const backGlass = new T.Mesh(new T.PlaneGeometry(halfW * 2, 7.6), new T.MeshStandardMaterial({ color: 0x0C2748, transparent: true, opacity: 0.32, roughness: 0.12 }));
           backGlass.position.set(0, -0.1, -1.0); tankGroup.add(backGlass);
           const floorM = new T.Mesh(new T.BoxGeometry(halfW * 2 + 0.32, 0.28, 2.2), new T.MeshStandardMaterial({ color: 0x0A223E, roughness: 0.24, metalness: 0.45 }));
           floorM.position.set(0, botY - 0.14, 0); tankGroup.add(floorM);
 
           const edgeMat = new T.MeshStandardMaterial({ color: 0xBAE6FD, emissive: 0x38BDF8, emissiveIntensity: 0.5, metalness: 0.7, roughness: 0.18 });
           [[-halfW - 0.06, -0.95], [halfW + 0.06, -0.95], [-halfW - 0.06, 0.95], [halfW + 0.06, 0.95]].forEach(([px, pz]) => {
-            const c = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 7.0, 8), edgeMat); c.position.set(px, -0.15, pz); tankGroup.add(c);
+            const c = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 7.5, 8), edgeMat); c.position.set(px, -0.15, pz); tankGroup.add(c);
           });
 
           const dangerMat = new T.MeshBasicMaterial({ color: 0xFB7185, transparent: true, opacity: 0.62 });
           const dangerLine = new T.Mesh(new T.BoxGeometry(halfW * 2, 0.07, 0.08), dangerMat);
           dangerLine.position.set(0, dangerY, 0.95); tankGroup.add(dangerLine);
 
-          const aimBeam = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 6.4, 6), new T.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.36 }));
+          const aimBeam = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 7.0, 6), new T.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.36 }));
           aimBeam.position.set(0, -0.35, 0); tankGroup.add(aimBeam);
 
           const st = {
@@ -3645,7 +4114,7 @@
               if (s.running) {
                 if (s.dropCd > 0) s.dropCd = Math.max(0, s.dropCd - dt);
                 if (s.comboTimer > 0) { s.comboTimer -= dt; if (s.comboTimer <= 0) { s.combo = 0; setHud(p => (p.combo ? { ...p, combo: 0 } : p)); } }
-                if (s.heldMesh) { s.heldMesh.visible = s.dropCd <= 0 && !s.popMode; s.heldMesh.position.set(s.aimX, 2.9, 0); s.heldMesh.rotation.y = Math.sin(now * 0.003) * 0.22; }
+                if (s.heldMesh) { s.heldMesh.visible = s.dropCd <= 0 && !s.popMode; s.heldMesh.position.set(s.aimX, 3.18, 0); s.heldMesh.rotation.y = Math.sin(now * 0.003) * 0.22; }
                 s.aimBeam.visible = s.dropCd <= 0 && !s.popMode; s.aimBeam.position.x = s.aimX;
 
                 const subDt = dt / 3;
@@ -3778,14 +4247,14 @@
           s.dropsCount++;
           const t = s.curTier, sp = SUIKA_TIERS[t], mesh = build3DSuikaMesh(t, false);
           const x = Math.max(-s.halfW + sp.r + 0.04, Math.min(s.halfW - sp.r - 0.04, s.aimX));
-          mesh.position.set(x, 2.9, 0); s.tankGroup.add(mesh);
-          s.balls.push({ id: s.seq++, tier: t, isStone: false, r: sp.r, mesh, x, y: 2.9, vx: (Math.random() - 0.5) * 0.26, vy: -0.5, age: 0, landed: false });
+          mesh.position.set(x, 3.18, 0); s.tankGroup.add(mesh);
+          s.balls.push({ id: s.seq++, tier: t, isStone: false, r: sp.r, mesh, x, y: 3.18, vx: (Math.random() - 0.5) * 0.26, vy: -0.5, age: 0, landed: false });
           SFX.pop(t + 1);
           // Every 12 drops after score >= 350, drop a grumpy Stone Blocker Orb!
           if (s.score >= 350 && s.dropsCount % 12 === 0 && s.balls.filter(b => b.isStone).length < 2) {
             const sx = (Math.random() - 0.5) * (s.halfW * 1.4), sm = build3DSuikaMesh(0, true);
-            sm.position.set(sx, 2.9, 0); s.tankGroup.add(sm);
-            s.balls.push({ id: s.seq++, tier: -1, isStone: true, r: 0.50, mesh: sm, x: sx, y: 2.9, vx: 0, vy: -0.6, age: 0, landed: false });
+            sm.position.set(sx, 3.18, 0); s.tankGroup.add(sm);
+            s.balls.push({ id: s.seq++, tier: -1, isStone: true, r: 0.50, mesh: sm, x: sx, y: 3.18, vx: 0, vy: -0.6, age: 0, landed: false });
             pushPop(sx, 2.2, 'BOLA BATU!', '#CBD5E1');
             setReact({ mood: 'tease', text: 'Ada bola batu jatuh! Gabungin bola di sebelahnya buat pecahin dia.' });
           }
@@ -3836,6 +4305,7 @@
           )
         );
       });
+
 
 
       /* =====================================================================
@@ -4626,7 +5096,8 @@
 
         const mergeIncoming = useCallback((val) => ({
           ...DEFAULT_GAME_STATE, ...val,
-          portraitV9Restored: true,
+          portraitV10Locked: true,
+          wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown', ...(val.wormStyle || {}) },
           upgrades: { ...DEFAULT_GAME_STATE.upgrades, ...(val.upgrades || {}) },
           bestScores: { ...DEFAULT_GAME_STATE.bestScores, ...(val.bestScores || {}) },
           unlockedStickers: ensureStarterUnlocked(val.unlockedStickers),
@@ -4641,7 +5112,8 @@
         const saveGame = useCallback((updater) => {
           setGame(prev => {
             const next = typeof updater === 'function' ? updater(prev) : updater;
-            const stamped = { ...next, portraitV9Restored: true, updatedAt: Date.now() };
+            const stamped = { ...next, portraitV10Locked: true,
+          wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown', ...(val.wormStyle || {}) }, updatedAt: Date.now() };
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped)); } catch (e) {}
             const room = syncCodeRef.current;
             if (firebaseDb && room) { try { firebaseDb.ref(`alisya_game_rooms/${room}`).set(stamped); } catch (e) {} }
@@ -4878,6 +5350,7 @@
         const handleClawRoundBonus = useCallback((p, t) => { saveGame(prev => ({ ...prev, pearls: prev.pearls + p, tickets: prev.tickets + t, affinityExp: prev.affinityExp + 24 })); }, [saveGame]);
         const handleZumaFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 24, bestScores: { ...prev.bestScores, zuma: Math.max(prev.bestScores.zuma || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
         const handleTetrisFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, tetris: Math.max(prev.bestScores.tetris || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
+        const handleChangeWormStyle = useCallback((st) => { saveGame(prev => ({ ...prev, wormStyle: st })); }, [saveGame]);
         const handleWormFin = useCallback((len, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, worm: Math.max(prev.bestScores.worm || 0, len) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
         const handleSuikaFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, suika: Math.max(prev.bestScores.suika || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
         const handleM3Clear = useCallback((st, sc, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (st % 2 === 0 ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, match3: Math.max(prev.bestScores.match3 || 0, sc), match3Stage: Math.max(prev.bestScores.match3Stage || 1, st) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); }, [saveGame, todayWib]);
@@ -5059,8 +5532,8 @@
                 ),
                 h('div', { className: 'arcade-pill-row' },
                   [
-                    { id: 'worm', icon: 'worm', label: 'Cacing Neon', tag: 'MIRING' },
-                    { id: 'zuma', icon: 'target', label: 'Zuma Lemuria', tag: 'NEW' },
+                    { id: 'worm', icon: 'worm', label: 'Cacing Buah', tag: 'CUSTOM' },
+                    { id: 'zuma', icon: 'target', label: 'Zuma Deluxe', tag: 'UP' },
                     { id: 'tetris', icon: 'grid', label: 'Tetris Neon', tag: 'UP' },
                     { id: 'claw', icon: 'gift', label: 'Jepit Boneka', tag: '3D' },
                     { id: 'suika', icon: 'pearl', label: 'Merge 3D', tag: '3D' },
@@ -5076,7 +5549,7 @@
                     h('button', { type: 'button', className: 'btn btn-ice', style: { marginTop: '12px' }, onClick: () => window.location.reload() }, 'Refresh')
                   )
                 : h(React.Fragment, null,
-                    arcadeGame === 'worm' && h(WormArenaGame, { bestLength: game.bestScores.worm || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleWormFin }),
+                    arcadeGame === 'worm' && h(WormArenaGame, { bestLength: game.bestScores.worm || 0, upgrades: game.upgrades, wormStyle: game.wormStyle, onChangeWormStyle: handleChangeWormStyle, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleWormFin }),
                     arcadeGame === 'zuma' && h(ZumaLemuriaGame, { bestScore: game.bestScores.zuma || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleZumaFin }),
                     arcadeGame === 'tetris' && h(TetrisNeonGame, { bestScore: game.bestScores.tetris || 0, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleTetrisFin }),
                     arcadeGame === 'claw' && h(ClawMachine3DGame, { upgrades: game.upgrades, plushies: game.plushies, plushCounts: game.plushCounts, isFS: gameFS, onToggleFS: toggleGameFS, onWinPrize: handleClawWin, onRoundBonus: handleClawRoundBonus, notify }),
