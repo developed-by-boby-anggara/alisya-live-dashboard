@@ -772,6 +772,82 @@
     }
     .mabar-tab-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
 
+
+    /* ================= UPDATE V11: 4 PROFILE THEMES, 2048, STREAK & PAIR CHAT ================= */
+    body[data-theme="sakura"] {
+      --bg: #13071B;
+      --teal: #F9A8D4;
+      --sky: #F472B6;
+      --violet: #DDD6FE;
+      background-image:
+        radial-gradient(ellipse at 18% 0%, rgba(244, 114, 182, 0.2) 0%, transparent 50%),
+        radial-gradient(ellipse at 86% 16%, rgba(168, 85, 247, 0.18) 0%, transparent 48%),
+        linear-gradient(180deg, #13071B 0%, #241033 52%, #13071B 100%);
+    }
+    body[data-theme="midnight"] {
+      --bg: #080B14;
+      --teal: #FDE68A;
+      --sky: #FBBF24;
+      --violet: #FDBA74;
+      background-image:
+        radial-gradient(ellipse at 18% 0%, rgba(251, 191, 36, 0.16) 0%, transparent 50%),
+        radial-gradient(ellipse at 86% 16%, rgba(245, 158, 11, 0.12) 0%, transparent 48%),
+        linear-gradient(180deg, #080B14 0%, #151C2E 52%, #080B14 100%);
+    }
+    body[data-theme="emerald"] {
+      --bg: #041411;
+      --teal: #6EE7B7;
+      --sky: #34D399;
+      --violet: #A7F3D0;
+      background-image:
+        radial-gradient(ellipse at 18% 0%, rgba(52, 211, 153, 0.18) 0%, transparent 50%),
+        radial-gradient(ellipse at 86% 16%, rgba(45, 212, 191, 0.15) 0%, transparent 48%),
+        linear-gradient(180deg, #041411 0%, #0A2923 52%, #041411 100%);
+    }
+
+    @keyframes tilePop { 0% { transform: scale(0.76); opacity: 0.6; } 65% { transform: scale(1.09); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .board-2048 {
+      width: 100%; height: 100%; padding: 10px;
+      display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 9px;
+      background: radial-gradient(circle at 50% 25%, #0E274A, #050E20);
+      touch-action: none;
+    }
+    .tile-2048 {
+      border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: var(--mono); font-weight: 800; line-height: 1;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .tile-2048.is-pop { animation: tilePop 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tile-2048.is-del-pick { cursor: pointer; border-color: #FB7185 !important; box-shadow: 0 0 14px rgba(251, 113, 133, 0.7) !important; }
+    .dpad-2048 { width: min(100%, 400px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+
+    .streak-grid { width: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .streak-day {
+      padding: 6px 2px; border-radius: 12px; text-align: center;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9.5px; font-weight: 700; color: #94A3B8;
+    }
+    .streak-day.is-done { background: rgba(45, 212, 191, 0.22); border-color: #5EEAD4; color: #CCFBF1; }
+    .streak-day.is-today { background: linear-gradient(135deg, rgba(245, 158, 11, 0.34), rgba(236, 72, 153, 0.34)); border-color: #FDE68A; color: #FFFFFF; box-shadow: 0 0 12px rgba(253, 230, 138, 0.35); }
+
+    .mabar-tab-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
+    .pair-chat-box {
+      width: 100%; max-height: 210px; overflow-y: auto; padding: 10px; border-radius: 18px;
+      background: rgba(4, 11, 24, 0.72); border: 1px solid rgba(226, 242, 255, 0.14);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .pair-msg { max-width: 84%; padding: 7px 11px; border-radius: 14px; font-size: 12px; line-height: 1.38; word-break: break-word; }
+    .pair-msg.is-me { align-self: flex-end; background: linear-gradient(135deg, #0D9488, #0284C7); color: #FFFFFF; border-bottom-right-radius: 4px; }
+    .pair-msg.is-opp { align-self: flex-start; background: rgba(30, 58, 95, 0.9); color: #F1F5F9; border: 1px solid rgba(255,255,255,0.1); border-bottom-left-radius: 4px; }
+    .theme-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .theme-card {
+      padding: 10px; border-radius: 16px; display: flex; align-items: center; gap: 9px;
+      background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px; font-weight: 700; color: #E2E8F0; text-align: left;
+    }
+    .theme-card.active { border-color: #FDE68A; background: rgba(253, 230, 138, 0.12); color: #FFFFFF; }
   </style>
 </head>
 <body>
@@ -937,7 +1013,9 @@
         swap: 'M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4',
         palette: 'M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5A4.5 4.5 0 0 0 12 3zm-4.5 7h.01M9.5 7h.01M14.5 7h.01',
         users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87m-3-12.13a4 4 0 0 1 0 7.75',
-        trophy: 'M8 21h8m-4-4v4m-5-9V4h10v8a5 5 0 0 1-10 0zm-4-6h4v4a3 3 0 0 1-4-3V6zm14 0h4v1a3 3 0 0 1-4 3V6z'
+        trophy: 'M8 21h8m-4-4v4m-5-9V4h10v8a5 5 0 0 1-10 0zm-4-6h4v4a3 3 0 0 1-4-3V6zm14 0h4v1a3 3 0 0 1-4 3V6z',
+        chevU: 'M5 15l7-7 7 7',
+        send: 'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z'
       };
       const Icon = memo(function Icon({ name, size = 18, stroke = 1.9, fill = 'none', style = null }) {
         return h('svg', {
@@ -1477,6 +1555,7 @@
         { id: 'ach_claw_5', title: 'Ratu Jepit Boneka', desc: 'Tangkap 5 boneka di Jepit Boneka', pearls: 200, tickets: 1, check: (g) => (g.bestScores.clawCatches || 0) >= 5 },
         { id: 'ach_suika', title: 'Master Merge 2D', desc: 'Raih skor 1.400+ di Merge 2D', pearls: 240, tickets: 2, check: (g) => (g.bestScores.suika || 0) >= 1400 },
         { id: 'ach_m3_1', title: 'Ahli Kristal 3D', desc: 'Sampai Stage 3 di Kristal 3D', pearls: 180, tickets: 1, check: (g) => (g.bestScores.match3Stage || 1) >= 3 },
+        { id: 'ach_2048', title: 'Master 2048 Laut', desc: 'Raih skor 2.000+ di 2048 Laut', pearls: 250, tickets: 2, check: (g) => (g.bestScores.g2048 || 0) >= 2000 },
         { id: 'ach_chat', title: 'Teman Curhat', desc: 'Selesaikan 2 topik obrolan di Chat', pearls: 180, tickets: 2, check: (g) => (g.completedChats || []).length >= 2 },
         { id: 'ach_new_10', title: 'Kolektor Album', desc: 'Buka 10 foto baru Rafayel', pearls: 260, tickets: 2, check: (g) => (g.unlockedStickers || []).filter(id => String(id).startsWith('baru-rafael-')).length >= 10 },
         { id: 'ach_affinity', title: 'Makin Dekat', desc: 'Capai Affinity Lv. 65', pearls: 320, tickets: 2, check: (g) => (55 + Math.floor((g.affinityExp || 0) / 100)) >= 65 }
@@ -1962,7 +2041,36 @@
         worm:   { id: 'worm',   label: 'Cacing Buah',  unit: 'Ukuran', bestKey: 'worm',        liveSec: 120, liveDesc: 'Time Attack 2 menit: adu ukuran cacing terbesar!' },
         zuma:   { id: 'zuma',   label: 'Zuma Laut',    unit: 'Skor',   bestKey: 'zuma',        liveSec: 120, liveDesc: 'Time Attack 2 menit: adu tembakan & kombo tertinggi!' },
         match3: { id: 'match3', label: 'Kristal 3D',   unit: 'Skor',   bestKey: 'match3',      liveSec: 120, liveDesc: 'Papan Kembar: susunan awal sama persis, murni adu strategi!' },
-        claw:   { id: 'claw',   label: 'Jepit Boneka', unit: 'Boneka', bestKey: 'clawCatches', liveSec: 150, liveDesc: 'Balapan 2,5 menit: tangkap boneka terbanyak!' }
+        claw:   { id: 'claw',   label: 'Jepit Boneka', unit: 'Boneka', bestKey: 'clawCatches', liveSec: 150, liveDesc: 'Balapan 2,5 menit: tangkap boneka terbanyak!' },
+        g2048:  { id: 'g2048',  label: '2048 Laut',    unit: 'Skor',   bestKey: 'g2048',       liveSec: 120, liveDesc: 'Balapan 2 menit: gabungkan ubin kristal setinggi mungkin!' }
+      };
+
+      const APP_THEMES = [
+        { id: 'lemuria',  name: 'Deep Lemuria', c1: '#2DD4BF', c2: '#38BDF8' },
+        { id: 'sakura',   name: 'Sakura Dusk',  c1: '#F472B6', c2: '#A855F7' },
+        { id: 'midnight', name: 'Midnight Gold',c1: '#FDE047', c2: '#F59E0B' },
+        { id: 'emerald',  name: 'Emerald Mist', c1: '#34D399', c2: '#0D9488' }
+      ];
+      const STREAK_REWARDS = [
+        { day: 1, pearls: 50,  tickets: 0 },
+        { day: 2, pearls: 80,  tickets: 0 },
+        { day: 3, pearls: 110, tickets: 0 },
+        { day: 4, pearls: 140, tickets: 0 },
+        { day: 5, pearls: 180, tickets: 1 },
+        { day: 6, pearls: 220, tickets: 1 },
+        { day: 7, pearls: 300, tickets: 2 }
+      ];
+      const GIFT_PACKS = [
+        { id: 'p50',  label: '+50 Pearls',  pearls: 50,  tickets: 0, costP: 50,  costT: 0 },
+        { id: 'p100', label: '+100 Pearls', pearls: 100, tickets: 0, costP: 100, costT: 0 },
+        { id: 't1',   label: '+1 Tiket',    pearls: 0,   tickets: 1, costP: 0,   costT: 1 }
+      ];
+      const PAIR_STICKERS = ['🔥 Gas Mabar!', '😂 Hampir aja!', '🏆 GG Keren!', '💪 Semangat!', '❤️ Makasih ya!', '👀 Siap-siap!'];
+      const getPrevWibDateStr = (wibDateStr) => {
+        const [y, m, d] = String(wibDateStr || '').split('-').map(Number);
+        if (!y || !m || !d) return '';
+        const dt = new Date(Date.UTC(y, m - 1, d) - 86400000);
+        return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
       };
 
       const QUICK_PINGS = [
@@ -2022,7 +2130,8 @@
         plushies: [], plushCounts: {}, vouchers: [],
         upgrades: { clawGrip: 0, feverBoost: 0, pearlBonus: 0, extraShield: 0, extraMoves: 0, arcadeOverdrive: 0 },
         claimedAchievements: [], completedChats: [], duelWins: 0,
-        bestScores: { match3: 0, match3Stage: 1, suika: 0, tetris: 0, worm: 0, zuma: 0, clawCatches: 0 },
+        appTheme: 'lemuria', streakCount: 0, lastCheckInDate: '',
+        bestScores: { match3: 0, match3Stage: 1, suika: 0, tetris: 0, worm: 0, zuma: 0, clawCatches: 0, g2048: 0 },
         daily: {}, updatedAt: 0
       };
       const normalizeGameState = (parsed) => {
@@ -2033,6 +2142,9 @@
           equippedStickerId: eq,
           portraitV10Locked: true,
           duelWins: Number(parsed.duelWins || 0),
+          appTheme: String(parsed.appTheme || 'lemuria'),
+          streakCount: Math.max(0, Number(parsed.streakCount || 0)),
+          lastCheckInDate: String(parsed.lastCheckInDate || ''),
           wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown', ...(parsed.wormStyle || {}) },
           upgrades: { ...DEFAULT_GAME_STATE.upgrades, ...(parsed.upgrades || {}) },
           bestScores: { ...DEFAULT_GAME_STATE.bestScores, ...(parsed.bestScores || {}) },
@@ -4458,6 +4570,284 @@
             h('button', { type: 'button', className: 't-pad is-slam', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); hardDrop(); } }, h(Icon, { name: 'chevD', size: 19 }), 'Jatuh'),
             h('button', { type: 'button', className: 't-pad', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); holdCur(); } }, h(Icon, { name: 'hold', size: 17 }), 'Simpan'),
             h('button', { type: 'button', className: 't-pad', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} startHoldRepeat(1, 0); }, onPointerUp: stopHoldRepeat, onPointerLeave: stopHoldRepeat, onPointerCancel: stopHoldRepeat }, h(Icon, { name: 'chevR', size: 19 }), 'Kanan')
+          )
+        );
+      });
+
+
+      /* =====================================================================
+         8B. GAME 7 (BARU!): 2048 LAUT — NEON JEWEL PUZZLE!
+             Swipe / Keyboard / D-Pad • Undo 2x • Hapus 1 Ubin • Auto-Save
+             Fullscreen Portrait • Mabar Live 2 Menit & Duel Tantangan!
+         ===================================================================== */
+      const TILE_2048_STYLES = {
+        2:    { bg: 'linear-gradient(135deg,#1E3A5F,#0F2942)', col: '#E0F2FE', bd: 'rgba(125,211,252,0.45)', sz: 28 },
+        4:    { bg: 'linear-gradient(135deg,#0E7490,#155E75)', col: '#ECFEFF', bd: 'rgba(94,234,212,0.6)', sz: 28 },
+        8:    { bg: 'linear-gradient(135deg,#0D9488,#0F766E)', col: '#FFFFFF', bd: 'rgba(94,234,212,0.8)', sz: 28 },
+        16:   { bg: 'linear-gradient(135deg,#0284C7,#0369A1)', col: '#FFFFFF', bd: 'rgba(125,211,252,0.85)', sz: 26 },
+        32:   { bg: 'linear-gradient(135deg,#6366F1,#4338CA)', col: '#FFFFFF', bd: 'rgba(165,180,252,0.85)', sz: 26 },
+        64:   { bg: 'linear-gradient(135deg,#9333EA,#6B21A8)', col: '#FFFFFF', bd: 'rgba(216,180,254,0.88)', sz: 26 },
+        128:  { bg: 'linear-gradient(135deg,#DB2777,#9D174D)', col: '#FFFFFF', bd: 'rgba(249,168,212,0.9)', sz: 22 },
+        256:  { bg: 'linear-gradient(135deg,#E11D48,#BE123C)', col: '#FFFFFF', bd: 'rgba(253,164,175,0.92)', sz: 22 },
+        512:  { bg: 'linear-gradient(135deg,#EA580C,#C2410C)', col: '#FFFFFF', bd: 'rgba(253,186,116,0.95)', sz: 22 },
+        1024: { bg: 'linear-gradient(135deg,#D97706,#F59E0B)', col: '#FFFBEB', bd: '#FEF08A', sz: 18 },
+        2048: { bg: 'linear-gradient(135deg,#F59E0B,#FDE047,#2DD4BF)', col: '#09111F', bd: '#FFFFFF', sz: 18 },
+        4096: { bg: 'linear-gradient(135deg,#F472B6,#FDE047,#38BDF8)', col: '#09111F', bd: '#FFFFFF', sz: 18 }
+      };
+
+      const cloneGrid2048 = (g) => g.map(r => [...r]);
+      const spawnTile2048 = (g) => {
+        const emp = [];
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!g[r][c]) emp.push([r, c]);
+        if (!emp.length) return null;
+        const [rr, cc] = emp[Math.floor(Math.random() * emp.length)];
+        g[rr][cc] = Math.random() < 0.88 ? 2 : 4;
+        return `${rr}_${cc}`;
+      };
+      const hasMove2048 = (g) => {
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+          const v = g[r][c];
+          if (!v) return true;
+          if (c < 3 && g[r][c + 1] === v) return true;
+          if (r < 3 && g[r + 1][c] === v) return true;
+        }
+        return false;
+      };
+      const maxTile2048 = (g) => {
+        let m = 0;
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (g[r][c] > m) m = g[r][c];
+        return m;
+      };
+
+      const Lemuria2048Game = memo(function Lemuria2048Game({ uid, mabarCtx, cloudPausedRun, bestScore, upgrades, isFS, onToggleFS, onFinish, onLiveScore }) {
+        const uidRef = useRef(uid); uidRef.current = uid;
+        const onFinRef = useRef(onFinish); onFinRef.current = onFinish;
+        const onLiveRef = useRef(onLiveScore); onLiveRef.current = onLiveScore;
+        const swipeRef = useRef({ active: false, x: 0, y: 0 });
+        const initSaved = useMemo(() => loadPausedRun(uid, 'g2048', cloudPausedRun), [uid, cloudPausedRun]);
+
+        const makeFreshState = () => {
+          const g = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+          spawnTile2048(g); spawnTile2048(g);
+          const ov = upgrades?.arcadeOverdrive || 0;
+          return { grid: g, score: 0, undos: 2 + (ov >= 2 ? 1 : 0), dels: 1 + (ov >= 3 ? 1 : 0), prev: null, over: false, won2048: false };
+        };
+
+        const [st, setSt] = useState(() => {
+          if (initSaved && Array.isArray(initSaved.grid) && initSaved.grid.length === 4 && !initSaved.over) {
+            return {
+              grid: initSaved.grid.map(r => Array.from({ length: 4 }, (_, c) => Number(r?.[c] || 0))),
+              score: Number(initSaved.score || 0),
+              undos: Number(initSaved.undos ?? 2),
+              dels: Number(initSaved.dels ?? 1),
+              prev: null, over: false, won2048: !!initSaved.won2048
+            };
+          }
+          return makeFreshState();
+        });
+        const stRef = useRef(st); stRef.current = st;
+        const [popCells, setPopCells] = useState([]);
+        const [delMode, setDelMode] = useState(false);
+        const [result, setResult] = useState(null);
+        const [react, setReact] = useState({ mood: 'chill', text: 'Geser ke 4 arah untuk menggabungkan angka yang sama sampai mencapai 2048.' });
+
+        const persist2048 = useCallback((cur) => {
+          if (!cur || cur.over || cur.score <= 0) return;
+          persistPausedRun(uidRef.current, 'g2048', { grid: cur.grid, score: cur.score, undos: cur.undos, dels: cur.dels, won2048: cur.won2048 });
+        }, []);
+
+        useEffect(() => {
+          const onFlush = () => persist2048(stRef.current);
+          window.addEventListener('pagehide', onFlush);
+          window.addEventListener('lemuria-flush-saves', onFlush);
+          return () => { onFlush(); window.removeEventListener('pagehide', onFlush); window.removeEventListener('lemuria-flush-saves', onFlush); };
+        }, [persist2048]);
+
+        const startNew = useCallback(() => {
+          clearPausedRun(uidRef.current, 'g2048');
+          SFX.win(); setDelMode(false); setResult(null); setPopCells([]);
+          const fresh = makeFreshState();
+          setSt(fresh);
+          setReact({ mood: 'cheer', text: 'Papan baru siap! Simpan angka terbesar di salah satu sudut agar mudah menyusun kombo.' });
+        }, [upgrades]);
+
+        const doMove = useCallback((dir) => {
+          const cur = stRef.current;
+          if (!cur || cur.over || delMode) return;
+          const g = cloneGrid2048(cur.grid);
+          let moved = false, gained = 0;
+          const mergedKeys = [];
+
+          const slideLine = (arr) => {
+            const nz = arr.filter(v => v > 0), out = [], mIdx = [];
+            for (let i = 0; i < nz.length; i++) {
+              if (i + 1 < nz.length && nz[i] === nz[i + 1]) {
+                const nv = nz[i] * 2; out.push(nv); gained += nv; mIdx.push(out.length - 1); i++;
+              } else out.push(nz[i]);
+            }
+            while (out.length < 4) out.push(0);
+            return { out, mIdx };
+          };
+
+          for (let i = 0; i < 4; i++) {
+            let line = [];
+            if (dir === 'left') line = [g[i][0], g[i][1], g[i][2], g[i][3]];
+            else if (dir === 'right') line = [g[i][3], g[i][2], g[i][1], g[i][0]];
+            else if (dir === 'up') line = [g[0][i], g[1][i], g[2][i], g[3][i]];
+            else line = [g[3][i], g[2][i], g[1][i], g[0][i]];
+
+            const { out, mIdx } = slideLine(line);
+            for (let k = 0; k < 4; k++) if (out[k] !== line[k]) moved = true;
+
+            for (let k = 0; k < 4; k++) {
+              if (dir === 'left') g[i][k] = out[k];
+              else if (dir === 'right') g[i][3 - k] = out[k];
+              else if (dir === 'up') g[k][i] = out[k];
+              else g[3 - k][i] = out[k];
+            }
+            mIdx.forEach(k => {
+              if (dir === 'left') mergedKeys.push(`${i}_${k}`);
+              else if (dir === 'right') mergedKeys.push(`${i}_${3 - k}`);
+              else if (dir === 'up') mergedKeys.push(`${k}_${i}`);
+              else mergedKeys.push(`${3 - k}_${i}`);
+            });
+          }
+
+          if (!moved) return;
+          const spawned = spawnTile2048(g);
+          if (spawned) mergedKeys.push(spawned);
+          const nextScore = cur.score + gained;
+          const mx = maxTile2048(g);
+          const just2048 = !cur.won2048 && mx >= 2048;
+          const over = !hasMove2048(g);
+
+          if (just2048) { SFX.ssr(); VoiceBus.playByKey('proud', 'bubble'); setReact({ mood: 'impressed', text: '2048 tercapai! Kamu masih bisa lanjut mengejar 4096!' }); }
+          else if (gained >= 128) { SFX.ult(); setReact({ mood: 'impressed', text: `Gabungan besar +${gained}! Ritme strategimu bagus sekali.` }); }
+          else if (gained > 0) SFX.merge(Math.min(7, Math.floor(Math.log2(gained))));
+          else SFX.tap();
+
+          const nextState = {
+            grid: g, score: nextScore, undos: cur.undos, dels: cur.dels,
+            prev: { grid: cloneGrid2048(cur.grid), score: cur.score },
+            over, won2048: cur.won2048 || just2048
+          };
+          setSt(nextState);
+          setPopCells(mergedKeys);
+          if (onLiveRef.current) onLiveRef.current(nextScore, `Ubin ${mx}`);
+          if (over) {
+            clearPausedRun(uidRef.current, 'g2048');
+            SFX.bad();
+            const rank = nextScore >= 6000 || mx >= 1024 ? 'SS' : nextScore >= 3000 || mx >= 512 ? 'S' : nextScore >= 1200 ? 'A' : 'B';
+            const pearls = Math.max(35, Math.min(320, Math.round(nextScore * 0.045 + 30)));
+            setResult({ score: nextScore, maxTile: mx, rank, pearls });
+            setReact({ mood: 'tease', text: `Tidak ada langkah tersisa! Ubin tertinggimu ${mx} dengan skor ${nextScore}.` });
+            onFinRef.current(nextScore, rank, pearls);
+          } else {
+            persist2048(nextState);
+          }
+        }, [delMode, persist2048]);
+
+        const doUndo = () => {
+          const cur = stRef.current;
+          if (!cur || !cur.prev || cur.undos <= 0 || cur.over) return;
+          SFX.swap();
+          setSt({ ...cur, grid: cur.prev.grid, score: cur.prev.score, undos: cur.undos - 1, prev: null });
+          setPopCells([]);
+        };
+
+        const deleteTileAt = (r, c) => {
+          if (!delMode) return;
+          const cur = stRef.current;
+          if (!cur || !cur.grid[r][c] || cur.dels <= 0) return;
+          const g = cloneGrid2048(cur.grid);
+          g[r][c] = 0;
+          SFX.pop(5);
+          setDelMode(false);
+          const next = { ...cur, grid: g, dels: cur.dels - 1, prev: null, over: false };
+          setSt(next);
+          persist2048(next);
+          setReact({ mood: 'cheer', text: 'Satu ubin berhasil dihapus! Ruang papan kembali lega.' });
+        };
+
+        useEffect(() => {
+          const kd = (e) => {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); doMove('left'); }
+            else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); doMove('right'); }
+            else if (e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); doMove('up'); }
+            else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); doMove('down'); }
+          };
+          window.addEventListener('keydown', kd);
+          return () => window.removeEventListener('keydown', kd);
+        }, [doMove]);
+
+        const onPtrDown = (e) => {
+          if (delMode || st.over) return;
+          swipeRef.current = { active: true, x: e.clientX, y: e.clientY };
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+        };
+        const onPtrUp = (e) => {
+          if (!swipeRef.current.active) return;
+          const dx = e.clientX - swipeRef.current.x, dy = e.clientY - swipeRef.current.y;
+          swipeRef.current.active = false;
+          if (Math.hypot(dx, dy) < 22) return;
+          if (Math.abs(dx) > Math.abs(dy)) doMove(dx > 0 ? 'right' : 'left');
+          else doMove(dy > 0 ? 'down' : 'up');
+        };
+
+        const mxNow = maxTile2048(st.grid);
+
+        return h('div', { className: `game-stage-wrap view-anim ${isFS ? 'fs-portrait-wrap' : ''}` },
+          h(GameReactionBar, { mood: react.mood, text: react.text }),
+          h('div', { style: { width: 'min(100%, 400px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
+            h('div', { style: { display: 'flex', gap: '6px' } },
+              h('span', { className: 'glass-chip is-gold font-mono' }, `Skor ${st.score}`),
+              h('span', { className: 'glass-chip is-teal font-mono' }, `Max ${mxNow}`),
+              h('span', { className: 'glass-chip is-violet font-mono hide-sm' }, `Rekor ${Math.max(bestScore, st.score)}`)
+            ),
+            h('div', { style: { display: 'flex', gap: '6px' } },
+              h('button', { type: 'button', className: isFS ? 'glass-chip is-teal' : 'btn btn-ice', style: isFS ? null : { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => onToggleFS(!isFS, 'portrait') },
+                h(Icon, { name: isFS ? 'shrink' : 'expand', size: 14 }), isFS ? 'Keluar' : 'Layar Penuh'
+              )
+            )
+          ),
+
+          h('div', {
+            className: `stage-box ${isFS ? 'portrait-main-stage' : ''} ${mabarCtx?.mode === 'live' ? 'is-mabar-live' : mabarCtx?.mode === 'duel' ? 'is-duel-active' : ''}`,
+            style: isFS ? { maxWidth: '420px', aspectRatio: '1 / 1', flex: '0 0 auto' } : { width: 'min(100%, 400px)' },
+            onPointerDown: onPtrDown, onPointerUp: onPtrUp, onPointerCancel: () => { swipeRef.current.active = false; }
+          },
+            h('div', { className: 'board-2048' },
+              st.grid.flatMap((row, r) => row.map((val, c) => {
+                const sp = TILE_2048_STYLES[val] || (val > 4096 ? TILE_2048_STYLES[4096] : null);
+                const k = `${r}_${c}`;
+                const isPop = popCells.includes(k);
+                return h('div', {
+                  key: k,
+                  className: `tile-2048 ${isPop ? 'is-pop' : ''} ${delMode && val > 0 ? 'is-del-pick' : ''}`,
+                  style: sp ? { background: sp.bg, color: sp.col, borderColor: sp.bd, fontSize: `${sp.sz}px`, boxShadow: val >= 128 ? `0 0 16px ${sp.bd}` : '0 4px 12px rgba(0,0,0,0.35)' } : null,
+                  onClick: () => deleteTileAt(r, c)
+                }, val > 0 ? val : '');
+              }))
+            ),
+            st.over && result && h('div', { className: 'stage-overlay' },
+              h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700, color: '#FDE68A' } }, `Peringkat ${result.rank} • ${result.score}`),
+              h('div', { className: 'font-mono', style: { fontSize: '12.5px', color: '#BAE6FD' } }, `Ubin Tertinggi ${result.maxTile} • +${result.pearls} Pearls`),
+              h('button', { type: 'button', className: 'btn btn-ice', onClick: startNew }, 'Main Lagi')
+            )
+          ),
+
+          h('div', { className: 'dpad-2048' },
+            h('button', { type: 'button', className: 't-pad', disabled: st.over || delMode, onClick: () => doMove('left') }, h(Icon, { name: 'chevL', size: 18 }), 'Kiri'),
+            h('button', { type: 'button', className: 't-pad', disabled: st.over || delMode, onClick: () => doMove('up') }, h(Icon, { name: 'chevU', size: 18 }), 'Atas'),
+            h('button', { type: 'button', className: 't-pad', disabled: st.over || delMode, onClick: () => doMove('down') }, h(Icon, { name: 'chevD', size: 18 }), 'Bawah'),
+            h('button', { type: 'button', className: 't-pad', disabled: st.over || delMode, onClick: () => doMove('right') }, h(Icon, { name: 'chevR', size: 18 }), 'Kanan')
+          ),
+
+          h('div', { style: { width: 'min(100%, 400px)', display: 'flex', gap: '7px' } },
+            h('button', { type: 'button', className: 'btn btn-soft', style: { flex: 1, minHeight: '38px', fontSize: '11.5px' }, disabled: !st.prev || st.undos <= 0 || st.over, onClick: doUndo }, h(Icon, { name: 'rotate', size: 14 }), `Undo (${st.undos})`),
+            h('button', { type: 'button', className: `btn ${delMode ? 'btn-rose' : 'btn-pink'}`, style: { flex: 1, minHeight: '38px', fontSize: '11.5px' }, disabled: st.dels <= 0 || st.over, onClick: () => { SFX.tap(); setDelMode(v => !v); } }, h(Icon, { name: 'zap', size: 14 }), delMode ? 'Batal Hapus' : `Hapus 1 (${st.dels})`),
+            h('button', { type: 'button', className: 'btn btn-soft', style: { minHeight: '38px', padding: '0 12px' }, 'aria-label': 'Mulai ulang 2048', onClick: startNew }, h(Icon, { name: 'refresh', size: 15 }))
           )
         );
       });
@@ -7015,7 +7405,15 @@
         const [arcadeGame, setArcadeGame] = useState('suika'); // suika | worm | zuma | tetris | claw | match3
         const [gameFS, setGameFS] = useState(false);
         const [sheet, setSheet] = useState(null);
-        const [mabarTab, setMabarTab] = useState('duel'); // duel | coop | live
+        const [mabarTab, setMabarTab] = useState('duel'); // duel | coop | live | social
+        const [pairChat, setPairChat] = useState([]);
+        const [chatDraft, setChatDraft] = useState('');
+        const [unreadPairChat, setUnreadPairChat] = useState(0);
+        const lastSeenChatIdRef = useRef('');
+        const [incomingGifts, setIncomingGifts] = useState([]);
+        const [giftNote, setGiftNote] = useState('');
+        const [matchHistory, setMatchHistory] = useState([]);
+        const [duelDraft, setDuelDraft] = useState(null);
         const [galleryTab, setGalleryTab] = useState('photos');
         const [photoFilter, setPhotoFilter] = useState('all');
         const [lightboxSrc, setLightboxSrc] = useState(null);
@@ -7065,6 +7463,9 @@
         const [pullResults, setPullResults] = useState([]);
 
         const [syncModalOpen, setSyncModalOpen] = useState(false);
+        useEffect(() => {
+          try { document.body.setAttribute('data-theme', game.appTheme || 'lemuria'); } catch (e) {}
+        }, [game.appTheme]);
 
         const [wibClock, setWibClock] = useState(() => getWibParts());
         useEffect(() => { const iv = setInterval(() => setWibClock(getWibParts()), 30000); return () => clearInterval(iv); }, []);
@@ -7188,6 +7589,8 @@
           setCoopData({ rounds: {}, score: {}, claimed: {} });
           setActiveDuel(null); setCurrentRunScore(0); setLastRun(null);
           setPausedRuns({}); setTetrisAttackIn(null);
+          setPairChat([]); setUnreadPairChat(0); setIncomingGifts([]); setMatchHistory([]); setDuelDraft(null);
+          lastSeenChatIdRef.current = '';
           cloudSyncedUidRef.current = '';
           seenDuelIdsRef.current = new Set();
           seenLiveInviteRef.current = '';
@@ -7410,6 +7813,14 @@
               }
             };
             rPing.on('value', oPing); offs.push([rPing, oPing]);
+
+            const rGifts = db.ref(`lemuria_coop/gifts_${activeUid}`);
+            const oGifts = (s) => {
+              const v = s.val() || {};
+              const arr = Object.values(v).filter(g => g && g.id && !g.claimed).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+              setIncomingGifts(arr);
+            };
+            rGifts.on('value', oGifts); offs.push([rGifts, oGifts]);
           });
           const onWake = () => { if (!document.hidden && firebaseDb) { try { firebaseDb.goOnline(); } catch (e) {} } };
           document.addEventListener('visibilitychange', onWake);
@@ -7421,6 +7832,43 @@
             offs.forEach(([r, fn]) => r.off('value', fn));
           };
         }, [activeUid, todayWib, notify, saveGame]);
+
+        useEffect(() => {
+          if (!activeUid || !activePartner || !activePartner.id) return;
+          let act = true; const offs = [];
+          const pk = livePairKey(activeUid, activePartner.id);
+          initFirebaseLazy().then(db => {
+            if (!act || !db) return;
+            const rChat = db.ref(`lemuria_coop/pair_chat_${pk}`);
+            const oChat = (s) => {
+              const v = s.val() || {};
+              const arr = Object.values(v).filter(m => m && m.id).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-30);
+              setPairChat(arr);
+              const latest = arr[arr.length - 1];
+              if (latest && latest.fromId !== activeUid && latest.id !== lastSeenChatIdRef.current) {
+                lastSeenChatIdRef.current = latest.id;
+                if (serverNow() - (latest.ts || 0) < 180000) {
+                  SFX.coin();
+                  setUnreadPairChat(n => n + 1);
+                }
+              }
+            };
+            rChat.on('value', oChat); offs.push([rChat, oChat]);
+
+            const rHist = db.ref(`lemuria_coop/pair_history_${pk}`);
+            const oHist = (s) => {
+              const v = s.val() || {};
+              const arr = Object.values(v).filter(x => x && x.id).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 12);
+              setMatchHistory(arr);
+            };
+            rHist.on('value', oHist); offs.push([rHist, oHist]);
+          });
+          return () => { act = false; offs.forEach(([r, fn]) => r.off('value', fn)); };
+        }, [activeUid, activePartner]);
+
+        useEffect(() => {
+          if (sheet === 'mabar' && mabarTab === 'social' && unreadPairChat > 0) setUnreadPairChat(0);
+        }, [sheet, mabarTab, unreadPairChat]);
 
         useEffect(() => {
           if (!activeUid) return;
@@ -7455,6 +7903,14 @@
               setLiveResultModal({ gameLabel: GAME_META[liveRoom.gameId]?.label || 'Mabar', myName: activeProfile.name, oppName: liveOpponentName, myScore: mine, oppScore: opp, won, draw, rwP, rwT });
               if (liveRoom.hostId === activeUid && firebaseDb) {
                 const pk = liveRoom.roomKey || livePairKey(liveRoom.hostId, liveRoom.guestId);
+                const histItem = {
+                  id: liveRoom.id, gameId: liveRoom.gameId, gameLabel: GAME_META[liveRoom.gameId]?.label || 'Mabar',
+                  hostId: liveRoom.hostId, hostName: liveRoom.hostName, hostScore: mine,
+                  guestId: liveRoom.guestId, guestName: liveRoom.guestName, guestScore: opp,
+                  winnerName: won ? activeProfile.name : draw ? 'Seri' : liveOpponentName,
+                  ts: serverNow()
+                };
+                try { firebaseDb.ref(`lemuria_coop/pair_history_${pk}/${liveRoom.id}`).set(histItem); } catch (e) {}
                 setTimeout(() => { try { firebaseDb.ref(`lemuria_live_rooms/${pk}/status`).set('finished'); } catch (e) {} }, 900);
               }
             }
@@ -7492,26 +7948,87 @@
           }
         }, [todayWib, activeDuel, saveGame, activeProfile.name, notify]);
 
-        const sendScoreChallenge = useCallback(async (gameId, targetScore) => {
+        const sendScoreChallenge = useCallback(async (gameId, targetScore, note = '') => {
           if (!activeUid) { setTab('arcade'); notify('Silakan pilih profil & masukkan PIN dulu.'); return; }
           if (!activePartner) return;
-          const sc = Math.max(10, Math.round(Number(targetScore) || 0));
+          const minSc = gameId === 'claw' ? 1 : 10;
+          const sc = Math.max(minSc, Math.round(Number(targetScore) || 0));
+          const cleanNote = String(note || '').trim().slice(0, 80);
           const db = await initFirebaseLazy();
           if (!db) { notify('Perangkat sedang offline.'); return; }
           try {
             const id = `ch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
             const nowSrv = serverNow();
             const payload = {
-              id, gameId, targetScore: sc,
+              id, gameId, targetScore: sc, note: cleanNote,
               fromId: activeUid, fromName: activeProfile.name,
               toId: activePartner.id, toName: activePartner.name,
               status: 'pending', createdAt: nowSrv
             };
             await db.ref(`lemuria_challenges/${id}`).set(payload);
-            await db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Menantangmu di ${GAME_META[gameId]?.label} — kalahkan skor ${sc}!`, ts: nowSrv });
+            await db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: cleanNote ? `Menantangmu di ${GAME_META[gameId]?.label} (${sc}): "${cleanNote}"` : `Menantangmu di ${GAME_META[gameId]?.label} — kalahkan skor ${sc}!`, ts: nowSrv });
             SFX.win(); notify(`Tantangan ${GAME_META[gameId]?.label} (${sc}) terkirim ke ${activePartner.name}!`);
           } catch (e) { SFX.bad(); notify('Gagal mengirim tantangan. Periksa koneksi internet.'); }
         }, [activePartner, activeUid, activeProfile.name, notify]);
+
+        const openDuelComposer = useCallback((gameId, defaultScore) => {
+          if (!activeUid) { setTab('arcade'); notify('Silakan pilih profil & masukkan PIN dulu.'); return; }
+          SFX.tap();
+          const minSc = gameId === 'claw' ? 2 : 100;
+          const base = Math.max(minSc, Math.round(Number(defaultScore) || minSc));
+          setDuelDraft({ gameId, base, target: String(base), note: '' });
+        }, [activeUid, notify]);
+
+        const sendPairChatMsg = useCallback(async (rawText) => {
+          if (!activeUid || !activePartner) return;
+          const text = String(rawText || '').trim().slice(0, 120);
+          if (!text) return;
+          const db = await initFirebaseLazy();
+          if (!db) { notify('Perangkat sedang offline.'); return; }
+          try {
+            const pk = livePairKey(activeUid, activePartner.id);
+            const id = `cm_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+            const nowSrv = serverNow();
+            await db.ref(`lemuria_coop/pair_chat_${pk}/${id}`).set({ id, fromId: activeUid, fromName: activeProfile.name, text, ts: nowSrv });
+            db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text, ts: nowSrv });
+            setChatDraft('');
+            SFX.tap();
+          } catch (e) { SFX.bad(); notify('Gagal mengirim pesan.'); }
+        }, [activeUid, activePartner, activeProfile.name, notify]);
+
+        const sendPartnerGift = useCallback(async (pack) => {
+          if (!activeUid || !activePartner || !pack) return;
+          if (gameRef.current.pearls < pack.costP || gameRef.current.tickets < pack.costT) {
+            SFX.bad(); notify('Saldo Pearls atau Tiket tidak cukup.'); return;
+          }
+          const db = await initFirebaseLazy();
+          if (!db) { notify('Perangkat sedang offline.'); return; }
+          const cleanNote = String(giftNote || '').trim().slice(0, 70);
+          try {
+            const id = `gf_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+            const nowSrv = serverNow();
+            await db.ref(`lemuria_coop/gifts_${activePartner.id}/${id}`).set({
+              id, fromId: activeUid, fromName: activeProfile.name,
+              pearls: pack.pearls, tickets: pack.tickets, label: pack.label,
+              note: cleanNote || 'Hadiah spesial buat kamu!', claimed: false, ts: nowSrv
+            });
+            saveGame(prev => ({ ...prev, pearls: Math.max(0, prev.pearls - pack.costP), tickets: Math.max(0, prev.tickets - pack.costT), affinityExp: prev.affinityExp + 18 }));
+            db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Mengirimkan kado ${pack.label} untukmu!`, ts: nowSrv });
+            setGiftNote('');
+            SFX.ssr(); notify(`Kado ${pack.label} terkirim ke ${activePartner.name}!`);
+          } catch (e) { SFX.bad(); notify('Gagal mengirim kado.'); }
+        }, [activeUid, activePartner, activeProfile.name, giftNote, saveGame, notify]);
+
+        const claimPartnerGift = useCallback(async (gf) => {
+          if (!gf || !gf.id || !activeUid) return;
+          const db = await initFirebaseLazy();
+          try {
+            if (db) await db.ref(`lemuria_coop/gifts_${activeUid}/${gf.id}`).update({ claimed: true, claimedAt: serverNow() });
+            SFX.ssr();
+            saveGame(prev => ({ ...prev, pearls: prev.pearls + Number(gf.pearls || 0), tickets: prev.tickets + Number(gf.tickets || 0), affinityExp: prev.affinityExp + 20 }));
+            notify(`Kado dari ${gf.fromName} diterima: ${gf.label}!`);
+          } catch (e) { SFX.bad(); notify('Gagal mengambil kado.'); }
+        }, [activeUid, saveGame, notify]);
 
         const acceptChallenge = useCallback((ch) => {
           SFX.win();
@@ -7708,7 +8225,11 @@
         const affinity = useMemo(() => ({ level: 55 + Math.floor((game.affinityExp || 0) / 100), expInLevel: (game.affinityExp || 0) % 100 }), [game.affinityExp]);
         const claimableAchCount = useMemo(() => ACHIEVEMENTS.filter(a => a.check(game) && !(game.claimedAchievements || []).includes(a.id)).length, [game]);
         const unclaimedShifts = Math.max(0, todayShift.completedCount - todayDaily.claimedShiftBonusCount);
-        const dailyBadgeCount = (todayDaily.claimedChest ? 0 : 1) + (todayDaily.gamesPlayed >= 2 && !todayDaily.claimedGamesQuest ? 1 : 0) + (todayDaily.clawWins >= 1 && !todayDaily.claimedClawQuest ? 1 : 0) + (unclaimedShifts > 0 ? 1 : 0);
+        const checkedInToday = game.lastCheckInDate === todayWib;
+        const prevWibStr = getPrevWibDateStr(todayWib);
+        const currentStreakDisplay = checkedInToday ? Math.max(1, game.streakCount || 1) : (game.lastCheckInDate === prevWibStr ? (game.streakCount || 0) : 0);
+        const nextStreakDay = (currentStreakDisplay % 7) + 1;
+        const dailyBadgeCount = (checkedInToday ? 0 : 1) + (todayDaily.claimedChest ? 0 : 1) + (todayDaily.gamesPlayed >= 2 && !todayDaily.claimedGamesQuest ? 1 : 0) + (todayDaily.clawWins >= 1 && !todayDaily.claimedClawQuest ? 1 : 0) + (unclaimedShifts > 0 ? 1 : 0);
         const unreadChat = (game.completedChats || []).length < CHAT_STORIES.length;
         const unlockedList = useMemo(() => RAFAYEL_STICKERS.filter(s => game.unlockedStickers.includes(s.id)), [game.unlockedStickers]);
         const equipped = useMemo(() => RAFAYEL_STICKERS.find(s => s.id === game.equippedStickerId) || RAFAYEL_STICKERS[0], [game.equippedStickerId]);
@@ -7774,6 +8295,22 @@
           const sc = RAFAYEL_CALL_SCENARIOS.find(s => s.key === voiceKey) || RAFAYEL_CALL_SCENARIOS[0];
           VoiceBus.play(sc.audioUrl, line, 'home');
           saveGame(prev => ({ ...prev, affinityExp: (prev.affinityExp || 0) + 5 }));
+        };
+
+        const handleDailyCheckIn = () => {
+          if (checkedInToday) return;
+          const newStreak = game.lastCheckInDate === prevWibStr ? ((game.streakCount || 0) + 1) : 1;
+          const rw = STREAK_REWARDS[(newStreak - 1) % 7] || STREAK_REWARDS[0];
+          SFX.ssr();
+          saveGame(prev => ({
+            ...prev,
+            pearls: prev.pearls + rw.pearls,
+            tickets: prev.tickets + rw.tickets,
+            affinityExp: prev.affinityExp + 20,
+            streakCount: newStreak,
+            lastCheckInDate: todayWib
+          }));
+          notify(`Absen Hari ke-${newStreak}! +${rw.pearls} Pearls${rw.tickets ? ` & +${rw.tickets} Tiket` : ''}!`);
         };
 
         const handleTapChest = () => {
@@ -7842,6 +8379,7 @@
         const handleChangeWormStyle = useCallback((st) => { saveGame(prev => ({ ...prev, wormStyle: st })); }, [saveGame]);
         const handleWormFin = useCallback((len, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, worm: Math.max(prev.bestScores.worm || 0, len) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('worm', len); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
         const handleSuikaFin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, suika: Math.max(prev.bestScores.suika || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('suika', sc); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
+        const handleG2048Fin = useCallback((sc, rk, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (rk === 'SS' ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, g2048: Math.max(prev.bestScores.g2048 || 0, sc) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('g2048', sc); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
         const handleM3Clear = useCallback((st, sc, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), tickets: prev.tickets + (st % 2 === 0 ? 1 : 0), affinityExp: prev.affinityExp + 22, bestScores: { ...prev.bestScores, match3: Math.max(prev.bestScores.match3 || 0, sc), match3Stage: Math.max(prev.bestScores.match3Stage || 1, st) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('match3', sc); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
         const handleM3End = useCallback((st, sc, bp) => { saveGame(prev => { const m = 1 + (prev.upgrades?.pearlBonus || 0) * 0.15, d = (prev.daily && prev.daily[todayWib]) || {}; return { ...prev, pearls: prev.pearls + Math.round(bp * m), affinityExp: prev.affinityExp + 12, bestScores: { ...prev.bestScores, match3: Math.max(prev.bestScores.match3 || 0, sc), match3Stage: Math.max(prev.bestScores.match3Stage || 1, st) }, daily: { ...prev.daily, [todayWib]: { ...d, gamesPlayed: (d.gamesPlayed || 0) + 1 } } }; }); contributeCoopAndCheckDuel('match3', sc); }, [saveGame, todayWib, contributeCoopAndCheckDuel]);
 
@@ -7939,7 +8477,7 @@
         const pendingSentDuels = challenges.filter(c => c.fromId === activeUid && c.status === 'pending');
         const latestIncomingDuel = pendingIncomingDuels.find(c => !dismissedDuelIds.includes(c.id) && (!activeDuel || activeDuel.id !== c.id)) || null;
         const hasLiveInvite = !!(liveRoom && liveRoom.guestId === activeUid && liveRoom.status === 'waiting');
-        const mabarBadgeCount = pendingIncomingDuels.length + (hasLiveInvite ? 1 : 0);
+        const mabarBadgeCount = pendingIncomingDuels.length + (hasLiveInvite ? 1 : 0) + incomingGifts.length + (unreadPairChat > 0 ? 1 : 0);
         const totalCoopRounds = Object.values(coopData.rounds || {}).reduce((a, b) => a + Number(b || 0), 0);
         const totalCoopScore = Object.values(coopData.score || {}).reduce((a, b) => a + Number(b || 0), 0);
         const liveFmt = `${String(Math.floor(liveLeftSecs / 60)).padStart(2, '0')}:${String(liveLeftSecs % 60).padStart(2, '0')}`;
@@ -7982,6 +8520,7 @@
               h('span', { className: 'glass-chip is-gold', style: { minHeight: '24px', fontSize: '10px', padding: '2px 8px' } }, GAME_META[latestIncomingDuel.gameId]?.label || 'Game')
             ),
             h('div', { style: { fontSize: '12px', color: '#E2E8F0' } }, `Target: kalahkan skor ${latestIncomingDuel.targetScore} • Hadiah +180 Pearls & +1 Tiket!`),
+            latestIncomingDuel.note && h('div', { style: { fontSize: '11.5px', fontStyle: 'italic', color: '#F9A8D4', padding: '4px 9px', borderRadius: '10px', background: 'rgba(244,114,182,0.14)' } }, `"${latestIncomingDuel.note}"`),
             h('div', { style: { display: 'flex', gap: '7px' } },
               h('button', { type: 'button', className: 'btn btn-gold', style: { flex: 1.3, minHeight: '38px', fontSize: '12px' }, onClick: () => acceptChallenge(latestIncomingDuel) }, 'Terima & Main'),
               h('button', { type: 'button', className: 'btn btn-pink', style: { flex: 1, minHeight: '38px', fontSize: '11.5px', padding: '0 10px' }, onClick: () => { setDismissedDuelIds(p => [...p, latestIncomingDuel.id]); createLiveMatch(latestIncomingDuel.gameId); } }, 'Tanding Live'),
@@ -7989,7 +8528,16 @@
             )
           ),
 
-          incomingPing && !hasLiveInvite && !latestIncomingDuel && h('div', { className: 'ping-float' },
+          !hasLiveInvite && !latestIncomingDuel && incomingGifts.length > 0 && h('div', { className: 'invite-float', style: { borderColor: '#5EEAD4' } },
+            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
+              h('div', { style: { fontWeight: 800, fontSize: '13.5px', color: '#5EEAD4' } }, `🎁 Kado dari ${incomingGifts[0].fromName}!`),
+              h('span', { className: 'glass-chip is-gold', style: { minHeight: '24px', fontSize: '10.5px', padding: '2px 9px' } }, incomingGifts[0].label)
+            ),
+            h('div', { style: { fontSize: '12px', color: '#E2E8F0', fontStyle: 'italic' } }, `"${incomingGifts[0].note}"`),
+            h('button', { type: 'button', className: 'btn btn-gold', style: { minHeight: '38px', fontSize: '12px' }, onClick: () => claimPartnerGift(incomingGifts[0]) }, `Ambil ${incomingGifts[0].label}`)
+          ),
+
+          incomingPing && !hasLiveInvite && !latestIncomingDuel && incomingGifts.length === 0 && h('div', { className: 'ping-float' },
             h('div', { style: { minWidth: 0, flex: 1 } },
               h('div', { style: { fontSize: '10.5px', fontWeight: 800, opacity: 0.9 } }, `Pesan dari ${incomingPing.fromName}`),
               h('div', { style: { fontSize: '12.5px', fontWeight: 700, lineHeight: 1.3 } }, incomingPing.text)
@@ -8048,7 +8596,7 @@
                 h('button', {
                   type: 'button', className: `glass-chip ${mabarBadgeCount > 0 ? 'is-live-timer' : 'is-teal'}`,
                   style: { position: 'relative' },
-                  onClick: () => { SFX.tap(); setSheet('mabar'); },
+                  onClick: () => { SFX.tap(); if (!activeUid) { setTab('arcade'); notify('Pilih profil & masukkan PIN dulu untuk Mabar.'); } else { setSheet('mabar'); } },
                   title: 'Mabar & Tantangan Berdua'
                 },
                   h(Icon, { name: 'users', size: 14 }),
@@ -8146,7 +8694,8 @@
                       { id: 'zuma', icon: 'target', label: 'Zuma Laut', tag: '2D' },
                       { id: 'tetris', icon: 'grid', label: 'Tetris Neon', tag: '2D' },
                       { id: 'claw', icon: 'gift', label: 'Jepit Boneka', tag: '3D' },
-                      { id: 'match3', icon: 'cube', label: 'Kristal 3D', tag: '3D' }
+                      { id: 'match3', icon: 'cube', label: 'Kristal 3D', tag: '3D' },
+                      { id: 'g2048', icon: 'wish', label: '2048 Laut', tag: 'NEW' }
                     ].map(g => h('button', { key: g.id, type: 'button', className: `game-pill ${arcadeGame === g.id ? 'active' : ''}`, onClick: () => { SFX.tap(); setArcadeGame(g.id); } },
                       h(Icon, { name: g.icon, size: 15 }), g.label, h('span', { className: 'badge-tag' }, g.tag)
                     ))
@@ -8156,7 +8705,7 @@
                     h('div', { style: { display: 'flex', gap: '5px', flexShrink: 0 } },
                       h('button', {
                         type: 'button', className: 'glass-chip is-gold', style: { minHeight: '26px', padding: '2px 9px', fontSize: '10.5px' },
-                        onClick: () => sendScoreChallenge(arcadeGame, Math.max(myBest, arcadeGame === 'claw' ? 2 : 100))
+                        onClick: () => openDuelComposer(arcadeGame, Math.max(myBest, arcadeGame === 'claw' ? 2 : 100))
                       }, '⚔️ Tantang'),
                       h('button', {
                         type: 'button', className: 'glass-chip is-teal', style: { minHeight: '26px', padding: '2px 9px', fontSize: '10.5px' },
@@ -8236,7 +8785,8 @@
                           arcadeGame === 'tetris' && h(TetrisNeonGame, { key: `tetris_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.tetris || null) : null, bestScore: game.bestScores.tetris || 0, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleTetrisFin, onLiveScore: emitLiveScore, onSendAttack: inThisLive && liveRoom.status === 'active' ? emitTetrisAttack : null, incomingAttack: tetrisAttackIn }),
                           arcadeGame === 'claw' && h(ClawMachine3DGame, { key: `claw_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.claw || null) : null, upgrades: game.upgrades, plushies: game.plushies, plushCounts: game.plushCounts, isFS: gameFS, onToggleFS: toggleGameFS, onWinPrize: handleClawWin, onRoundBonus: handleClawRoundBonus, onRoundEnd: handleClawRoundEnd, onLiveScore: emitLiveScore, notify }),
                           arcadeGame === 'suika' && h(PearlMerge2DGame, { key: `suika_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.suika || null) : null, bestScore: game.bestScores.suika || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleSuikaFin, onLiveScore: emitLiveScore }),
-                          arcadeGame === 'match3' && h(Match3DGame, { key: inThisLive ? `m3_${activeUid}_${liveRoom.seed}` : `m3_${activeUid}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.match3 || null) : null, bestScore: game.bestScores.match3 || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onStageClear: handleM3Clear, onRunEnd: handleM3End, onLiveScore: emitLiveScore, boardSeed: inThisLive ? liveRoom.seed : null })
+                          arcadeGame === 'match3' && h(Match3DGame, { key: inThisLive ? `m3_${activeUid}_${liveRoom.seed}` : `m3_${activeUid}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.match3 || null) : null, bestScore: game.bestScores.match3 || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onStageClear: handleM3Clear, onRunEnd: handleM3End, onLiveScore: emitLiveScore, boardSeed: inThisLive ? liveRoom.seed : null }),
+                          arcadeGame === 'g2048' && h(Lemuria2048Game, { key: `g2048_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.g2048 || null) : null, bestScore: game.bestScores.g2048 || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleG2048Fin, onLiveScore: emitLiveScore })
                         );
                       })()
                     )
@@ -8375,6 +8925,26 @@
                 h('h3', { className: 'font-serif', style: { fontSize: '23px', fontWeight: 700 } }, 'Harian'),
                 h('button', { type: 'button', className: 'glass-chip is-icon', 'aria-label': 'Tutup panel', onClick: () => setSheet(null) }, h(Icon, { name: 'close', size: 15 }))
               ),
+              h('div', { className: `sheet-row ${!checkedInToday ? 'is-highlight' : ''}`, style: { flexDirection: 'column', alignItems: 'stretch', gap: '9px' } },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' } },
+                  h('div', null,
+                    h('div', { style: { fontWeight: 800, fontSize: '13px', color: '#FEF08A' } }, `🔥 Absen Beruntun (${currentStreakDisplay} Hari)`),
+                    h('div', { style: { fontSize: '11px', color: '#CBD5E1' } }, checkedInToday ? 'Absen hari ini sudah diambil. Kembali besok!' : `Hari ke-${nextStreakDay}: +${STREAK_REWARDS[nextStreakDay - 1].pearls} Pearls${STREAK_REWARDS[nextStreakDay - 1].tickets ? ` & +${STREAK_REWARDS[nextStreakDay - 1].tickets} Tiket` : ''}`)
+                  ),
+                  h('button', { type: 'button', disabled: checkedInToday, className: `btn ${checkedInToday ? 'btn-soft' : 'btn-gold'}`, style: { minHeight: '32px', padding: '0 12px', fontSize: '11.5px' }, onClick: handleDailyCheckIn }, checkedInToday ? 'Sudah' : 'Absen')
+                ),
+                h('div', { className: 'streak-grid' },
+                  STREAK_REWARDS.map(sr => {
+                    const done = checkedInToday ? (sr.day <= ((currentStreakDisplay - 1) % 7) + 1) : (sr.day < nextStreakDay);
+                    const isTod = !checkedInToday && sr.day === nextStreakDay;
+                    return h('div', { key: sr.day, className: `streak-day ${done ? 'is-done' : isTod ? 'is-today' : ''}` },
+                      h('span', null, `H${sr.day}`),
+                      h('span', { className: 'font-mono', style: { fontSize: '10px', fontWeight: 800 } }, sr.tickets ? `+${sr.tickets}T` : `+${sr.pearls}`)
+                    );
+                  })
+                )
+              ),
+
               h('button', { type: 'button', disabled: todayDaily.claimedChest, className: `sheet-row ${!todayDaily.claimedChest ? 'is-highlight' : ''}`, style: { width: '100%', textAlign: 'left' }, onClick: handleTapChest },
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
                   h(Icon, { name: 'gift', size: 22, style: { color: todayDaily.claimedChest ? '#6EE7B7' : '#FDE68A' } }),
@@ -8524,15 +9094,16 @@
                 QUICK_PINGS.map(txt => h('button', { key: txt, type: 'button', className: 'mood-pill', onClick: () => sendQuickPing(txt) }, txt))
               ),
 
-              h('div', { className: 'mabar-tab-row' },
+              h('div', { className: 'mabar-tab-row-4' },
                 [
-                  { id: 'duel', lbl: `Tantangan${pendingIncomingDuels.length > 0 ? ` (${pendingIncomingDuels.length})` : ''}` },
-                  { id: 'coop', lbl: 'Misi Duet' },
-                  { id: 'live', lbl: 'Mabar Live' }
+                  { id: 'duel', lbl: `Duel${pendingIncomingDuels.length > 0 ? ` (${pendingIncomingDuels.length})` : ''}` },
+                  { id: 'coop', lbl: 'Misi' },
+                  { id: 'live', lbl: 'Live' },
+                  { id: 'social', lbl: `Chat${(unreadPairChat + incomingGifts.length) > 0 ? ` (${unreadPairChat + incomingGifts.length})` : ''}` }
                 ].map(mt => h('button', {
                   key: mt.id, type: 'button',
                   className: `btn ${mabarTab === mt.id ? 'btn-ice' : 'btn-soft'}`,
-                  style: { minHeight: '36px', padding: '0 8px', fontSize: '11.5px' },
+                  style: { minHeight: '36px', padding: '0 6px', fontSize: '11px' },
                   onClick: () => { SFX.tap(); setMabarTab(mt.id); }
                 }, mt.lbl))
               ),
@@ -8577,7 +9148,7 @@
                     ),
                     h('button', {
                       type: 'button', className: 'btn btn-soft', style: { minHeight: '32px', padding: '0 11px', fontSize: '11px' },
-                      onClick: () => sendScoreChallenge(gm.id, Math.max(myB, 100))
+                      onClick: () => openDuelComposer(gm.id, Math.max(myB, gm.id === 'claw' ? 2 : 100))
                     }, 'Tantang')
                   );
                 })
@@ -8625,7 +9196,7 @@
                     h('button', { type: 'button', className: 'btn btn-rose', style: { minHeight: '32px', padding: '0 11px', fontSize: '11px' }, onClick: cancelLiveMatch }, 'Tutup')
                   )
                 ),
-                ['worm', 'suika', 'tetris', 'zuma', 'match3', 'claw'].map(gid => {
+                ['worm', 'suika', 'g2048', 'tetris', 'zuma', 'match3', 'claw'].map(gid => {
                   const gm = GAME_META[gid];
                   return h('div', { key: gid, className: 'sheet-row' },
                     h('div', { style: { flex: '1 1 180px' } },
@@ -8635,10 +9206,115 @@
                     h('button', { type: 'button', className: 'btn btn-pink', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => createLiveMatch(gid) }, 'Undang')
                   );
                 })
+              ),
+
+              mabarTab === 'social' && h(React.Fragment, null,
+                incomingGifts.length > 0 && h(React.Fragment, null,
+                  h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#FDE68A' } }, 'Kado Masuk Untukmu'),
+                  incomingGifts.map(gf => h('div', { key: gf.id, className: 'sheet-row is-highlight' },
+                    h('div', { style: { flex: '1 1 160px' } },
+                      h('div', { style: { fontWeight: 800, fontSize: '13px' } }, `🎁 ${gf.label} dari ${gf.fromName}`),
+                      h('div', { style: { fontSize: '11px', color: '#E2E8F0', fontStyle: 'italic' } }, `"${gf.note}"`)
+                    ),
+                    h('button', { type: 'button', className: 'btn btn-gold', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => claimPartnerGift(gf) }, 'Ambil')
+                  ))
+                ),
+
+                h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#5EEAD4' } }, `Obrolan Langsung dengan ${activePartner.name}`),
+                h('div', { className: 'pair-chat-box' },
+                  pairChat.length === 0
+                    ? h('div', { style: { textAlign: 'center', fontSize: '11.5px', color: '#94A3B8', padding: '16px 6px' } }, `Belum ada pesan. Sapa ${activePartner.name} atau kirim stiker di bawah!`)
+                    : pairChat.map(m => h('div', { key: m.id, className: `pair-msg ${m.fromId === activeUid ? 'is-me' : 'is-opp'}` },
+                        h('div', { style: { fontSize: '9.5px', opacity: 0.78, fontWeight: 700, marginBottom: '2px' } }, m.fromId === activeUid ? 'Kamu' : m.fromName),
+                        h('div', null, m.text)
+                      ))
+                ),
+                h('div', { className: 'lads-mood-strip' },
+                  PAIR_STICKERS.map(st => h('button', { key: st, type: 'button', className: 'mood-pill', onClick: () => sendPairChatMsg(st) }, st))
+                ),
+                h('form', {
+                  style: { display: 'flex', gap: '7px' },
+                  onSubmit: (e) => { e.preventDefault(); sendPairChatMsg(chatDraft); }
+                },
+                  h('input', { type: 'text', maxLength: 120, className: 'sync-input', style: { minHeight: '40px', fontFamily: 'var(--sans)', fontSize: '12.5px' }, placeholder: `Tulis pesan ke ${activePartner.name}...`, value: chatDraft, onChange: (e) => setChatDraft(e.target.value) }),
+                  h('button', { type: 'submit', className: 'btn btn-ice', style: { minHeight: '40px', padding: '0 13px' }, 'aria-label': 'Kirim pesan' }, h(Icon, { name: 'send', size: 15 }))
+                ),
+
+                h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#F9A8D4', marginTop: '4px' } }, `Kirim Kado ke ${activePartner.name}`),
+                h('div', { className: 'sheet-row', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } },
+                  h('input', { type: 'text', maxLength: 70, className: 'sync-input', style: { minHeight: '36px', fontFamily: 'var(--sans)', fontSize: '12px' }, placeholder: 'Catatan kado (opsional, misal: Semangat live!)', value: giftNote, onChange: (e) => setGiftNote(e.target.value) }),
+                  h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' } },
+                    GIFT_PACKS.map(pk => h('button', {
+                      key: pk.id, type: 'button', className: 'btn btn-gold',
+                      style: { minHeight: '34px', padding: '0 6px', fontSize: '11px' },
+                      disabled: game.pearls < pk.costP || game.tickets < pk.costT,
+                      onClick: () => sendPartnerGift(pk)
+                    }, pk.label))
+                  )
+                ),
+
+                matchHistory.length > 0 && h(React.Fragment, null,
+                  h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#BAE6FD', marginTop: '4px' } }, 'Riwayat Mabar Terakhir'),
+                  matchHistory.slice(0, 6).map(mh => {
+                    const mySc = mh.hostId === activeUid ? mh.hostScore : mh.guestScore;
+                    const opSc = mh.hostId === activeUid ? mh.guestScore : mh.hostScore;
+                    const iWon = mh.winnerName === activeProfile.name;
+                    return h('div', { key: mh.id, className: 'sheet-row' },
+                      h('div', { style: { flex: '1 1 160px' } },
+                        h('div', { style: { fontWeight: 700, fontSize: '12.5px', color: iWon ? '#6EE7B7' : mh.winnerName === 'Seri' ? '#FDE68A' : '#FDA4AF' } },
+                          `${mh.gameLabel} • ${mh.winnerName === 'Seri' ? 'Seri' : `Menang: ${mh.winnerName}`}`
+                        ),
+                        h('div', { className: 'font-mono', style: { fontSize: '11px', color: '#94A3B8' } }, `${activeProfile.name} ${mySc} vs ${activePartner.name} ${opSc}`)
+                      ),
+                      h('button', { type: 'button', className: 'btn btn-soft', style: { minHeight: '30px', padding: '0 10px', fontSize: '10.5px' }, onClick: () => createLiveMatch(mh.gameId) }, 'Ulang')
+                    );
+                  })
+                )
               )
             )
           ),
 
+
+          duelDraft && h('div', { className: 'modal-backdrop', onClick: () => setDuelDraft(null) },
+            h('div', { className: 'modal-card', style: { alignItems: 'stretch', maxWidth: '380px' }, onClick: (e) => e.stopPropagation() },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+                h('span', { className: 'font-serif', style: { fontSize: '22px', fontWeight: 700 } }, `Tantang ${activePartner.name}`),
+                h('button', { type: 'button', className: 'glass-chip is-icon', 'aria-label': 'Tutup tantangan', onClick: () => setDuelDraft(null) }, h(Icon, { name: 'close', size: 15 }))
+              ),
+              h('div', { style: { fontSize: '12px', color: '#5EEAD4', fontWeight: 700 } }, `${GAME_META[duelDraft.gameId]?.label || duelDraft.gameId} • Target Skor`),
+              h('div', { style: { display: 'flex', gap: '6px' } },
+                [
+                  { lbl: `Rekor (${duelDraft.base})`, val: duelDraft.base },
+                  { lbl: `+20% (${Math.round(duelDraft.base * 1.2)})`, val: Math.round(duelDraft.base * 1.2) },
+                  { lbl: `+50% (${Math.round(duelDraft.base * 1.5)})`, val: Math.round(duelDraft.base * 1.5) }
+                ].map(opt => h('button', {
+                  key: opt.lbl, type: 'button', className: 'btn btn-soft',
+                  style: { flex: 1, minHeight: '32px', padding: '0 6px', fontSize: '10.5px' },
+                  onClick: () => { SFX.tap(); setDuelDraft(d => ({ ...d, target: String(opt.val) })); }
+                }, opt.lbl))
+              ),
+              h('input', {
+                type: 'number', min: duelDraft.gameId === 'claw' ? 1 : 10, className: 'sync-input',
+                value: duelDraft.target,
+                onChange: (e) => setDuelDraft(d => ({ ...d, target: e.target.value.replace(/[^0-9]/g, '') }))
+              }),
+              h('input', {
+                type: 'text', maxLength: 80, className: 'sync-input',
+                style: { fontFamily: 'var(--sans)', fontSize: '12.5px' },
+                placeholder: 'Pesan tantangan opsional (misal: Kalah traktir kopi!)',
+                value: duelDraft.note,
+                onChange: (e) => setDuelDraft(d => ({ ...d, note: e.target.value }))
+              }),
+              h('button', {
+                type: 'button', className: 'btn btn-gold',
+                onClick: () => {
+                  const sc = Math.max(duelDraft.gameId === 'claw' ? 1 : 10, Number(duelDraft.target) || duelDraft.base);
+                  sendScoreChallenge(duelDraft.gameId, sc, duelDraft.note);
+                  setDuelDraft(null);
+                }
+              }, `Kirim Tantangan ke ${activePartner.name}`)
+            )
+          ),
           liveResultModal && h('div', { className: 'modal-backdrop', onClick: () => setLiveResultModal(null) },
             h('div', { className: 'modal-card', style: { textAlign: 'center' }, onClick: (e) => e.stopPropagation() },
               h(Icon, { name: 'trophy', size: 38, style: { color: liveResultModal.won ? '#FDE047' : '#7DD3FC' } }),
@@ -8671,6 +9347,16 @@
                   h('div', { style: { fontSize: '11px', color: '#6EE7B7' } }, 'Sinkronisasi cloud otomatis aktif per akun')
                 ),
                 h('button', { type: 'button', className: 'btn btn-pink', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: handleLogoutSwitch }, h(Icon, { name: 'users', size: 14 }), 'Ganti Akun')
+              ),
+              h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#BAE6FD' } }, 'Tema Warna Nuansa Web'),
+              h('div', { className: 'theme-grid' },
+                APP_THEMES.map(tm => h('button', {
+                  key: tm.id, type: 'button', className: `theme-card ${(game.appTheme || 'lemuria') === tm.id ? 'active' : ''}`,
+                  onClick: () => { SFX.tap(); saveGame(p => ({ ...p, appTheme: tm.id })); notify(`Tema ${tm.name} dipasang!`); }
+                },
+                  h('span', { className: 'swatch-dot', style: { width: '20px', height: '20px', background: `linear-gradient(135deg,${tm.c1},${tm.c2})` } }),
+                  h('span', null, tm.name)
+                ))
               ),
               h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#BAE6FD' } }, 'Ubah PIN 4 Digit'),
               h('div', { style: { display: 'flex', gap: '8px' } },
