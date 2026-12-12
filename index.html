@@ -415,29 +415,65 @@
     }
     .stage-box.is-tall { width: min(100%, 490px); height: min(65dvh, 550px); aspect-ratio: auto; }
     .stage-box.is-merge2d {
-      width: min(100%, 400px); aspect-ratio: 360 / 460; max-height: 61dvh;
-      background: #0B172A; border-color: rgba(186, 230, 253, 0.26);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.44);
+      width: min(100%, 400px); aspect-ratio: 360 / 460; max-height: 60dvh;
+      background: #0B172A; border: 2px solid rgba(186, 230, 253, 0.34);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
     }
     .stage-box.is-merge2d.is-cream {
-      background: #FFF6E8; border: 2px solid #E2C39B;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+      background: #FFF6E8; border: 2.5px solid #E2C39B;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), inset 0 0 0 2px rgba(255, 255, 255, 0.55);
     }
-    .stage-box.is-merge2d.is-danger { animation: none; border-color: rgba(234, 88, 12, 0.85); box-shadow: 0 0 0 2px rgba(251, 146, 60, 0.28); }
+    .stage-box.is-merge2d.is-ocean {
+      background: linear-gradient(180deg, #0B3A5B 0%, #07203B 100%); border: 2.5px solid rgba(94, 234, 212, 0.58);
+      box-shadow: 0 12px 32px rgba(6, 182, 212, 0.25);
+    }
+    .stage-box.is-merge2d.is-sakura {
+      background: #FFF0F6; border: 2.5px solid #F9A8D4;
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.22), inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+    }
+    .stage-box.is-merge2d.is-fever {
+      border-color: #FDE047 !important;
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.52), 0 0 42px rgba(244, 114, 182, 0.34) !important;
+    }
+    .stage-box.is-merge2d.is-danger { animation: none; border-color: rgba(234, 88, 12, 0.92); box-shadow: 0 0 0 2.5px rgba(251, 146, 60, 0.36); }
     .calm-warn-banner {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 9;
-      padding: 4px 12px; border-radius: 999px; background: rgba(234, 88, 12, 0.92); border: 1px solid #FED7AA;
-      color: #FFFFFF; font-family: var(--mono); font-size: 11px; font-weight: 700;
-      white-space: nowrap; pointer-events: none;
+      padding: 4px 12px; border-radius: 999px; background: rgba(234, 88, 12, 0.94); border: 1px solid #FED7AA;
+      color: #FFFFFF; font-family: var(--mono); font-size: 11px; font-weight: 800;
+      white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45);
+    }
+    .m2d-event-banner {
+      position: absolute; top: 38px; left: 50%; transform: translateX(-50%); z-index: 9;
+      padding: 4px 13px; border-radius: 999px; background: linear-gradient(135deg, rgba(14, 165, 233, 0.94), rgba(139, 92, 246, 0.94));
+      border: 1.5px solid #E0F2FE; color: #FFFFFF; font-size: 11px; font-weight: 800;
+      white-space: nowrap; pointer-events: none; box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5);
+    }
+    .m2d-fever-bar {
+      width: min(100%, 400px); display: flex; align-items: center; gap: 7px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(8, 20, 40, 0.8); border: 1px solid rgba(226, 242, 255, 0.16);
+    }
+    .m2d-fever-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .m2d-fever-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #5EEAD4, #38BDF8, #F472B6, #FDE047);
+      transition: width 0.22s ease;
     }
     .m2d-skill-grid {
-      width: min(100%, 400px); display: grid; grid-template-columns: 1fr 1fr 1fr auto auto; gap: 6px;
+      width: min(100%, 400px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     }
     .m2d-skill-btn {
-      min-height: 44px; padding: 0 10px; border-radius: 16px;
-      font-size: 11.5px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+      min-height: 44px; padding: 0 6px; border-radius: 16px;
+      font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
     }
+    .m2d-mode-scroll {
+      display: flex; gap: 4px; background: rgba(6, 16, 32, 0.8); padding: 3px; border-radius: 999px;
+      border: 1px solid rgba(226, 242, 255, 0.16); overflow-x: auto; scrollbar-width: none;
+    }
+    .m2d-mode-scroll::-webkit-scrollbar { display: none; }
+    .m2d-mode-btn { padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: #94A3B8; white-space: nowrap; }
+    .m2d-mode-btn.active { background: linear-gradient(135deg, #2DD4BF, #38BDF8); color: #050C1B; font-weight: 800; }
     .stage-box.is-tetris { width: min(100%, 430px); height: min(64dvh, 520px); aspect-ratio: auto; }
     .stage-box.is-wide { width: min(100%, 560px); aspect-ratio: 16 / 11; }
     .stage-box.is-danger { animation: dangerPulse 0.6s ease-in-out infinite; }
@@ -5575,9 +5611,11 @@
 
 
       /* =====================================================================
-         7. GAME 2: MERGE 2D GAYA SHOPEE (ADHD-FRIENDLY, TENANG & NYAMAN DI HP!)
-            Pure 2D Canvas 60fps • Tema Krem Shopee & Malam Tenang • Tanpa Silau
-            Mahkota Raja 5 Puncak di Sea God • Fisika Halus Minim Getaran!
+         7. GAME 2 (DELUXE KAWAII!): MERGE 2D LEMURIA — 4 MODE & 4 TEMA LUCU!
+            4 Tema: Kafe Krem • Akuarium Laut • Sakura Mochi • Malam Bintang
+            4 Mode: Klasik • Tantangan (Es/Kerang/Arus/Koin) • Kilat 90s • 35 Bola
+            Karakter Kawaii Berkedip & Berekspresi • Awan Lemuria • Fever Pelangi 2x
+            4 Skill Taktis: Tukar • Goyang • Hapus • Evolusi (+1 Tier)!
          ===================================================================== */
       const MERGE2D_TIERS = [
         { name: 'Embun',      r: 16, pts: 10,  fill: '#7DD3FC', hi: '#E0F2FE', stroke: '#0369A1', creamStroke: '#2B6CB0', bgCss: 'linear-gradient(135deg,#E0F2FE,#38BDF8)', kind: 'dew' },
@@ -5591,47 +5629,115 @@
         { name: 'Sea God',    r: 69, pts: 1000,fill: '#FACC15', hi: '#FEFCE8', stroke: '#92400E', creamStroke: '#975A16', bgCss: 'linear-gradient(135deg,#FEF9C3,#FACC15,#EA580C)', kind: 'seagod' }
       ];
 
-      const MERGE2D_MISSIONS = [
-        { id: 'm_bunny',   label: 'Buat Kelinci',            kind: 'tier',  target: 4, bonus: 150, reward: 'shake' },
-        { id: 'm_combo3',  label: 'Kombo Beruntun ×3',       kind: 'combo', target: 3, bonus: 220, reward: 'pop' },
-        { id: 'm_saturn',  label: 'Buat Saturnus',           kind: 'tier',  target: 5, bonus: 280, reward: 'shake' },
-        { id: 'm_mekel',   label: 'Buat Mekel',              kind: 'tier',  target: 6, bonus: 400, reward: 'pop' },
-        { id: 'm_mermaid', label: 'Buat Putri Laut',         kind: 'tier',  target: 7, bonus: 580, reward: 'shake' },
-        { id: 'm_seagod',  label: 'Buat Sea God Bermahkota', kind: 'tier',  target: 8, bonus: 1000, reward: 'pop' }
+      const MERGE2D_THEMES = [
+        { id: 'cream',  label: 'Kafe',   light: true,  outer: '#F5E4CB', jar: '#FFFBF3', rim: '#DDA975', dot: 'rgba(217, 155, 96, 0.14)', guide: 'rgba(146, 102, 62, 0.36)', line: 'rgba(220, 118, 86, 0.48)' },
+        { id: 'ocean',  label: 'Laut',   light: false, outer: '#051A30', jar: '#0A2947', rim: '#5EEAD4', dot: 'rgba(94, 234, 212, 0.12)', guide: 'rgba(153, 246, 228, 0.42)', line: 'rgba(251, 113, 133, 0.5)' },
+        { id: 'sakura', label: 'Sakura', light: true,  outer: '#FCE7F3', jar: '#FFF6FA', rim: '#F472B6', dot: 'rgba(244, 114, 182, 0.15)', guide: 'rgba(190, 24, 93, 0.3)', line: 'rgba(225, 29, 72, 0.45)' },
+        { id: 'night',  label: 'Malam',  light: false, outer: '#071124', jar: '#0E1F3A', rim: '#93C5FD', dot: 'rgba(253, 230, 138, 0.14)', guide: 'rgba(226, 242, 255, 0.32)', line: 'rgba(248, 113, 113, 0.45)' }
       ];
 
-      // Clean, warm 2D Shopee-style vector renderer (flat pastel + soft gloss + crisp outline + big royal crown on Tier 8!)
+      const MERGE2D_MODES = [
+        { id: 'classic',   label: 'Klasik' },
+        { id: 'challenge', label: 'Tantangan' },
+        { id: 'blitz',     label: 'Kilat 90s' },
+        { id: 'moves',     label: '35 Bola' }
+      ];
+
+      const MERGE2D_MISSIONS = [
+        { id: 'm_bunny',   label: 'Buat Kelinci Mint',       kind: 'tier',  target: 4, bonus: 160, reward: 'shake' },
+        { id: 'm_combo3',  label: 'Kombo Beruntun ×3',       kind: 'combo', target: 3, bonus: 220, reward: 'pop' },
+        { id: 'm_melt',    label: 'Cairkan 1 Bola Es',       kind: 'melt',  target: 1, bonus: 240, reward: 'evo' },
+        { id: 'm_saturn',  label: 'Buat Saturnus Imut',      kind: 'tier',  target: 5, bonus: 280, reward: 'shake' },
+        { id: 'm_coin',    label: 'Ambil 1 Bintang Koin',    kind: 'coin',  target: 1, bonus: 300, reward: 'pop' },
+        { id: 'm_mekel',   label: 'Buat Mekel Tabby',        kind: 'tier',  target: 6, bonus: 420, reward: 'evo' },
+        { id: 'm_mermaid', label: 'Buat Putri Laut',         kind: 'tier',  target: 7, bonus: 600, reward: 'shake' },
+        { id: 'm_seagod',  label: 'Buat Sea God Bermahkota', kind: 'tier',  target: 8, bonus: 1000, reward: 'evo' }
+      ];
+
+      // Super Cute Living 2D Vector Renderer: Blinks, Smiles on Merge, Panics near Danger Line, Rainbow Wildcard, Ice & Shell Locks!
       const drawMerge2DOrb = (ctx, x, y, tier, opts = {}) => {
+        const isWild = !!opts.isWild;
         const sp = MERGE2D_TIERS[tier] || MERGE2D_TIERS[0];
-        const r = sp.r;
+        const r = isWild ? 22 : sp.r;
         const rot = opts.rot || 0;
         const sx = opts.sx || 1, sy = opts.sy || 1;
         const isFrozen = !!opts.isFrozen;
-        const isCream = !!opts.isCream;
-        const lineCol = isCream ? sp.creamStroke : sp.stroke;
+        const lockTurns = Number(opts.lockTurns || 0);
+        const isLight = !!opts.isLight;
+        const now = opts.now || 0;
+        const happy = !!opts.happy;
+        const panic = !!opts.panic;
+        const blink = !!opts.blink;
+        const highlight = !!opts.highlight;
+        const lineCol = isWild ? '#FFFFFF' : (isLight ? sp.creamStroke : sp.stroke);
 
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(rot);
+        if (highlight) {
+          ctx.save();
+          ctx.strokeStyle = isLight ? '#F59E0B' : '#FEF08A';
+          ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]);
+          ctx.globalAlpha = 0.72 + Math.sin(now * 0.01) * 0.24;
+          ctx.beginPath(); ctx.arc(0, 0, r + 5.5, now * 0.002, now * 0.002 + Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.rotate(rot + (panic ? Math.sin(now * 0.025 + x) * 0.06 : 0));
         ctx.scale(sx, sy);
 
-        // Soft warm drop shadow on Cream theme so balls feel grounded like Shopee 2D!
-        if (isCream) {
-          ctx.fillStyle = 'rgba(120, 82, 48, 0.14)';
-          ctx.beginPath(); ctx.arc(0, 3, r, 0, Math.PI * 2); ctx.fill();
+        // Cozy shadow
+        ctx.fillStyle = isLight ? 'rgba(120, 82, 48, 0.14)' : 'rgba(0, 0, 0, 0.28)';
+        ctx.beginPath(); ctx.arc(0, 3.2, r, 0, Math.PI * 2); ctx.fill();
+
+        if (isWild) {
+          // RAINBOW WILDCARD SLIME STAR!
+          const hue = (now * 0.16) % 360;
+          ctx.fillStyle = `hsla(${hue}, 95%, 65%, 0.25)`;
+          ctx.beginPath(); ctx.arc(0, 0, r + 7, 0, Math.PI * 2); ctx.fill();
+          const wg = ctx.createLinearGradient(-r, -r, r, r);
+          wg.addColorStop(0, `hsl(${hue}, 95%, 72%)`);
+          wg.addColorStop(0.5, `hsl(${(hue + 110) % 360}, 95%, 70%)`);
+          wg.addColorStop(1, `hsl(${(hue + 220) % 360}, 95%, 72%)`);
+          ctx.fillStyle = wg;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.6; ctx.stroke();
+          // Gloss shine
+          ctx.fillStyle = 'rgba(255,255,255,0.6)';
+          ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.36, r * 0.26, r * 0.14, -0.55, 0, Math.PI * 2); ctx.fill();
+          // Cute starry eyes & excited smile!
+          ctx.fillStyle = '#1E1B4B';
+          [-r * 0.3, r * 0.3].forEach(ex => {
+            ctx.beginPath(); ctx.arc(ex, -r * 0.04, r * 0.14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#FEF08A';
+            ctx.beginPath(); ctx.arc(ex - 1, -r * 0.09, r * 0.06, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#1E1B4B';
+          });
+          ctx.strokeStyle = '#1E1B4B'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, r * 0.1, r * 0.16, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
+          // Crown star on top
+          ctx.fillStyle = '#FEF08A'; ctx.strokeStyle = '#B45309'; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let k = 0; k < 10; k++) {
+            const a = (Math.PI * 2 * k) / 10 - Math.PI / 2, rd = k % 2 === 0 ? 7.5 : 3.5;
+            if (k === 0) ctx.moveTo(Math.cos(a) * rd, -r - 3 + Math.sin(a) * rd);
+            else ctx.lineTo(Math.cos(a) * rd, -r - 3 + Math.sin(a) * rd);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+          return;
         }
+
         if (tier === 8) {
-          ctx.fillStyle = isCream ? 'rgba(245, 158, 11, 0.18)' : 'rgba(253, 224, 71, 0.16)';
-          ctx.beginPath(); ctx.arc(0, 0, r + 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = isLight ? 'rgba(245, 158, 11, 0.22)' : 'rgba(253, 224, 71, 0.2)';
+          ctx.beginPath(); ctx.arc(0, 0, r + 6.5, 0, Math.PI * 2); ctx.fill();
         }
 
         // Back accessories (bunny ears, cat ears, mermaid fins)
         if (sp.kind === 'bunny') {
           [-1, 1].forEach(side => {
-            ctx.save(); ctx.translate(side * r * 0.34, -r * 0.96); ctx.rotate(side * 0.16);
+            ctx.save(); ctx.translate(side * r * 0.34, -r * 0.96); ctx.rotate(side * 0.18 + Math.sin(now * 0.004 + side) * 0.04);
             ctx.fillStyle = '#99F6E4'; ctx.strokeStyle = lineCol; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.ellipse(0, 0, r * 0.17, r * 0.36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#FBCFE8'; ctx.beginPath(); ctx.ellipse(0, r * 0.04, r * 0.08, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(0, 0, r * 0.17, r * 0.38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#FBCFE8'; ctx.beginPath(); ctx.ellipse(0, r * 0.04, r * 0.08, r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           });
         } else if (sp.kind === 'mekel') {
@@ -5639,74 +5745,84 @@
             ctx.fillStyle = '#FB923C'; ctx.strokeStyle = lineCol; ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(side * r * 0.3, -r * 0.85);
-            ctx.lineTo(side * r * 0.72, -r * 1.12);
+            ctx.lineTo(side * r * 0.72, -r * 1.14);
             ctx.lineTo(side * r * 0.78, -r * 0.45);
             ctx.closePath(); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#FBCFE8';
             ctx.beginPath();
             ctx.moveTo(side * r * 0.4, -r * 0.82);
-            ctx.lineTo(side * r * 0.65, -r * 0.98);
+            ctx.lineTo(side * r * 0.65, -r * 0.99);
             ctx.lineTo(side * r * 0.68, -r * 0.56);
             ctx.closePath(); ctx.fill();
           });
         } else if (sp.kind === 'mermaid') {
           [-1, 1].forEach(side => {
             ctx.fillStyle = '#99F6E4'; ctx.strokeStyle = '#0F766E'; ctx.lineWidth = 1.8;
-            ctx.beginPath(); ctx.ellipse(side * r * 0.96, -r * 0.08, r * 0.2, r * 0.11, -side * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(side * r * 0.96, -r * 0.08, r * 0.21, r * 0.12, -side * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           });
         }
 
-        // Smooth flat-pastel 2D body
-        const grad = ctx.createRadialGradient(-r * 0.28, -r * 0.3, r * 0.12, 0, 0, r);
+        // Candy-gloss pastel body
+        const grad = ctx.createRadialGradient(-r * 0.28, -r * 0.32, r * 0.1, 0, 0, r);
         grad.addColorStop(0, sp.hi);
-        grad.addColorStop(0.58, sp.fill);
+        grad.addColorStop(0.55, sp.fill);
         grad.addColorStop(1, sp.fill);
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
 
-        // Soft glossy shine pill at top-left
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.46)';
-        ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.38, r * 0.25, r * 0.13, -0.55, 0, Math.PI * 2); ctx.fill();
+        // Double glossy kawaii shine
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.54)';
+        ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.4, r * 0.26, r * 0.13, -0.55, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.beginPath(); ctx.arc(-r * 0.54, -r * 0.18, r * 0.06, 0, Math.PI * 2); ctx.fill();
 
-        // Subtle motif for Mekel & Mermaid
+        // Subtle motifs for Mekel & Mermaid
         if (sp.kind === 'mekel') {
           ctx.fillStyle = '#EA580C';
           [-0.18, 0, 0.18].forEach((ox, idx) => {
             ctx.beginPath(); ctx.roundRect(ox * r - r * 0.055, -r * 0.92, r * 0.11, idx === 1 ? r * 0.28 : r * 0.22, 3); ctx.fill();
           });
+          // Cute cat whiskers!
+          ctx.strokeStyle = '#9A3412'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+          [-1, 1].forEach(sd => {
+            ctx.beginPath();
+            ctx.moveTo(sd * r * 0.54, r * 0.08); ctx.lineTo(sd * r * 0.82, r * 0.03);
+            ctx.moveTo(sd * r * 0.54, r * 0.18); ctx.lineTo(sd * r * 0.8, r * 0.23);
+            ctx.stroke();
+          });
         } else if (sp.kind === 'mermaid') {
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)'; ctx.lineWidth = 1.6;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 1.6;
           [-0.36, 0, 0.36].forEach(ox => { ctx.beginPath(); ctx.arc(ox * r, r * 0.48, r * 0.18, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); });
         }
 
-        // Crisp friendly outline
+        // Friendly crisp outline
         ctx.strokeStyle = lineCol; ctx.lineWidth = Math.max(1.8, Math.min(3, r * 0.065));
         ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
 
         // Saturn ring
         if (sp.kind === 'saturn') {
-          ctx.strokeStyle = '#FDE047'; ctx.lineWidth = Math.max(3.5, r * 0.11);
-          ctx.beginPath(); ctx.ellipse(0, r * 0.08, r * 1.22, r * 0.27, -0.18, 0.08 * Math.PI, 0.92 * Math.PI); ctx.stroke();
+          ctx.strokeStyle = '#FDE047'; ctx.lineWidth = Math.max(3.6, r * 0.11);
+          ctx.beginPath(); ctx.ellipse(0, r * 0.1, r * 1.24, r * 0.27, -0.18, 0.08 * Math.PI, 0.92 * Math.PI); ctx.stroke();
           ctx.strokeStyle = '#B45309'; ctx.lineWidth = 1.1;
-          ctx.beginPath(); ctx.ellipse(0, r * 0.08, r * 1.22, r * 0.27, -0.18, 0.08 * Math.PI, 0.92 * Math.PI); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, r * 0.1, r * 1.24, r * 0.27, -0.18, 0.08 * Math.PI, 0.92 * Math.PI); ctx.stroke();
         }
 
         // Top cute identifiers
         if (sp.kind === 'dew') {
           ctx.fillStyle = '#BAE6FD'; ctx.strokeStyle = lineCol; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(0, -r * 1.28); ctx.quadraticCurveTo(r * 0.24, -r * 0.92, 0, -r * 0.88); ctx.quadraticCurveTo(-r * 0.24, -r * 0.92, 0, -r * 1.28); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -r * 1.3); ctx.quadraticCurveTo(r * 0.24, -r * 0.92, 0, -r * 0.88); ctx.quadraticCurveTo(-r * 0.24, -r * 0.92, 0, -r * 1.3); ctx.fill(); ctx.stroke();
         } else if (sp.kind === 'pearl') {
           ctx.fillStyle = '#EC4899'; ctx.strokeStyle = lineCol; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.ellipse(-r * 0.24, -r * 0.94, r * 0.2, r * 0.13, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(r * 0.24, -r * 0.94, r * 0.2, r * 0.13, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(-r * 0.24, -r * 0.94, r * 0.21, r * 0.13, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(r * 0.24, -r * 0.94, r * 0.21, r * 0.13, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#FDE047'; ctx.beginPath(); ctx.arc(0, -r * 0.93, r * 0.11, 0, Math.PI * 2); ctx.fill();
         } else if (sp.kind === 'star') {
           ctx.fillStyle = '#FACC15'; ctx.strokeStyle = lineCol; ctx.lineWidth = 1.5;
           ctx.beginPath();
           for (let k = 0; k < 10; k++) {
-            const a = (Math.PI * 2 * k) / 10 - Math.PI / 2, rd = k % 2 === 0 ? r * 0.26 : r * 0.12;
-            if (k === 0) ctx.moveTo(Math.cos(a) * rd, -r * 1.05 + Math.sin(a) * rd);
-            else ctx.lineTo(Math.cos(a) * rd, -r * 1.05 + Math.sin(a) * rd);
+            const a = (Math.PI * 2 * k) / 10 - Math.PI / 2, rd = k % 2 === 0 ? r * 0.28 : r * 0.13;
+            if (k === 0) ctx.moveTo(Math.cos(a) * rd, -r * 1.06 + Math.sin(a) * rd);
+            else ctx.lineTo(Math.cos(a) * rd, -r * 1.06 + Math.sin(a) * rd);
           }
           ctx.closePath(); ctx.fill(); ctx.stroke();
         } else if (sp.kind === 'cloud') {
@@ -5716,55 +5832,79 @@
           });
         } else if (sp.kind === 'mermaid') {
           ctx.fillStyle = '#FEF08A'; ctx.strokeStyle = '#B45309'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(-r * 0.26, -r * 0.92); ctx.lineTo(0, -r * 1.2); ctx.lineTo(r * 0.26, -r * 0.92); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-r * 0.26, -r * 0.92); ctx.lineTo(0, -r * 1.22); ctx.lineTo(r * 0.26, -r * 0.92); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#FFF1F2'; ctx.beginPath(); ctx.arc(0, -r * 1.02, r * 0.08, 0, Math.PI * 2); ctx.fill();
         } else if (sp.kind === 'seagod') {
-          // BIGGEST ROYAL 5-POINT GOLDEN CROWN ON TIER 8 SEA GOD!
+          // ROYAL 5-POINT GOLDEN CROWN ON SEA GOD!
           const cy = -r * 0.92;
           ctx.fillStyle = '#FDE047'; ctx.strokeStyle = '#92400E'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
           ctx.beginPath();
           ctx.moveTo(-r * 0.44, cy + 4);
-          ctx.lineTo(-r * 0.52, cy - r * 0.35);
+          ctx.lineTo(-r * 0.52, cy - r * 0.36);
           ctx.lineTo(-r * 0.24, cy - r * 0.12);
-          ctx.lineTo(0, cy - r * 0.5);
+          ctx.lineTo(0, cy - r * 0.52);
           ctx.lineTo(r * 0.24, cy - r * 0.12);
-          ctx.lineTo(r * 0.52, cy - r * 0.35);
+          ctx.lineTo(r * 0.52, cy - r * 0.36);
           ctx.lineTo(r * 0.44, cy + 4);
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(0, cy - r * 0.5, r * 0.075, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#FB7185'; ctx.beginPath(); ctx.arc(-r * 0.52, cy - r * 0.35, r * 0.06, 0, Math.PI * 2); ctx.arc(r * 0.52, cy - r * 0.35, r * 0.06, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#0EA5E9'; ctx.beginPath(); ctx.arc(0, cy - r * 0.1, r * 0.075, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(0, cy - r * 0.52, r * 0.08, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FB7185'; ctx.beginPath(); ctx.arc(-r * 0.52, cy - r * 0.36, r * 0.065, 0, Math.PI * 2); ctx.arc(r * 0.52, cy - r * 0.36, r * 0.065, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0EA5E9'; ctx.beginPath(); ctx.arc(0, cy - r * 0.1, r * 0.08, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Calm, super-readable flat kawaii face
-        const faceCol = isCream ? '#3B2820' : '#1E1B4B';
-        const ex = r * 0.3, ey = -r * 0.04, er = Math.max(2.4, r * 0.115);
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.26)';
-        ctx.beginPath(); ctx.ellipse(-r * 0.46, r * 0.14, r * 0.13, r * 0.075, 0, 0, Math.PI * 2);
-        ctx.ellipse(r * 0.46, r * 0.14, r * 0.13, r * 0.075, 0, 0, Math.PI * 2); ctx.fill();
+        // EXPRESSIVE LIVING KAWAII FACE! (Happy / Panic / Blink / Normal)
+        const faceCol = isLight ? '#3B2820' : '#1E1B4B';
+        const ex = r * 0.3, ey = -r * 0.04, er = Math.max(2.4, r * 0.12);
+        // Rosy blush
+        ctx.fillStyle = panic ? 'rgba(56, 189, 248, 0.32)' : 'rgba(244, 63, 94, 0.3)';
+        ctx.beginPath(); ctx.ellipse(-r * 0.46, r * 0.14, r * 0.14, r * 0.08, 0, 0, Math.PI * 2);
+        ctx.ellipse(r * 0.46, r * 0.14, r * 0.14, r * 0.08, 0, 0, Math.PI * 2); ctx.fill();
 
-        if (sp.kind === 'cloud' || sp.kind === 'saturn') {
-          ctx.strokeStyle = faceCol; ctx.lineWidth = Math.max(2, r * 0.065); ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.arc(-ex, ey + er * 0.4, er * 1.15, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-          ctx.beginPath(); ctx.arc(ex, ey + er * 0.4, er * 1.15, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        if (panic) {
+          // Cute panicked O_O eyes + sweat drop!
+          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = faceCol; ctx.lineWidth = Math.max(1.6, r * 0.055);
+          ctx.beginPath(); ctx.arc(-ex, ey, er * 1.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex, ey, er * 1.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = faceCol;
+          ctx.beginPath(); ctx.arc(-ex, ey, er * 0.48, 0, Math.PI * 2); ctx.arc(ex, ey, er * 0.48, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, r * 0.22, r * 0.1, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+          // Cute sweat drop
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath(); ctx.moveTo(r * 0.56, -r * 0.34); ctx.quadraticCurveTo(r * 0.68, -r * 0.14, r * 0.56, -r * 0.12); ctx.quadraticCurveTo(r * 0.44, -r * 0.14, r * 0.56, -r * 0.34); ctx.fill();
+        } else if (happy || blink || sp.kind === 'cloud' || sp.kind === 'saturn') {
+          ctx.strokeStyle = faceCol; ctx.lineWidth = Math.max(2, r * 0.068); ctx.lineCap = 'round';
+          if (blink && !happy && sp.kind !== 'cloud' && sp.kind !== 'saturn') {
+            ctx.beginPath(); ctx.moveTo(-ex - er, ey); ctx.lineTo(-ex + er, ey); ctx.moveTo(ex - er, ey); ctx.lineTo(ex + er, ey); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(-ex, ey + er * 0.4, er * 1.15, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+            ctx.beginPath(); ctx.arc(ex, ey + er * 0.4, er * 1.15, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+          }
+          if (happy) {
+            ctx.fillStyle = '#FB7185'; ctx.strokeStyle = faceCol; ctx.lineWidth = Math.max(1.5, r * 0.05);
+            ctx.beginPath(); ctx.arc(0, r * 0.12, r * 0.16, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.strokeStyle = faceCol; ctx.lineWidth = Math.max(1.8, r * 0.055);
+            ctx.beginPath(); ctx.arc(0, r * 0.1, r * 0.13, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+          }
         } else {
           ctx.fillStyle = faceCol;
           ctx.beginPath(); ctx.arc(-ex, ey, er, 0, Math.PI * 2); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#FFFFFF';
-          ctx.beginPath(); ctx.arc(-ex - er * 0.28, ey - er * 0.28, er * 0.38, 0, Math.PI * 2); ctx.arc(ex - er * 0.28, ey - er * 0.28, er * 0.38, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.strokeStyle = faceCol; ctx.lineWidth = Math.max(1.8, r * 0.055); ctx.lineCap = 'round';
-        if (sp.kind === 'bunny' || sp.kind === 'mekel' || sp.kind === 'seagod') {
-          ctx.beginPath(); ctx.arc(-r * 0.08, r * 0.14, r * 0.08, 0.1 * Math.PI, 0.9 * Math.PI);
-          ctx.arc(r * 0.08, r * 0.14, r * 0.08, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-        } else {
-          ctx.beginPath(); ctx.arc(0, r * 0.1, r * 0.13, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-ex - er * 0.28, ey - er * 0.28, er * 0.4, 0, Math.PI * 2); ctx.arc(ex - er * 0.28, ey - er * 0.28, er * 0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-ex + er * 0.28, ey + er * 0.26, er * 0.17, 0, Math.PI * 2); ctx.arc(ex + er * 0.28, ey + er * 0.26, er * 0.17, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = faceCol; ctx.lineWidth = Math.max(1.8, r * 0.055); ctx.lineCap = 'round';
+          if (sp.kind === 'bunny' || sp.kind === 'mekel' || sp.kind === 'seagod') {
+            ctx.beginPath(); ctx.arc(-r * 0.08, r * 0.15, r * 0.085, 0.1 * Math.PI, 0.9 * Math.PI);
+            ctx.arc(r * 0.08, r * 0.15, r * 0.085, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(0, r * 0.1, r * 0.13, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+          }
         }
 
-        // Calm crystal frost shell in Tantangan mode
+        // Crystal frost shell (Bola Es)
         if (isFrozen) {
-          ctx.fillStyle = 'rgba(186, 230, 253, 0.42)';
-          ctx.strokeStyle = isCream ? '#0284C7' : '#E0F2FE'; ctx.lineWidth = 2.4;
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.46)';
+          ctx.strokeStyle = isLight ? '#0284C7' : '#E0F2FE'; ctx.lineWidth = 2.5;
           ctx.beginPath();
           for (let k = 0; k < 6; k++) {
             const a = (Math.PI * 2 * k) / 6 - Math.PI / 6;
@@ -5772,6 +5912,19 @@
             if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           }
           ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0284C7'; ctx.font = '800 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('❄', 0, -r * 0.56);
+        }
+
+        // Cute Pearl Shell Lock (Bola Kerang Kunci — unlocks after countdown drops!)
+        if (lockTurns > 0) {
+          ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.arc(0, 0, r + 2.5, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(120, 53, 15, 0.92)';
+          ctx.beginPath(); ctx.roundRect(-13, -r - 8, 26, 17, 999); ctx.fill();
+          ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = '#FEF08A'; ctx.font = '800 10.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`🔒${lockTurns}`, 0, -r + 0.5);
         }
         ctx.restore();
       };
@@ -5787,18 +5940,23 @@
         const onFinRef = useRef(onFinish); onFinRef.current = onFinish;
         const upRef = useRef(upgrades); upRef.current = upgrades;
 
-        const [mode, setMode] = useState('classic'); // 'classic' | 'challenge'
+        const [mode, setMode] = useState('classic'); // 'classic' | 'challenge' | 'blitz' | 'moves'
         const modeRef = useRef('classic'); modeRef.current = mode;
         const [theme, setTheme] = useState(() => {
-          try { return localStorage.getItem('alisya_merge_theme_v1') === 'night' ? 'night' : 'cream'; } catch (e) { return 'cream'; }
+          try {
+            const saved = localStorage.getItem('alisya_merge_theme_v1');
+            return MERGE2D_THEMES.some(t => t.id === saved) ? saved : 'cream';
+          } catch (e) { return 'cream'; }
         });
         const themeRef = useRef(theme); themeRef.current = theme;
 
         const [hud, setHud] = useState({
-          score: 0, curTier: 0, nextTier: 1, shakes: 1, popsLeft: 1, popMode: false,
-          swapCd: 0, maxTier: 0, dangerLeft: 0, combo: 0, missionIdx: 0, over: false
+          score: 0, curTier: 0, nextTier: 1, curWild: false,
+          shakes: 1, popsLeft: 1, evosLeft: 1, toolMode: null, // null | 'pop' | 'evo'
+          swapCd: 0, maxTier: 0, dangerLeft: 0, combo: 0, missionIdx: 0,
+          fever: 0, feverLeft: 0, timeLeft: 90, movesLeft: 35, eventBanner: '', over: false
         });
-        const [react, setReact] = useState({ mood: 'chill', text: 'Geser santai di layar, lalu lepas untuk menjatuhkan bola. Gabungkan hingga menjadi Sea God bermahkota.' });
+        const [react, setReact] = useState({ mood: 'chill', text: 'Geser Awan Lemuria lalu lepas untuk menjatuhkan karakter lucu! Isi bar Fever untuk dapat Bola Pelangi.' });
         const [result, setResult] = useState(null);
         const [paused, setPaused] = useState(false);
         const pausedRef = useRef(false);
@@ -5807,10 +5965,13 @@
           const s = stRef.current; if (!s || !s.running) return;
           if (s.score <= 0 && s.balls.length === 0) return;
           const snap = {
-            mode: s.mode, score: s.score, curTier: s.curTier, nextTier: s.nextTier,
-            shakes: s.shakes, popsLeft: s.popsLeft, swapCd: s.swapCd, maxTier: s.maxTier,
+            mode: s.mode, score: s.score, curTier: s.curTier, nextTier: s.nextTier, curWild: !!s.curWild,
+            shakes: s.shakes, popsLeft: s.popsLeft, evosLeft: s.evosLeft, swapCd: s.swapCd, maxTier: s.maxTier,
             combo: s.combo || 0, missionIdx: s.missionIdx || 0, nextBonus: s.nextBonus || 1200, dropsCount: s.dropsCount || 0,
-            balls: s.balls.map(b => ({ tier: b.tier, x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, vx: Math.round(b.vx), vy: Math.round(b.vy), rot: Number((b.rot || 0).toFixed(2)), age: Number((b.age || 1).toFixed(2)), landed: !!b.landed, isFrozen: !!b.isFrozen }))
+            fever: Math.round(s.fever || 0), feverLeft: Number((s.feverLeft || 0).toFixed(1)),
+            timeLeft: Number((s.timeLeft || 90).toFixed(1)), movesLeft: Number(s.movesLeft || 35),
+            meltedCount: s.meltedCount || 0, coinsTaken: s.coinsTaken || 0,
+            balls: s.balls.map(b => ({ tier: b.tier, x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, vx: Math.round(b.vx), vy: Math.round(b.vy), rot: Number((b.rot || 0).toFixed(2)), age: Number((b.age || 1).toFixed(2)), landed: !!b.landed, isFrozen: !!b.isFrozen, lockTurns: b.lockTurns || 0, isWild: !!b.isWild }))
           };
           persistPausedRun(uidRef.current, 'suika', snap);
         }, []);
@@ -5823,18 +5984,19 @@
         }, [saveMergeProgress]);
 
         const LOGICAL_W = 360, LOGICAL_H = 460;
-        const WALL_PAD = 12, FLOOR_Y = LOGICAL_H - 12, DROP_Y = 42, DANGER_Y = 90;
+        const WALL_PAD = 12, FLOOR_Y = LOGICAL_H - 12, DROP_Y = 48, DANGER_Y = 96;
 
         const randT = (score = 0) => {
           const r = Math.random();
-          if (score >= 700) return r < 0.28 ? 0 : r < 0.56 ? 1 : r < 0.78 ? 2 : r < 0.91 ? 3 : 4;
+          if (score >= 700) return r < 0.27 ? 0 : r < 0.55 ? 1 : r < 0.78 ? 2 : r < 0.91 ? 3 : 4;
           return r < 0.34 ? 0 : r < 0.65 ? 1 : r < 0.87 ? 2 : 3;
         };
 
-        const toggleTheme = () => {
+        const cycleTheme = () => {
           SFX.tap();
           setTheme(t => {
-            const next = t === 'cream' ? 'night' : 'cream';
+            const idx = MERGE2D_THEMES.findIndex(x => x.id === t);
+            const next = MERGE2D_THEMES[(idx + 1) % MERGE2D_THEMES.length].id;
             themeRef.current = next;
             try { localStorage.setItem('alisya_merge_theme_v1', next); } catch (e) {}
             return next;
@@ -5851,28 +6013,54 @@
           setResult(null);
           pausedRef.current = isRes; setPaused(isRes);
           const ov = upRef.current?.arcadeOverdrive || 0;
-          const sh = 1 + (ov >= 1 ? 1 : 0), popUses = 1 + (ov >= 2 ? 1 : 0);
+          const sh = 1 + (ov >= 1 ? 1 : 0), popUses = 1 + (ov >= 2 ? 1 : 0), evoUses = 1 + (ov >= 3 ? 1 : 0);
           const cT = isRes ? Math.min(4, Math.max(0, Number(resumeData.curTier) || 0)) : randT(0);
           const nT = isRes ? Math.min(4, Math.max(0, Number(resumeData.nextTier) || 0)) : randT(0);
           const rScore = isRes ? (Number(resumeData.score) || 0) : 0;
           const rSh = isRes ? (resumeData.shakes ?? sh) : sh;
           const rPop = isRes ? (resumeData.popsLeft ?? popUses) : popUses;
+          const rEvo = isRes ? (resumeData.evosLeft ?? evoUses) : evoUses;
           const rSwap = isRes ? (Number(resumeData.swapCd) || 0) : 0;
           const rMaxT = isRes ? (Number(resumeData.maxTier) || cT) : cT;
           const rMiss = isRes ? (Number(resumeData.missionIdx) || 0) : 0;
-          s.mode = m; s.running = true; s.aimX = LOGICAL_W / 2; s.curTier = cT; s.nextTier = nT;
+          const rFev = isRes ? (Number(resumeData.fever) || 0) : 0;
+          const rFevL = isRes ? (Number(resumeData.feverLeft) || 0) : 0;
+          const rTime = isRes ? Math.max(1, Number(resumeData.timeLeft) || 90) : 90;
+          const rMoves = isRes ? Math.max(1, Number(resumeData.movesLeft) || 35) : 35;
+
+          s.mode = m; s.running = true; s.aimX = LOGICAL_W / 2; s.curTier = cT; s.nextTier = nT; s.curWild = isRes ? !!resumeData.curWild : false;
           s.dropCd = 0; s.dropsCount = isRes ? (Number(resumeData.dropsCount) || 0) : 0; s.swapCd = rSwap; s.score = rScore; s.maxTier = rMaxT;
-          s.nextBonus = isRes ? (Number(resumeData.nextBonus) || 1200) : 1200; s.missionIdx = rMiss; s.shakes = rSh; s.popsLeft = rPop; s.popMode = false;
+          s.nextBonus = isRes ? (Number(resumeData.nextBonus) || 1200) : 1200; s.missionIdx = rMiss;
+          s.shakes = rSh; s.popsLeft = rPop; s.evosLeft = rEvo; s.toolMode = null;
+          s.fever = rFev; s.feverLeft = rFevL; s.timeLeft = rTime; s.movesLeft = rMoves;
+          s.meltedCount = isRes ? (Number(resumeData.meltedCount) || 0) : 0;
+          s.coinsTaken = isRes ? (Number(resumeData.coinsTaken) || 0) : 0;
           s.combo = 0; s.comboTimer = 0; s.dangerSecs = 0; s.lastTickInt = -1; s.nudgeX = 0; s.nudgeVx = 0;
-          s.balls = isRes ? resumeData.balls.map(b => { const t = Math.max(0, Math.min(8, Number(b.tier) || 0)); return { id: s.seq++, tier: t, r: MERGE2D_TIERS[t].r, x: Number(b.x) || 180, y: Number(b.y) || 300, vx: Number(b.vx) || 0, vy: Number(b.vy) || 0, rot: Number(b.rot) || 0, age: Math.max(1, Number(b.age) || 1), landed: !!b.landed, squash: 0, isFrozen: !!b.isFrozen }; }) : [];
-          s.rings = []; s.dots = []; s.pops = []; s.novas = []; s.stars = []; s.uiAcc = 0;
-          setHud({ score: rScore, curTier: cT, nextTier: nT, shakes: rSh, popsLeft: rPop, popMode: false, swapCd: rSwap, maxTier: rMaxT, dangerLeft: 0, combo: 0, missionIdx: rMiss, over: false });
-          setReact({
-            mood: 'chill',
-            text: m === 'challenge'
-              ? 'Mode Tantangan aktif: selesaikan misi dan cairkan bola es di sekitar bola yang bergabung.'
-              : 'Mode Klasik 2D: tenang tanpa batas waktu. Letakkan bola besar di pinggir agar lebih mudah digabung.'
+          s.eventBanner = ''; s.eventTimer = 0; s.starCoin = null; s.coinCd = m === 'challenge' ? 7 : 12; s.settleAfterMoves = 0;
+          s.balls = isRes ? resumeData.balls.map(b => {
+            const t = Math.max(0, Math.min(8, Number(b.tier) || 0));
+            return {
+              id: s.seq++, tier: t, r: b.isWild ? 22 : MERGE2D_TIERS[t].r,
+              x: Number(b.x) || 180, y: Number(b.y) || 300, vx: Number(b.vx) || 0, vy: Number(b.vy) || 0,
+              rot: Number(b.rot) || 0, age: Math.max(1, Number(b.age) || 1), landed: !!b.landed,
+              squash: 0, happy: 0, blinkSeed: Math.random() * 10,
+              isFrozen: !!b.isFrozen, lockTurns: Number(b.lockTurns || 0), isWild: !!b.isWild
+            };
+          }) : [];
+          s.rings = []; s.dots = []; s.pops = []; s.novas = []; s.stars = []; s.hearts = []; s.uiAcc = 0;
+          setHud({
+            score: rScore, curTier: cT, nextTier: nT, curWild: s.curWild,
+            shakes: rSh, popsLeft: rPop, evosLeft: rEvo, toolMode: null,
+            swapCd: rSwap, maxTier: rMaxT, dangerLeft: 0, combo: 0, missionIdx: rMiss,
+            fever: rFev, feverLeft: Math.ceil(rFevL), timeLeft: Math.ceil(rTime), movesLeft: rMoves, eventBanner: '', over: false
           });
+          const modeTexts = {
+            classic: 'Mode Klasik: santai & lucu! Isi bar Fever untuk dapat Bola Pelangi (bisa gabung dengan bola apa saja).',
+            challenge: 'Mode Tantangan: selesaikan 8 misi, cairkan Bola Es, buka Kerang Kunci, dan waspadai Arus Laut!',
+            blitz: 'Mode Kilat 90 Detik! Gabungkan Saturnus/Mekel atau Kombo ×3 untuk dapat waktu ekstra!',
+            moves: 'Mode 35 Bola: setiap jatuhan berharga! Buat Saturnus/Mekel/Putri Laut untuk tambah stok bola!'
+          };
+          setReact({ mood: 'cheer', text: modeTexts[m] || modeTexts.classic });
         }, []);
 
         const selectMode = (m) => { setMode(m); modeRef.current = m; initRun(m); };
@@ -5888,10 +6076,10 @@
         }, [cloudPausedRun, initRun]);
 
         const swapCurrentNext = () => {
-          const s = stRef.current; if (!s || !s.running || s.popMode || s.swapCd > 0) return;
+          const s = stRef.current; if (!s || !s.running || s.toolMode || s.swapCd > 0 || s.curWild) return;
           SFX.swap();
           const tmp = s.curTier; s.curTier = s.nextTier; s.nextTier = tmp;
-          s.swapCd = 3;
+          s.swapCd = 2;
           const rad = MERGE2D_TIERS[s.curTier].r;
           s.aimX = Math.max(WALL_PAD + rad + 2, Math.min(LOGICAL_W - WALL_PAD - rad - 2, s.aimX));
           setHud(p => ({ ...p, curTier: s.curTier, nextTier: s.nextTier, swapCd: s.swapCd }));
@@ -5899,16 +6087,21 @@
 
         const triggerShake = () => {
           const s = stRef.current; if (!s || !s.running || s.shakes <= 0) return;
-          s.shakes--; s.popMode = false; SFX.water(); s.nudgeVx = 56;
-          s.balls.forEach(b => { b.vy -= 130 + Math.random() * 65; b.vx += (Math.random() - 0.5) * 135; });
-          s.pops.push({ x: LOGICAL_W / 2, y: 180, text: 'Goyang!', col: '#0D9488', life: 0.75, maxLife: 0.75 });
-          setHud(p => ({ ...p, shakes: s.shakes, popMode: false }));
+          s.shakes--; s.toolMode = null; SFX.water(); s.nudgeVx = 62;
+          s.balls.forEach(b => { b.vy -= 140 + Math.random() * 70; b.vx += (Math.random() - 0.5) * 150; b.happy = 0.7; });
+          s.pops.push({ x: LOGICAL_W / 2, y: 180, text: '🌊 Goyang!', col: '#0D9488', life: 0.78, maxLife: 0.78 });
+          setHud(p => ({ ...p, shakes: s.shakes, toolMode: null }));
         };
 
-        const togglePopMode = () => {
-          const s = stRef.current; if (!s || !s.running || s.popsLeft <= 0) return;
-          SFX.tap(); s.popMode = !s.popMode; setHud(p => ({ ...p, popMode: s.popMode }));
-          if (s.popMode) setReact({ mood: 'cheer', text: 'Ketuk satu bola yang menghalangi untuk menghapusnya.' });
+        const toggleTool = (tool) => {
+          const s = stRef.current; if (!s || !s.running) return;
+          if (tool === 'pop' && s.popsLeft <= 0) return;
+          if (tool === 'evo' && s.evosLeft <= 0) return;
+          SFX.tap();
+          s.toolMode = s.toolMode === tool ? null : tool;
+          setHud(p => ({ ...p, toolMode: s.toolMode }));
+          if (s.toolMode === 'pop') setReact({ mood: 'cheer', text: 'Ketuk satu bola (termasuk Bola Es / Kerang) untuk menghapusnya!' });
+          else if (s.toolMode === 'evo') setReact({ mood: 'cheer', text: 'Ketuk satu bola di wadah untuk langsung naik 1 level (+1 Evolusi)!' });
         };
 
         const clientToLogical = (e) => {
@@ -5922,60 +6115,132 @@
         const setAimFromPtr = (e) => {
           const s = stRef.current; if (!s || !s.running) return;
           const pt = clientToLogical(e); if (!pt) return;
-          const rad = MERGE2D_TIERS[s.curTier].r;
+          const rad = s.curWild ? 22 : MERGE2D_TIERS[s.curTier].r;
           s.aimX = Math.max(WALL_PAD + rad + 2, Math.min(LOGICAL_W - WALL_PAD - rad - 2, pt.x));
         };
 
-        const tryPopAt = (e) => {
-          const s = stRef.current; if (!s || !s.running || !s.popMode) return false;
+        const tryToolAt = (e) => {
+          const s = stRef.current; if (!s || !s.running || !s.toolMode) return false;
           const pt = clientToLogical(e); if (!pt) return false;
           let hitIdx = -1;
           for (let i = s.balls.length - 1; i >= 0; i--) {
-            if (Math.hypot(s.balls[i].x - pt.x, s.balls[i].y - pt.y) <= s.balls[i].r + 10) { hitIdx = i; break; }
+            if (Math.hypot(s.balls[i].x - pt.x, s.balls[i].y - pt.y) <= s.balls[i].r + 12) { hitIdx = i; break; }
           }
           if (hitIdx < 0) return false;
           const tgt = s.balls[hitIdx];
-          s.rings.push({ x: tgt.x, y: tgt.y, r: tgt.r * 0.5, maxR: tgt.r * 2.0, col: '#EC4899', life: 0.3, maxLife: 0.3 });
-          s.balls.splice(hitIdx, 1);
-          s.popsLeft = Math.max(0, s.popsLeft - 1); s.popMode = false;
-          SFX.pop(6);
-          s.pops.push({ x: tgt.x, y: tgt.y, text: 'Dihapus', col: '#EC4899', life: 0.7, maxLife: 0.7 });
-          setHud(p => ({ ...p, popsLeft: s.popsLeft, popMode: false }));
-          return true;
+          if (s.toolMode === 'pop') {
+            s.rings.push({ x: tgt.x, y: tgt.y, r: tgt.r * 0.5, maxR: tgt.r * 2.1, col: '#EC4899', life: 0.34, maxLife: 0.34 });
+            for (let k = 0; k < 6; k++) { const a = (Math.PI * 2 * k) / 6; s.stars.push({ x: tgt.x, y: tgt.y, vx: Math.cos(a) * 85, vy: Math.sin(a) * 85 - 20, sz: 5, rot: a, vr: 5, col: '#F9A8D4', life: 0.5, maxLife: 0.5 }); }
+            s.balls.splice(hitIdx, 1);
+            s.popsLeft = Math.max(0, s.popsLeft - 1); s.toolMode = null;
+            SFX.pop(6);
+            s.pops.push({ x: tgt.x, y: tgt.y, text: 'Poof!', col: '#EC4899', life: 0.72, maxLife: 0.72 });
+            setHud(p => ({ ...p, popsLeft: s.popsLeft, toolMode: null }));
+            return true;
+          }
+          if (s.toolMode === 'evo') {
+            if (tgt.isWild || tgt.tier >= MERGE2D_TIERS.length - 1) {
+              SFX.bad();
+              setReact({ mood: 'tease', text: 'Sea God sudah level tertinggi! Pilih bola lain untuk dinaikkan levelnya.' });
+              return true;
+            }
+            const nt = tgt.tier + 1, sp = MERGE2D_TIERS[nt];
+            tgt.tier = nt; tgt.r = sp.r; tgt.isFrozen = false; tgt.lockTurns = 0; tgt.squash = 0.34; tgt.happy = 1.4;
+            tgt.x = Math.max(WALL_PAD + sp.r, Math.min(LOGICAL_W - WALL_PAD - sp.r, tgt.x));
+            tgt.y = Math.min(FLOOR_Y - sp.r, tgt.y);
+            s.score += sp.pts; if (nt > s.maxTier) s.maxTier = nt;
+            s.evosLeft = Math.max(0, s.evosLeft - 1); s.toolMode = null;
+            SFX.ult();
+            s.rings.push({ x: tgt.x, y: tgt.y, r: sp.r * 0.5, maxR: sp.r * 1.9, col: '#FDE047', life: 0.42, maxLife: 0.42 });
+            for (let k = 0; k < 10; k++) { const a = (Math.PI * 2 * k) / 10; s.stars.push({ x: tgt.x, y: tgt.y, vx: Math.cos(a) * 95, vy: Math.sin(a) * 95 - 30, sz: 5.5, rot: a, vr: 6, col: k % 2 ? '#FDE047' : '#5EEAD4', life: 0.65, maxLife: 0.65 }); }
+            s.pops.push({ x: tgt.x, y: tgt.y - sp.r * 0.4, text: `✨ ${sp.name}!`, col: '#F59E0B', life: 0.9, maxLife: 0.9 });
+            setHud(p => ({ ...p, score: s.score, maxTier: s.maxTier, evosLeft: s.evosLeft, toolMode: null }));
+            if (onLiveRef.current) onLiveRef.current(s.score, MERGE2D_TIERS[s.maxTier]?.name || '');
+            return true;
+          }
+          return false;
         };
 
         const dropBall = () => {
-          const s = stRef.current; if (!s || !s.running || s.dropCd > 0 || s.popMode) return;
+          const s = stRef.current; if (!s || !s.running || s.dropCd > 0 || s.toolMode) return;
+          if (s.mode === 'moves' && s.movesLeft <= 0) return;
           s.dropsCount++;
           if (s.swapCd > 0) s.swapCd--;
-          const t = s.curTier, sp = MERGE2D_TIERS[t];
-          const x = Math.max(WALL_PAD + sp.r + 2, Math.min(LOGICAL_W - WALL_PAD - sp.r - 2, s.aimX));
-          const makeFrozen = s.mode === 'challenge' && s.score >= 300 && s.dropsCount % 12 === 0 && s.balls.filter(b => b.isFrozen).length < 2;
-          s.balls.push({
-            id: s.seq++, tier: t, r: sp.r, x, y: DROP_Y,
-            vx: (Math.random() - 0.5) * 10, vy: 32,
-            rot: 0, age: 0, landed: false, squash: 0, isFrozen: makeFrozen
-          });
-          SFX.pop(t + 1);
-          if (makeFrozen) {
-            s.pops.push({ x, y: DROP_Y + 28, text: 'Bola Es', col: '#0284C7', life: 0.85, maxLife: 0.85 });
-            setReact({ mood: 'chill', text: 'Bola es turun. Gabungkan bola di sebelahnya untuk mencairkannya.' });
+          if (s.mode === 'moves') {
+            s.movesLeft = Math.max(0, s.movesLeft - 1);
+            if (s.movesLeft === 0) s.settleAfterMoves = 2.6;
           }
-          s.curTier = s.nextTier; s.nextTier = randT(s.score);
-          s.dropCd = 0.28;
-          setHud(p => ({ ...p, curTier: s.curTier, nextTier: s.nextTier, swapCd: s.swapCd }));
+
+          // Tick down any Locked Pearl Shells (Kerang Kunci)
+          s.balls.forEach(b => {
+            if (b.lockTurns > 0) {
+              b.lockTurns--;
+              if (b.lockTurns === 0) {
+                b.happy = 1.2; s.score += 100; SFX.coin();
+                s.rings.push({ x: b.x, y: b.y, r: b.r * 0.6, maxR: b.r * 1.9, col: '#FDE047', life: 0.36, maxLife: 0.36 });
+                s.pops.push({ x: b.x, y: b.y - b.r * 0.4, text: '🔓 Terbuka +100', col: '#D97706', life: 0.85, maxLife: 0.85 });
+              }
+            }
+          });
+
+          const isWild = !!s.curWild;
+          const t = s.curTier, sp = MERGE2D_TIERS[t];
+          const rad = isWild ? 22 : sp.r;
+          const x = Math.max(WALL_PAD + rad + 2, Math.min(LOGICAL_W - WALL_PAD - rad - 2, s.aimX));
+          const makeFrozen = !isWild && s.mode === 'challenge' && s.score >= 220 && s.dropsCount % 11 === 0 && s.balls.filter(b => b.isFrozen).length < 2;
+          const makeLocked = !isWild && !makeFrozen && s.mode === 'challenge' && s.score >= 420 && s.dropsCount % 15 === 0 && s.balls.filter(b => b.lockTurns > 0).length < 1;
+
+          s.balls.push({
+            id: s.seq++, tier: t, r: rad, x, y: DROP_Y,
+            vx: (Math.random() - 0.5) * 10, vy: 36,
+            rot: 0, age: 0, landed: false, squash: 0, happy: isWild ? 1.5 : 0,
+            blinkSeed: Math.random() * 12,
+            isFrozen: makeFrozen, lockTurns: makeLocked ? 3 : 0, isWild
+          });
+          SFX.pop(isWild ? 7 : t + 1);
+
+          if (makeFrozen) {
+            s.pops.push({ x, y: DROP_Y + 26, text: '❄ Bola Es!', col: '#0284C7', life: 0.9, maxLife: 0.9 });
+            setReact({ mood: 'chill', text: 'Bola Es turun! Gabungkan bola di sebelahnya agar esnya mencair (+120).' });
+          } else if (makeLocked) {
+            s.pops.push({ x, y: DROP_Y + 26, text: '🔒 Kerang Kunci!', col: '#D97706', life: 0.9, maxLife: 0.9 });
+            setReact({ mood: 'tease', text: 'Bola Kerang terkunci 3 jatuhan! Terus mainkan, nanti otomatis terbuka dengan bonus.' });
+          }
+
+          // Dynamic Tide Shift event in Tantangan mode every 14 drops!
+          if (s.mode === 'challenge' && s.dropsCount >= 14 && s.dropsCount % 14 === 0 && s.balls.length >= 5) {
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            s.nudgeVx = dir * 48;
+            s.balls.forEach(b => { b.vx += dir * (85 + Math.random() * 45); b.vy -= 30; });
+            s.eventBanner = dir > 0 ? '🌊 Arus Laut ke Kanan!' : '🌊 Arus Laut ke Kiri!';
+            s.eventTimer = 2.4;
+            SFX.water();
+            setReact({ mood: 'cheer', text: `Arus laut bergeser ke ${dir > 0 ? 'kanan' : 'kiri'}! Manfaatkan gelombang untuk menyatukan bola.` });
+          }
+
+          if (isWild) {
+            s.curWild = false;
+          } else {
+            s.curTier = s.nextTier; s.nextTier = randT(s.score);
+          }
+          s.dropCd = s.mode === 'blitz' ? 0.2 : 0.26;
+          setHud(p => ({ ...p, curTier: s.curTier, nextTier: s.nextTier, curWild: s.curWild, swapCd: s.swapCd, movesLeft: s.movesLeft, eventBanner: s.eventBanner }));
         };
 
         useEffect(() => {
           const cv = canvasRef.current, box = boxRef.current;
           if (!cv || !box) return;
+          const ambDots = Array.from({ length: 16 }, () => ({ x: WALL_PAD + Math.random() * (LOGICAL_W - WALL_PAD * 2), y: DANGER_Y + Math.random() * (FLOOR_Y - DANGER_Y), r: 2 + Math.random() * 4, spd: 10 + Math.random() * 18, phase: Math.random() * 6 }));
           const st = {
             W: box.clientWidth || 360, H: box.clientHeight || 460,
-            mode: modeRef.current, running: true, aimX: LOGICAL_W / 2, curTier: 0, nextTier: 1,
+            mode: modeRef.current, running: true, aimX: LOGICAL_W / 2, curTier: 0, nextTier: 1, curWild: false,
             dropCd: 0, dropsCount: 0, swapCd: 0, score: 0, maxTier: 0, nextBonus: 1200,
-            missionIdx: 0, shakes: 1, popsLeft: 1, popMode: false, combo: 0, comboTimer: 0,
-            dangerSecs: 0, lastTickInt: -1, nudgeX: 0, nudgeVx: 0, seq: 1, uiAcc: 0,
-            balls: [], rings: [], dots: [], pops: [], novas: [], stars: []
+            missionIdx: 0, shakes: 1, popsLeft: 1, evosLeft: 1, toolMode: null,
+            fever: 0, feverLeft: 0, timeLeft: 90, movesLeft: 35, settleAfterMoves: 0,
+            meltedCount: 0, coinsTaken: 0, eventBanner: '', eventTimer: 0,
+            starCoin: null, coinCd: 10, ambDots,
+            combo: 0, comboTimer: 0, dangerSecs: 0, lastTickInt: -1, nudgeX: 0, nudgeVx: 0, seq: 1, uiAcc: 0,
+            balls: [], rings: [], dots: [], pops: [], novas: [], stars: [], hearts: []
           };
           stRef.current = st;
           const saved = loadPausedRun(uidRef.current, 'suika', cloudSnapRef.current);
@@ -5991,18 +6256,49 @@
           if (ro) ro.observe(box);
           window.addEventListener('resize', syncSize);
 
+          const endMergeRun = (s, titleTxt, reactTxt) => {
+            if (!s.running) return;
+            clearPausedRun(uidRef.current, 'suika');
+            s.running = false; SFX.bad();
+            const rank = s.score >= 2800 ? 'SS' : s.score >= 1500 ? 'S' : s.score >= 700 ? 'A' : 'B';
+            const pearls = Math.max(35, Math.min(340, Math.round(s.score * 0.1) + 30));
+            setResult({ title: titleTxt, score: s.score, maxName: MERGE2D_TIERS[s.maxTier].name, rank, pearls });
+            setReact({ mood: 'chill', text: reactTxt });
+            setHud(p => ({ ...p, dangerLeft: 0, over: true }));
+            onFinRef.current(s.score, rank, pearls);
+          };
+
           const checkMission = (s, createdTier, curCombo) => {
             if (s.mode !== 'challenge') return;
             const m = MERGE2D_MISSIONS[s.missionIdx]; if (!m) return;
-            const hit = (m.kind === 'tier' && createdTier >= m.target) || (m.kind === 'combo' && curCombo >= m.target);
+            const hit =
+              (m.kind === 'tier' && createdTier >= m.target) ||
+              (m.kind === 'combo' && curCombo >= m.target) ||
+              (m.kind === 'melt' && s.meltedCount >= m.target) ||
+              (m.kind === 'coin' && s.coinsTaken >= m.target);
             if (!hit) return;
             s.score += m.bonus;
             if (m.reward === 'shake') s.shakes = Math.min(3, s.shakes + 1);
-            else s.popsLeft = Math.min(3, s.popsLeft + 1);
+            else if (m.reward === 'pop') s.popsLeft = Math.min(3, s.popsLeft + 1);
+            else s.evosLeft = Math.min(3, s.evosLeft + 1);
             s.missionIdx = Math.min(MERGE2D_MISSIONS.length, s.missionIdx + 1);
             SFX.win();
-            s.pops.push({ x: LOGICAL_W / 2, y: 135, text: `Misi +${m.bonus}`, col: '#D97706', life: 0.95, maxLife: 0.95 });
-            setReact({ mood: 'impressed', text: `Misi "${m.label}" selesai! Bonus +${m.bonus} skor dan +1 ${m.reward === 'shake' ? 'Goyang' : 'Hapus'}.` });
+            const rwName = m.reward === 'shake' ? 'Goyang' : m.reward === 'pop' ? 'Hapus' : 'Evolusi';
+            s.pops.push({ x: LOGICAL_W / 2, y: 132, text: `🎯 Misi +${m.bonus}`, col: '#D97706', life: 1.0, maxLife: 1.0 });
+            setReact({ mood: 'impressed', text: `Misi "${m.label}" selesai! Bonus +${m.bonus} skor & +1 ${rwName}.` });
+          };
+
+          const chargeFever = (s, amt) => {
+            if (s.feverLeft > 0) return;
+            const mult = s.mode === 'blitz' ? 1.35 : 1.0;
+            s.fever = Math.min(100, s.fever + amt * mult);
+            if (s.fever >= 100) {
+              s.fever = 0; s.feverLeft = 8.5; s.curWild = true;
+              SFX.ult();
+              s.eventBanner = '🌈 FEVER 2× + BOLA PELANGI!';
+              s.eventTimer = 2.8;
+              setReact({ mood: 'impressed', text: 'FEVER 2× AKTIF! Bola berikutnya jadi Bola Pelangi yang bisa gabung dengan karakter apa saja!' });
+            }
           };
 
           let rafId = null, lastTs = performance.now();
@@ -6011,14 +6307,64 @@
             const s = stRef.current;
             if (s) {
               const { ctx, w: W, h: H } = syncCanvasDpr(cv, s.W, s.H);
-              const isCream = themeRef.current === 'cream';
+              const th = MERGE2D_THEMES.find(x => x.id === themeRef.current) || MERGE2D_THEMES[0];
+              const isLight = th.light;
               s.nudgeVx += -90 * s.nudgeX * dt; s.nudgeVx *= Math.pow(0.82, dt * 60); s.nudgeX += s.nudgeVx * dt;
 
               if (s.running && !pausedRef.current) {
                 if (s.dropCd > 0) s.dropCd = Math.max(0, s.dropCd - dt);
+                if (s.feverLeft > 0) s.feverLeft = Math.max(0, s.feverLeft - dt);
+                if (s.eventTimer > 0) { s.eventTimer -= dt; if (s.eventTimer <= 0) s.eventBanner = ''; }
                 if (s.comboTimer > 0) { s.comboTimer -= dt; if (s.comboTimer <= 0) { s.combo = 0; setHud(p => (p.combo ? { ...p, combo: 0 } : p)); } }
 
-                // Smooth 5-substep 2D rigid circle physics (calm, grounded, zero micro-jitter!)
+                // Mode Kilat 90s countdown!
+                if (s.mode === 'blitz') {
+                  s.timeLeft = Math.max(0, s.timeLeft - dt);
+                  if (s.timeLeft <= 0) {
+                    endMergeRun(s, 'Waktu Habis!', `Mode Kilat selesai! Kamu mengumpulkan skor ${s.score} dalam 90 detik.`);
+                  }
+                }
+                // Mode 35 Bola settle countdown after last ball
+                if (s.mode === 'moves' && s.movesLeft <= 0 && s.running) {
+                  s.settleAfterMoves -= dt;
+                  if (s.settleAfterMoves <= 0) {
+                    endMergeRun(s, '35 Bola Selesai!', `Strategi keren! Skor akhirmu ${s.score} dengan karakter tertinggi ${MERGE2D_TIERS[s.maxTier].name}.`);
+                  }
+                }
+
+                // Floating Bonus Star Coin inside jar!
+                s.coinCd -= dt;
+                if (!s.starCoin && s.coinCd <= 0 && s.balls.length >= 2) {
+                  s.starCoin = {
+                    x: WALL_PAD + 48 + Math.random() * (LOGICAL_W - WALL_PAD * 2 - 96),
+                    y: DANGER_Y + 46 + Math.random() * 140,
+                    r: 15, life: 11
+                  };
+                  s.coinCd = s.mode === 'challenge' ? 14 : 19;
+                }
+                if (s.starCoin) {
+                  s.starCoin.life -= dt;
+                  let collected = false;
+                  for (let i = 0; i < s.balls.length; i++) {
+                    const b = s.balls[i];
+                    if (Math.hypot(b.x - s.starCoin.x, b.y - s.starCoin.y) < b.r + s.starCoin.r) {
+                      collected = true; break;
+                    }
+                  }
+                  if (collected) {
+                    const cPts = s.feverLeft > 0 ? 300 : 150;
+                    s.score += cPts; s.coinsTaken++; chargeFever(s, 26); SFX.coin();
+                    s.rings.push({ x: s.starCoin.x, y: s.starCoin.y, r: 10, maxR: 54, col: '#FACC15', life: 0.36, maxLife: 0.36 });
+                    for (let k = 0; k < 8; k++) { const a = (Math.PI * 2 * k) / 8; s.stars.push({ x: s.starCoin.x, y: s.starCoin.y, vx: Math.cos(a) * 85, vy: Math.sin(a) * 85 - 25, sz: 5.5, rot: a, vr: 6, col: '#FDE047', life: 0.6, maxLife: 0.6 }); }
+                    s.pops.push({ x: s.starCoin.x, y: s.starCoin.y - 8, text: `⭐ +${cPts}`, col: '#D97706', life: 0.9, maxLife: 0.9 });
+                    checkMission(s, 0, s.combo);
+                    s.starCoin = null;
+                  } else if (s.starCoin.life <= 0) {
+                    s.starCoin = null;
+                  }
+                }
+
+                // Smooth 5-substep 2D rigid circle physics
                 const subSteps = 5, subDt = dt / subSteps;
                 for (let step = 0; step < subSteps; step++) {
                   for (let i = 0; i < s.balls.length; i++) {
@@ -6030,7 +6376,7 @@
                     if (b.x - b.r < WALL_PAD) { b.x = WALL_PAD + b.r; b.vx = Math.abs(b.vx) * 0.18; }
                     if (b.x + b.r > LOGICAL_W - WALL_PAD) { b.x = LOGICAL_W - WALL_PAD - b.r; b.vx = -Math.abs(b.vx) * 0.18; }
                     if (b.y + b.r > FLOOR_Y) {
-                      if (!b.landed && b.vy > 120) b.squash = 0.2;
+                      if (!b.landed && b.vy > 120) b.squash = 0.22;
                       b.y = FLOOR_Y - b.r; b.vy = -Math.abs(b.vy) * 0.11; b.vx *= 0.88; b.landed = true;
                     }
                   }
@@ -6042,61 +6388,94 @@
                       const b = s.balls[j]; if (mSet.has(b.id)) continue;
                       const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = a.r + b.r;
                       if (dist < minD) {
-                        if (!a.landed || !b.landed) { a.squash = Math.max(a.squash, 0.14); b.squash = Math.max(b.squash, 0.14); }
+                        if (!a.landed || !b.landed) { a.squash = Math.max(a.squash, 0.16); b.squash = Math.max(b.squash, 0.16); }
                         a.landed = true; b.landed = true;
-                        if (!a.isFrozen && !b.isFrozen && a.tier === b.tier) {
+                        const aBlocked = a.isFrozen || a.lockTurns > 0;
+                        const bBlocked = b.isFrozen || b.lockTurns > 0;
+                        const wildMerge = (a.isWild && !b.isWild && !bBlocked) || (b.isWild && !a.isWild && !aBlocked);
+                        const normalMerge = !a.isWild && !b.isWild && !aBlocked && !bBlocked && a.tier === b.tier;
+
+                        if (wildMerge || normalMerge) {
                           mSet.add(a.id); mSet.add(b.id);
                           const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+                          const baseTier = wildMerge ? (a.isWild ? b.tier : a.tier) : a.tier;
 
+                          // Melt nearby Ice Balls!
                           s.balls.forEach(fr => {
-                            if (fr.isFrozen && !mSet.has(fr.id) && Math.hypot(fr.x - mx, fr.y - my) <= a.r + fr.r + 42) {
-                              fr.isFrozen = false; s.score += 120;
-                              s.rings.push({ x: fr.x, y: fr.y, r: fr.r * 0.6, maxR: fr.r * 1.8, col: '#0EA5E9', life: 0.3, maxLife: 0.3 });
-                              s.pops.push({ x: fr.x, y: fr.y - 10, text: 'Es Cair +120', col: '#0284C7', life: 0.75, maxLife: 0.75 });
+                            if (fr.isFrozen && !mSet.has(fr.id) && Math.hypot(fr.x - mx, fr.y - my) <= a.r + fr.r + 48) {
+                              fr.isFrozen = false; fr.happy = 1.2; s.score += 120; s.meltedCount++;
+                              s.rings.push({ x: fr.x, y: fr.y, r: fr.r * 0.6, maxR: fr.r * 1.9, col: '#0EA5E9', life: 0.32, maxLife: 0.32 });
+                              s.pops.push({ x: fr.x, y: fr.y - 10, text: '❄ Cair +120', col: '#0284C7', life: 0.78, maxLife: 0.78 });
+                              checkMission(s, 0, s.combo);
                             }
                           });
 
-                          s.combo = Math.min(5, s.combo + 1); s.comboTimer = 2.4;
-                          const cMult = s.combo >= 4 ? 2.5 : s.combo >= 2 ? 1.5 : 1;
-                          if (a.tier < MERGE2D_TIERS.length - 1) {
-                            const nt = a.tier + 1, sp = MERGE2D_TIERS[nt];
+                          s.combo = Math.min(6, s.combo + 1); s.comboTimer = 2.5;
+                          const cMult = (s.combo >= 4 ? 2.5 : s.combo >= 2 ? 1.5 : 1) * (s.feverLeft > 0 ? 2 : 1);
+                          if (!wildMerge) chargeFever(s, 11 + baseTier * 3.5 + s.combo * 3);
+
+                          if (baseTier < MERGE2D_TIERS.length - 1) {
+                            const nt = baseTier + 1, sp = MERGE2D_TIERS[nt];
                             const nx = Math.max(WALL_PAD + sp.r, Math.min(LOGICAL_W - WALL_PAD - sp.r, mx));
                             const ny = Math.min(FLOOR_Y - sp.r, my);
-                            toAdd.push({ id: s.seq++, tier: nt, r: sp.r, x: nx, y: ny, vx: (a.vx + b.vx) * 0.22, vy: -45, rot: 0, age: 0.35, landed: true, squash: 0.3, isFrozen: false });
+                            toAdd.push({
+                              id: s.seq++, tier: nt, r: sp.r, x: nx, y: ny,
+                              vx: (a.vx + b.vx) * 0.22, vy: -48, rot: 0, age: 0.35, landed: true,
+                              squash: 0.34, happy: 1.35, blinkSeed: Math.random() * 12,
+                              isFrozen: false, lockTurns: 0, isWild: false
+                            });
                             const gained = Math.round(sp.pts * cMult); s.score += gained; if (nt > s.maxTier) s.maxTier = nt;
+
+                            // Bonus time in Kilat 90s & bonus balls in 35 Bola!
+                            if (s.mode === 'blitz' && (nt >= 5 || s.combo >= 3)) {
+                              const addSec = nt >= 7 ? 12 : nt >= 5 ? 6 : 4;
+                              s.timeLeft = Math.min(99, s.timeLeft + addSec);
+                              s.pops.push({ x: nx, y: ny - sp.r - 10, text: `⏱ +${addSec}s`, col: '#38BDF8', life: 0.9, maxLife: 0.9 });
+                            }
+                            if (s.mode === 'moves' && nt >= 5) {
+                              const addMv = nt >= 8 ? 8 : nt >= 7 ? 5 : nt >= 6 ? 3 : 2;
+                              s.movesLeft += addMv;
+                              s.pops.push({ x: nx, y: ny - sp.r - 10, text: `🔮 +${addMv} Bola`, col: '#A855F7', life: 0.9, maxLife: 0.9 });
+                            }
+
                             if (nt === 8) {
                               SFX.supernova();
-                              s.rings.push({ x: nx, y: ny, r: sp.r * 0.7, maxR: sp.r * 2.1, col: '#FACC15', life: 0.52, maxLife: 0.52 });
-                              s.rings.push({ x: nx, y: ny, r: sp.r * 0.4, maxR: sp.r * 1.55, col: '#5EEAD4', life: 0.42, maxLife: 0.42 });
-                              for (let k = 0; k < 14; k++) {
-                                const ang = (Math.PI * 2 * k) / 14;
+                              s.rings.push({ x: nx, y: ny, r: sp.r * 0.7, maxR: sp.r * 2.2, col: '#FACC15', life: 0.54, maxLife: 0.54 });
+                              s.rings.push({ x: nx, y: ny, r: sp.r * 0.4, maxR: sp.r * 1.6, col: '#5EEAD4', life: 0.44, maxLife: 0.44 });
+                              for (let k = 0; k < 16; k++) {
+                                const ang = (Math.PI * 2 * k) / 16;
                                 s.stars.push({ x: nx, y: ny, vx: Math.cos(ang) * (95 + (k % 3) * 32), vy: Math.sin(ang) * (95 + (k % 3) * 32) - 45, sz: 6 + (k % 3) * 2.2, rot: ang, vr: (k % 2 ? 1 : -1) * 4.5, col: ['#FDE047', '#F472B6', '#5EEAD4', '#FFFFFF'][k % 4], life: 0.85, maxLife: 0.85 });
                               }
                             } else SFX.merge(nt);
-                            s.rings.push({ x: nx, y: ny, r: sp.r * 0.6, maxR: sp.r * 1.65, col: sp.fill, life: 0.28, maxLife: 0.28 });
-                            for (let d = 0; d < 5; d++) {
-                              const ang = (Math.PI * 2 * d) / 5 + 0.3;
-                              s.dots.push({ x: nx, y: ny, vx: Math.cos(ang) * 85, vy: Math.sin(ang) * 85, r: 3.2, col: d % 2 === 0 ? sp.fill : '#FDE047', life: 0.32, maxLife: 0.32 });
+                            s.rings.push({ x: nx, y: ny, r: sp.r * 0.6, maxR: sp.r * 1.7, col: wildMerge ? '#FDE047' : sp.fill, life: 0.3, maxLife: 0.3 });
+                            for (let d = 0; d < 6; d++) {
+                              const ang = (Math.PI * 2 * d) / 6 + 0.3;
+                              s.dots.push({ x: nx, y: ny, vx: Math.cos(ang) * 90, vy: Math.sin(ang) * 90, r: 3.3, col: d % 2 === 0 ? sp.fill : '#FDE047', life: 0.34, maxLife: 0.34 });
                             }
-                            const popCol = nt === 8 || s.combo >= 2 ? (isCream ? '#B45309' : '#FDE68A') : (isCream ? sp.creamStroke : sp.hi);
-                            s.pops.push({ x: nx, y: ny - sp.r * 0.45, text: nt === 8 ? `👑 Sea God +${gained}` : s.combo >= 2 ? `×${s.combo} +${gained}` : `+${gained}`, col: popCol, life: 0.82, maxLife: 0.82 });
-                            if (nt === 6) setReact({ mood: 'chill', text: 'Mekel muncul! Jaga ruang kosong di sisi lainnya ya.' });
+                            if (nt >= 4 || s.combo >= 2) {
+                              s.hearts.push({ x: nx + (Math.random() - 0.5) * 18, y: ny - sp.r * 0.5, vy: -38, sz: 8 + nt * 0.8, col: nt >= 7 ? '#FDE047' : '#F472B6', life: 0.8, maxLife: 0.8 });
+                            }
+                            const popCol = nt === 8 || s.combo >= 2 || s.feverLeft > 0 ? (isLight ? '#B45309' : '#FDE68A') : (isLight ? sp.creamStroke : sp.hi);
+                            s.pops.push({ x: nx, y: ny - sp.r * 0.42, text: wildMerge ? `🌈 ${sp.name} +${gained}` : nt === 8 ? `👑 Sea God +${gained}` : s.combo >= 2 ? `×${s.combo} +${gained}` : `+${gained}`, col: popCol, life: 0.86, maxLife: 0.86 });
+                            if (nt === 6) setReact({ mood: 'chill', text: 'Mekel muncul! Menggemaskan sekali, jaga ruang kosong di sampingnya ya.' });
                             else if (nt === 7) { setReact({ mood: 'impressed', text: 'Putri Laut sudah jadi! Satu tingkat lagi menuju Sea God bermahkota.' }); VoiceBus.playByKey('proud', 'bubble'); }
                             else if (nt === 8) { setReact({ mood: 'impressed', text: 'Luar biasa! Sea God bermahkota berhasil terbentuk. Gabungkan 2 Sea God untuk Royal Supernova!' }); VoiceBus.playByKey('treat2', 'bubble'); }
                             checkMission(s, nt, s.combo);
                           } else {
-                            // EPIC 2-STAGE ROYAL SUPERNOVA ANIMATION (Tier 8 + Tier 8!)
+                            // EPIC 2-STAGE ROYAL SUPERNOVA (Tier 8 + Tier 8 or Tier 8 + Rainbow!)
                             const sxM = Math.max(84, Math.min(LOGICAL_W - 84, mx));
                             const syM = Math.max(150, Math.min(FLOOR_Y - 82, my));
-                            s.score += 1500;
-                            if (s.popsLeft < 3) s.popsLeft++; else if (s.shakes < 3) s.shakes++;
+                            s.score += s.feverLeft > 0 ? 3000 : 1500;
+                            if (s.evosLeft < 3) s.evosLeft++; else if (s.popsLeft < 3) s.popsLeft++; else if (s.shakes < 3) s.shakes++;
+                            if (s.mode === 'blitz') s.timeLeft = Math.min(99, s.timeLeft + 15);
+                            if (s.mode === 'moves') s.movesLeft += 8;
                             SFX.supernova(); VoiceBus.playByKey('treat2', 'bubble');
                             let clearedTiny = 0;
-                            for (let k = 0; k < s.balls.length && clearedTiny < 2; k++) {
+                            for (let k = 0; k < s.balls.length && clearedTiny < 3; k++) {
                               const cl = s.balls[k];
-                              if (!mSet.has(cl.id) && cl.tier <= 1 && Math.hypot(cl.x - sxM, cl.y - syM) < 165) {
+                              if (!mSet.has(cl.id) && cl.tier <= 1 && Math.hypot(cl.x - sxM, cl.y - syM) < 175) {
                                 mSet.add(cl.id); clearedTiny++;
-                                s.rings.push({ x: cl.x, y: cl.y, r: 8, maxR: 38, col: '#FDE047', life: 0.38, maxLife: 0.38 });
+                                s.rings.push({ x: cl.x, y: cl.y, r: 8, maxR: 40, col: '#FDE047', life: 0.38, maxLife: 0.38 });
                               }
                             }
                             s.novas.push({
@@ -6107,11 +6486,11 @@
                             checkMission(s, 8, s.combo);
                           }
                           if (s.score >= s.nextBonus) {
-                            s.nextBonus += 1200;
-                            if (s.popsLeft < 3) s.popsLeft++; else if (s.shakes < 3) s.shakes++;
-                            s.pops.push({ x: LOGICAL_W / 2, y: 120, text: '+1 Bantuan', col: '#0D9488', life: 0.85, maxLife: 0.85 });
+                            s.nextBonus += 1300;
+                            if (s.evosLeft < 2) s.evosLeft++; else if (s.popsLeft < 3) s.popsLeft++; else if (s.shakes < 3) s.shakes++;
+                            s.pops.push({ x: LOGICAL_W / 2, y: 120, text: '🎁 +1 Bantuan', col: '#0D9488', life: 0.88, maxLife: 0.88 });
                           }
-                          setHud(p => ({ ...p, score: s.score, shakes: s.shakes, popsLeft: s.popsLeft, maxTier: s.maxTier, combo: s.combo, missionIdx: s.missionIdx }));
+                          setHud(p => ({ ...p, score: s.score, shakes: s.shakes, popsLeft: s.popsLeft, evosLeft: s.evosLeft, maxTier: s.maxTier, combo: s.combo, missionIdx: s.missionIdx, fever: Math.round(s.fever), feverLeft: Math.ceil(s.feverLeft), curWild: s.curWild, movesLeft: s.movesLeft, eventBanner: s.eventBanner }));
                           if (onLiveRef.current) onLiveRef.current(s.score, MERGE2D_TIERS[s.maxTier]?.name || '');
                           break;
                         } else {
@@ -6137,102 +6516,191 @@
                   b.rot = Math.max(-0.38, Math.min(0.38, b.rot + (b.vx * dt) / Math.max(18, b.r) * 0.35));
                   b.rot *= Math.pow(0.9, dt * 60);
                   if (b.squash > 0) b.squash = Math.max(0, b.squash - dt * 3.4);
+                  if (b.happy > 0) b.happy = Math.max(0, b.happy - dt);
                 });
 
-                // Calm 2.5s top-line limit check with soft non-jarring woodblock sound
+                // Calm 2.5s top-line limit check
                 let touchingLine = false;
                 for (let i = 0; i < s.balls.length; i++) {
                   const b = s.balls[i];
-                  if (b.age < 0.9 || !b.landed) continue;
+                  if (b.age < 0.95 || !b.landed) continue;
                   if (b.y - b.r <= DANGER_Y) { touchingLine = true; break; }
                 }
                 if (touchingLine) {
                   s.dangerSecs += dt;
                   const ts = Math.floor(s.dangerSecs); if (ts !== s.lastTickInt) { s.lastTickInt = ts; SFX.softTick(); }
                   if (s.dangerSecs >= 2.5) {
-                    clearPausedRun(uidRef.current, 'suika');
-                    s.running = false; SFX.bad();
-                    const rank = s.score >= 2400 ? 'SS' : s.score >= 1300 ? 'S' : s.score >= 650 ? 'A' : 'B';
-                    const pearls = Math.max(35, Math.min(320, Math.round(s.score * 0.1) + 30));
-                    setResult({ score: s.score, maxName: MERGE2D_TIERS[s.maxTier].name, rank, pearls });
-                    setReact({ mood: 'chill', text: 'Wadahnya sudah penuh. Istirahat sejenak, lalu coba susun ulang ya.' });
-                    setHud(p => ({ ...p, dangerLeft: 0, over: true }));
-                    onFinRef.current(s.score, rank, pearls);
+                    endMergeRun(s, 'Wadah Penuh!', 'Wadahnya sudah penuh! Istirahat sebentar, lalu coba susun strategi baru ya.');
                   }
                 } else {
                   if (s.dangerSecs > 0) { s.dangerSecs = Math.max(0, s.dangerSecs - dt * 1.2); if (s.dangerSecs === 0) s.lastTickInt = -1; }
                 }
 
                 s.uiAcc += dt;
-                if (s.uiAcc >= 0.1) {
+                if (s.uiAcc >= 0.12) {
                   s.uiAcc = 0;
                   const rem = touchingLine ? Number(Math.max(0, 2.5 - s.dangerSecs).toFixed(1)) : 0;
-                  setHud(p => (p.dangerLeft !== rem ? { ...p, dangerLeft: rem } : p));
+                  const tl = Math.ceil(s.timeLeft), fl = Math.ceil(s.feverLeft), fv = Math.round(s.fever);
+                  setHud(p => (p.dangerLeft !== rem || p.timeLeft !== tl || p.feverLeft !== fl || p.fever !== fv || p.eventBanner !== s.eventBanner
+                    ? { ...p, dangerLeft: rem, timeLeft: tl, feverLeft: fl, fever: fv, eventBanner: s.eventBanner, curWild: s.curWild } : p));
                 }
               }
 
-              // === RENDER CALM SHOPEE-STYLE 2D CANVAS (KREM LEMBUT OR MALAM TENANG) ===
-              ctx.fillStyle = isCream ? '#F6E7D0' : '#081326'; ctx.fillRect(0, 0, W, H);
+              // === RENDER SUPER CUTE 4-THEME 2D CANVAS ===
+              ctx.fillStyle = th.outer; ctx.fillRect(0, 0, W, H);
               const scale = Math.min(W / LOGICAL_W, H / LOGICAL_H);
               const ox = (W - LOGICAL_W * scale) / 2 + s.nudgeX;
               const oy = (H - LOGICAL_H * scale) / 2;
               ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
 
-              // Cozy flat 2D Shopee jar container
-              ctx.fillStyle = isCream ? '#FFFBF4' : '#0E1F3A';
-              ctx.beginPath(); ctx.roundRect(WALL_PAD, DANGER_Y - 10, LOGICAL_W - WALL_PAD * 2, FLOOR_Y - (DANGER_Y - 10), 18); ctx.fill();
-              ctx.strokeStyle = isCream ? '#DEC096' : 'rgba(186, 230, 253, 0.24)'; ctx.lineWidth = 3; ctx.stroke();
+              // Cute jar container with soft wallpaper & ambient animated decor!
+              ctx.save();
+              ctx.beginPath(); ctx.roundRect(WALL_PAD, DANGER_Y - 12, LOGICAL_W - WALL_PAD * 2, FLOOR_Y - (DANGER_Y - 12), 20);
+              ctx.fillStyle = th.jar; ctx.fill();
+              ctx.clip();
 
-              // Clean drop guide & gentle landing outline while aiming
-              const showGuide = s.running && s.dropCd <= 0 && !s.popMode;
+              if (th.id === 'cream') {
+                // Soft pastel cafe polka-dots
+                ctx.fillStyle = th.dot;
+                for (let gy = DANGER_Y + 14; gy < FLOOR_Y; gy += 36) {
+                  for (let gx = WALL_PAD + 20; gx < LOGICAL_W - WALL_PAD; gx += 36) {
+                    ctx.beginPath(); ctx.arc(gx + ((Math.floor(gy / 36) % 2) * 18), gy, 4.2, 0, Math.PI * 2); ctx.fill();
+                  }
+                }
+              } else if (th.id === 'ocean') {
+                // Gently swaying coral/seaweeds & rising aquarium bubbles!
+                ctx.fillStyle = 'rgba(20, 184, 166, 0.22)';
+                [WALL_PAD + 22, WALL_PAD + 44, LOGICAL_W - WALL_PAD - 24, LOGICAL_W - WALL_PAD - 48].forEach((sx, idx) => {
+                  const sway = Math.sin(now * 0.002 + idx) * 8;
+                  ctx.beginPath(); ctx.moveTo(sx - 8, FLOOR_Y); ctx.quadraticCurveTo(sx + sway, FLOOR_Y - 36, sx + sway * 0.7, FLOOR_Y - 68); ctx.quadraticCurveTo(sx + 8 + sway, FLOOR_Y - 32, sx + 8, FLOOR_Y); ctx.fill();
+                });
+                s.ambDots.forEach(bb => {
+                  bb.y -= bb.spd * dt; if (bb.y < DANGER_Y) { bb.y = FLOOR_Y; bb.x = WALL_PAD + 16 + Math.random() * (LOGICAL_W - WALL_PAD * 2 - 32); }
+                  ctx.strokeStyle = 'rgba(186, 230, 253, 0.28)'; ctx.lineWidth = 1.2;
+                  ctx.beginPath(); ctx.arc(bb.x + Math.sin(now * 0.002 + bb.phase) * 5, bb.y, bb.r, 0, Math.PI * 2); ctx.stroke();
+                });
+              } else if (th.id === 'sakura') {
+                // Softly drifting pastel sakura petals!
+                s.ambDots.forEach(pt => {
+                  pt.y += pt.spd * 0.6 * dt; pt.x += Math.sin(now * 0.0018 + pt.phase) * 9 * dt;
+                  if (pt.y > FLOOR_Y) { pt.y = DANGER_Y; pt.x = WALL_PAD + 16 + Math.random() * (LOGICAL_W - WALL_PAD * 2 - 32); }
+                  ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(now * 0.0015 + pt.phase);
+                  ctx.fillStyle = 'rgba(244, 114, 182, 0.28)';
+                  ctx.beginPath(); ctx.ellipse(0, 0, pt.r * 1.4, pt.r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+                  ctx.restore();
+                });
+              } else {
+                // Twinkling starlight dots
+                s.ambDots.forEach(stD => {
+                  const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.003 + stD.phase));
+                  ctx.fillStyle = `rgba(253, 230, 138, ${tw * 0.55})`;
+                  ctx.beginPath(); ctx.arc(stD.x, stD.y, stD.r * 0.65, 0, Math.PI * 2); ctx.fill();
+                });
+              }
+              // Glossy jar reflection stripe
+              ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.04)';
+              ctx.fillRect(WALL_PAD + 8, DANGER_Y, 12, FLOOR_Y - DANGER_Y - 12);
+              ctx.restore();
+
+              // Crisp Jar Rim (Shimmers Rainbow Gold in Fever!)
+              ctx.beginPath(); ctx.roundRect(WALL_PAD, DANGER_Y - 12, LOGICAL_W - WALL_PAD * 2, FLOOR_Y - (DANGER_Y - 12), 20);
+              ctx.strokeStyle = s.feverLeft > 0 ? `hsl(${(now * 0.2) % 360}, 95%, 65%)` : th.rim;
+              ctx.lineWidth = s.feverLeft > 0 ? 3.8 : 3; ctx.stroke();
+
+              // Cute Floating Chibi Cloud Dropper ("Awan Lemuria") + Smart Aim Guide!
+              const showGuide = s.running && s.dropCd <= 0 && !s.toolMode && (s.mode !== 'moves' || s.movesLeft > 0);
               if (showGuide) {
                 const curSp = MERGE2D_TIERS[s.curTier];
-                let landY = FLOOR_Y - curSp.r;
+                const dropR = s.curWild ? 22 : curSp.r;
+                let landY = FLOOR_Y - dropR;
                 for (let i = 0; i < s.balls.length; i++) {
-                  const b = s.balls[i], dx = Math.abs(b.x - s.aimX), sumR = b.r + curSp.r;
+                  const b = s.balls[i], dx = Math.abs(b.x - s.aimX), sumR = b.r + dropR;
                   if (dx < sumR) {
                     const candY = b.y - Math.sqrt(Math.max(0, sumR * sumR - dx * dx));
                     if (candY < landY) landY = candY;
                   }
                 }
                 ctx.save();
-                ctx.strokeStyle = isCream ? 'rgba(146, 102, 62, 0.34)' : 'rgba(226, 242, 255, 0.3)';
-                ctx.lineWidth = 1.6; ctx.setLineDash([5, 6]);
-                ctx.beginPath(); ctx.moveTo(s.aimX, DROP_Y + curSp.r + 4); ctx.lineTo(s.aimX, Math.max(DROP_Y + curSp.r + 6, landY)); ctx.stroke();
+                ctx.strokeStyle = s.curWild ? '#FACC15' : th.guide;
+                ctx.lineWidth = 1.8; ctx.setLineDash([5, 6]);
+                ctx.beginPath(); ctx.moveTo(s.aimX, DROP_Y + dropR + 4); ctx.lineTo(s.aimX, Math.max(DROP_Y + dropR + 6, landY)); ctx.stroke();
                 ctx.setLineDash([]);
-                ctx.strokeStyle = isCream ? curSp.creamStroke : curSp.fill; ctx.globalAlpha = 0.36; ctx.lineWidth = 1.8;
-                ctx.beginPath(); ctx.arc(s.aimX, Math.max(DANGER_Y, landY), curSp.r, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = s.curWild ? '#FACC15' : (isLight ? curSp.creamStroke : curSp.fill);
+                ctx.globalAlpha = 0.42; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(s.aimX, Math.max(DANGER_Y, landY), dropR, 0, Math.PI * 2); ctx.stroke();
                 ctx.restore();
-                drawMerge2DOrb(ctx, s.aimX, DROP_Y, s.curTier, { rot: 0, isCream });
+
+                // Little Cute Chibi Cloud holding the orb at top!
+                const clY = 17 + Math.sin(now * 0.005) * 2;
+                ctx.save(); ctx.translate(s.aimX, clY);
+                ctx.fillStyle = isLight ? '#FFFFFF' : '#E0F2FE';
+                ctx.strokeStyle = isLight ? '#DDA975' : '#38BDF8'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.arc(-11, 2, 9, 0, Math.PI * 2); ctx.arc(11, 2, 9, 0, Math.PI * 2); ctx.arc(0, -3, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#334155';
+                ctx.beginPath(); ctx.arc(-4.5, 0, 1.8, 0, Math.PI * 2); ctx.arc(4.5, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(0, 1.5, 2.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+                ctx.restore();
+
+                drawMerge2DOrb(ctx, s.aimX, DROP_Y, s.curTier, { rot: 0, isLight, isWild: s.curWild, now });
               }
 
-              // Calm dashed top limit line
+              // Dashed top limit line
               ctx.save();
-              ctx.strokeStyle = s.dangerSecs > 0 ? 'rgba(234, 88, 12, 0.9)' : (isCream ? 'rgba(220, 118, 86, 0.45)' : 'rgba(248, 113, 113, 0.42)');
+              ctx.strokeStyle = s.dangerSecs > 0 ? 'rgba(234, 88, 12, 0.92)' : th.line;
               ctx.lineWidth = 2; ctx.setLineDash([7, 7]);
               ctx.beginPath(); ctx.moveTo(WALL_PAD + 8, DANGER_Y); ctx.lineTo(LOGICAL_W - WALL_PAD - 8, DANGER_Y); ctx.stroke();
               ctx.setLineDash([]); ctx.restore();
 
-              // Draw all 2D orbs cleanly
-              for (let i = 0; i < s.balls.length; i++) {
-                const b = s.balls[i];
-                const sx = 1 + b.squash * 0.14, sy = 1 - b.squash * 0.12;
-                drawMerge2DOrb(ctx, b.x, b.y, b.tier, { rot: b.rot, sx, sy, isFrozen: b.isFrozen, isCream });
+              // Floating Bonus Star Coin inside jar!
+              if (s.starCoin) {
+                const sc = s.starCoin, pulse = 1 + Math.sin(now * 0.009) * 0.14;
+                ctx.save(); ctx.translate(sc.x, sc.y + Math.sin(now * 0.005) * 4); ctx.scale(pulse, pulse);
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.25)'; ctx.beginPath(); ctx.arc(0, 0, sc.r + 6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#FDE047'; ctx.strokeStyle = '#B45309'; ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let k = 0; k < 10; k++) { const a = (Math.PI * 2 * k) / 10 - Math.PI / 2, rd = k % 2 === 0 ? sc.r : sc.r * 0.48; if (k === 0) ctx.moveTo(Math.cos(a) * rd, Math.sin(a) * rd); else ctx.lineTo(Math.cos(a) * rd, Math.sin(a) * rd); }
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#92400E'; ctx.font = '800 9px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('+150', 0, 1);
+                ctx.restore();
               }
 
-              // Soft pastel merge ripples (calm, zero strobe!)
+              // Draw all expressive 2D orbs cleanly!
+              for (let i = 0; i < s.balls.length; i++) {
+                const b = s.balls[i];
+                const sx = 1 + b.squash * 0.15, sy = 1 - b.squash * 0.13;
+                const isPanic = b.age > 0.9 && b.landed && (b.y - b.r <= DANGER_Y + 22);
+                const blinkCycle = ((now * 0.001 + (b.blinkSeed || 0)) % 4.6);
+                const isBlink = blinkCycle > 4.44;
+                const isMatchHint = showGuide && !s.curWild && !b.isFrozen && !b.lockTurns && !b.isWild && b.tier === s.curTier && Math.abs(b.x - s.aimX) < b.r + 60;
+                drawMerge2DOrb(ctx, b.x, b.y, b.tier, {
+                  rot: b.rot, sx, sy, isFrozen: b.isFrozen, lockTurns: b.lockTurns,
+                  isWild: b.isWild, isLight, now, happy: b.happy > 0, panic: isPanic, blink: isBlink, highlight: isMatchHint
+                });
+              }
+
+              // Soft pastel ripples, confetti dots, floating hearts & stars
               for (let i = s.rings.length - 1; i >= 0; i--) {
                 const rg = s.rings[i]; rg.life -= dt;
                 const p = 1 - Math.max(0, rg.life / rg.maxLife);
-                ctx.save(); ctx.globalAlpha = (1 - p) * 0.5; ctx.strokeStyle = rg.col; ctx.lineWidth = 2.4;
+                ctx.save(); ctx.globalAlpha = (1 - p) * 0.56; ctx.strokeStyle = rg.col; ctx.lineWidth = 2.6;
                 ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * p, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
                 if (rg.life <= 0) s.rings.splice(i, 1);
               }
               for (let i = s.dots.length - 1; i >= 0; i--) {
                 const d = s.dots[i]; d.life -= dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 200 * dt;
-                ctx.save(); ctx.globalAlpha = Math.max(0, d.life / d.maxLife) * 0.8; ctx.fillStyle = d.col;
+                ctx.save(); ctx.globalAlpha = Math.max(0, d.life / d.maxLife) * 0.85; ctx.fillStyle = d.col;
                 ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
                 if (d.life <= 0) s.dots.splice(i, 1);
+              }
+              for (let i = s.hearts.length - 1; i >= 0; i--) {
+                const ht = s.hearts[i]; ht.life -= dt; ht.y += ht.vy * dt;
+                const al = Math.max(0, ht.life / ht.maxLife);
+                ctx.save(); ctx.translate(ht.x, ht.y); ctx.globalAlpha = al; ctx.fillStyle = ht.col;
+                const hs = ht.sz * (0.7 + 0.3 * al);
+                ctx.beginPath(); ctx.moveTo(0, hs * 0.35); ctx.bezierCurveTo(-hs, -hs * 0.3, -hs * 0.5, -hs, 0, -hs * 0.35); ctx.bezierCurveTo(hs * 0.5, -hs, hs, -hs * 0.3, 0, hs * 0.35); ctx.fill();
+                ctx.restore();
+                if (ht.life <= 0) s.hearts.splice(i, 1);
               }
               for (let i = s.stars.length - 1; i >= 0; i--) {
                 const stP = s.stars[i]; stP.life -= dt; stP.x += stP.vx * dt; stP.y += stP.vy * dt; stP.vy += 170 * dt; stP.rot += stP.vr * dt;
@@ -6249,6 +6717,7 @@
                 if (stP.life <= 0) s.stars.splice(i, 1);
               }
 
+              // Epic Royal Supernova animation (Tier 8 + Tier 8)
               for (let i = s.novas.length - 1; i >= 0; i--) {
                 const nv = s.novas[i]; nv.t += dt;
                 if (nv.t < 0.52) {
@@ -6261,14 +6730,13 @@
                   ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(nv.mx, nv.my, 110, 0, Math.PI * 2); ctx.fill();
                   ctx.save(); ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 4 + p * 5; ctx.globalAlpha = 0.75;
                   ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
-                  drawMerge2DOrb(ctx, ax, ay, 8, { rot: -p * 0.8, sx: sc, sy: sc, isCream });
-                  drawMerge2DOrb(ctx, bx, by, 8, { rot: p * 0.8, sx: sc, sy: sc, isCream });
+                  drawMerge2DOrb(ctx, ax, ay, 8, { rot: -p * 0.8, sx: sc, sy: sc, isLight, now });
+                  drawMerge2DOrb(ctx, bx, by, 8, { rot: p * 0.8, sx: sc, sy: sc, isLight, now });
                   ctx.save(); ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 2.6; ctx.setLineDash([8, 6]);
                   ctx.beginPath(); ctx.arc(nv.mx, nv.my, 96 * (1 - p * 0.52), nv.t * 5, nv.t * 5 + Math.PI * 2); ctx.stroke(); ctx.restore();
                 } else {
                   if (!nv.bursted) {
-                    nv.bursted = true;
-                    s.nudgeVx += 26;
+                    nv.bursted = true; s.nudgeVx += 26;
                     s.balls.forEach(ob => {
                       const dx = ob.x - nv.mx, dy = ob.y - nv.my, d = Math.max(20, Math.hypot(dx, dy));
                       if (d < 185) { ob.vx += (dx / d) * 145; ob.vy += (dy / d) * 115 - 65; }
@@ -6308,7 +6776,7 @@
                   ctx.restore();
                   const banY = Math.max(115, nv.my + 26 - easeOutCubic(bp) * 18);
                   ctx.save(); ctx.globalAlpha = fade;
-                  ctx.fillStyle = isCream ? 'rgba(146, 64, 14, 0.92)' : 'rgba(15, 23, 42, 0.92)';
+                  ctx.fillStyle = isLight ? 'rgba(146, 64, 14, 0.92)' : 'rgba(15, 23, 42, 0.92)';
                   ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 2;
                   ctx.beginPath(); ctx.roundRect(LOGICAL_W / 2 - 118, banY - 16, 236, 36, 999); ctx.fill(); ctx.stroke();
                   ctx.fillStyle = '#FEF08A'; ctx.font = '800 12.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -6321,10 +6789,10 @@
               }
 
               for (let i = s.pops.length - 1; i >= 0; i--) {
-                const pp = s.pops[i]; pp.life -= dt; pp.y -= 26 * dt;
+                const pp = s.pops[i]; pp.life -= dt; pp.y -= 28 * dt;
                 ctx.save(); ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
                 ctx.font = '800 13px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
-                if (!isCream) { ctx.fillStyle = 'rgba(5, 12, 27, 0.72)'; ctx.fillText(pp.text, pp.x + 1, pp.y + 1); }
+                if (!isLight) { ctx.fillStyle = 'rgba(5, 12, 27, 0.72)'; ctx.fillText(pp.text, pp.x + 1, pp.y + 1); }
                 ctx.fillStyle = pp.col; ctx.fillText(pp.text, pp.x, pp.y); ctx.restore();
                 if (pp.life <= 0) s.pops.splice(i, 1);
               }
@@ -6351,53 +6819,77 @@
         }, [initRun, togglePause, saveMergeProgress]);
 
         const nextSpec = MERGE2D_TIERS[hud.nextTier] || MERGE2D_TIERS[0];
+        const curThemeObj = MERGE2D_THEMES.find(x => x.id === theme) || MERGE2D_THEMES[0];
         const activeMission = mode === 'challenge' ? (MERGE2D_MISSIONS[hud.missionIdx] || null) : null;
+        const themeClass = theme === 'cream' ? 'is-cream' : theme === 'ocean' ? 'is-ocean' : theme === 'sakura' ? 'is-sakura' : '';
 
         return h('div', { className: `game-stage-wrap view-anim ${isFS ? 'fs-portrait-wrap' : ''}` },
           h(GameReactionBar, { mood: react.mood, text: react.text }),
-          h('div', { style: { width: 'min(100%, 400px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '5px', flexWrap: 'wrap' } },
-            h('div', { style: { display: 'flex', gap: '5px', alignItems: 'center' } },
-              h('div', { className: 'mode-pill-bar' },
-                [{ id: 'classic', lbl: 'Klasik' }, { id: 'challenge', lbl: 'Tantangan' }].map(m =>
-                  h('button', { key: m.id, type: 'button', className: `mode-pill-btn ${mode === m.id ? 'active' : ''}`, onClick: () => selectMode(m.id) }, m.lbl)
-                )
-              ),
-              h('button', { type: 'button', className: 'glass-chip', style: { padding: '3px 9px', fontSize: '10.5px' }, onClick: toggleTheme, title: 'Ganti Tema Wadah' }, theme === 'cream' ? 'Krem' : 'Malam')
+
+          // Row 1: 4 Modes + Theme Cycle + Quick Icons
+          h('div', { style: { width: 'min(100%, 400px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '5px' } },
+            h('div', { className: 'm2d-mode-scroll' },
+              MERGE2D_MODES.map(m =>
+                h('button', { key: m.id, type: 'button', className: `m2d-mode-btn ${mode === m.id ? 'active' : ''}`, onClick: () => selectMode(m.id) }, m.label)
+              )
             ),
-            h('div', { style: { display: 'flex', gap: '5px', alignItems: 'center' } },
-              hud.combo >= 2 && h('span', { className: 'glass-chip is-teal font-mono' }, `×${hud.combo}`),
-              h('span', { className: 'glass-chip is-gold font-mono' }, `${hud.score} • Rekor ${bestScore}`),
-              !hud.over && h('button', { type: 'button', className: 'glass-chip is-icon', 'aria-label': paused ? 'Lanjutkan permainan' : 'Jeda dan simpan permainan', onClick: () => { SFX.tap(); togglePause(); }, title: 'Jeda & Simpan' }, h(Icon, { name: paused ? 'play' : 'pause', size: 14 }))
+            h('div', { style: { display: 'flex', gap: '4px', alignItems: 'center', flexShrink: 0 } },
+              h('button', { type: 'button', className: 'glass-chip', style: { padding: '2px 8px', fontSize: '10.5px', minHeight: '30px' }, onClick: cycleTheme, title: 'Ganti Tema Wadah' }, curThemeObj.label),
+              !hud.over && h('button', { type: 'button', className: 'glass-chip is-icon', style: { width: '30px', height: '30px' }, 'aria-label': paused ? 'Lanjutkan permainan' : 'Jeda dan simpan permainan', onClick: () => { SFX.tap(); togglePause(); }, title: 'Jeda & Simpan' }, h(Icon, { name: paused ? 'play' : 'pause', size: 13 })),
+              h('button', { type: 'button', className: 'glass-chip is-icon', style: { width: '30px', height: '30px' }, 'aria-label': isFS ? 'Keluar layar penuh' : 'Layar penuh', onClick: () => onToggleFS(!isFS, 'portrait'), title: 'Layar Penuh' }, h(Icon, { name: isFS ? 'shrink' : 'expand', size: 13 })),
+              h('button', { type: 'button', className: 'glass-chip is-icon', style: { width: '30px', height: '30px' }, 'aria-label': 'Mulai ulang Merge 2D', onClick: () => initRun(), title: 'Ulangi' }, h(Icon, { name: 'refresh', size: 13 }))
             )
           ),
+
+          // Row 2: Score + Mode Counter (Blitz Timer / Moves Left) + Rainbow Fever Bar!
+          h('div', { className: 'm2d-fever-bar' },
+            h('span', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 800, color: '#FDE68A', whiteSpace: 'nowrap' } }, `${hud.score}`),
+            mode === 'blitz' && h('span', { className: 'font-mono', style: { fontSize: '11px', fontWeight: 800, color: hud.timeLeft <= 15 ? '#FB7185' : '#7DD3FC', whiteSpace: 'nowrap' } }, `⏱${hud.timeLeft}s`),
+            mode === 'moves' && h('span', { className: 'font-mono', style: { fontSize: '11px', fontWeight: 800, color: hud.movesLeft <= 6 ? '#FB7185' : '#C4B5FD', whiteSpace: 'nowrap' } }, `🔮${hud.movesLeft}`),
+            hud.combo >= 2 && h('span', { className: 'font-mono', style: { fontSize: '10.5px', fontWeight: 800, color: '#5EEAD4' } }, `×${hud.combo}`),
+            h('div', { className: 'm2d-fever-track' },
+              h('div', { className: 'm2d-fever-fill', style: { width: `${hud.feverLeft > 0 ? 100 : hud.fever}%` } })
+            ),
+            h('span', { className: 'font-mono', style: { fontSize: '10px', fontWeight: 800, color: hud.feverLeft > 0 ? '#FEF08A' : '#CBD5E1', whiteSpace: 'nowrap' } },
+              hud.feverLeft > 0 ? `2× ${hud.feverLeft}s` : hud.curWild ? '🌈SIAP' : `🌈${hud.fever}%`
+            )
+          ),
+
+          // Row 3: Interactive Evolution Strip (or Active Mission in Tantangan) + Next Ball Preview
           h('div', { style: { width: 'min(100%, 400px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' } },
             activeMission
-              ? h('div', { style: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', padding: '5px 10px', borderRadius: '999px', background: 'rgba(245, 158, 11, 0.13)', border: '1px solid rgba(253, 230, 138, 0.32)', fontSize: '11px' } },
-                  h('span', { style: { color: '#FEF08A', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, `Misi: ${activeMission.label}`),
-                  h('span', { className: 'font-mono', style: { color: '#5EEAD4', fontSize: '10px', fontWeight: 700, flexShrink: 0 } }, `+${activeMission.bonus}`)
+              ? h('div', { style: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', padding: '5px 10px', borderRadius: '999px', background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(253, 230, 138, 0.36)', fontSize: '11px' } },
+                  h('span', { style: { color: '#FEF08A', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, `🎯 Misi ${hud.missionIdx + 1}/8: ${activeMission.label}`),
+                  h('span', { className: 'font-mono', style: { color: '#5EEAD4', fontSize: '10px', fontWeight: 800, flexShrink: 0 } }, `+${activeMission.bonus}`)
                 )
-              : h('div', { className: 'merge-evo-strip', style: { flex: 1, width: 'auto', padding: '8px 9px 5px' } },
+              : h('div', { className: 'merge-evo-strip', style: { flex: 1, width: 'auto', padding: '7px 8px 4px' } },
                   MERGE2D_TIERS.map((t, i) => {
                     const isKing = i === MERGE2D_TIERS.length - 1;
                     const sz = 11 + i * 1.45;
-                    return h('div', { key: t.name, className: 'evo-item', title: t.name },
+                    return h('button', {
+                      key: t.name, type: 'button', className: 'evo-item', title: `${t.name} (+${t.pts})`,
+                      onClick: () => { SFX.tap(); setReact({ mood: 'chill', text: `Tier ${i + 1}: ${t.name} (+${t.pts} skor). Gabungkan 2 yang sama untuk naik level!` }); }
+                    },
                       isKing && h('svg', { className: 'evo-crown-svg', width: 17, height: 12, viewBox: '0 0 24 16', style: { top: '-10px' } },
                         h('path', { d: 'M2 14L4 4l5 5 3-7 3 7 5-5 2 10H2z', fill: '#FDE047', stroke: '#92400E', strokeWidth: '1.6', strokeLinejoin: 'round' })
                       ),
-                      h('span', { className: `evo-ball ${isKing ? 'is-king' : ''}`, style: { opacity: i <= hud.maxTier || isKing ? 1 : 0.4, background: t.bgCss, width: `${sz}px`, height: `${sz}px` } })
+                      h('span', { className: `evo-ball ${isKing ? 'is-king' : ''}`, style: { opacity: i <= hud.maxTier || isKing ? 1 : 0.42, background: t.bgCss, width: `${sz}px`, height: `${sz}px` } })
                     );
                   })
                 ),
-            h('span', { className: 'glass-chip', style: { gap: '5px', flexShrink: 0 } },
-              h('span', { style: { fontSize: '10px', color: '#94A3B8' } }, 'Berikutnya'),
+            h('span', { className: 'glass-chip', style: { gap: '5px', flexShrink: 0, minHeight: '30px', padding: '2px 9px' } },
+              h('span', { style: { fontSize: '9.5px', color: '#94A3B8' } }, 'Next'),
               h('span', { className: 'evo-ball', style: { width: '15px', height: '15px', background: nextSpec.bgCss } })
             )
           ),
-          h('div', { ref: boxRef, className: `stage-box is-merge2d ${theme === 'cream' ? 'is-cream' : ''} ${isFS ? 'portrait-main-stage' : ''} ${hud.dangerLeft > 0 ? 'is-danger' : ''} ${mabarCtx?.mode === 'live' ? 'is-mabar-live' : mabarCtx?.mode === 'duel' ? 'is-duel-active' : ''}` },
+
+          // Main Kawaii Jar Canvas!
+          h('div', { ref: boxRef, className: `stage-box is-merge2d ${themeClass} ${hud.feverLeft > 0 ? 'is-fever' : ''} ${isFS ? 'portrait-main-stage' : ''} ${hud.dangerLeft > 0 ? 'is-danger' : ''} ${mabarCtx?.mode === 'live' ? 'is-mabar-live' : mabarCtx?.mode === 'duel' ? 'is-duel-active' : ''}` },
             hud.dangerLeft > 0 && !hud.over && h('div', { className: 'calm-warn-banner' }, `Hampir penuh • ${hud.dangerLeft.toFixed(1)} dtk`),
+            hud.eventBanner && !hud.over && h('div', { className: 'm2d-event-banner' }, hud.eventBanner),
             h('canvas', {
-              ref: canvasRef, className: 'game-canvas-2d', style: { cursor: hud.popMode ? 'crosshair' : 'pointer' },
-              onPointerDown: (e) => { if (pausedRef.current) return; e.preventDefault(); if (tryPopAt(e)) return; aimRef.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} setAimFromPtr(e); },
+              ref: canvasRef, className: 'game-canvas-2d', style: { cursor: hud.toolMode ? 'crosshair' : 'pointer' },
+              onPointerDown: (e) => { if (pausedRef.current) return; e.preventDefault(); if (tryToolAt(e)) return; aimRef.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} setAimFromPtr(e); },
               onPointerMove: (e) => { if (!aimRef.current || pausedRef.current) return; e.preventDefault(); setAimFromPtr(e); },
               onPointerUp: (e) => { if (!aimRef.current || pausedRef.current) return; e.preventDefault(); setAimFromPtr(e); aimRef.current = false; dropBall(); },
               onPointerCancel: () => { aimRef.current = false; }
@@ -6411,23 +6903,22 @@
               )
             ),
             result && h('div', { className: 'stage-overlay' },
-              h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#FDE68A' } }, 'Wadah Penuh'),
+              h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#FDE68A' } }, result.title || 'Wadah Penuh'),
               h('div', { className: 'font-mono', style: { fontSize: '13.5px', color: '#FFFFFF', fontWeight: 800 } }, `Peringkat ${result.rank} • Skor ${result.score}`),
-              h('div', { style: { fontSize: '12.5px', color: '#BAE6FD' } }, `Tertinggi: ${result.maxName} • +${result.pearls} Pearls`),
+              h('div', { style: { fontSize: '12.5px', color: '#BAE6FD' } }, `Tertinggi: ${result.maxName} • Rekor ${Math.max(bestScore, result.score)} • +${result.pearls} Pearls`),
               h('button', { type: 'button', className: 'btn btn-ice', onClick: () => initRun() }, 'Main Lagi')
             )
           ),
+
+          // Bottom 4-Skill Tactical Deck!
           h('div', { className: 'm2d-skill-grid' },
-            h('button', { type: 'button', className: `m2d-skill-btn ${hud.swapCd > 0 ? 'btn-soft' : 'btn-violet'}`, disabled: hud.over || hud.popMode || hud.swapCd > 0, onClick: swapCurrentNext }, h(Icon, { name: 'swap', size: 14 }), hud.swapCd > 0 ? `Tukar (${hud.swapCd})` : 'Tukar'),
-            h('button', { type: 'button', className: `m2d-skill-btn ${hud.shakes > 0 ? 'btn-primary' : 'btn-soft'}`, disabled: hud.shakes <= 0 || hud.over, onClick: triggerShake }, `Goyang (${hud.shakes})`),
-            h('button', { type: 'button', className: `m2d-skill-btn ${hud.popMode ? 'btn-gold' : hud.popsLeft > 0 ? 'btn-pink' : 'btn-soft'}`, disabled: hud.popsLeft <= 0 || hud.over, onClick: togglePopMode }, hud.popMode ? 'Pilih Bola' : `Hapus (${hud.popsLeft})`),
-            h('button', { type: 'button', className: `m2d-skill-btn ${isFS ? 'btn-primary' : 'btn-ice'}`, style: { width: '44px', padding: 0 }, onClick: () => onToggleFS(!isFS, 'portrait'), title: 'Layar Penuh' }, h(Icon, { name: isFS ? 'shrink' : 'expand', size: 16 })),
-            h('button', { type: 'button', className: 'm2d-skill-btn btn-soft', style: { width: '44px', padding: 0 }, onClick: () => initRun(), title: 'Ulangi' }, h(Icon, { name: 'refresh', size: 16 }))
+            h('button', { type: 'button', className: `m2d-skill-btn ${hud.swapCd > 0 || hud.curWild ? 'btn-soft' : 'btn-violet'}`, disabled: hud.over || !!hud.toolMode || hud.swapCd > 0 || hud.curWild, onClick: swapCurrentNext }, h(Icon, { name: 'swap', size: 13 }), hud.swapCd > 0 ? `Tukar(${hud.swapCd})` : 'Tukar'),
+            h('button', { type: 'button', className: `m2d-skill-btn ${hud.shakes > 0 ? 'btn-primary' : 'btn-soft'}`, disabled: hud.shakes <= 0 || hud.over, onClick: triggerShake }, `Goyang(${hud.shakes})`),
+            h('button', { type: 'button', className: `m2d-skill-btn ${hud.toolMode === 'pop' ? 'btn-gold' : hud.popsLeft > 0 ? 'btn-pink' : 'btn-soft'}`, disabled: hud.popsLeft <= 0 || hud.over, onClick: () => toggleTool('pop') }, hud.toolMode === 'pop' ? 'Pilih Bola' : `Hapus(${hud.popsLeft})`),
+            h('button', { type: 'button', className: `m2d-skill-btn ${hud.toolMode === 'evo' ? 'btn-gold' : hud.evosLeft > 0 ? 'btn-ice' : 'btn-soft'}`, disabled: hud.evosLeft <= 0 || hud.over, onClick: () => toggleTool('evo') }, hud.toolMode === 'evo' ? 'Pilih +1' : `✨Up(${hud.evosLeft})`)
           )
         );
       });
-
-
 
       /* =====================================================================
          8. 3D GAME 1: 3D CRYSTAL MATCH (REAL THREE.JS WEBGL 6x6 PUZZLE!)
