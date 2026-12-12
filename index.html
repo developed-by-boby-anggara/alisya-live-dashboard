@@ -1121,6 +1121,76 @@
         return firebaseInitPromise;
       };
 
+      // Self-Healing Multi-Path Firebase RTDB Helpers (auto-fallback if newer node isn't in RTDB Rules!)
+      const LIVE_ROOM_BASES = ['lemuria_live_rooms', 'lemuria_coop/live_rooms', 'lemuria_live_room/rooms', 'alisya_game_rooms/live_rooms', 'alisya_game_v3/mp_live_rooms'];
+      const CHALLENGE_BASES = ['lemuria_challenges', 'lemuria_coop/challenges', 'alisya_game_rooms/challenges', 'alisya_game_v3/mp_challenges'];
+      const PING_BASES = ['lemuria_pings', 'lemuria_coop/pings', 'alisya_game_rooms/pings', 'alisya_game_v3/mp_pings'];
+      const SUMMARY_BASES = ['lemuria_summaries', 'lemuria_coop/summaries', 'alisya_game_rooms/summaries', 'alisya_game_v3/mp_summaries'];
+      const PROFILE_BASES = ['lemuria_profiles_list', 'lemuria_coop/profiles_list', 'alisya_game_rooms/profiles_list', 'alisya_game_v3/mp_profiles_list'];
+      const preferredFbBase = {};
+
+      const safeFbKey = (s) => String(s || 'user').replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 48) || 'user';
+      const fbErrLabel = (e, fallback = 'Cek koneksi internet ya.') => {
+        const raw = String((e && (e.code || e.message)) || e || '');
+        if (/permission|denied/i.test(raw)) return 'Akses ditolak Firebase Rules (PERMISSION_DENIED). Update Rules di Firebase Console ya!';
+        if (/network|offline|disconnected/i.test(raw)) return 'Koneksi internet lagi putus, coba cek sinyal ya.';
+        return raw ? `${fallback} (${raw.slice(0, 42)})` : fallback;
+      };
+
+      const fbSmartWrite = async (db, groupKey, bases, subPath, data, mode = 'set', attachBase = true) => {
+        const pref = preferredFbBase[groupKey];
+        const ordered = pref && bases.includes(pref) ? [pref, ...bases.filter(b => b !== pref)] : bases;
+        let lastErr = null;
+        for (let i = 0; i < ordered.length; i++) {
+          const base = ordered[i];
+          try {
+            const payload = (attachBase && data && typeof data === 'object' && !Array.isArray(data))
+              ? { ...data, basePath: base }
+              : data;
+            const ref = db.ref(`${base}/${subPath}`);
+            if (mode === 'update') await ref.update(payload);
+            else await ref.set(payload);
+            preferredFbBase[groupKey] = base;
+            return base;
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        throw lastErr || new Error('PERMISSION_DENIED');
+      };
+
+      const fbMultiWatch = (db, bases, subPath, onMerged, tagBase = true) => {
+        const buckets = {};
+        const offs = [];
+        const emit = () => {
+          const merged = {};
+          // Merge from lowest priority to highest so primary base wins on identical key
+          for (let i = bases.length - 1; i >= 0; i--) {
+            const b = bases[i], val = buckets[b];
+            if (val && typeof val === 'object') {
+              Object.entries(val).forEach(([k, item]) => {
+                if (item && typeof item === 'object' && tagBase) merged[k] = { ...item, basePath: item.basePath || b };
+                else merged[k] = item;
+              });
+            }
+          }
+          onMerged(merged);
+        };
+        bases.forEach(base => {
+          try {
+            const ref = subPath ? db.ref(`${base}/${subPath}`) : db.ref(base);
+            const cb = (s) => {
+              const v = s.val();
+              buckets[base] = (v && typeof v === 'object') ? v : {};
+              emit();
+            };
+            ref.on('value', cb, () => {});
+            offs.push([ref, cb]);
+          } catch (e) {}
+        });
+        return () => offs.forEach(([r, fn]) => { try { r.off('value', fn); } catch (e) {} });
+      };
+
       /* =====================================================================
          2. CUSTOM SVG ICON SYSTEM
          ===================================================================== */
@@ -8397,7 +8467,7 @@
                   duelWins: Number(st?.duelWins || 0),
                   onlineAt: serverNow(), activity: actLabel || 'Di Atelier'
                 };
-            firebaseDb.ref(`lemuria_summaries/${uid}`).update(payload);
+            fbSmartWrite(firebaseDb, 'summaries', SUMMARY_BASES, safeFbKey(uid), payload, 'update', false).catch(() => {});
           } catch (e) {}
         }, []);
 
@@ -8432,7 +8502,7 @@
                   id: uid, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '',
                   bestScores: stamped.bestScores, duelWins: Number(stamped.duelWins || 0), onlineAt: serverNow()
                 };
-                firebaseDb.ref(`lemuria_summaries/${uid}`).update(sumObj);
+                fbSmartWrite(firebaseDb, 'summaries', SUMMARY_BASES, safeFbKey(uid), sumObj, 'update', false).catch(() => {});
               } catch (e) {}
             }
           }, 0);
@@ -8442,7 +8512,7 @@
           setProfiles(prev => {
             const next = [...prev.filter(x => x.id !== prof.id), prof];
             saveStoredProfiles(next);
-            initFirebaseLazy().then(db => { if (db) try { db.ref(`lemuria_profiles_list/${prof.id}`).set(prof); } catch (e) {} });
+            initFirebaseLazy().then(db => { if (db) fbSmartWrite(db, 'profiles', PROFILE_BASES, safeFbKey(prof.id), prof, 'set', false).catch(() => {}); });
             return next;
           });
         }, []);
@@ -8478,8 +8548,8 @@
           if (pr) {
             initFirebaseLazy().then(db => {
               if (!db) return;
-              try { db.ref(`lemuria_profiles_list/${uid}`).update({ id: pr.id, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '', tagline: pr.tagline || 'Pemain Lemuria' }).catch(() => {}); } catch (e) {}
-              try { db.ref(`lemuria_summaries/${uid}`).update({ id: pr.id, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '', onlineAt: serverNow() }).catch(() => {}); } catch (e) {}
+              fbSmartWrite(db, 'profiles', PROFILE_BASES, safeFbKey(uid), { id: pr.id, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '', tagline: pr.tagline || 'Pemain Lemuria' }, 'update', false).catch(() => {});
+              fbSmartWrite(db, 'summaries', SUMMARY_BASES, safeFbKey(uid), { id: pr.id, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '', onlineAt: serverNow() }, 'update', false).catch(() => {});
             });
           }
           notify(`Halo ${pr ? pr.name : uid}! Yuk main.`);
@@ -8526,31 +8596,25 @@
         }, []);
 
         useEffect(() => {
-          let act = true; const offs = [];
+          let act = true; const unsubs = [];
           initFirebaseLazy().then(db => {
             if (!act || !db) return;
-            const rProf = db.ref('lemuria_profiles_list');
-            const oProf = (s) => {
-              const v = s.val();
-              if (v && typeof v === 'object') {
-                setProfiles(prev => {
-                  const map = new Map();
-                  DEFAULT_PROFILES.forEach(p => map.set(p.id, p));
-                  prev.forEach(p => map.set(p.id, p));
-                  Object.values(v).forEach(p => { if (p && p.id && p.name) map.set(p.id, p); });
-                  const list = Array.from(map.values());
-                  saveStoredProfiles(list);
-                  return list;
-                });
-              }
-            };
-            rProf.on('value', oProf); offs.push([rProf, oProf]);
+            unsubs.push(fbMultiWatch(db, PROFILE_BASES, '', (v) => {
+              if (!act || !v || typeof v !== 'object') return;
+              setProfiles(prev => {
+                const map = new Map();
+                DEFAULT_PROFILES.forEach(p => map.set(p.id, p));
+                prev.forEach(p => map.set(p.id, p));
+                Object.values(v).forEach(p => { if (p && p.id && p.name) map.set(p.id, p); });
+                const list = Array.from(map.values());
+                saveStoredProfiles(list);
+                return list;
+              });
+            }, false));
 
-            const rSums = db.ref('lemuria_summaries');
-            const oSums = (s) => {
-              const v = s.val() || {};
+            unsubs.push(fbMultiWatch(db, SUMMARY_BASES, '', (v) => {
+              if (!act || !v || typeof v !== 'object') return;
               setSummaries(prev => ({ ...prev, ...v }));
-              // Auto-discover any player who logged in from another device so they can ALWAYS be invited!
               const entries = Object.entries(v).filter(([k, sv]) => sv && typeof sv === 'object' && (sv.name || k));
               if (entries.length > 0) {
                 setProfiles(prev => {
@@ -8570,8 +8634,7 @@
                   return list;
                 });
               }
-            };
-            rSums.on('value', oSums); offs.push([rSums, oSums]);
+            }, false));
 
             DEFAULT_PROFILES.forEach(dp => {
               db.ref(`lemuria_users/${dp.id}/summary`).once('value').then(sn => {
@@ -8582,7 +8645,7 @@
               }).catch(() => {});
             });
           });
-          return () => { act = false; offs.forEach(([r, fn]) => r.off('value', fn)); };
+          return () => { act = false; unsubs.forEach(fn => { try { fn(); } catch (e) {} }); };
         }, []);
 
         useEffect(() => {
@@ -8606,7 +8669,7 @@
                   try { localStorage.setItem(userStorageKey(activeUid), JSON.stringify(mergedOut)); } catch (e) {}
                   const pr = activeProfileRef.current || DEFAULT_PROFILES[0];
                   const sumObj = { id: activeUid, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '', bestScores: mergedOut.bestScores, duelWins: Number(mergedOut.duelWins || 0), onlineAt: serverNow() };
-                  try { db.ref(`lemuria_summaries/${activeUid}`).update(sumObj); } catch (e) {}
+                  fbSmartWrite(db, 'summaries', SUMMARY_BASES, safeFbKey(activeUid), sumObj, 'update', false).catch(() => {});
                 }, 0);
               } else {
                 const loc = loadUserGameState(activeUid);
@@ -8615,7 +8678,7 @@
                 }
               }
             };
-            rState.on('value', oState); offs.push([rState, oState]);
+            rState.on('value', oState, () => {}); offs.push([rState, oState]);
 
             const rPaused = db.ref(`lemuria_users/${activeUid}/pausedRuns`);
             const oPaused = (s) => {
@@ -8623,16 +8686,14 @@
               if (v && typeof v === 'object') setPausedRuns(v);
               else setPausedRuns({});
             };
-            rPaused.on('value', oPaused); offs.push([rPaused, oPaused]);
+            rPaused.on('value', oPaused, () => {}); offs.push([rPaused, oPaused]);
 
-            const rCh = db.ref('lemuria_challenges');
-            const oCh = (s) => {
-              const v = s.val() || {};
+            const unsubCh = fbMultiWatch(db, CHALLENGE_BASES, '', (v) => {
+              if (!act) return;
               const nowSrv = serverNow();
-              const arr = Object.values(v).filter(x => x && x.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 32);
+              const arr = Object.values(v || {}).filter(x => x && x.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 32);
               setChallenges(arr);
 
-              // 1) Alert recipient immediately on fresh incoming pending challenge (EVEN WHILE PLAYING!)
               const freshIncoming = arr.filter(c => c.toId === activeUid && c.status === 'pending' && !seenDuelIdsRef.current.has(c.id));
               if (freshIncoming.length > 0) {
                 freshIncoming.forEach(c => seenDuelIdsRef.current.add(c.id));
@@ -8640,12 +8701,10 @@
                 haptic([120, 60, 120]);
               }
 
-              // 2) Alert sender immediately when opponent ACCEPTS, DECLINES, or WINS their challenge!
               arr.filter(c => c.fromId === activeUid).forEach(c => {
                 const prevSt = seenDuelStatusRef.current.get(c.id);
                 if (prevSt === undefined) {
                   seenDuelStatusRef.current.set(c.id, c.status);
-                  // If it was JUST updated in the last 12 seconds (e.g. fast response), still alert!
                   const updAt = c.acceptedAt || c.resolvedAt || 0;
                   if (c.status !== 'pending' && updAt && (nowSrv - updAt < 12000)) {
                     const gl = GAME_META[c.gameId]?.label || c.gameId;
@@ -8669,15 +8728,15 @@
                   }
                 }
               });
-            };
-            rCh.on('value', oCh); offs.push([rCh, oCh]);
+            }, true);
+            offs.push([null, unsubCh]);
 
             const rCoop = db.ref(`lemuria_coop/${todayWib}`);
             const oCoop = (s) => {
               const v = s.val() || {};
               setCoopData({ rounds: v.rounds || {}, score: v.score || {}, claimed: v.claimed || {} });
             };
-            rCoop.on('value', oCoop); offs.push([rCoop, oCoop]);
+            rCoop.on('value', oCoop, () => {}); offs.push([rCoop, oCoop]);
 
             const resolveLiveMatchOnce = (rm) => {
               if (!rm || !rm.id || !activeUid) return;
@@ -8695,19 +8754,16 @@
               setLiveResultModal({ gameId: rm.gameId, gameLabel: GAME_META[rm.gameId]?.label || 'Mabar', myName: activeProfileRef.current?.name || activeUid, oppId, oppName: oppName || 'Partner', myScore: mine, oppScore: opp, won, draw, rwP, rwT });
             };
 
-            const rLiveRooms = db.ref('lemuria_live_rooms');
-            const oLiveRooms = (s) => {
-              const all = s.val() || {};
+            const unsubRooms = fbMultiWatch(db, LIVE_ROOM_BASES, '', (all) => {
+              if (!act) return;
               const nowSrv = serverNow();
-              const mineAll = Object.values(all)
+              const mineAll = Object.values(all || {})
                 .filter(rm => rm && rm.id && (rm.hostId === activeUid || rm.guestId === activeUid) && (!rm.createdAt || nowSrv - rm.createdAt < 1800000))
                 .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-              // 1) Resolve recently finished match for Guest/Host
               const recentlyFinished = mineAll.find(rm => rm.status === 'finished' && rm.endsAt && (nowSrv - rm.endsAt < 90000) && resolvedRoomRef.current !== rm.id && !hasResolvedRoom(activeUid, rm.id));
               if (recentlyFinished) resolveLiveMatchOnce(recentlyFinished);
 
-              // 2) Notify Host immediately if Guest DECLINED the Live Match invite!
               mineAll.filter(rm => rm.status === 'declined' && rm.hostId === activeUid && !seenLiveDeclineRef.current.has(rm.id)).forEach(rm => {
                 seenLiveDeclineRef.current.add(rm.id);
                 if (!rm.declinedAt || nowSrv - rm.declinedAt < 60000) {
@@ -8715,10 +8771,10 @@
                   showResponseAlert('no', `${rm.declinedByName || rm.guestName || 'Teman'} Tolak Mabar`, `Undangan Mabar Live ${GAME_META[rm.gameId]?.label || ''} ditolak kali ini.`);
                 }
                 const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
-                setTimeout(() => { try { db.ref(`lemuria_live_rooms/${pk}`).remove(); } catch (e) {} }, 1200);
+                const bp = rm.basePath || 'lemuria_live_rooms';
+                setTimeout(() => { try { db.ref(`${bp}/${pk}`).remove().catch(() => {}); } catch (e) {} }, 1200);
               });
 
-              // 3) Collect ALL incoming live invites separately so they ALWAYS show even while playing!
               const incomingInvs = mineAll.filter(rm => rm.guestId === activeUid && rm.status === 'waiting' && (!rm.createdAt || nowSrv - rm.createdAt < 600000));
               setIncomingLiveInvites(incomingInvs);
               incomingInvs.forEach(inv => {
@@ -8728,7 +8784,6 @@
                 }
               });
 
-              // 4) Active match takes priority over waiting host room
               const runningRoom = mineAll.find(rm => rm.status === 'active');
               const myHostWaiting = mineAll.find(rm => rm.hostId === activeUid && rm.status === 'waiting');
               const v = runningRoom || myHostWaiting || incomingInvs[0] || null;
@@ -8747,20 +8802,24 @@
                   setTetrisAttackIn({ id: runningRoom.attack.id, count: runningRoom.attack.count || 1 });
                 }
               }
-            };
-            rLiveRooms.on('value', oLiveRooms); offs.push([rLiveRooms, oLiveRooms]);
+            }, true);
+            offs.push([null, unsubRooms]);
 
-            const rPing = db.ref(`lemuria_pings/${activeUid}`);
-            const oPing = (s) => {
-              const v = s.val();
-              if (v && v.id && v.id !== lastPingIdRef.current && (serverNow() - (v.ts || 0) < 300000)) {
-                lastPingIdRef.current = v.id;
-                if (v.kind === 'accepted') { SFX.win(); haptic([40, 30, 60]); showResponseAlert('ok', `${v.fromName} Terima!`, v.text); }
-                else if (v.kind === 'declined') { SFX.bad(); haptic([50, 40]); showResponseAlert('no', `${v.fromName} Menolak`, v.text); }
-                else { SFX.coin(); haptic(24); setIncomingPing(v); }
-              }
-            };
-            rPing.on('value', oPing); offs.push([rPing, oPing]);
+            PING_BASES.forEach(pBase => {
+              try {
+                const rPing = db.ref(`${pBase}/${safeFbKey(activeUid)}`);
+                const oPing = (s) => {
+                  const v = s.val();
+                  if (v && v.id && v.id !== lastPingIdRef.current && (serverNow() - (v.ts || 0) < 300000)) {
+                    lastPingIdRef.current = v.id;
+                    if (v.kind === 'accepted') { SFX.win(); haptic([40, 30, 60]); showResponseAlert('ok', `${v.fromName} Terima!`, v.text); }
+                    else if (v.kind === 'declined') { SFX.bad(); haptic([50, 40]); showResponseAlert('no', `${v.fromName} Menolak`, v.text); }
+                    else { SFX.coin(); haptic(24); setIncomingPing(v); }
+                  }
+                };
+                rPing.on('value', oPing, () => {}); offs.push([rPing, oPing]);
+              } catch (e) {}
+            });
 
             const rGifts = db.ref(`lemuria_coop/gifts_${activeUid}`);
             const oGifts = (s) => {
@@ -8768,7 +8827,7 @@
               const arr = Object.values(v).filter(g => g && g.id && !g.claimed).sort((a, b) => (b.ts || 0) - (a.ts || 0));
               setIncomingGifts(arr);
             };
-            rGifts.on('value', oGifts); offs.push([rGifts, oGifts]);
+            rGifts.on('value', oGifts, () => {}); offs.push([rGifts, oGifts]);
           });
           const onWake = () => { if (!document.hidden && firebaseDb) { try { firebaseDb.goOnline(); } catch (e) {} } };
           document.addEventListener('visibilitychange', onWake);
@@ -8777,7 +8836,7 @@
             act = false;
             document.removeEventListener('visibilitychange', onWake);
             window.removeEventListener('focus', onWake);
-            offs.forEach(([r, fn]) => r.off('value', fn));
+            offs.forEach(([r, fn]) => { try { if (r) r.off('value', fn); else if (typeof fn === 'function') fn(); } catch (e) {} });
           };
         }, [activeUid, todayWib, notify, saveGame, showResponseAlert]);
 
@@ -8859,7 +8918,8 @@
                   ts: serverNow()
                 };
                 try { firebaseDb.ref(`lemuria_coop/pair_history_${pk}/${liveRoom.id}`).set(histItem); } catch (e) {}
-                setTimeout(() => { try { firebaseDb.ref(`lemuria_live_rooms/${pk}/status`).set('finished'); } catch (e) {} }, 900);
+                const bp = liveRoom.basePath || 'lemuria_live_rooms';
+                setTimeout(() => { try { firebaseDb.ref(`${bp}/${pk}/status`).set('finished').catch(() => {}); } catch (e) {} }, 900);
               }
             }
           };
@@ -8884,8 +8944,9 @@
               saveGame(prev => ({ ...prev, pearls: prev.pearls + 180, tickets: prev.tickets + 1, duelWins: (prev.duelWins || 0) + 1, affinityExp: prev.affinityExp + 35 }));
               initFirebaseLazy().then(db => {
                 if (db) {
-                  db.ref(`lemuria_challenges/${activeDuel.id}`).update({ status: 'won', challengerScore: scoreVal, winnerId: uid, resolvedAt: serverNow() });
-                  db.ref(`lemuria_pings/${activeDuel.fromId}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Aku berhasil mengalahkan tantangan ${GAME_META[gameId]?.label} (${scoreVal} vs ${activeDuel.targetScore})!`, ts: serverNow() });
+                  const cBase = activeDuel.basePath || 'lemuria_challenges';
+                  db.ref(`${cBase}/${activeDuel.id}`).update({ status: 'won', challengerScore: scoreVal, winnerId: uid, resolvedAt: serverNow() }).catch(() => {});
+                  fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(activeDuel.fromId), { id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Aku berhasil kalahin tantangan ${GAME_META[gameId]?.label} (${scoreVal} vs ${activeDuel.targetScore})!`, ts: serverNow() }, 'set', false).catch(() => {});
                 }
               });
               notify(`Tantangan berhasil! Skor ${scoreVal} mengalahkan ${activeDuel.targetScore}. +180 Pearls & +1 Tiket!`);
@@ -8914,16 +8975,15 @@
               toId: tgt.id, toName: tgt.name,
               status: 'pending', createdAt: nowSrv
             };
-            await db.ref(`lemuria_challenges/${id}`).set(payload);
-            // Non-blocking ping so secondary permission/hiccup never fails the invite!
-            db.ref(`lemuria_pings/${tgt.id}`).set({
+            await fbSmartWrite(db, 'challenges', CHALLENGE_BASES, id, payload, 'set', true);
+            fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(tgt.id), {
               id: `pg_${Date.now()}`, fromName: activeProfile.name,
               text: cleanNote ? `Nantang di ${GAME_META[gameId]?.label} (${sc}): "${cleanNote}"` : `Nantang di ${GAME_META[gameId]?.label} — kalahin skor ${sc}!`,
               ts: nowSrv
-            }).catch(() => {});
+            }, 'set', false).catch(() => {});
             setPartnerId(tgt.id);
             SFX.win(); notify(`Tantangan ${GAME_META[gameId]?.label} (${sc}) udah kekirim ke ${tgt.name}!`);
-          } catch (e) { SFX.bad(); notify('Gagal kirim tantangan. Cek sinyal atau Rules Firebase ya.'); }
+          } catch (e) { SFX.bad(); notify(fbErrLabel(e, 'Gagal kirim tantangan.')); }
         }, [activePartner, activeUid, activeProfile.name, notify]);
 
         const openDuelComposer = useCallback((gameId, defaultScore, targetId = null) => {
@@ -8945,7 +9005,7 @@
             const id = `cm_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
             const nowSrv = serverNow();
             await db.ref(`lemuria_coop/pair_chat_${pk}/${id}`).set({ id, fromId: activeUid, fromName: activeProfile.name, text, ts: nowSrv });
-            db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text, ts: nowSrv });
+            fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(activePartner.id), { id: `pg_${Date.now()}`, fromName: activeProfile.name, text, ts: nowSrv }, 'set', false).catch(() => {});
             setChatDraft('');
             SFX.tap();
           } catch (e) { SFX.bad(); notify('Gagal mengirim pesan.'); }
@@ -8968,7 +9028,7 @@
               note: cleanNote || 'Hadiah spesial buat kamu!', claimed: false, ts: nowSrv
             });
             saveGame(prev => ({ ...prev, pearls: Math.max(0, prev.pearls - pack.costP), tickets: Math.max(0, prev.tickets - pack.costT), affinityExp: prev.affinityExp + 18 }));
-            db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Mengirimkan kado ${pack.label} untukmu!`, ts: nowSrv });
+            fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(activePartner.id), { id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Ngirim kado ${pack.label} buat kamu!`, ts: nowSrv }, 'set', false).catch(() => {});
             setGiftNote('');
             SFX.ssr(); notify(`Kado ${pack.label} terkirim ke ${activePartner.name}!`);
           } catch (e) { SFX.bad(); notify('Gagal mengirim kado.'); }
@@ -9002,13 +9062,14 @@
           try {
             const db = await initFirebaseLazy();
             if (db && ch.id) {
-              db.ref(`lemuria_challenges/${ch.id}`).update({ status: 'accepted', acceptedAt: serverNow() }).catch(() => {});
+              const cBase = ch.basePath || 'lemuria_challenges';
+              db.ref(`${cBase}/${ch.id}`).update({ status: 'accepted', acceptedAt: serverNow() }).catch(() => {});
               if (ch.fromId && ch.fromId !== activeUid) {
-                db.ref(`lemuria_pings/${ch.fromId}`).set({
+                fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(ch.fromId), {
                   id: `pg_${Date.now()}`, kind: 'accepted', fromName: activeProfile.name,
                   text: `Gass! Aku terima tantangan ${GAME_META[ch.gameId]?.label || ''} (target > ${ch.targetScore})!`,
                   ts: serverNow()
-                }).catch(() => {});
+                }, 'set', false).catch(() => {});
               }
             }
           } catch (e) {}
@@ -9021,13 +9082,14 @@
           try {
             const db = await initFirebaseLazy();
             if (db && ch.id) {
-              await db.ref(`lemuria_challenges/${ch.id}`).update({ status: 'declined', resolvedAt: serverNow() }).catch(() => {});
+              const cBase = ch.basePath || 'lemuria_challenges';
+              await db.ref(`${cBase}/${ch.id}`).update({ status: 'declined', resolvedAt: serverNow() }).catch(() => {});
               if (ch.fromId && ch.fromId !== activeUid) {
-                db.ref(`lemuria_pings/${ch.fromId}`).set({
+                fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(ch.fromId), {
                   id: `pg_${Date.now()}`, kind: 'declined', fromName: activeProfile.name,
                   text: `Tantangan ${GAME_META[ch.gameId]?.label || ''} aku skip dulu ya!`,
                   ts: serverNow()
-                }).catch(() => {});
+                }, 'set', false).catch(() => {});
               }
             }
           } catch (e) {}
@@ -9038,7 +9100,7 @@
           SFX.tap();
           try {
             const db = await initFirebaseLazy();
-            if (db && ch && ch.id) await db.ref(`lemuria_challenges/${ch.id}`).remove();
+            if (db && ch && ch.id) await db.ref(`${ch.basePath || 'lemuria_challenges'}/${ch.id}`).remove();
             notify('Tantangan dibatalkan.');
           } catch (e) {}
         }, [notify]);
@@ -9069,9 +9131,9 @@
           const db = await initFirebaseLazy();
           if (!db) { notify('Lagi offline nih, cek koneksi dulu ya.'); return; }
           try {
-            await db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text, ts: serverNow() });
+            await fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(activePartner.id), { id: `pg_${Date.now()}`, fromName: activeProfile.name, text, ts: serverNow() }, 'set', false);
             notify(`Pesan terkirim ke ${activePartner.name}!`);
-          } catch (e) { notify('Gagal mengirim pesan.'); }
+          } catch (e) { notify(fbErrLabel(e, 'Gagal kirim pesan.')); }
         }, [activePartner, activeUid, activeProfile.name, notify]);
 
         const copyInviteLink = useCallback((code, gameLabel) => {
@@ -9100,42 +9162,46 @@
           try {
             const id = `lr_${Date.now()}`;
             const code = genRoomCode();
-            const pk = isOpenRoom ? `open_${code}` : livePairKey(activeUid, tgt.id);
+            const myKey = safeFbKey(activeUid);
+            const tgtKey = isOpenRoom ? 'open' : safeFbKey(tgt.id);
+            const pk = isOpenRoom ? `open_${code}` : livePairKey(myKey, tgtKey);
             const seed = Math.floor(10000 + Math.random() * 89999);
-            const nowSrv = serverNow();
+            const nowSrv = Number.isFinite(serverNow()) ? serverNow() : Date.now();
+            const myName = String(activeProfile?.name || activeUid);
+            const tgtName = isOpenRoom ? 'Siapa saja (Kode)' : String(tgt?.name || tgt?.id || 'Teman');
             const roomObj = {
               id, roomKey: pk, code, gameId, seed, durationSec: meta.liveSec,
-              hostId: activeUid, hostName: activeProfile.name,
+              hostId: activeUid, hostName: myName,
               guestId: isOpenRoom ? 'open' : tgt.id,
-              guestName: isOpenRoom ? 'Siapa saja (Kode)' : tgt.name,
+              guestName: tgtName,
               status: 'waiting', createdAt: nowSrv, endsAt: 0,
-              scores: isOpenRoom ? { [activeUid]: 0 } : { [activeUid]: 0, [tgt.id]: 0 },
-              notes: isOpenRoom ? { [activeUid]: '' } : { [activeUid]: '', [tgt.id]: '' }
+              scores: isOpenRoom ? { [myKey]: 0 } : { [myKey]: 0, [tgtKey]: 0 },
+              notes: isOpenRoom ? { [myKey]: '' } : { [myKey]: '', [tgtKey]: '' }
             };
             resolvedRoomRef.current = '';
             seenLiveActiveRef.current = '';
-            // Clean up any stale waiting room hosted by me first
             const curRm = liveRoomRef.current;
             if (curRm && curRm.hostId === activeUid && curRm.status === 'waiting' && curRm.roomKey && curRm.roomKey !== pk) {
-              db.ref(`lemuria_live_rooms/${curRm.roomKey}`).remove().catch(() => {});
+              db.ref(`${curRm.basePath || 'lemuria_live_rooms'}/${curRm.roomKey}`).remove().catch(() => {});
             }
-            await db.ref(`lemuria_live_rooms/${pk}`).set(roomObj);
+            const usedBase = await fbSmartWrite(db, 'live_rooms', LIVE_ROOM_BASES, pk, roomObj, 'set', true);
+            setLiveRoom({ ...roomObj, basePath: usedBase });
             if (!isOpenRoom && tgt) {
               setPartnerId(tgt.id);
-              db.ref(`lemuria_pings/${tgt.id}`).set({
-                id: `pg_${Date.now()}`, fromName: activeProfile.name,
+              fbSmartWrite(db, 'pings', PING_BASES, tgtKey, {
+                id: `pg_${Date.now()}`, fromName: myName,
                 text: `Ngajak kamu Mabar Live ${meta.label}! Buruan gabung yuk!`,
                 ts: nowSrv
-              }).catch(() => {});
+              }, 'set', false).catch(() => {});
             }
             SFX.win();
             setLiveInvitePicker(null);
             setActiveDuel(null); setCurrentRunScore(0);
             setArcadeGame(gameId); setTab('arcade'); setSheet(null);
-            if (isOpenRoom) notify(`Room Terbuka dibuat! Kode: ${code} — bagikan link ke temanmu!`);
-            else notify(`Undangan Mabar Live ${meta.label} terkirim ke ${tgt.name}! (Kode: ${code})`);
-          } catch (e) { SFX.bad(); notify('Gagal bikin ruang Mabar. Cek koneksi internet ya.'); }
-        }, [activePartner, activeUid, activeProfile.name, notify]);
+            if (isOpenRoom) notify(`Room Terbuka siap! Kode: ${code} — kirim link ke WA temenmu.`);
+            else notify(`Undangan Mabar Live ${meta.label} terkirim ke ${tgtName}! (Kode: ${code})`);
+          } catch (e) { SFX.bad(); notify(fbErrLabel(e, 'Gagal bikin ruang Mabar.')); }
+        }, [activePartner, activeUid, activeProfile?.name, notify]);
 
         const joinLiveMatch = useCallback(async (rm) => {
           if (!rm || !activeUid) return;
@@ -9144,34 +9210,37 @@
           try {
             try { window.dispatchEvent(new Event('lemuria-flush-saves')); } catch (e) {}
             if (gameFS && arcadeGame !== rm.gameId) toggleGameFS(false);
-            const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
-            const nowSrv = serverNow();
+            const pk = rm.roomKey || livePairKey(safeFbKey(rm.hostId), safeFbKey(rm.guestId));
+            const bp = rm.basePath || preferredFbBase.live_rooms || 'lemuria_live_rooms';
+            const nowSrv = Number.isFinite(serverNow()) ? serverNow() : Date.now();
             resolvedRoomRef.current = '';
             seenLiveActiveRef.current = rm.id;
             const endsAt = nowSrv + (rm.durationSec || 120) * 1000;
+            const myKey = safeFbKey(activeUid);
+            const myName = String(activeProfile?.name || activeUid);
             const upd = { status: 'active', startedAt: nowSrv, endsAt };
             if (rm.guestId === 'open' || rm.guestId !== activeUid) {
               upd.guestId = activeUid;
-              upd.guestName = activeProfile.name;
-              upd[`scores/${activeUid}`] = 0;
-              upd[`notes/${activeUid}`] = '';
+              upd.guestName = myName;
+              upd[`scores/${myKey}`] = 0;
+              upd[`notes/${myKey}`] = '';
             }
-            await db.ref(`lemuria_live_rooms/${pk}`).update(upd);
+            await db.ref(`${bp}/${pk}`).update(upd);
             if (rm.hostId && rm.hostId !== activeUid) {
               setPartnerId(rm.hostId);
-              db.ref(`lemuria_pings/${rm.hostId}`).set({
-                id: `pg_${Date.now()}`, kind: 'accepted', fromName: activeProfile.name,
+              fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(rm.hostId), {
+                id: `pg_${Date.now()}`, kind: 'accepted', fromName: myName,
                 text: `Aku udah gabung Mabar Live ${GAME_META[rm.gameId]?.label || ''}! Gas!`,
                 ts: nowSrv
-              }).catch(() => {});
+              }, 'set', false).catch(() => {});
             }
             SFX.ssr();
             setIncomingLiveInvites(prev => prev.filter(x => x.id !== rm.id));
             setActiveDuel(null); setCurrentRunScore(0);
             setArcadeGame(rm.gameId); setTab('arcade'); setSheet(null);
             notify(`Mabar Live ${GAME_META[rm.gameId]?.label} mulai! Kalahin ${rm.hostName}!`);
-          } catch (e) { SFX.bad(); notify('Gagal gabung ke Mabar Live.'); }
-        }, [activeUid, activeProfile.name, gameFS, arcadeGame, toggleGameFS, notify]);
+          } catch (e) { SFX.bad(); notify(fbErrLabel(e, 'Gagal gabung ke Mabar Live.')); }
+        }, [activeUid, activeProfile?.name, gameFS, arcadeGame, toggleGameFS, notify]);
 
         const declineLiveInvite = useCallback(async (rm) => {
           if (!rm) return;
@@ -9179,23 +9248,25 @@
           setIncomingLiveInvites(prev => prev.filter(x => x.id !== rm.id));
           const db = await initFirebaseLazy();
           if (db) {
-            const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
+            const pk = rm.roomKey || livePairKey(safeFbKey(rm.hostId), safeFbKey(rm.guestId));
+            const bp = rm.basePath || preferredFbBase.live_rooms || 'lemuria_live_rooms';
             const nowSrv = serverNow();
+            const myName = String(activeProfile?.name || activeUid);
             try {
-              await db.ref(`lemuria_live_rooms/${pk}`).update({
-                status: 'declined', declinedBy: activeUid, declinedByName: activeProfile.name, declinedAt: nowSrv
+              await db.ref(`${bp}/${pk}`).update({
+                status: 'declined', declinedBy: activeUid, declinedByName: myName, declinedAt: nowSrv
               });
             } catch (e) {}
             if (rm.hostId && rm.hostId !== activeUid) {
-              db.ref(`lemuria_pings/${rm.hostId}`).set({
-                id: `pg_${Date.now()}`, kind: 'declined', fromName: activeProfile.name,
+              fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(rm.hostId), {
+                id: `pg_${Date.now()}`, kind: 'declined', fromName: myName,
                 text: `Maaf, ajakan Mabar Live ${GAME_META[rm.gameId]?.label || ''} aku tolak dulu ya.`,
                 ts: nowSrv
-              }).catch(() => {});
+              }, 'set', false).catch(() => {});
             }
           }
           notify(`Ajakan Mabar dari ${rm.hostName} ditolak.`);
-        }, [activeUid, activeProfile.name, notify]);
+        }, [activeUid, activeProfile?.name, notify]);
 
         const joinByRoomCode = useCallback(async (rawCode) => {
           const clean = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -9204,10 +9275,16 @@
           const db = await initFirebaseLazy();
           if (!db) { notify('Lagi offline nih, cek koneksi dulu ya.'); return; }
           try {
-            const snap = await db.ref('lemuria_live_rooms').once('value');
-            const all = snap.val() || {};
             const nowSrv = serverNow();
-            const found = Object.values(all).find(rm => rm && rm.code && String(rm.code).toUpperCase() === clean && rm.status === 'waiting' && (!rm.createdAt || nowSrv - rm.createdAt < 1800000));
+            let found = null;
+            for (const base of LIVE_ROOM_BASES) {
+              try {
+                const snap = await db.ref(base).once('value');
+                const all = snap.val() || {};
+                const hit = Object.values(all).find(rm => rm && rm.code && String(rm.code).toUpperCase() === clean && rm.status === 'waiting' && (!rm.createdAt || nowSrv - rm.createdAt < 1800000));
+                if (hit) { found = { ...hit, basePath: hit.basePath || base }; break; }
+              } catch (err) {}
+            }
             if (!found) { SFX.bad(); notify(`Room kode ${clean} nggak ketemu atau udah selesai.`); return; }
             if (found.hostId === activeUid) {
               setArcadeGame(found.gameId); setTab('arcade'); setSheet(null);
@@ -9215,7 +9292,7 @@
             }
             setJoinCodeInput('');
             await joinLiveMatch(found);
-          } catch (e) { SFX.bad(); notify('Gagal cek kode room. Cek sinyal ya.'); }
+          } catch (e) { SFX.bad(); notify(fbErrLabel(e, 'Gagal cek kode room.')); }
         }, [activeUid, joinLiveMatch, notify]);
 
         // Auto-join when friend opens a shared ?mabar=CODE link!
@@ -9235,8 +9312,9 @@
           const rm = liveRoomRef.current;
           const db = await initFirebaseLazy();
           if (db && rm) {
-            const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
-            try { await db.ref(`lemuria_live_rooms/${pk}`).remove(); } catch (e) {}
+            const pk = rm.roomKey || livePairKey(safeFbKey(rm.hostId), safeFbKey(rm.guestId));
+            const bp = rm.basePath || preferredFbBase.live_rooms || 'lemuria_live_rooms';
+            try { await db.ref(`${bp}/${pk}`).remove(); } catch (e) {}
           }
           setLiveRoom(null);
         }, []);
@@ -9249,23 +9327,26 @@
           setCurrentRunScore(val);
           const rm = liveRoomRef.current, uid = activeUidRef.current;
           if (!rm || rm.status !== 'active' || !uid || (rm.hostId !== uid && rm.guestId !== uid) || !firebaseDb) return;
-          const prevBest = Number((rm.scores && rm.scores[uid]) || 0);
+          const uKey = safeFbKey(uid);
+          const prevBest = Number((rm.scores && rm.scores[uKey]) || 0);
           const bestVal = Math.max(prevBest, val);
-          const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
+          const pk = rm.roomKey || livePairKey(safeFbKey(rm.hostId), safeFbKey(rm.guestId));
+          const bp = rm.basePath || preferredFbBase.live_rooms || 'lemuria_live_rooms';
           try {
             if (bestVal > prevBest || (prevBest === 0 && bestVal === 0)) {
-              firebaseDb.ref(`lemuria_live_rooms/${pk}/scores/${uid}`).set(bestVal);
+              firebaseDb.ref(`${bp}/${pk}/scores/${uKey}`).set(bestVal).catch(() => {});
             }
-            if (note && bestVal >= prevBest) firebaseDb.ref(`lemuria_live_rooms/${pk}/notes/${uid}`).set(String(note));
+            if (note && bestVal >= prevBest) firebaseDb.ref(`${bp}/${pk}/notes/${uKey}`).set(String(note)).catch(() => {});
           } catch (e) {}
         }, []);
 
         const emitTetrisAttack = useCallback((count) => {
           const rm = liveRoomRef.current, uid = activeUidRef.current;
           if (!rm || rm.status !== 'active' || rm.gameId !== 'tetris' || !uid || !firebaseDb) return;
-          const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
+          const pk = rm.roomKey || livePairKey(safeFbKey(rm.hostId), safeFbKey(rm.guestId));
+          const bp = rm.basePath || preferredFbBase.live_rooms || 'lemuria_live_rooms';
           try {
-            firebaseDb.ref(`lemuria_live_rooms/${pk}/attack`).set({ id: `atk_${Date.now()}_${Math.random()}`, from: uid, count, ts: serverNow() });
+            firebaseDb.ref(`${bp}/${pk}/attack`).set({ id: `atk_${Date.now()}_${Math.random()}`, from: uid, count, ts: serverNow() }).catch(() => {});
           } catch (e) {}
         }, []);
 
@@ -9274,7 +9355,9 @@
           try {
             const snap = await db.ref('alisya_game_v3').once('value'), val = snap.val();
             if (!val || typeof val !== 'object') { notify('Data lama nggak ketemu.'); return; }
-            saveGame(() => mergeIncoming(val)); SFX.win(); notify('Data lama udah balik!'); setSyncModalOpen(false);
+            const cleanV3 = { ...val };
+            Object.keys(cleanV3).forEach(k => { if (k.startsWith('mp_')) delete cleanV3[k]; });
+            saveGame(() => mergeIncoming(cleanV3)); SFX.win(); notify('Data lama udah balik!'); setSyncModalOpen(false);
           } catch (e) { notify('Gagal tarik data.'); }
         };
 
