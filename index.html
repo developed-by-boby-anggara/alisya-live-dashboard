@@ -855,25 +855,120 @@
         appId: "1:409499788186:web:63500185b22d83a9ded023"
       };
       let firebaseDb = null;
+      let firebaseInitPromise = null;
+      let cloudBasePath = 'alisya_game_rooms/lemuria_hub';
+      let cloudBaseProbed = false;
+      let cloudDiagState = { status: 'connecting', basePath: 'alisya_game_rooms/lemuria_hub', code: '', msg: '' };
+      const cloudDiagListeners = new Set();
+      const emitCloudDiag = (patch) => {
+        cloudDiagState = { ...cloudDiagState, ...patch };
+        cloudDiagListeners.forEach(fn => { try { fn(cloudDiagState); } catch (e) {} });
+      };
+      const isPermDeniedErr = (err) => {
+        const txt = String((err && (err.code || err.message)) || err || '').toLowerCase();
+        return txt.includes('permission_denied') || txt.includes('permission denied') || txt.includes('unauthorized');
+      };
+      const formatCloudErr = (err) => {
+        if (isPermDeniedErr(err)) return 'Izin Firebase ditolak (PERMISSION_DENIED). Buka menu Mabar untuk salin Rules Firebase.';
+        const raw = String((err && (err.code || err.message)) || '').trim();
+        if (raw.toLowerCase().includes('timeout')) return 'Server Firebase terlalu lama merespons. Coba tekan sekali lagi.';
+        return raw ? `Gagal terhubung ke server (${raw.slice(0, 48)}).` : 'Gagal terhubung ke server. Periksa koneksi internet.';
+      };
+      const withTimeout = (p, ms = 7500) => Promise.race([
+        p,
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))
+      ]);
+      const cloudRef = (db, subPath) => {
+        const cleanSub = String(subPath || '').replace(/^\/+/, '');
+        const full = cloudBasePath ? `${cloudBasePath}/${cleanSub}` : cleanSub;
+        return db.ref(full);
+      };
+      const RECOMMENDED_FB_RULES = JSON.stringify({
+        rules: {
+          alisya_schedules: { ".read": true, ".write": true },
+          alisya_game_v3: { ".read": true, ".write": true },
+          alisya_game_rooms: { "$room": { ".read": true, ".write": true } }
+        }
+      }, null, 2);
+
       const loadScriptAsync = (src) => new Promise((res, rej) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+          if (existing.dataset.loaded === '1') { res(); return; }
+          existing.addEventListener('load', () => res(), { once: true });
+          existing.addEventListener('error', rej, { once: true });
+          return;
+        }
         const s = document.createElement('script');
-        s.src = src; s.async = true; s.onload = res; s.onerror = rej;
+        s.src = src; s.async = true;
+        s.onload = () => { s.dataset.loaded = '1'; res(); };
+        s.onerror = rej;
         document.head.appendChild(s);
       });
-      const initFirebaseLazy = async () => {
-        if (firebaseDb) return firebaseDb;
-        try {
-          if (typeof window.firebase === 'undefined') {
-            await loadScriptAsync('https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js');
-            await loadScriptAsync('https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js');
+
+      const probeCloudBase = async (db, force = false) => {
+        if (!db) return false;
+        if (cloudBaseProbed && !force && cloudDiagState.status === 'ready') return true;
+        emitCloudDiag({ status: 'connecting', code: '', msg: '' });
+        const candidates = ['alisya_game_rooms/lemuria_hub', 'alisya_game_v3/__lemuria_hub', 'lemuria_hub'];
+        let deniedCount = 0, lastErr = null;
+        for (const base of candidates) {
+          try {
+            await withTimeout(db.ref(`${base}/_health`).set(serverNow()), 6000);
+            cloudBasePath = base;
+            cloudBaseProbed = true;
+            emitCloudDiag({ status: 'ready', basePath: base, code: '', msg: '' });
+            return true;
+          } catch (e) {
+            lastErr = e;
+            if (isPermDeniedErr(e)) deniedCount++;
           }
-          if (window.firebase) {
-            if (!window.firebase.apps.length) window.firebase.initializeApp(firebaseConfig);
-            firebaseDb = window.firebase.database();
-            try { firebaseDb.ref('.info/serverTimeOffset').on('value', (s) => { const v = s.val(); if (typeof v === 'number' && isFinite(v)) fbServerOffset = v; }); } catch (e) {}
-          }
-        } catch (e) {}
-        return firebaseDb;
+        }
+        cloudBaseProbed = true;
+        if (deniedCount > 0) {
+          emitCloudDiag({ status: 'denied', code: 'PERMISSION_DENIED', msg: 'Aturan (Rules) Firebase Realtime Database menolak akses tulis.' });
+        } else {
+          emitCloudDiag({ status: 'offline', code: String(lastErr?.code || 'OFFLINE'), msg: String(lastErr?.message || 'Tidak terhubung ke server Firebase.') });
+        }
+        return false;
+      };
+
+      const initFirebaseLazy = async (forceProbe = false) => {
+        if (firebaseDb && (!forceProbe || cloudDiagState.status === 'ready')) return firebaseDb;
+        if (!firebaseInitPromise) {
+          firebaseInitPromise = (async () => {
+            try {
+              if (typeof window.firebase === 'undefined') {
+                await loadScriptAsync('https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js');
+              }
+              if (typeof window.firebase !== 'undefined' && typeof window.firebase.database !== 'function') {
+                await loadScriptAsync('https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js');
+              }
+              if (window.firebase && typeof window.firebase.database === 'function') {
+                if (!window.firebase.apps.length) window.firebase.initializeApp(firebaseConfig);
+                firebaseDb = window.firebase.database();
+                try { firebaseDb.ref('.info/serverTimeOffset').on('value', (s) => { const v = s.val(); if (typeof v === 'number' && isFinite(v)) fbServerOffset = v; }); } catch (e) {}
+                try {
+                  firebaseDb.ref('.info/connected').on('value', (s) => {
+                    if (s.val() === true && cloudDiagState.status === 'offline') {
+                      probeCloudBase(firebaseDb, true);
+                    }
+                  });
+                } catch (e) {}
+                await probeCloudBase(firebaseDb, true);
+              } else {
+                emitCloudDiag({ status: 'offline', code: 'SDK_LOAD', msg: 'Gagal memuat SDK Firebase.' });
+              }
+            } catch (e) {
+              emitCloudDiag({ status: 'offline', code: 'INIT_ERR', msg: String(e?.message || e || 'Init error') });
+            }
+            if (!firebaseDb) firebaseInitPromise = null;
+            return firebaseDb;
+          })();
+        }
+        const db = await firebaseInitPromise;
+        if (db && forceProbe) await probeCloudBase(db, true);
+        return db;
       };
 
       /* =====================================================================
@@ -2111,15 +2206,15 @@
         if (!uid || !gameId || !payload) return;
         const stamped = { ...payload, savedAt: Date.now() };
         try { localStorage.setItem(pausedRunKey(uid, gameId), JSON.stringify(stamped)); } catch (e) {}
-        if (firebaseDb) {
-          try { firebaseDb.ref(`lemuria_users/${uid}/pausedRuns/${gameId}`).set(stamped); } catch (e) {}
+        if (firebaseDb && cloudDiagState.status === 'ready') {
+          try { cloudRef(firebaseDb, `users/${uid}/pausedRuns/${gameId}`).set(stamped).catch(() => {}); } catch (e) {}
         }
       };
       const clearPausedRun = (uid, gameId) => {
         if (!uid || !gameId) return;
         try { localStorage.removeItem(pausedRunKey(uid, gameId)); } catch (e) {}
-        if (firebaseDb) {
-          try { firebaseDb.ref(`lemuria_users/${uid}/pausedRuns/${gameId}`).remove(); } catch (e) {}
+        if (firebaseDb && cloudDiagState.status === 'ready') {
+          try { cloudRef(firebaseDb, `users/${uid}/pausedRuns/${gameId}`).remove().catch(() => {}); } catch (e) {}
         }
       };
 
@@ -6813,22 +6908,41 @@
           setSelected(prof); setPin(''); setErrMsg(''); setPinMode('loading');
           let hFound = loadLocalPinMap()[prof.id] || '';
           let cloudOk = false;
+          let permDenied = false;
           try {
             const db = await initFirebaseLazy();
-            if (db) {
-              const snap = await db.ref(`lemuria_auth/${prof.id}`).once('value');
+            if (db && cloudDiagState.status === 'ready') {
+              const snap = await withTimeout(cloudRef(db, `auth/${prof.id}`).once('value'), 6000);
               cloudOk = true;
-              const cloudH = snap.val();
+              let cloudH = snap.val();
+              if (!(typeof cloudH === 'string' && cloudH.length >= 8)) {
+                try {
+                  const leg = await withTimeout(db.ref(`lemuria_auth/${prof.id}`).once('value'), 3000);
+                  if (typeof leg.val() === 'string' && leg.val().length >= 8) {
+                    cloudH = leg.val();
+                    cloudRef(db, `auth/${prof.id}`).set(cloudH).catch(() => {});
+                  }
+                } catch (e2) {}
+              }
               if (typeof cloudH === 'string' && cloudH.length >= 8) {
                 hFound = cloudH;
                 saveLocalPinHash(prof.id, cloudH);
               }
+            } else if (cloudDiagState.status === 'denied') {
+              permDenied = true;
             }
-          } catch (e) {}
+          } catch (e) {
+            if (isPermDeniedErr(e)) permDenied = true;
+          }
           setStoredHash(hFound);
           if (hFound) setPinMode('verify');
           else if (cloudOk) setPinMode('setup');
-          else { setPinMode('offline'); setErrMsg('Gagal memeriksa PIN ke server. Periksa koneksi internet lalu coba lagi.'); }
+          else {
+            setPinMode('offline');
+            setErrMsg(permDenied
+              ? 'Izin database Firebase ditolak (Rules). Kamu tetap bisa masuk mode lokal untuk melihat panduan perbaikannya.'
+              : 'Belum terhubung ke server PIN. Cek koneksi atau masuk mode lokal.');
+          }
         };
 
         const submitPin = async (digits) => {
@@ -6838,7 +6952,7 @@
             saveLocalPinHash(selected.id, hVal);
             try {
               const db = await initFirebaseLazy();
-              if (db) db.ref(`lemuria_auth/${selected.id}`).set(hVal);
+              if (db && cloudDiagState.status === 'ready') cloudRef(db, `auth/${selected.id}`).set(hVal).catch(() => {});
             } catch (e) {}
             SFX.win();
             onAuthenticated(selected.id);
@@ -6947,7 +7061,10 @@
               h('div', { className: 'pin-dots' },
                 [0, 1, 2, 3].map(i => h('span', { key: i, className: `pin-dot ${i < pin.length ? (errMsg ? 'err' : 'filled') : ''}` }))
               ),
-              pinMode === 'offline' && h('button', { type: 'button', className: 'btn btn-ice', onClick: () => pickProfile(selected) }, 'Coba Lagi'),
+              pinMode === 'offline' && h('div', { style: { display: 'flex', gap: '8px', width: '100%' } },
+                h('button', { type: 'button', className: 'btn btn-ice', style: { flex: 1 }, onClick: async () => { await initFirebaseLazy(true); pickProfile(selected); } }, 'Coba Lagi'),
+                h('button', { type: 'button', className: 'btn btn-soft', style: { flex: 1 }, onClick: () => { SFX.tap(); setErrMsg(''); setPinMode('setup'); } }, 'Set PIN Lokal')
+              ),
               pinMode !== 'offline' && h('div', { className: 'pin-pad' },
                 [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => h('button', { key: d, type: 'button', className: 'pin-key', onClick: () => pressDigit(d) }, d)),
                 h('button', { type: 'button', className: 'pin-key is-fn', onClick: () => { SFX.tap(); setSelected(null); setPin(''); setErrMsg(''); } }, 'Kembali'),
@@ -6980,6 +7097,9 @@
         const gameRef = useRef(game); gameRef.current = game;
 
         const [summaries, setSummaries] = useState({});
+        const [cloudDiag, setCloudDiag] = useState(() => cloudDiagState);
+        const [fbEpoch, setFbEpoch] = useState(0);
+        useEffect(() => { cloudDiagListeners.add(setCloudDiag); setCloudDiag(cloudDiagState); return () => { cloudDiagListeners.delete(setCloudDiag); }; }, []);
         const [partnerId, setPartnerId] = useState('');
         const [challenges, setChallenges] = useState([]);
         const [dismissedDuelIds, setDismissedDuelIds] = useState([]);
@@ -7089,8 +7209,7 @@
                   duelWins: Number(st?.duelWins || 0),
                   onlineAt: serverNow(), activity: actLabel || 'Di Atelier'
                 };
-            firebaseDb.ref(`lemuria_summaries/${uid}`).update(payload);
-            firebaseDb.ref(`lemuria_users/${uid}/summary`).update(payload);
+            if (cloudDiagState.status === 'ready') cloudRef(firebaseDb, `summaries/${uid}`).update(payload).catch(() => {});
           } catch (e) {}
         }, []);
 
@@ -7117,16 +7236,15 @@
             const stamped = computed || gameRef.current;
             if (!stamped || activeUidRef.current !== uid) return;
             try { localStorage.setItem(userStorageKey(uid), JSON.stringify(stamped)); } catch (e) {}
-            if (firebaseDb) {
+            if (firebaseDb && cloudDiagState.status === 'ready') {
               try {
-                firebaseDb.ref(`lemuria_users/${uid}/state`).set(stamped);
+                cloudRef(firebaseDb, `users/${uid}/state`).set(stamped).catch(() => {});
                 const pr = activeProfileRef.current || DEFAULT_PROFILES[0];
                 const sumObj = {
                   id: uid, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '',
                   bestScores: stamped.bestScores, duelWins: Number(stamped.duelWins || 0), onlineAt: serverNow()
                 };
-                firebaseDb.ref(`lemuria_summaries/${uid}`).update(sumObj);
-                firebaseDb.ref(`lemuria_users/${uid}/summary`).update(sumObj);
+                cloudRef(firebaseDb, `summaries/${uid}`).update(sumObj).catch(() => {});
               } catch (e) {}
             }
           }, 0);
@@ -7136,7 +7254,7 @@
           setProfiles(prev => {
             const next = [...prev.filter(x => x.id !== prof.id), prof];
             saveStoredProfiles(next);
-            initFirebaseLazy().then(db => { if (db) try { db.ref(`lemuria_profiles_list/${prof.id}`).set(prof); } catch (e) {} });
+            initFirebaseLazy().then(db => { if (db && cloudDiagState.status === 'ready') try { cloudRef(db, `profiles/${prof.id}`).set(prof).catch(() => {}); } catch (e) {} });
             return next;
           });
         }, []);
@@ -7176,7 +7294,7 @@
           const uid = activeUidRef.current; if (!uid) return;
           const hVal = hashPin(uid, clean);
           saveLocalPinHash(uid, hVal);
-          try { const db = await initFirebaseLazy(); if (db) await db.ref(`lemuria_auth/${uid}`).set(hVal); } catch (e) {}
+          try { const db = await initFirebaseLazy(); if (db && cloudDiagState.status === 'ready') await cloudRef(db, `auth/${uid}`).set(hVal); } catch (e) {}
           setPinDraft(''); SFX.win(); notify('PIN akun berhasil diperbarui!');
         };
 
@@ -7197,11 +7315,40 @@
           return () => { act = false; if (rw && ow) rw.off('value', ow); };
         }, []);
 
+        const retryCloudConnect = useCallback(async () => {
+          SFX.tap();
+          notify('Menghubungkan ulang ke server Mabar...');
+          const db = await initFirebaseLazy(true);
+          if (db && cloudDiagState.status === 'ready') {
+            setFbEpoch(e => e + 1);
+            SFX.win();
+            notify('Server Mabar berhasil terhubung!');
+          } else {
+            SFX.bad();
+            notify(cloudDiagState.status === 'denied' ? 'Izin Firebase masih ditolak (PERMISSION_DENIED).' : 'Belum bisa terhubung ke server.');
+          }
+        }, [notify]);
+
+        const copyRecommendedRules = useCallback(() => {
+          SFX.tap();
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(RECOMMENDED_FB_RULES);
+              notify('Rules Firebase disalin! Tempel di Firebase Console > Realtime Database > Rules.');
+            } else {
+              window.prompt('Salin Rules Firebase berikut:', RECOMMENDED_FB_RULES);
+            }
+          } catch (e) {
+            try { window.prompt('Salin Rules Firebase berikut:', RECOMMENDED_FB_RULES); } catch (e2) {}
+          }
+        }, [notify]);
+
         useEffect(() => {
           let act = true; const offs = [];
           initFirebaseLazy().then(db => {
-            if (!act || !db) return;
-            const rProf = db.ref('lemuria_profiles_list');
+            if (!act || !db || cloudDiagState.status !== 'ready') return;
+            const onErr = (err) => { if (isPermDeniedErr(err)) emitCloudDiag({ status: 'denied', code: 'PERMISSION_DENIED', msg: 'Akses baca ditolak.' }); };
+            const rProf = cloudRef(db, 'profiles');
             const oProf = (s) => {
               const v = s.val();
               if (v && typeof v === 'object') {
@@ -7216,33 +7363,26 @@
                 });
               }
             };
-            rProf.on('value', oProf); offs.push([rProf, oProf]);
+            rProf.on('value', oProf, onErr); offs.push([rProf, oProf]);
 
-            const rSums = db.ref('lemuria_summaries');
+            const rSums = cloudRef(db, 'summaries');
             const oSums = (s) => {
               const v = s.val() || {};
               setSummaries(prev => ({ ...prev, ...v }));
             };
-            rSums.on('value', oSums); offs.push([rSums, oSums]);
-
-            DEFAULT_PROFILES.forEach(dp => {
-              db.ref(`lemuria_users/${dp.id}/summary`).once('value').then(sn => {
-                const sv = sn.val();
-                if (act && sv && typeof sv === 'object') {
-                  setSummaries(prev => (prev[dp.id] && (prev[dp.id].onlineAt || 0) >= (sv.onlineAt || 0) ? prev : { ...prev, [dp.id]: sv }));
-                }
-              }).catch(() => {});
-            });
+            rSums.on('value', oSums, onErr); offs.push([rSums, oSums]);
           });
           return () => { act = false; offs.forEach(([r, fn]) => r.off('value', fn)); };
-        }, []);
+        }, [fbEpoch]);
 
         useEffect(() => {
           if (!activeUid) return;
           let act = true; const offs = [];
           initFirebaseLazy().then(db => {
-            if (!act || !db) return;
-            const rState = db.ref(`lemuria_users/${activeUid}/state`);
+            if (!act || !db || cloudDiagState.status !== 'ready') return;
+            const onErr = (err) => { if (isPermDeniedErr(err)) emitCloudDiag({ status: 'denied', code: 'PERMISSION_DENIED', msg: 'Akses database ditolak.' }); };
+
+            const rState = cloudRef(db, `users/${activeUid}/state`);
             const oState = (s) => {
               const val = s.val();
               cloudSyncedUidRef.current = activeUid;
@@ -7258,26 +7398,26 @@
                   try { localStorage.setItem(userStorageKey(activeUid), JSON.stringify(mergedOut)); } catch (e) {}
                   const pr = activeProfileRef.current || DEFAULT_PROFILES[0];
                   const sumObj = { id: activeUid, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '', bestScores: mergedOut.bestScores, duelWins: Number(mergedOut.duelWins || 0), onlineAt: serverNow() };
-                  try { db.ref(`lemuria_summaries/${activeUid}`).update(sumObj); db.ref(`lemuria_users/${activeUid}/summary`).update(sumObj); } catch (e) {}
+                  try { cloudRef(db, `summaries/${activeUid}`).update(sumObj).catch(() => {}); } catch (e) {}
                 }, 0);
               } else {
                 const loc = loadUserGameState(activeUid);
                 if ((loc.updatedAt || 0) > 0) {
-                  try { rState.set(loc); } catch (e) {}
+                  try { rState.set(loc).catch(() => {}); } catch (e) {}
                 }
               }
             };
-            rState.on('value', oState); offs.push([rState, oState]);
+            rState.on('value', oState, onErr); offs.push([rState, oState]);
 
-            const rPaused = db.ref(`lemuria_users/${activeUid}/pausedRuns`);
+            const rPaused = cloudRef(db, `users/${activeUid}/pausedRuns`);
             const oPaused = (s) => {
               const v = s.val();
               if (v && typeof v === 'object') setPausedRuns(v);
               else setPausedRuns({});
             };
-            rPaused.on('value', oPaused); offs.push([rPaused, oPaused]);
+            rPaused.on('value', oPaused, onErr); offs.push([rPaused, oPaused]);
 
-            const rCh = db.ref('lemuria_challenges');
+            const rCh = cloudRef(db, 'challenges');
             const oCh = (s) => {
               const v = s.val() || {};
               const arr = Object.values(v).filter(x => x && x.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 28);
@@ -7289,16 +7429,16 @@
                 haptic([100, 60, 100]);
               }
             };
-            rCh.on('value', oCh); offs.push([rCh, oCh]);
+            rCh.on('value', oCh, onErr); offs.push([rCh, oCh]);
 
-            const rCoop = db.ref(`lemuria_coop/${todayWib}`);
+            const rCoop = cloudRef(db, `coop/${todayWib}`);
             const oCoop = (s) => {
               const v = s.val() || {};
               setCoopData({ rounds: v.rounds || {}, score: v.score || {}, claimed: v.claimed || {} });
             };
-            rCoop.on('value', oCoop); offs.push([rCoop, oCoop]);
+            rCoop.on('value', oCoop, onErr); offs.push([rCoop, oCoop]);
 
-            const rLiveRooms = db.ref('lemuria_live_rooms');
+            const rLiveRooms = cloudRef(db, 'live_rooms');
             const oLiveRooms = (s) => {
               const all = s.val() || {};
               const nowSrv = serverNow();
@@ -7324,9 +7464,9 @@
                 }
               }
             };
-            rLiveRooms.on('value', oLiveRooms); offs.push([rLiveRooms, oLiveRooms]);
+            rLiveRooms.on('value', oLiveRooms, onErr); offs.push([rLiveRooms, oLiveRooms]);
 
-            const rPing = db.ref(`lemuria_pings/${activeUid}`);
+            const rPing = cloudRef(db, `pings/${activeUid}`);
             const oPing = (s) => {
               const v = s.val();
               if (v && v.id && v.id !== lastPingIdRef.current && (serverNow() - (v.ts || 0) < 300000)) {
@@ -7336,10 +7476,23 @@
                 setIncomingPing(v);
               }
             };
-            rPing.on('value', oPing); offs.push([rPing, oPing]);
+            rPing.on('value', oPing, onErr); offs.push([rPing, oPing]);
           });
-          return () => { act = false; offs.forEach(([r, fn]) => r.off('value', fn)); };
-        }, [activeUid, todayWib, notify]);
+          const onWake = () => {
+            if (!document.hidden && firebaseDb) {
+              try { firebaseDb.goOnline(); } catch (e) {}
+              if (cloudDiagState.status !== 'ready') probeCloudBase(firebaseDb, true).then(ok => { if (ok) setFbEpoch(e => e + 1); });
+            }
+          };
+          document.addEventListener('visibilitychange', onWake);
+          window.addEventListener('focus', onWake);
+          return () => {
+            act = false;
+            document.removeEventListener('visibilitychange', onWake);
+            window.removeEventListener('focus', onWake);
+            offs.forEach(([r, fn]) => r.off('value', fn));
+          };
+        }, [activeUid, todayWib, fbEpoch, notify]);
 
         useEffect(() => {
           if (!activeUid) return;
@@ -7371,9 +7524,9 @@
               SFX[won ? 'ssr' : 'win']();
               saveGame(prev => ({ ...prev, pearls: prev.pearls + rwP, tickets: prev.tickets + rwT, duelWins: (prev.duelWins || 0) + (won ? 1 : 0), affinityExp: prev.affinityExp + 30 }));
               setLiveResultModal({ gameLabel: GAME_META[liveRoom.gameId]?.label || 'Mabar', myName: activeProfile.name, oppName: liveOpponentName, myScore: mine, oppScore: opp, won, draw, rwP, rwT });
-              if (liveRoom.hostId === activeUid && firebaseDb) {
+              if (liveRoom.hostId === activeUid && firebaseDb && cloudDiagState.status === 'ready') {
                 const pk = liveRoom.roomKey || livePairKey(liveRoom.hostId, liveRoom.guestId);
-                try { firebaseDb.ref(`lemuria_live_rooms/${pk}/status`).set('finished'); } catch (e) {}
+                try { cloudRef(firebaseDb, `live_rooms/${pk}/status`).set('finished').catch(() => {}); } catch (e) {}
               }
             }
           };
@@ -7387,8 +7540,8 @@
           setCurrentRunScore(0);
           setLastRun({ gameId, score: scoreVal, ts: Date.now() });
           initFirebaseLazy().then(db => {
-            if (!db) return;
-            const rCoop = db.ref(`lemuria_coop/${todayWib}`);
+            if (!db || cloudDiagState.status !== 'ready') return;
+            const rCoop = cloudRef(db, `coop/${todayWib}`);
             rCoop.child(`rounds/${uid}`).transaction(cur => (cur || 0) + 1);
             rCoop.child(`score/${uid}`).transaction(cur => (cur || 0) + Math.max(0, Math.round(scoreVal || 0)));
           });
@@ -7397,9 +7550,9 @@
               SFX.ssr();
               saveGame(prev => ({ ...prev, pearls: prev.pearls + 180, tickets: prev.tickets + 1, duelWins: (prev.duelWins || 0) + 1, affinityExp: prev.affinityExp + 35 }));
               initFirebaseLazy().then(db => {
-                if (db) {
-                  db.ref(`lemuria_challenges/${activeDuel.id}`).update({ status: 'won', challengerScore: scoreVal, winnerId: uid, resolvedAt: serverNow() });
-                  db.ref(`lemuria_pings/${activeDuel.fromId}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Aku berhasil mengalahkan tantangan ${GAME_META[gameId]?.label} (${scoreVal} vs ${activeDuel.targetScore})!`, ts: serverNow() });
+                if (db && cloudDiagState.status === 'ready') {
+                  cloudRef(db, `challenges/${activeDuel.id}`).update({ status: 'won', challengerScore: scoreVal, winnerId: uid, resolvedAt: serverNow() }).catch(() => {});
+                  cloudRef(db, `pings/${activeDuel.fromId}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Aku berhasil mengalahkan tantangan ${GAME_META[gameId]?.label} (${scoreVal} vs ${activeDuel.targetScore})!`, ts: serverNow() }).catch(() => {});
                 }
               });
               notify(`Tantangan berhasil! Skor ${scoreVal} mengalahkan ${activeDuel.targetScore}. +180 Pearls & +1 Tiket!`);
@@ -7411,24 +7564,32 @@
         }, [todayWib, activeDuel, saveGame, activeProfile.name, notify]);
 
         const sendScoreChallenge = useCallback(async (gameId, targetScore) => {
-          if (!activeUid) { setTab('arcade'); notify('Silakan pilih profil & masukkan PIN dulu.'); return; }
+          if (!activeUid) { setSheet(null); setTab('arcade'); notify('Silakan pilih profil & masukkan PIN dulu.'); return; }
           if (!activePartner) return;
-          const sc = Math.max(10, Math.round(Number(targetScore) || 0));
-          const db = await initFirebaseLazy();
-          if (!db) { notify('Perangkat sedang offline.'); return; }
+          const sc = Math.max(1, Math.round(Number(targetScore) || 0));
+          const db = await initFirebaseLazy(cloudDiagState.status !== 'ready');
+          if (!db) { SFX.bad(); notify('SDK Firebase belum termuat. Coba refresh halaman.'); return; }
+          if (cloudDiagState.status === 'denied') { SFX.bad(); setSheet('mabar'); notify('Izin Firebase ditolak (PERMISSION_DENIED). Salin Rules di menu Mabar.'); return; }
           try {
             const id = `ch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
             const nowSrv = serverNow();
+            const label = GAME_META[gameId]?.label || String(gameId);
             const payload = {
-              id, gameId, targetScore: sc,
-              fromId: activeUid, fromName: activeProfile.name,
-              toId: activePartner.id, toName: activePartner.name,
+              id, gameId: String(gameId), targetScore: sc,
+              fromId: String(activeUid), fromName: String(activeProfile.name || activeUid),
+              toId: String(activePartner.id), toName: String(activePartner.name || activePartner.id),
               status: 'pending', createdAt: nowSrv
             };
-            await db.ref(`lemuria_challenges/${id}`).set(payload);
-            await db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Menantangmu di ${GAME_META[gameId]?.label} — kalahkan skor ${sc}!`, ts: nowSrv });
-            SFX.win(); notify(`Tantangan ${GAME_META[gameId]?.label} (${sc}) terkirim ke ${activePartner.name}!`);
-          } catch (e) { SFX.bad(); notify('Gagal mengirim tantangan. Periksa koneksi internet.'); }
+            await withTimeout(cloudRef(db, `challenges/${id}`).set(payload), 7500);
+            try {
+              await withTimeout(cloudRef(db, `pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: String(activeProfile.name || activeUid), text: `Menantangmu di ${label} — kalahkan skor ${sc}!`, ts: nowSrv }), 4000);
+            } catch (e2) {}
+            SFX.win(); notify(`Tantangan ${label} (${sc}) terkirim ke ${activePartner.name}!`);
+          } catch (e) {
+            SFX.bad();
+            if (isPermDeniedErr(e)) { emitCloudDiag({ status: 'denied', code: 'PERMISSION_DENIED', msg: 'Aturan Firebase menolak akses tulis.' }); setSheet('mabar'); }
+            notify(formatCloudErr(e));
+          }
         }, [activePartner, activeUid, activeProfile.name, notify]);
 
         const acceptChallenge = useCallback((ch) => {
@@ -7446,10 +7607,10 @@
           setDismissedDuelIds(p => [...p, ch.id]);
           try {
             const db = await initFirebaseLazy();
-            if (db && ch && ch.id) {
-              await db.ref(`lemuria_challenges/${ch.id}`).update({ status: 'declined', resolvedAt: serverNow() });
+            if (db && cloudDiagState.status === 'ready' && ch && ch.id) {
+              await withTimeout(cloudRef(db, `challenges/${ch.id}`).update({ status: 'declined', resolvedAt: serverNow() }), 5000);
               if (ch.fromId && ch.fromId !== activeUid) {
-                db.ref(`lemuria_pings/${ch.fromId}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Tantangan ${GAME_META[ch.gameId]?.label || ''} ditunda dulu ya.`, ts: serverNow() });
+                cloudRef(db, `pings/${ch.fromId}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Tantangan ${GAME_META[ch.gameId]?.label || ''} ditunda dulu ya.`, ts: serverNow() }).catch(() => {});
               }
             }
           } catch (e) {}
@@ -7460,9 +7621,9 @@
           SFX.tap();
           try {
             const db = await initFirebaseLazy();
-            if (db && ch && ch.id) await db.ref(`lemuria_challenges/${ch.id}`).remove();
+            if (db && cloudDiagState.status === 'ready' && ch && ch.id) await withTimeout(cloudRef(db, `challenges/${ch.id}`).remove(), 5000);
             notify('Tantangan dibatalkan.');
-          } catch (e) {}
+          } catch (e) { notify(formatCloudErr(e)); }
         }, [notify]);
 
         const claimCoopQuest = useCallback(async (qId) => {
@@ -7475,12 +7636,12 @@
           if (qId === 'rounds4' && totalR >= 4) {
             SFX.ssr();
             saveGame(prev => ({ ...prev, pearls: prev.pearls + 150, tickets: prev.tickets + 1, affinityExp: prev.affinityExp + 30 }));
-            if (db) db.ref(`lemuria_coop/${todayWib}/claimed/rounds4_${uid}`).set(true);
+            if (db && cloudDiagState.status === 'ready') cloudRef(db, `coop/${todayWib}/claimed/rounds4_${uid}`).set(true).catch(() => {});
             notify('Misi Duet 4 Ronde selesai! +150 Pearls & +1 Tiket.');
           } else if (qId === 'score3k' && totalS >= 3000) {
             SFX.ssr();
             saveGame(prev => ({ ...prev, pearls: prev.pearls + 200, affinityExp: prev.affinityExp + 35 }));
-            if (db) db.ref(`lemuria_coop/${todayWib}/claimed/score3k_${uid}`).set(true);
+            if (db && cloudDiagState.status === 'ready') cloudRef(db, `coop/${todayWib}/claimed/score3k_${uid}`).set(true).catch(() => {});
             notify('Misi Duet 3.000 Skor selesai! +200 Pearls.');
           }
         }, [coopData, todayWib, saveGame, notify]);
@@ -7488,47 +7649,55 @@
         const sendQuickPing = useCallback(async (text) => {
           if (!activePartner || !activeUid) return;
           SFX.tap();
-          const db = await initFirebaseLazy();
+          const db = await initFirebaseLazy(cloudDiagState.status !== 'ready');
           if (!db) { notify('Perangkat sedang offline.'); return; }
+          if (cloudDiagState.status === 'denied') { SFX.bad(); notify('Izin Firebase ditolak (PERMISSION_DENIED).'); return; }
           try {
-            await db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text, ts: serverNow() });
+            await withTimeout(cloudRef(db, `pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: String(activeProfile.name || activeUid), text: String(text), ts: serverNow() }), 6000);
             notify(`Pesan terkirim ke ${activePartner.name}!`);
-          } catch (e) { notify('Gagal mengirim pesan.'); }
+          } catch (e) { SFX.bad(); notify(formatCloudErr(e)); }
         }, [activePartner, activeUid, activeProfile.name, notify]);
 
         const createLiveMatch = useCallback(async (gameId) => {
-          if (!activeUid) { setTab('arcade'); notify('Silakan login profil dulu.'); return; }
+          if (!activeUid) { setSheet(null); setTab('arcade'); notify('Silakan login profil dulu.'); return; }
           if (!activePartner) return;
           const meta = GAME_META[gameId]; if (!meta || !meta.liveSec) return;
-          const db = await initFirebaseLazy();
-          if (!db) { notify('Perangkat sedang offline.'); return; }
+          const db = await initFirebaseLazy(cloudDiagState.status !== 'ready');
+          if (!db) { SFX.bad(); notify('SDK Firebase belum termuat. Coba refresh halaman.'); return; }
+          if (cloudDiagState.status === 'denied') { SFX.bad(); setSheet('mabar'); notify('Izin Firebase ditolak (PERMISSION_DENIED). Salin Rules di menu Mabar.'); return; }
           try {
             const id = `lr_${Date.now()}`;
             const pk = livePairKey(activeUid, activePartner.id);
             const seed = Math.floor(10000 + Math.random() * 89999);
             const nowSrv = serverNow();
             const roomObj = {
-              id, roomKey: pk, gameId, seed, durationSec: meta.liveSec,
-              hostId: activeUid, hostName: activeProfile.name,
-              guestId: activePartner.id, guestName: activePartner.name,
+              id, roomKey: pk, gameId: String(gameId), seed, durationSec: meta.liveSec,
+              hostId: String(activeUid), hostName: String(activeProfile.name || activeUid),
+              guestId: String(activePartner.id), guestName: String(activePartner.name || activePartner.id),
               status: 'waiting', createdAt: nowSrv, endsAt: 0,
               scores: { [activeUid]: 0, [activePartner.id]: 0 },
               notes: { [activeUid]: '', [activePartner.id]: '' }
             };
             resolvedRoomRef.current = '';
             seenLiveActiveRef.current = '';
-            await db.ref(`lemuria_live_rooms/${pk}`).set(roomObj);
-            await db.ref(`lemuria_pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Mengajakmu Mabar Live ${meta.label}! Segera gabung ya!`, ts: nowSrv });
+            await withTimeout(cloudRef(db, `live_rooms/${pk}`).set(roomObj), 7500);
+            try {
+              await withTimeout(cloudRef(db, `pings/${activePartner.id}`).set({ id: `pg_${Date.now()}`, fromName: String(activeProfile.name || activeUid), text: `Mengajakmu Mabar Live ${meta.label}! Segera gabung ya!`, ts: nowSrv }), 4000);
+            } catch (e2) {}
             SFX.win();
             setActiveDuel(null); setCurrentRunScore(0);
             setArcadeGame(gameId); setTab('arcade'); setSheet(null);
             notify(`Undangan Mabar Live ${meta.label} terkirim ke ${activePartner.name}!`);
-          } catch (e) { SFX.bad(); notify('Gagal membuat ruang Mabar. Periksa internet.'); }
+          } catch (e) {
+            SFX.bad();
+            if (isPermDeniedErr(e)) { emitCloudDiag({ status: 'denied', code: 'PERMISSION_DENIED', msg: 'Aturan Firebase menolak akses tulis.' }); setSheet('mabar'); }
+            notify(formatCloudErr(e));
+          }
         }, [activePartner, activeUid, activeProfile.name, notify]);
 
         const joinLiveMatch = useCallback(async (rm) => {
           if (!rm) return;
-          const db = await initFirebaseLazy();
+          const db = await initFirebaseLazy(cloudDiagState.status !== 'ready');
           if (!db) { notify('Perangkat sedang offline.'); return; }
           try {
             const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
@@ -7536,21 +7705,21 @@
             resolvedRoomRef.current = '';
             seenLiveActiveRef.current = rm.id;
             const endsAt = nowSrv + (rm.durationSec || 120) * 1000;
-            await db.ref(`lemuria_live_rooms/${pk}`).update({ status: 'active', startedAt: nowSrv, endsAt });
+            await withTimeout(cloudRef(db, `live_rooms/${pk}`).update({ status: 'active', startedAt: nowSrv, endsAt }), 7000);
             SFX.ssr();
             setActiveDuel(null); setCurrentRunScore(0);
             setArcadeGame(rm.gameId); setTab('arcade'); setSheet(null);
             notify(`Mabar Live ${GAME_META[rm.gameId]?.label} dimulai! Ayo kalahkan ${rm.hostName}!`);
-          } catch (e) { SFX.bad(); notify('Gagal bergabung ke Mabar Live.'); }
+          } catch (e) { SFX.bad(); notify(formatCloudErr(e)); }
         }, [notify]);
 
         const cancelLiveMatch = useCallback(async () => {
           SFX.tap();
           const rm = liveRoomRef.current;
           const db = await initFirebaseLazy();
-          if (db && rm) {
+          if (db && cloudDiagState.status === 'ready' && rm) {
             const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
-            try { await db.ref(`lemuria_live_rooms/${pk}`).remove(); } catch (e) {}
+            try { await withTimeout(cloudRef(db, `live_rooms/${pk}`).remove(), 5000); } catch (e) {}
           }
           setLiveRoom(null);
         }, []);
@@ -7562,20 +7731,20 @@
           lastLivePushRef.current = now;
           setCurrentRunScore(val);
           const rm = liveRoomRef.current, uid = activeUidRef.current;
-          if (!rm || rm.status !== 'active' || !uid || (rm.hostId !== uid && rm.guestId !== uid) || !firebaseDb) return;
+          if (!rm || rm.status !== 'active' || !uid || (rm.hostId !== uid && rm.guestId !== uid) || !firebaseDb || cloudDiagState.status !== 'ready') return;
           const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
           try {
-            firebaseDb.ref(`lemuria_live_rooms/${pk}/scores/${uid}`).set(val);
-            if (note) firebaseDb.ref(`lemuria_live_rooms/${pk}/notes/${uid}`).set(String(note));
+            cloudRef(firebaseDb, `live_rooms/${pk}/scores/${uid}`).set(val).catch(() => {});
+            if (note) cloudRef(firebaseDb, `live_rooms/${pk}/notes/${uid}`).set(String(note)).catch(() => {});
           } catch (e) {}
         }, []);
 
         const emitTetrisAttack = useCallback((count) => {
           const rm = liveRoomRef.current, uid = activeUidRef.current;
-          if (!rm || rm.status !== 'active' || rm.gameId !== 'tetris' || !uid || !firebaseDb) return;
+          if (!rm || rm.status !== 'active' || rm.gameId !== 'tetris' || !uid || !firebaseDb || cloudDiagState.status !== 'ready') return;
           const pk = rm.roomKey || livePairKey(rm.hostId, rm.guestId);
           try {
-            firebaseDb.ref(`lemuria_live_rooms/${pk}/attack`).set({ id: `atk_${Date.now()}_${Math.random()}`, from: uid, count, ts: serverNow() });
+            cloudRef(firebaseDb, `live_rooms/${pk}/attack`).set({ id: `atk_${Date.now()}_${Math.random()}`, from: uid, count, ts: serverNow() }).catch(() => {});
           } catch (e) {}
         }, []);
 
@@ -7960,7 +8129,7 @@
                 h('button', {
                   type: 'button', className: `glass-chip ${mabarBadgeCount > 0 ? 'is-live-timer' : 'is-teal'}`,
                   style: { position: 'relative' },
-                  onClick: () => { SFX.tap(); setSheet('mabar'); },
+                  onClick: () => { SFX.tap(); if (!activeUid) { setSheet(null); setTab('arcade'); notify('Pilih profil & masukkan PIN dulu untuk Mabar.'); } else { setSheet('mabar'); } },
                   title: 'Mabar & Tantangan Berdua'
                 },
                   h(Icon, { name: 'users', size: 14 }),
@@ -8395,8 +8564,26 @@
             h('div', { className: 'bottom-sheet', onClick: (e) => e.stopPropagation() },
               h('div', { className: 'sheet-handle' }),
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' } },
-                h('h3', { className: 'font-serif', style: { fontSize: '23px', fontWeight: 700 } }, 'Mabar & Tantangan Berdua'),
-                h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => setSheet(null) }, h(Icon, { name: 'close', size: 15 }))
+                h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
+                  h('h3', { className: 'font-serif', style: { fontSize: '23px', fontWeight: 700, lineHeight: 1.05 } }, 'Mabar & Tantangan Berdua'),
+                  h('span', { style: { fontSize: '10.5px', fontWeight: 700, color: cloudDiag.status === 'ready' ? '#6EE7B7' : cloudDiag.status === 'connecting' ? '#FDE68A' : '#FDA4AF', display: 'inline-flex', alignItems: 'center', gap: '5px' } },
+                    h('span', { className: cloudDiag.status === 'ready' ? 'online-dot' : 'offline-dot', style: { width: '6px', height: '6px', background: cloudDiag.status === 'ready' ? '#34D399' : cloudDiag.status === 'connecting' ? '#FDE047' : '#FB7185' } }),
+                    cloudDiag.status === 'ready' ? 'Server Mabar Terhubung (Real-Time)' : cloudDiag.status === 'connecting' ? 'Menghubungkan ke server Mabar...' : cloudDiag.status === 'denied' ? 'Izin Firebase Ditolak (PERMISSION_DENIED)' : 'Server Mabar Offline'
+                  )
+                ),
+                h('button', { type: 'button', className: 'glass-chip is-icon', 'aria-label': 'Tutup Mabar', onClick: () => setSheet(null) }, h(Icon, { name: 'close', size: 15 }))
+              ),
+
+              cloudDiag.status !== 'ready' && h('div', { className: 'sheet-row is-highlight', style: { borderColor: '#FB7185', background: 'rgba(225, 29, 72, 0.16)', flexDirection: 'column', alignItems: 'stretch', gap: '8px' } },
+                h('div', { style: { fontSize: '12px', color: '#FFE4E6', lineHeight: 1.4 } },
+                  cloudDiag.status === 'denied'
+                    ? 'Database Firebase menolak akses tulis (biasanya karena Test Mode 30 hari sudah habis). Salin Rules di bawah lalu tempel di Firebase Console > Realtime Database > Rules.'
+                    : 'Koneksi ke server Firebase belum tersambung. Pastikan internet aktif lalu tekan Hubungkan Ulang.'
+                ),
+                h('div', { style: { display: 'flex', gap: '7px' } },
+                  cloudDiag.status === 'denied' && h('button', { type: 'button', className: 'btn btn-gold', style: { flex: 1, minHeight: '34px', fontSize: '11.5px' }, onClick: copyRecommendedRules }, 'Salin Rules Firebase'),
+                  h('button', { type: 'button', className: 'btn btn-ice', style: { flex: 1, minHeight: '34px', fontSize: '11.5px' }, onClick: retryCloudConnect }, 'Hubungkan Ulang')
+                )
               ),
 
               otherProfiles.length > 1 && h('div', { style: { display: 'flex', gap: '6px', overflowX: 'auto' } },
