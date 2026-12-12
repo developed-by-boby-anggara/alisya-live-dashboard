@@ -616,9 +616,10 @@
           },
             h('div', { className: 'font-serif', style: { fontSize: '28px', fontWeight: 700, color: '#BAE6FD' } }, 'Eh, bentar agak nge-freeze'),
             h('p', { style: { fontSize: '13px', color: '#CBD5E1', maxWidth: '320px' } }, 'Refresh bentar ya, data jadwal sama progresmu aman kok.'),
+            this.state.errMsg && h('div', { className: 'font-mono', style: { fontSize: '10.5px', color: '#94A3B8', background: 'rgba(15, 23, 42, 0.72)', border: '1px solid rgba(148, 163, 184, 0.25)', borderRadius: '10px', padding: '6px 10px', maxWidth: '340px', wordBreak: 'break-word' } }, this.state.errMsg),
             h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' } },
               h('button', { type: 'button', className: 'btn btn-ice', onClick: () => window.location.reload() }, 'Refresh'),
-              h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { try { localStorage.removeItem('alisya_lemuria_game_v3'); } catch (e) {} window.location.reload(); } }, 'Reset Cache')
+              h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { try { ['alisya_lemuria_game_v3', 'alisya_lemuria_game_v2', 'alisya_lemuria_game_v1', 'alisya_worm_ctrl_v1'].forEach(k => localStorage.removeItem(k)); } catch (e) {} window.location.reload(); } }, 'Reset Cache')
             )
           );
         }
@@ -1261,7 +1262,8 @@
         { id: 'clawGrip', icon: 'gift', name: 'Capit Lebih Mantap', maxLv: 5, baseCost: 160, stepCost: 130, desc: 'Capit 3D nggak gampang selip pas angkat boneka berat (+5%/Lv).' },
         { id: 'pearlBonus', icon: 'pearl', name: 'Bonus Pearls', maxLv: 5, baseCost: 190, stepCost: 150, desc: 'Nambah +15% Pearls tiap kelar main game.' },
         { id: 'arcadeOverdrive', icon: 'zap', name: 'Boost & Power-Up', maxLv: 4, baseCost: 180, stepCost: 140, desc: 'Tambah Goyang/Hapus di Merge, stamina ngebut di Cacing, & slow lebih lama di Zuma.' },
-        { id: 'extraMoves', icon: 'wish', name: 'Langkah Ekstra', maxLv: 4, baseCost: 170, stepCost: 140, desc: 'Tambah +2 langkah ekstra tiap stage Kristal 3D.' }
+        { id: 'extraMoves', icon: 'wish', name: 'Langkah Ekstra', maxLv: 4, baseCost: 170, stepCost: 140, desc: 'Tambah +2 langkah ekstra tiap stage Kristal 3D.' },
+        { id: 'feverBoost', icon: 'wand', name: 'Kuas Kristal 3D', maxLv: 4, baseCost: 170, stepCost: 135, desc: 'Isi energi Brush 3×3 di Kristal 3D lebih cepat (+18%/Lv).' }
       ];
 
       const ACHIEVEMENTS = [
@@ -1931,7 +1933,7 @@
         useEffect(() => {
           const cv = cvRef.current; if (!cv) return;
           let rafId = null;
-          const skinObj = WORM_SKINS.find(s => s.id === style.skin) || WORM_SKINS[0];
+          const skinObj = WORM_SKINS.find(s => s.id === (style && style.skin)) || WORM_SKINS[0];
           const draw = (now) => {
             const { ctx, w, h: hh } = syncCanvasDpr(cv, cv.clientWidth || 320, cv.clientHeight || 112);
             ctx.clearRect(0, 0, w, hh);
@@ -1962,13 +1964,21 @@
         const boxRef = useRef(null);
         const stRef = useRef(null);
         const rafRef = useRef(null);
-        // Floating Dynamic Touch Joystick (spawns anywhere you touch on screen!)
-        const floatJoyRef = useRef({ active: false, pointerId: null, ox: 0, oy: 0, kx: 0, ky: 0, moved: false, alpha: 0 });
+        // Dual Control System: 'fixed' (Analog Tetap + Sentuh Arah di Arena) & 'free' (Joystick di Mana Aja, pusat terkunci tidak lari-lari)
+        const floatJoyRef = useRef({ active: false, pointerId: null, ox: 0, oy: 0, kx: 0, ky: 0, moved: false, alpha: 0, mode: 'free' });
+        const fixedJoyRef = useRef({ active: false, pointerId: null, cx: 0, cy: 0 });
+        const fixedKnobRef = useRef(null);
+        const pausedBeforeCustRef = useRef(false);
         const boostRef = useRef(false);
         const isFSRef = useRef(isFS); isFSRef.current = isFS;
         const onFinRef = useRef(onFinish); onFinRef.current = onFinish;
         const upRef = useRef(upgrades); upRef.current = upgrades;
         const styleRef = useRef(wormStyle); styleRef.current = wormStyle;
+
+        const [ctrlMode, setCtrlMode] = useState(() => {
+          try { return localStorage.getItem('alisya_worm_ctrl_v1') === 'free' ? 'free' : 'fixed'; } catch (e) { return 'fixed'; }
+        });
+        const ctrlModeRef = useRef(ctrlMode); ctrlModeRef.current = ctrlMode;
 
         const [playing, setPlaying] = useState(false);
         const [paused, setPaused] = useState(false);
@@ -1976,15 +1986,25 @@
         const [boosting, setBoosting] = useState(false);
         const [custOpen, setCustOpen] = useState(false);
         const [hud, setHud] = useState({ mass: 20, kills: 0, rank: 6, total: 13, shield: false, magnet: false, dbl: false });
-        const [react, setReact] = useState({ mood: 'chill', text: 'Sekarang kontrol cacing pakai Floating Joystick—sentuh & geser di mana aja langsung belok mulus!' });
+        const [react, setReact] = useState({ mood: 'chill', text: 'Kontrol udah distabilin! Bisa pakai Analog Tetap di kiri bawah, atau langsung sentuh arah di arena — pusatnya nggak lari-lari lagi.' });
         const [result, setResult] = useState(null);
+
+        const resetFixedJoy = useCallback(() => {
+          fixedJoyRef.current.active = false;
+          fixedJoyRef.current.pointerId = null;
+          if (fixedKnobRef.current) fixedKnobRef.current.style.transform = 'translate(0px, 0px)';
+        }, []);
 
         const togglePause = useCallback((v = null) => {
           const n = typeof v === 'boolean' ? v : !pausedRef.current;
           pausedRef.current = n; setPaused(n);
-          if (n) { boostRef.current = false; setBoosting(false); floatJoyRef.current.active = false; floatJoyRef.current.pointerId = null; }
+          if (n) {
+            boostRef.current = false; setBoosting(false);
+            floatJoyRef.current.active = false; floatJoyRef.current.pointerId = null;
+            resetFixedJoy();
+          }
           if (!n && stRef.current) stRef.current.lastTs = performance.now();
-        }, []);
+        }, [resetFixedJoy]);
 
         useEffect(() => {
           const onVis = () => { if (document.hidden && stRef.current && stRef.current.running) togglePause(true); };
@@ -2044,7 +2064,8 @@
 
         const startGame = () => {
           SFX.win(); setResult(null); setCustOpen(false); pausedRef.current = false; setPaused(false); boostRef.current = false; setBoosting(false);
-          floatJoyRef.current = { active: false, pointerId: null, ox: 0, oy: 0, kx: 0, ky: 0, moved: false, alpha: 0 };
+          floatJoyRef.current = { active: false, pointerId: null, ox: 0, oy: 0, kx: 0, ky: 0, moved: false, alpha: 0, mode: 'free' };
+          resetFixedJoy();
           const box = boxRef.current;
           const W = (box && box.clientWidth) || 520, H = (box && box.clientHeight) || 360;
           const pStyle = styleRef.current || { skin: 'ocean', head: 'kawaii', acc: 'crown' };
@@ -2076,21 +2097,21 @@
             kills: 0, shield: false, magnetLeft: 0, dblLeft: 0, uiAcc: 0, hintLeft: 3.8, pops: [], leaders: [], lastTs: performance.now()
           };
           setHud({ mass: 20, kills: 0, rank: 7, total: 13, shield: false, magnet: false, dbl: false });
-          setReact({ mood: 'cheer', text: 'Sentuh & geser di mana saja buat belok bebas! Tahan NGEBUT buat salip & potong lawan!' });
+          setReact({ mood: 'cheer', text: ctrlModeRef.current === 'fixed' ? 'Pakai Analog kiri bawah atau sentuh arah di arena! Tahan NGEBUT buat salip lawan!' : 'Sentuh & geser di mana aja buat belok (pusat joystick diam, nggak lari-lari)!' });
           setPlaying(true);
         };
 
         const finishGame = useCallback((reason) => {
           const g = stRef.current; if (!g || !g.running) return;
           g.running = false; boostRef.current = false; setBoosting(false); setPlaying(false);
-          floatJoyRef.current.active = false; floatJoyRef.current.pointerId = null; SFX.bad();
+          floatJoyRef.current.active = false; floatJoyRef.current.pointerId = null; resetFixedJoy(); SFX.bad();
           const finalMass = Math.round(g.player.mass);
           const rank = finalMass >= 140 ? 'SS' : finalMass >= 85 ? 'S' : finalMass >= 45 ? 'A' : 'B';
           const pearls = Math.max(35, Math.min(350, Math.round(finalMass * 2.0 + g.kills * 40)));
           setResult({ mass: finalMass, kills: g.kills, rank, pearls, reason });
           setReact({ mood: 'tease', text: `${reason} Keren udah gede banget (${finalMass}) & ${g.kills} KO! Ulang yuk.` });
           onFinRef.current(finalMass, rank, pearls);
-        }, []);
+        }, [resetFixedJoy]);
 
         useEffect(() => {
           if (!playing) return;
@@ -2364,31 +2385,39 @@
             g.pops.forEach(pp => { ctx.save(); ctx.globalAlpha = Math.max(0, pp.life / 38); ctx.fillStyle = pp.col; ctx.font = '800 16px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(pp.text, pp.x, pp.y); ctx.restore(); });
             ctx.restore();
 
-            // RENDER LIVE FLOATING DYNAMIC JOYSTICK RIGHT UNDER THE PLAYER'S FINGER!
+            // RENDER LOCKED-CENTER FLOATING JOYSTICK (free mode) OR DIRECT-TOUCH GUIDE (fixed mode)
             const fj = floatJoyRef.current;
             if (fj.active) fj.alpha = Math.min(1, fj.alpha + dt * 10);
-            else if (fj.alpha > 0) fj.alpha = Math.max(0, fj.alpha - dt * 6);
+            else if (fj.alpha > 0) fj.alpha = Math.max(0, fj.alpha - dt * 7);
             if (fj.alpha > 0.02) {
               ctx.save(); ctx.globalAlpha = fj.alpha * 0.85;
-              const baseR = 46, knobR = 20;
-              // Soft glowing base ring
-              ctx.fillStyle = 'rgba(7, 20, 42, 0.36)'; ctx.beginPath(); ctx.arc(fj.ox, fj.oy, baseR, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = 'rgba(94, 234, 212, 0.72)'; ctx.lineWidth = 2.2; ctx.stroke();
-              // Tether line
-              ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)'; ctx.lineWidth = 3;
-              ctx.beginPath(); ctx.moveTo(fj.ox, fj.oy); ctx.lineTo(fj.kx, fj.ky); ctx.stroke();
-              // Glowing thumb knob
-              const kg = ctx.createRadialGradient(fj.kx - 5, fj.ky - 5, 2, fj.kx, fj.ky, knobR);
-              kg.addColorStop(0, '#FFFFFF'); kg.addColorStop(0.55, '#5EEAD4'); kg.addColorStop(1, '#0284C7');
-              ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(fj.kx, fj.ky, knobR, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 1.6; ctx.stroke();
+              if (fj.mode === 'follow') {
+                // Direct-follow touch ring under finger (never runs away!)
+                ctx.strokeStyle = 'rgba(94, 234, 212, 0.35)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+                ctx.beginPath(); ctx.moveTo(W / 2, H / 2); ctx.lineTo(fj.kx, fj.ky); ctx.stroke(); ctx.setLineDash([]);
+                ctx.fillStyle = 'rgba(94, 234, 212, 0.22)'; ctx.beginPath(); ctx.arc(fj.kx, fj.ky, 22, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(94, 234, 212, 0.85)'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(fj.kx, fj.ky, 5, 0, Math.PI * 2); ctx.fill();
+              } else {
+                const baseR = 46, knobR = 20;
+                ctx.fillStyle = 'rgba(7, 20, 42, 0.42)'; ctx.beginPath(); ctx.arc(fj.ox, fj.oy, baseR, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(94, 234, 212, 0.78)'; ctx.lineWidth = 2.2; ctx.stroke();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'; ctx.beginPath(); ctx.arc(fj.ox, fj.oy, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(fj.ox, fj.oy); ctx.lineTo(fj.kx, fj.ky); ctx.stroke();
+                const kg = ctx.createRadialGradient(fj.kx - 5, fj.ky - 5, 2, fj.kx, fj.ky, knobR);
+                kg.addColorStop(0, '#FFFFFF'); kg.addColorStop(0.55, '#5EEAD4'); kg.addColorStop(1, '#0284C7');
+                ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(fj.kx, fj.ky, knobR, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)'; ctx.lineWidth = 1.6; ctx.stroke();
+              }
               ctx.restore();
             } else if (g.hintLeft > 0) {
-              // Brief non-intrusive floating hint on first seconds of play
               ctx.save(); ctx.globalAlpha = Math.min(0.85, g.hintLeft * 0.6);
-              ctx.fillStyle = 'rgba(5, 13, 28, 0.7)'; ctx.beginPath(); ctx.roundRect(W / 2 - 124, H - 46, 248, 28, 999); ctx.fill();
-              ctx.fillStyle = '#E0F2FE'; ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText('Sentuh & geser di mana aja buat belok', W / 2, H - 32);
+              const hintTxt = ctrlModeRef.current === 'fixed' ? 'Pakai Analog kiri atau sentuh arah di arena' : 'Sentuh & geser di mana aja (pusat diam)';
+              const pillW = Math.min(W - 24, 286);
+              ctx.fillStyle = 'rgba(5, 13, 28, 0.72)'; ctx.beginPath(); ctx.roundRect(W / 2 - pillW / 2, H - 46, pillW, 28, 999); ctx.fill();
+              ctx.fillStyle = '#E0F2FE'; ctx.font = '700 11px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(hintTxt, W / 2, H - 32);
               ctx.restore();
             }
 
@@ -2423,17 +2452,67 @@
           return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
         }, [playing, finishGame]);
 
-        // FLOATING JOYSTICK POINTER HANDLERS (Touch anywhere on canvas + Anti-Stiff Dynamic Tether!)
+        const openCustomizer = () => {
+          SFX.tap();
+          pausedBeforeCustRef.current = pausedRef.current;
+          if (playing && !pausedRef.current) togglePause(true);
+          setCustOpen(true);
+        };
+        const closeCustomizer = (withWinSfx = false) => {
+          if (withWinSfx) SFX.win();
+          setCustOpen(false);
+          if (playing && !pausedBeforeCustRef.current) togglePause(false);
+        };
+
+        const toggleCtrlMode = () => {
+          SFX.tap();
+          resetFixedJoy();
+          floatJoyRef.current.active = false; floatJoyRef.current.pointerId = null; floatJoyRef.current.alpha = 0;
+          setCtrlMode(m => {
+            const next = m === 'fixed' ? 'free' : 'fixed';
+            try { localStorage.setItem('alisya_worm_ctrl_v1', next); } catch (e) {}
+            setReact({
+              mood: 'cheer',
+              text: next === 'fixed'
+                ? 'Mode Analog Tetap aktif! Bisa pakai joystick kiri bawah atau langsung tekan arah di layar arena.'
+                : 'Mode Sentuh Bebas aktif! Sentuh & geser di mana aja—titik pusatnya terkunci diam, nggak lari-lari.'
+            });
+            return next;
+          });
+        };
+
+        const updateFixedJoy = (e) => {
+          const j = fixedJoyRef.current;
+          const dx = e.clientX - j.cx, dy = e.clientY - j.cy, dist = Math.hypot(dx, dy);
+          const maxR = 28, cl = Math.min(maxR, dist);
+          const nx = dist > 0 ? (dx / dist) * cl : 0, ny = dist > 0 ? (dy / dist) * cl : 0;
+          if (fixedKnobRef.current) fixedKnobRef.current.style.transform = `translate(${nx}px, ${ny}px)`;
+          if (dist > 6 && stRef.current) {
+            stRef.current.player.targetAngle = Math.atan2(dy, dx);
+            stRef.current.hintLeft = 0;
+          }
+        };
+
+        // ARENA POINTER HANDLERS:
+        // - In 'fixed' mode: touching/dragging anywhere on the arena smoothly steers toward finger relative to worm head!
+        // - In 'free' mode: spawns a LOCKED-CENTER joystick wherever you touch (origin NEVER chases/runs away!).
         const onArenaDown = (e) => {
           if (!playing || pausedRef.current) return;
           e.preventDefault();
           const fj = floatJoyRef.current;
-          if (fj.active && fj.pointerId !== null) return; // Keep existing steering finger active
+          if (fj.active && fj.pointerId !== null) return;
           const cv = canvasRef.current; if (!cv) return;
           const rect = cv.getBoundingClientRect();
           const px = e.clientX - rect.left, py = e.clientY - rect.top;
-          fj.active = true; fj.pointerId = e.pointerId; fj.ox = px; fj.oy = py; fj.kx = px; fj.ky = py; fj.moved = false; fj.alpha = 0.7;
-          if (stRef.current) stRef.current.hintLeft = 0;
+          const mode = ctrlModeRef.current === 'fixed' ? 'follow' : 'free';
+          fj.active = true; fj.pointerId = e.pointerId; fj.ox = px; fj.oy = py; fj.kx = px; fj.ky = py; fj.moved = false; fj.alpha = 0.75; fj.mode = mode;
+          if (stRef.current) {
+            stRef.current.hintLeft = 0;
+            if (mode === 'follow') {
+              const dx = px - rect.width / 2, dy = py - rect.height / 2;
+              if (Math.hypot(dx, dy) > 10) stRef.current.player.targetAngle = Math.atan2(dy, dx);
+            }
+          }
           try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
           haptic(6);
         };
@@ -2444,26 +2523,28 @@
           const cv = canvasRef.current; if (!cv) return;
           const rect = cv.getBoundingClientRect();
           const px = e.clientX - rect.left, py = e.clientY - rect.top;
-          let dx = px - fj.ox, dy = py - fj.oy, dist = Math.hypot(dx, dy);
-          if (dist > 5) {
+          if (fj.mode === 'follow') {
+            fj.kx = px; fj.ky = py; fj.moved = true;
+            const dx = px - rect.width / 2, dy = py - rect.height / 2;
+            if (Math.hypot(dx, dy) > 10 && stRef.current) stRef.current.player.targetAngle = Math.atan2(dy, dx);
+            return;
+          }
+          // Locked-center floating joystick: origin (fj.ox, fj.oy) NEVER moves or runs away!
+          const dx = px - fj.ox, dy = py - fj.oy, dist = Math.hypot(dx, dy);
+          if (dist > 7) {
             fj.moved = true;
             const ang = Math.atan2(dy, dx);
             if (stRef.current) stRef.current.player.targetAngle = ang;
-            // Anti-stiff Dynamic Tether: if thumb drags beyond 46px, base glides behind thumb so instant reversals feel effortless!
-            const maxR = 46;
-            if (dist > maxR) {
-              fj.ox = px - Math.cos(ang) * maxR;
-              fj.oy = py - Math.sin(ang) * maxR;
-              fj.kx = px; fj.ky = py;
-            } else {
-              fj.kx = px; fj.ky = py;
-            }
+            const maxR = 46, cl = Math.min(maxR, dist);
+            fj.kx = fj.ox + Math.cos(ang) * cl;
+            fj.ky = fj.oy + Math.sin(ang) * cl;
+          } else {
+            fj.kx = px; fj.ky = py;
           }
         };
         const onArenaUp = (e) => {
           const fj = floatJoyRef.current;
           if (!fj.active || fj.pointerId !== e.pointerId) return;
-          // Quick tap without dragging -> steer toward tapped spot relative to worm center!
           if (!fj.moved && stRef.current && canvasRef.current) {
             const rect = canvasRef.current.getBoundingClientRect();
             const dx = (e.clientX - rect.left) - rect.width / 2, dy = (e.clientY - rect.top) - rect.height / 2;
@@ -2471,6 +2552,27 @@
           }
           fj.active = false; fj.pointerId = null;
         };
+
+        const wormJoyEl = h('div', {
+          className: 'joy-base',
+          style: { opacity: !playing || paused ? 0.48 : 1 },
+          onPointerDown: (e) => {
+            if (!playing || pausedRef.current) return;
+            e.preventDefault(); e.stopPropagation();
+            const r = e.currentTarget.getBoundingClientRect();
+            fixedJoyRef.current = { active: true, pointerId: e.pointerId, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+            updateFixedJoy(e);
+            haptic(6);
+          },
+          onPointerMove: (e) => {
+            if (!fixedJoyRef.current.active || fixedJoyRef.current.pointerId !== e.pointerId || !playing || pausedRef.current) return;
+            e.preventDefault(); e.stopPropagation();
+            updateFixedJoy(e);
+          },
+          onPointerUp: (e) => { if (fixedJoyRef.current.pointerId === e.pointerId) { e.stopPropagation(); resetFixedJoy(); } },
+          onPointerCancel: (e) => { if (fixedJoyRef.current.pointerId === e.pointerId) { e.stopPropagation(); resetFixedJoy(); } }
+        }, h('div', { ref: fixedKnobRef, className: 'joy-knob' }));
 
         const boostProps = {
           disabled: !playing || paused,
@@ -2492,8 +2594,9 @@
               hud.magnet && h('span', { className: 'glass-chip is-violet' }, 'Magnet'),
               hud.dbl && h('span', { className: 'glass-chip is-gold' }, '2x')
             ),
-            h('div', { style: { display: 'flex', gap: '6px' } },
-              h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { SFX.tap(); if (playing) togglePause(true); setCustOpen(true); }, title: 'Ganti Gaya' }, h(Icon, { name: 'palette', size: 15 })),
+            h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+              h('button', { type: 'button', className: 'glass-chip', onClick: toggleCtrlMode, title: 'Ganti Mode Kontrol' }, h(Icon, { name: 'target', size: 13 }), ctrlMode === 'fixed' ? 'Tetap' : 'Bebas'),
+              h('button', { type: 'button', className: 'glass-chip is-icon', onClick: openCustomizer, title: 'Ganti Gaya' }, h(Icon, { name: 'palette', size: 15 })),
               playing && h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { SFX.tap(); togglePause(); } }, h(Icon, { name: paused ? 'play' : 'pause', size: 15 })),
               h('button', { type: 'button', className: 'glass-chip is-teal', onClick: () => onToggleFS(false) }, h(Icon, { name: 'shrink', size: 14 }), 'Keluar')
             )
@@ -2504,7 +2607,8 @@
               hud.kills > 0 && h('span', { className: 'glass-chip is-violet font-mono' }, `KO ${hud.kills}`)
             ),
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-              h('button', { type: 'button', className: 'btn btn-pink', style: { minHeight: '34px', padding: '0 11px', fontSize: '11.5px' }, onClick: () => { SFX.tap(); if (playing) togglePause(true); setCustOpen(true); } }, h(Icon, { name: 'palette', size: 14 }), 'Gaya Cacing'),
+              h('button', { type: 'button', className: 'btn btn-soft', style: { minHeight: '34px', padding: '0 10px', fontSize: '11.5px' }, onClick: toggleCtrlMode }, h(Icon, { name: 'target', size: 13 }), ctrlMode === 'fixed' ? 'Analog Tetap' : 'Sentuh Bebas'),
+              h('button', { type: 'button', className: 'btn btn-pink', style: { minHeight: '34px', padding: '0 11px', fontSize: '11.5px' }, onClick: openCustomizer }, h(Icon, { name: 'palette', size: 14 }), 'Gaya Cacing'),
               playing && h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { SFX.tap(); togglePause(); } }, h(Icon, { name: paused ? 'play' : 'pause', size: 15 })),
               h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '34px', padding: '0 12px', fontSize: '11.5px' }, onClick: () => onToggleFS(true, 'landscape') }, h(Icon, { name: 'expand', size: 14 }), 'Full Layar')
             )
@@ -2524,33 +2628,37 @@
                 h('div', { className: 'font-mono', style: { fontSize: '13px', color: '#BAE6FD' } }, `Ukuran ${result.mass} • ${result.kills} KO • +${result.pearls} Pearls`),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
                   h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Main Lagi'),
-                  h('button', { type: 'button', className: 'btn btn-pink', onClick: () => { SFX.tap(); setCustOpen(true); } }, h(Icon, { name: 'palette', size: 14 }), 'Ganti Gaya')
+                  h('button', { type: 'button', className: 'btn btn-pink', onClick: openCustomizer }, h(Icon, { name: 'palette', size: 14 }), 'Ganti Gaya')
                 )
               ) : h(React.Fragment, null,
                 h('div', { className: 'font-serif', style: { fontSize: '27px', fontWeight: 700 } }, 'Cacing Buah Tanpa Batas'),
-                h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '320px' } }, `Rekor: ${bestLength} • Floating Joystick (sentuh di mana aja langsung belok!), map tak terbatas, makan buah bikin makin besar & tebal.`),
+                h('p', { style: { fontSize: '12px', color: '#CBD5E1', maxWidth: '330px' } }, `Rekor: ${bestLength} • Kontrol stabil (bisa pakai Analog Tetap di kiri bawah atau sentuh di mana aja tanpa lari-lari!).`),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } },
                   h('button', { type: 'button', className: 'btn btn-ice', onClick: startGame }, 'Mulai'),
-                  h('button', { type: 'button', className: 'btn btn-pink', onClick: () => { SFX.tap(); setCustOpen(true); } }, h(Icon, { name: 'palette', size: 14 }), 'Custom Cacing'),
+                  h('button', { type: 'button', className: 'btn btn-pink', onClick: openCustomizer }, h(Icon, { name: 'palette', size: 14 }), 'Custom Cacing'),
                   !isFS && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { onToggleFS(true, 'landscape'); startGame(); } }, h(Icon, { name: 'expand', size: 14 }), 'Full Layar')
                 )
               )
             )
           ),
-          isFS ? (playing && h('div', { className: 'fs-action-float' },
-            h('button', { type: 'button', className: `fs-circle-btn is-blue ${boosting ? 'is-active' : ''}`, ...boostProps }, h(Icon, { name: 'zap', size: 22 }), 'NGEBUT')
-          )) : h('div', { style: { width: 'min(100%, 560px)', display: 'flex', gap: '8px' } },
-            h('button', { type: 'button', className: `big-action-btn is-blue ${boosting ? 'is-active' : ''}`, style: { minHeight: '54px' }, ...boostProps },
+          isFS ? (playing && h(React.Fragment, null,
+            ctrlMode === 'fixed' && h('div', { className: 'fs-joy-float' }, wormJoyEl),
+            h('div', { className: 'fs-action-float' },
+              h('button', { type: 'button', className: `fs-circle-btn is-blue ${boosting ? 'is-active' : ''}`, ...boostProps }, h(Icon, { name: 'zap', size: 22 }), 'NGEBUT')
+            )
+          )) : h('div', { style: { width: 'min(100%, 560px)', display: 'flex', alignItems: 'center', gap: '12px' } },
+            ctrlMode === 'fixed' && wormJoyEl,
+            h('button', { type: 'button', className: `big-action-btn is-blue ${boosting ? 'is-active' : ''}`, style: { minHeight: ctrlMode === 'fixed' ? '76px' : '54px' }, ...boostProps },
               h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } }, h(Icon, { name: 'zap', size: 18 }), 'TAHAN: NGEBUT!'),
-              h('span', { style: { fontSize: '10px', opacity: 0.88, fontWeight: 600 } }, 'Belok bebas dengan sentuh & geser di mana saja di arena')
+              h('span', { style: { fontSize: '10px', opacity: 0.88, fontWeight: 600 } }, ctrlMode === 'fixed' ? 'Arahkan pakai Analog kiri atau sentuh langsung di arena' : 'Sentuh & geser di mana aja (pusat diam, nggak lari-lari)')
             )
           ),
 
-          custOpen && h('div', { className: 'modal-backdrop', onClick: () => { setCustOpen(false); if (playing) togglePause(false); } },
+          custOpen && h('div', { className: 'modal-backdrop', onClick: () => closeCustomizer(false) },
             h('div', { className: 'modal-card', style: { maxWidth: '420px', alignItems: 'stretch' }, onClick: (e) => e.stopPropagation() },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
                 h('span', { className: 'font-serif', style: { fontSize: '22px', fontWeight: 700 } }, 'Custom Gaya Cacing'),
-                h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => { setCustOpen(false); if (playing) togglePause(false); } }, h(Icon, { name: 'close', size: 15 }))
+                h('button', { type: 'button', className: 'glass-chip is-icon', onClick: () => closeCustomizer(false) }, h(Icon, { name: 'close', size: 15 }))
               ),
               h(WormPreviewCanvas, { style: curStyle }),
               h('div', { style: { fontSize: '11.5px', fontWeight: 800, color: '#5EEAD4' } }, 'Warna & Pola Badan'),
@@ -2574,7 +2682,7 @@
                   onClick: () => { SFX.tap(); onChangeWormStyle({ ...curStyle, acc: ac.id }); }
                 }, ac.name))
               ),
-              h('button', { type: 'button', className: 'btn btn-ice', onClick: () => { SFX.win(); setCustOpen(false); if (playing) togglePause(false); } }, 'Pakai Gaya Ini')
+              h('button', { type: 'button', className: 'btn btn-ice', onClick: () => closeCustomizer(true) }, 'Pakai Gaya Ini')
             )
           )
         );
@@ -2836,11 +2944,7 @@
               } else {
                 // Only the BACK-MOST segment gets pushed forward by the track emitter!
                 // Any detached front chunk STOPS waiting or ROLLS BACKWARD!
-                if (g.spawnLeft > 0 || g.marbles[g.marbles.length - 1].pos < g.diam * 2) {
-                  g.marbles[g.marbles.length - 1].pos += curSpd * dt;
-                } else {
-                  g.marbles[g.marbles.length - 1].pos += curSpd * dt;
-                }
+                g.marbles[g.marbles.length - 1].pos += curSpd * dt;
                 for (let i = g.marbles.length - 2; i >= 0; i--) {
                   if (g.marbles[i].pos < g.marbles[i + 1].pos + g.diam) g.marbles[i].pos = g.marbles[i + 1].pos + g.diam;
                 }
@@ -3222,10 +3326,6 @@
           if (holdRepeatRef.current.t) { clearTimeout(holdRepeatRef.current.t); holdRepeatRef.current.t = null; }
           if (holdRepeatRef.current.iv) { clearInterval(holdRepeatRef.current.iv); holdRepeatRef.current.iv = null; }
         }, []);
-        const startHoldRepeat = useCallback((dx, dy) => {
-          stopHoldRepeat(); moveCur(dx, dy);
-          holdRepeatRef.current.t = setTimeout(() => { holdRepeatRef.current.iv = setInterval(() => moveCur(dx, dy), 58); }, 155);
-        }, [moveCur, stopHoldRepeat]);
         useEffect(() => () => stopHoldRepeat(), [stopHoldRepeat]);
         const onFinRef = useRef(onFinish); onFinRef.current = onFinish;
 
@@ -3239,8 +3339,9 @@
         const togglePause = useCallback((v = null) => {
           const n = typeof v === 'boolean' ? v : !pausedRef.current;
           pausedRef.current = n; setPaused(n);
+          if (n) stopHoldRepeat();
           if (!n && stRef.current) stRef.current.lastTs = performance.now();
-        }, []);
+        }, [stopHoldRepeat]);
 
         useEffect(() => {
           const onVis = () => { if (document.hidden && stRef.current && stRef.current.running) togglePause(true); };
@@ -3283,7 +3384,7 @@
           s.cur = { idx, tpl, m, x: px, y: py, vx: px, vy: py, lockSecs: 0 };
           s.canHold = forcedIdx === null;
           if (collides(s.grid, m, px, py + 1)) {
-            s.running = false; setPlaying(false); SFX.bad();
+            stopHoldRepeat(); s.running = false; setPlaying(false); SFX.bad();
             const rank = s.score >= 3000 ? 'SS' : s.score >= 1600 ? 'S' : s.score >= 700 ? 'A' : 'B';
             const pearls = Math.max(35, Math.min(320, Math.round(s.score * 0.08 + s.lines * 6)));
             setResult({ score: s.score, lines: s.lines, level: s.level, rank, pearls });
@@ -3291,7 +3392,7 @@
             onFinRef.current(s.score, rank, pearls);
           }
           setHud({ score: s.score, lines: s.lines, level: s.level });
-        }, []);
+        }, [stopHoldRepeat]);
 
         const lockAndClear = useCallback((s) => {
           const { m, x, y, idx } = s.cur;
@@ -3333,6 +3434,11 @@
           }
           return false;
         }, []);
+
+        const startHoldRepeat = useCallback((dx, dy) => {
+          stopHoldRepeat(); moveCur(dx, dy);
+          holdRepeatRef.current.t = setTimeout(() => { holdRepeatRef.current.iv = setInterval(() => moveCur(dx, dy), 58); }, 155);
+        }, [moveCur, stopHoldRepeat]);
 
         const rotateCur = useCallback(() => {
           const s = stRef.current; if (!s || !s.running || pausedRef.current || !s.cur) return;
@@ -3613,11 +3719,11 @@
             )
           ),
           h('div', { className: 'tetris-pad-grid' },
-            h('button', { type: 'button', className: 't-pad', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); startHoldRepeat(-1, 0); }, onPointerUp: stopHoldRepeat, onPointerLeave: stopHoldRepeat, onPointerCancel: stopHoldRepeat }, h(Icon, { name: 'chevL', size: 19 }), 'Kiri'),
+            h('button', { type: 'button', className: 't-pad', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} startHoldRepeat(-1, 0); }, onPointerUp: stopHoldRepeat, onPointerLeave: stopHoldRepeat, onPointerCancel: stopHoldRepeat }, h(Icon, { name: 'chevL', size: 19 }), 'Kiri'),
             h('button', { type: 'button', className: 't-pad is-rot', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); rotateCur(); } }, h(Icon, { name: 'rotate', size: 18 }), 'Putar'),
             h('button', { type: 'button', className: 't-pad is-slam', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); hardDrop(); } }, h(Icon, { name: 'chevD', size: 19 }), 'Jatuh'),
             h('button', { type: 'button', className: 't-pad', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); holdCur(); } }, h(Icon, { name: 'hold', size: 17 }), 'Hold'),
-            h('button', { type: 'button', className: 't-pad', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); startHoldRepeat(1, 0); }, onPointerUp: stopHoldRepeat, onPointerLeave: stopHoldRepeat, onPointerCancel: stopHoldRepeat }, h(Icon, { name: 'chevR', size: 19 }), 'Kanan')
+            h('button', { type: 'button', className: 't-pad', disabled: !playing || paused, onPointerDown: (e) => { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} startHoldRepeat(1, 0); }, onPointerUp: stopHoldRepeat, onPointerLeave: stopHoldRepeat, onPointerCancel: stopHoldRepeat }, h(Icon, { name: 'chevR', size: 19 }), 'Kanan')
           )
         );
       });
