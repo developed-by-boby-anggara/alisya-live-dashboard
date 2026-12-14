@@ -1136,36 +1136,44 @@
         return fbSmartWrite(db, 'pings', PING_BASES, `${safeFbKey(targetUid)}/inbox/${pgId}`, { ...payload, id: pgId }, 'set', false);
       };
 
+      // Lean Single-Listener Watcher with Automatic Fallback on PERMISSION_DENIED
+      // Keeps only 1 active RTDB listener per collection instead of 4-5 redundant ones!
       const fbMultiWatch = (db, bases, subPath, onMerged, tagBase = true, limitN = 0) => {
-        const buckets = {};
-        const offs = [];
-        const emit = () => {
-          const merged = {};
-          for (let i = bases.length - 1; i >= 0; i--) {
-            const b = bases[i], val = buckets[b];
-            if (val && typeof val === 'object') {
-              Object.entries(val).forEach(([k, item]) => {
-                if (item && typeof item === 'object' && tagBase) merged[k] = { ...item, basePath: item.basePath || b };
-                else merged[k] = item;
-              });
-            }
-          }
-          onMerged(merged);
-        };
-        bases.forEach(base => {
+        let stopped = false;
+        let curRef = null, curCb = null;
+        const attach = (idx) => {
+          if (stopped || idx >= bases.length) return;
+          const base = bases[idx];
           try {
             const baseRef = subPath ? db.ref(`${base}/${subPath}`) : db.ref(base);
             const qRef = limitN > 0 ? baseRef.limitToLast(limitN) : baseRef;
             const cb = (s) => {
+              if (stopped) return;
               const v = s.val();
-              buckets[base] = (v && typeof v === 'object') ? v : {};
-              emit();
+              const merged = {};
+              if (v && typeof v === 'object') {
+                Object.entries(v).forEach(([k, item]) => {
+                  if (item && typeof item === 'object' && tagBase) merged[k] = { ...item, basePath: item.basePath || base };
+                  else merged[k] = item;
+                });
+              }
+              onMerged(merged);
             };
-            qRef.on('value', cb, () => {});
-            offs.push([qRef, cb]);
-          } catch (e) {}
-        });
-        return () => offs.forEach(([r, fn]) => { try { r.off('value', fn); } catch (e) {} });
+            curRef = qRef; curCb = cb;
+            qRef.on('value', cb, () => {
+              if (stopped) return;
+              try { qRef.off('value', cb); } catch (e) {}
+              attach(idx + 1);
+            });
+          } catch (e) {
+            attach(idx + 1);
+          }
+        };
+        attach(0);
+        return () => {
+          stopped = true;
+          if (curRef && curCb) { try { curRef.off('value', curCb); } catch (e) {} }
+        };
       };
 
       /* =====================================================================
@@ -5101,10 +5109,15 @@
         const upRef = useRef(upgrades); upRef.current = upgrades;
 
         const [threeReady, setThreeReady] = useState(hasThree);
+        const [threeErr, setThreeErr] = useState(false);
+        const retryLoadThree = useCallback(() => {
+          setThreeErr(false);
+          initThreeLazy().then(ok => { if (ok) setThreeReady(true); else setThreeErr(true); });
+        }, []);
         useEffect(() => {
           if (threeReady) return;
           let act = true;
-          initThreeLazy().then(ok => { if (act && ok) setThreeReady(true); });
+          initThreeLazy().then(ok => { if (!act) return; if (ok) setThreeReady(true); else setThreeErr(true); });
           return () => { act = false; };
         }, [threeReady]);
         const [camView, setCamView] = useState('front');
@@ -5771,7 +5784,10 @@
               onPointerUp: resetJoy, onPointerCancel: resetJoy
             }),
             h('div', { className: 'pop-3d-layer' }, pops.map(p => h('span', { key: p.id, className: 'pop-3d-text', style: { left: `${p.left}%`, top: `${p.top}%`, color: p.color } }, p.text))),
-            !threeReady && h('div', { className: 'stage-overlay' }, h('div', { style: { fontSize: '13px', color: '#5EEAD4', fontWeight: 700 } }, 'Menyiapkan mesin 3D...')),
+            !threeReady && h('div', { className: 'stage-overlay' },
+              h('div', { style: { fontSize: '13px', color: threeErr ? '#FDA4AF' : '#5EEAD4', fontWeight: 700 } }, threeErr ? 'Gagal memuat mesin 3D. Cek sinyal lalu coba lagi.' : 'Menyiapkan mesin 3D...'),
+              threeErr && h('button', { type: 'button', className: 'btn btn-ice', onClick: retryLoadThree }, 'Coba Lagi')
+            ),
             roundOver && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#FDE68A' } }, roundWins >= roundGoal ? 'Target Tercapai!' : 'Koin Habis'),
               h('div', { style: { fontSize: '13px', color: '#E0F2FE' } }, `Berhasil menangkap ${roundWins} boneka${roundWins >= roundGoal ? ' • Bonus +150 Pearls & +1 Tiket' : ''}`),
@@ -7396,10 +7412,15 @@
         const onLiveRef = useRef(onLiveScore); onLiveRef.current = onLiveScore;
         const seedRef = useRef(boardSeed); seedRef.current = boardSeed;
         const [threeReady, setThreeReady] = useState(hasThree);
+        const [threeErr, setThreeErr] = useState(false);
+        const retryLoadThree = useCallback(() => {
+          setThreeErr(false);
+          initThreeLazy().then(ok => { if (ok) setThreeReady(true); else setThreeErr(true); });
+        }, []);
         useEffect(() => {
           if (threeReady) return;
           let act = true;
-          initThreeLazy().then(ok => { if (act && ok) setThreeReady(true); });
+          initThreeLazy().then(ok => { if (!act) return; if (ok) setThreeReady(true); else setThreeErr(true); });
           return () => { act = false; };
         }, [threeReady]);
         const mountRef = useRef(null);
@@ -8025,7 +8046,10 @@
             h('div', { className: 'pop-3d-layer' },
               pops.map(p => h('span', { key: p.id, className: 'pop-3d-text', style: { left: `${p.left}%`, top: `${p.top}%`, color: p.color } }, p.text))
             ),
-            !threeReady && h('div', { className: 'stage-overlay' }, h('div', { style: { fontSize: '13px', color: '#5EEAD4', fontWeight: 700 } }, 'Menyiapkan papan kristal 3D...')),
+            !threeReady && h('div', { className: 'stage-overlay' },
+              h('div', { style: { fontSize: '13px', color: threeErr ? '#FDA4AF' : '#5EEAD4', fontWeight: 700 } }, threeErr ? 'Gagal memuat papan 3D. Cek sinyal lalu coba lagi.' : 'Menyiapkan papan kristal 3D...'),
+              threeErr && h('button', { type: 'button', className: 'btn btn-ice', onClick: retryLoadThree }, 'Coba Lagi')
+            ),
             paused && !modal && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#BAE6FD' } }, 'Lagi Dijeda'),
               h('div', { className: 'font-mono', style: { fontSize: '13px', color: '#FDE68A', fontWeight: 700 } }, `Stage ${hud.stage} • Skor ${hud.score} • Sisa ${hud.moves} Gerak`),
@@ -8358,6 +8382,8 @@
         const livePushTimerRef = useRef(null);
         const pendingLivePushRef = useRef(null);
         const emitLiveScoreRef = useRef(null);
+        const busyGiftIdsRef = useRef(new Set());
+        const busyActionRef = useRef({ gift: false, duel: false, live: false });
         const resolvedRoomRef = useRef('');
         const lastPingIdRef = useRef('');
         const seenLiveInviteRef = useRef(new Set());
@@ -8541,6 +8567,8 @@
           lastLivePushRef.current = 0;
           if (livePushTimerRef.current) { clearTimeout(livePushTimerRef.current); livePushTimerRef.current = null; }
           pendingLivePushRef.current = null;
+          busyGiftIdsRef.current = new Set();
+          busyActionRef.current = { gift: false, duel: false, live: false };
         }, []);
 
         const handleAuthenticated = useCallback((uid) => {
@@ -8812,43 +8840,62 @@
             }, true, 40);
             offs.push([null, unsubRooms]);
 
-            PING_BASES.forEach(pBase => {
-              try {
-                const uKey = safeFbKey(activeUid);
-                const handlePingItem = (v) => {
-                  if (!v || !v.id || seenPingIdsRef.current.has(v.id) || (serverNow() - (v.ts || 0) >= 300000)) return;
-                  seenPingIdsRef.current.add(v.id);
-                  lastPingIdRef.current = v.id;
-                  if (v.kind === 'accepted') { SFX.win(); haptic([40, 30, 60]); showResponseAlert('ok', `${v.fromName} Terima!`, v.text); }
-                  else if (v.kind === 'declined') { SFX.bad(); haptic([50, 40]); showResponseAlert('no', `${v.fromName} Menolak`, v.text); }
-                  else { SFX.coin(); haptic(24); setIncomingPing(v); }
-                };
-                const rPingInbox = db.ref(`${pBase}/${uKey}/inbox`).limitToLast(10);
-                const oPingInbox = (s) => {
-                  const obj = s.val();
-                  if (!obj || typeof obj !== 'object') return;
-                  const nowSrv = serverNow();
-                  const items = Object.entries(obj)
-                    .filter(([, x]) => x && typeof x === 'object' && x.id)
-                    .sort(([, a], [, b]) => (a.ts || 0) - (b.ts || 0));
-                  items.forEach(([k, item]) => {
-                    if (item.ts && nowSrv - item.ts > 600000) {
-                      db.ref(`${pBase}/${uKey}/inbox/${k}`).remove().catch(() => {});
-                    } else {
-                      handlePingItem(item);
-                    }
+            (() => {
+              const uKey = safeFbKey(activeUid);
+              let pingStopped = false;
+              let curInRef = null, curInCb = null, curLegRef = null, curLegCb = null;
+              const handlePingItem = (v) => {
+                if (!v || !v.id || seenPingIdsRef.current.has(v.id) || (serverNow() - (v.ts || 0) >= 300000)) return;
+                seenPingIdsRef.current.add(v.id);
+                lastPingIdRef.current = v.id;
+                if (v.kind === 'accepted') { SFX.win(); haptic([40, 30, 60]); showResponseAlert('ok', `${v.fromName} Terima!`, v.text); }
+                else if (v.kind === 'declined') { SFX.bad(); haptic([50, 40]); showResponseAlert('no', `${v.fromName} Menolak`, v.text); }
+                else { SFX.coin(); haptic(24); setIncomingPing(v); }
+              };
+              const detachPing = () => {
+                if (curInRef && curInCb) { try { curInRef.off('value', curInCb); } catch (e) {} curInRef = null; curInCb = null; }
+                if (curLegRef && curLegCb) { try { curLegRef.off('value', curLegCb); } catch (e) {} curLegRef = null; curLegCb = null; }
+              };
+              const attachPing = (idx) => {
+                if (pingStopped || idx >= PING_BASES.length) return;
+                const pBase = PING_BASES[idx];
+                try {
+                  const rIn = db.ref(`${pBase}/${uKey}/inbox`).limitToLast(10);
+                  const oIn = (s) => {
+                    const obj = s.val();
+                    if (!obj || typeof obj !== 'object') return;
+                    const nowSrv = serverNow();
+                    const items = Object.entries(obj)
+                      .filter(([, x]) => x && typeof x === 'object' && x.id)
+                      .sort(([, a], [, b]) => (a.ts || 0) - (b.ts || 0));
+                    items.forEach(([k, item]) => {
+                      if (item.ts && nowSrv - item.ts > 600000) {
+                        db.ref(`${pBase}/${uKey}/inbox/${k}`).remove().catch(() => {});
+                      } else {
+                        handlePingItem(item);
+                      }
+                    });
+                  };
+                  const rLeg = db.ref(`${pBase}/${uKey}`);
+                  const oLeg = (s) => {
+                    const v = s.val();
+                    if (v && v.id && v.text) handlePingItem(v);
+                  };
+                  curInRef = rIn; curInCb = oIn; curLegRef = rLeg; curLegCb = oLeg;
+                  rIn.on('value', oIn, () => {
+                    if (pingStopped) return;
+                    detachPing();
+                    attachPing(idx + 1);
                   });
-                };
-                rPingInbox.on('value', oPingInbox, () => {}); offs.push([rPingInbox, oPingInbox]);
-
-                const rPingLegacy = db.ref(`${pBase}/${uKey}`);
-                const oPingLegacy = (s) => {
-                  const v = s.val();
-                  if (v && v.id && v.text) handlePingItem(v);
-                };
-                rPingLegacy.on('value', oPingLegacy, () => {}); offs.push([rPingLegacy, oPingLegacy]);
-              } catch (e) {}
-            });
+                  rLeg.on('value', oLeg, () => {});
+                } catch (e) {
+                  detachPing();
+                  attachPing(idx + 1);
+                }
+              };
+              attachPing(0);
+              offs.push([null, () => { pingStopped = true; detachPing(); }]);
+            })();
 
             const rGifts = db.ref(`lemuria_coop/gifts_${activeUid}`);
             const oGifts = (s) => {
@@ -8938,7 +8985,8 @@
               saveGame(prev => ({ ...prev, pearls: prev.pearls + rwP, tickets: prev.tickets + rwT, duelWins: (prev.duelWins || 0) + (won ? 1 : 0), affinityExp: prev.affinityExp + 30 }));
               setLiveResultModal({ gameId: liveRoom.gameId, gameLabel: GAME_META[liveRoom.gameId]?.label || 'Mabar', myName: activeProfile.name, oppId: liveOpponentId, oppName: liveOpponentName, myScore: mine, oppScore: opp, won, draw, rwP, rwT });
               if (liveRoom.hostId === activeUid && firebaseDb) {
-                const pk = liveRoom.roomKey || livePairKey(liveRoom.hostId, liveRoom.guestId);
+                const roomPk = liveRoom.roomKey || livePairKey(liveRoom.hostId, liveRoom.guestId);
+                const histPk = livePairKey(liveRoom.hostId, liveRoom.guestId);
                 const histItem = {
                   id: liveRoom.id, gameId: liveRoom.gameId, gameLabel: GAME_META[liveRoom.gameId]?.label || 'Mabar',
                   hostId: liveRoom.hostId, hostName: liveRoom.hostName, hostScore: mine,
@@ -8946,9 +8994,9 @@
                   winnerName: won ? activeProfile.name : draw ? 'Seri' : liveOpponentName,
                   ts: serverNow()
                 };
-                try { firebaseDb.ref(`lemuria_coop/pair_history_${pk}/${liveRoom.id}`).set(histItem).catch(() => {}); } catch (e) {}
+                try { firebaseDb.ref(`lemuria_coop/pair_history_${histPk}/${liveRoom.id}`).set(histItem).catch(() => {}); } catch (e) {}
                 const bp = liveRoom.basePath || 'lemuria_live_rooms';
-                setTimeout(() => { try { firebaseDb.ref(`${bp}/${pk}/status`).set('finished').catch(() => {}); } catch (e) {} }, 900);
+                setTimeout(() => { try { firebaseDb.ref(`${bp}/${roomPk}/status`).set('finished').catch(() => {}); } catch (e) {} }, 900);
               }
             }
           };
@@ -8991,14 +9039,16 @@
 
         const sendScoreChallenge = useCallback(async (gameId, targetScore, note = '', explicitTarget = null) => {
           if (!activeUid) { setTab('arcade'); notify('Pilih akun & masukin PIN dulu ya.'); return; }
+          if (busyActionRef.current.duel) return;
           const tgt = explicitTarget || activePartner;
           if (!tgt || !tgt.id || tgt.id === activeUid) { notify('Pilih lawan dulu ya!'); return; }
           const minSc = gameId === 'claw' ? 1 : 10;
           const sc = Math.max(minSc, Math.round(Number(targetScore) || 0));
           const cleanNote = String(note || '').trim().slice(0, 80);
-          const db = await initFirebaseLazy();
-          if (!db) { notify('Lagi offline nih, cek koneksi dulu ya.'); return; }
+          busyActionRef.current.duel = true;
           try {
+            const db = await initFirebaseLazy();
+            if (!db) { notify('Lagi offline nih, cek koneksi dulu ya.'); return; }
             const id = `ch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
             const nowSrv = serverNow();
             const payload = {
@@ -9016,6 +9066,7 @@
             setPartnerId(tgt.id);
             SFX.win(); notify(`Tantangan ${GAME_META[gameId]?.label} (${sc}) udah kekirim ke ${tgt.name}!`);
           } catch (e) { SFX.bad(); notify(fbErrLabel(e, 'Gagal kirim tantangan.')); }
+          finally { busyActionRef.current.duel = false; }
         }, [activePartner, activeUid, activeProfile.name, notify]);
 
         const openDuelComposer = useCallback((gameId, defaultScore, targetId = null) => {
@@ -9044,14 +9095,15 @@
         }, [activeUid, activePartner, activeProfile.name, notify]);
 
         const sendPartnerGift = useCallback(async (pack) => {
-          if (!activeUid || !activePartner || !pack) return;
+          if (!activeUid || !activePartner || !pack || busyActionRef.current.gift) return;
           if (gameRef.current.pearls < pack.costP || gameRef.current.tickets < pack.costT) {
             SFX.bad(); notify('Pearls atau Tiket kamu belum cukup nih.'); return;
           }
-          const db = await initFirebaseLazy();
-          if (!db) { notify('Lagi offline nih, cek koneksi dulu ya.'); return; }
-          const cleanNote = String(giftNote || '').trim().slice(0, 70);
+          busyActionRef.current.gift = true;
           try {
+            const db = await initFirebaseLazy();
+            if (!db) { notify('Lagi offline nih, cek koneksi dulu ya.'); return; }
+            const cleanNote = String(giftNote || '').trim().slice(0, 70);
             const id = `gf_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
             const nowSrv = serverNow();
             await db.ref(`lemuria_coop/gifts_${activePartner.id}/${id}`).set({
@@ -9064,17 +9116,39 @@
             setGiftNote('');
             SFX.ssr(); notify(`Kado ${pack.label} terkirim ke ${activePartner.name}!`);
           } catch (e) { SFX.bad(); notify('Gagal mengirim kado.'); }
+          finally { busyActionRef.current.gift = false; }
         }, [activeUid, activePartner, activeProfile.name, giftNote, saveGame, notify]);
 
         const claimPartnerGift = useCallback(async (gf) => {
-          if (!gf || !gf.id || !activeUid) return;
-          const db = await initFirebaseLazy();
+          if (!gf || !gf.id || !activeUid || busyGiftIdsRef.current.has(gf.id)) return;
+          busyGiftIdsRef.current.add(gf.id);
+          setIncomingGifts(prev => prev.filter(x => x.id !== gf.id));
           try {
-            if (db) await db.ref(`lemuria_coop/gifts_${activeUid}/${gf.id}`).update({ claimed: true, claimedAt: serverNow() });
+            const db = await initFirebaseLazy();
+            if (!db) {
+              setIncomingGifts(prev => [gf, ...prev]);
+              notify('Lagi offline nih, cek koneksi dulu buat ambil kado.');
+              return;
+            }
+            const gRef = db.ref(`lemuria_coop/gifts_${activeUid}/${gf.id}`);
+            const tx = await gRef.child('claimed').transaction(cur => {
+              if (cur === true) return;
+              return true;
+            });
+            if (!tx.committed) {
+              notify('Kado ini sudah pernah diambil ya.');
+              return;
+            }
+            gRef.child('claimedAt').set(serverNow()).catch(() => {});
             SFX.ssr();
             saveGame(prev => ({ ...prev, pearls: prev.pearls + Number(gf.pearls || 0), tickets: prev.tickets + Number(gf.tickets || 0), affinityExp: prev.affinityExp + 20 }));
             notify(`Kado dari ${gf.fromName} diterima: ${gf.label}!`);
-          } catch (e) { SFX.bad(); notify('Gagal mengambil kado.'); }
+          } catch (e) {
+            setIncomingGifts(prev => (prev.some(x => x.id === gf.id) ? prev : [gf, ...prev]));
+            SFX.bad(); notify('Gagal mengambil kado.');
+          } finally {
+            busyGiftIdsRef.current.delete(gf.id);
+          }
         }, [activeUid, saveGame, notify]);
 
         const acceptChallenge = useCallback(async (ch) => {
@@ -9188,12 +9262,14 @@
 
         const createLiveMatch = useCallback(async (gameId, explicitTarget = null, isOpenRoom = false) => {
           if (!activeUid) { setTab('arcade'); notify('Masuk akun dulu ya.'); return; }
+          if (busyActionRef.current.live) return;
           const tgt = isOpenRoom ? null : (explicitTarget || activePartner);
           if (!isOpenRoom && (!tgt || !tgt.id || tgt.id === activeUid)) { notify('Pilih teman yang mau diundang dulu ya!'); return; }
           const meta = GAME_META[gameId]; if (!meta || !meta.liveSec) return;
-          const db = await initFirebaseLazy();
-          if (!db) { notify('Lagi offline nih, cek koneksi dulu ya.'); return; }
+          busyActionRef.current.live = true;
           try {
+            const db = await initFirebaseLazy();
+            if (!db) { notify('Lagi offline nih, cek koneksi dulu ya.'); return; }
             const id = `lr_${Date.now()}`;
             const code = genRoomCode();
             const myKey = safeFbKey(activeUid);
@@ -9235,6 +9311,7 @@
             if (isOpenRoom) notify(`Room Terbuka siap! Kode: ${code} — kirim link ke WA temenmu.`);
             else notify(`Undangan Mabar Live ${meta.label} terkirim ke ${tgtName}! (Kode: ${code})`);
           } catch (e) { SFX.bad(); notify(fbErrLabel(e, 'Gagal bikin ruang Mabar.')); }
+          finally { busyActionRef.current.live = false; }
         }, [activePartner, activeUid, activeProfile?.name, notify]);
 
         const joinLiveMatch = useCallback(async (rm) => {
@@ -10025,26 +10102,19 @@
                   )
                 ),
 
-                !hasThree() && (arcadeGame === 'claw' || arcadeGame === 'match3')
-                  ? h('div', { className: 'surface', style: { textAlign: 'center', padding: '26px' } },
-                      h('div', { className: 'font-serif', style: { fontSize: '22px', color: '#BAE6FD' } }, 'Sedang memuat tampilan 3D...'),
-                      h('button', { type: 'button', className: 'btn btn-ice', style: { marginTop: '12px' }, onClick: () => window.location.reload() }, 'Refresh')
-                    )
-                  : h(React.Fragment, null,
-                      (() => {
-                        const liveSuffix = inThisLive && liveRoom.status === 'active' ? `_live_${liveRoom.id}` : '';
-                        const allowPaused = !liveSuffix;
-                        return h(React.Fragment, null,
-                          arcadeGame === 'worm' && h(WormArenaGame, { key: `worm_${activeUid}${liveSuffix}`, uid: activeUid, playerName: activeProfile.name, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.worm || null) : null, bestLength: game.bestScores.worm || 0, upgrades: game.upgrades, wormStyle: game.wormStyle, onChangeWormStyle: handleChangeWormStyle, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleWormFin, onLiveScore: emitLiveScore }),
-                          arcadeGame === 'zuma' && h(ZumaLemuriaGame, { key: `zuma_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.zuma || null) : null, bestScore: game.bestScores.zuma || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleZumaFin, onLiveScore: emitLiveScore }),
-                          arcadeGame === 'tetris' && h(TetrisNeonGame, { key: `tetris_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.tetris || null) : null, bestScore: game.bestScores.tetris || 0, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleTetrisFin, onLiveScore: emitLiveScore, onSendAttack: inThisLive && liveRoom.status === 'active' ? emitTetrisAttack : null, incomingAttack: tetrisAttackIn }),
-                          arcadeGame === 'claw' && h(ClawMachine3DGame, { key: `claw_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.claw || null) : null, upgrades: game.upgrades, plushies: game.plushies, plushCounts: game.plushCounts, isFS: gameFS, onToggleFS: toggleGameFS, onWinPrize: handleClawWin, onRoundBonus: handleClawRoundBonus, onRoundEnd: handleClawRoundEnd, onLiveScore: emitLiveScore, notify }),
-                          arcadeGame === 'suika' && h(PearlMerge2DGame, { key: `suika_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.suika || null) : null, bestScore: game.bestScores.suika || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleSuikaFin, onLiveScore: emitLiveScore }),
-                          arcadeGame === 'match3' && h(Match3DGame, { key: inThisLive ? `m3_${activeUid}_${liveRoom.seed}` : `m3_${activeUid}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.match3 || null) : null, bestScore: game.bestScores.match3 || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onStageClear: handleM3Clear, onRunEnd: handleM3End, onLiveScore: emitLiveScore, boardSeed: inThisLive ? liveRoom.seed : null }),
-                          arcadeGame === 'g2048' && h(Lemuria2048Game, { key: `g2048_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.g2048 || null) : null, bestScore: game.bestScores.g2048 || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleG2048Fin, onLiveScore: emitLiveScore })
-                        );
-                      })()
-                    )
+                (() => {
+                  const liveSuffix = inThisLive && liveRoom.status === 'active' ? `_live_${liveRoom.id}` : '';
+                  const allowPaused = !liveSuffix;
+                  return h(React.Fragment, null,
+                    arcadeGame === 'worm' && h(WormArenaGame, { key: `worm_${activeUid}${liveSuffix}`, uid: activeUid, playerName: activeProfile.name, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.worm || null) : null, bestLength: game.bestScores.worm || 0, upgrades: game.upgrades, wormStyle: game.wormStyle, onChangeWormStyle: handleChangeWormStyle, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleWormFin, onLiveScore: emitLiveScore }),
+                    arcadeGame === 'zuma' && h(ZumaLemuriaGame, { key: `zuma_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.zuma || null) : null, bestScore: game.bestScores.zuma || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleZumaFin, onLiveScore: emitLiveScore }),
+                    arcadeGame === 'tetris' && h(TetrisNeonGame, { key: `tetris_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.tetris || null) : null, bestScore: game.bestScores.tetris || 0, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleTetrisFin, onLiveScore: emitLiveScore, onSendAttack: inThisLive && liveRoom.status === 'active' ? emitTetrisAttack : null, incomingAttack: tetrisAttackIn }),
+                    arcadeGame === 'claw' && h(ClawMachine3DGame, { key: `claw_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.claw || null) : null, upgrades: game.upgrades, plushies: game.plushies, plushCounts: game.plushCounts, isFS: gameFS, onToggleFS: toggleGameFS, onWinPrize: handleClawWin, onRoundBonus: handleClawRoundBonus, onRoundEnd: handleClawRoundEnd, onLiveScore: emitLiveScore, notify }),
+                    arcadeGame === 'suika' && h(PearlMerge2DGame, { key: `suika_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.suika || null) : null, bestScore: game.bestScores.suika || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleSuikaFin, onLiveScore: emitLiveScore }),
+                    arcadeGame === 'match3' && h(Match3DGame, { key: inThisLive ? `m3_${activeUid}_${liveRoom.seed}` : `m3_${activeUid}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.match3 || null) : null, bestScore: game.bestScores.match3 || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onStageClear: handleM3Clear, onRunEnd: handleM3End, onLiveScore: emitLiveScore, boardSeed: inThisLive ? liveRoom.seed : null }),
+                    arcadeGame === 'g2048' && h(Lemuria2048Game, { key: `g2048_${activeUid}${liveSuffix}`, uid: activeUid, mabarCtx: activeMabarCtx, cloudPausedRun: allowPaused ? (pausedRuns.g2048 || null) : null, bestScore: game.bestScores.g2048 || 0, upgrades: game.upgrades, isFS: gameFS, onToggleFS: toggleGameFS, onFinish: handleG2048Fin, onLiveScore: emitLiveScore })
+                  );
+                })()
               );
             })(),
 
