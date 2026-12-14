@@ -2015,6 +2015,338 @@ body { background-color: #EDE8DF !important; background-image: radial-gradient(c
   .pf-rc-hero-header > div:last-child > button:first-child { grid-column: 1 / -1; }
   .lux-navbar-outer:has(.lux-admin-dock) .lux-navbar-dock { border-radius: 16px 16px 0 0 !important; }
 }
+/* ✨ V55.0: CLIENT ORDER TRACKER & PROGRESS REPORT (MOBILE • TABLET • DESKTOP) */
+.trk-page-wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 48px;
+}
+.trk-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 10px 18px 4px;
+}
+.trk-topbar-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  background: rgba(15, 19, 28, 0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(212, 175, 106, 0.36);
+  border-radius: 16px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 12px 28px rgba(12, 16, 26, 0.18);
+}
+.trk-mediakit-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: #F4DFB4;
+  border: 1px solid rgba(212, 175, 106, 0.38);
+  white-space: nowrap;
+}
+.trk-mediakit-btn:hover { background: rgba(212, 175, 106, 0.2); color: #FFFFFF; }
+.trk-main {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px 18px 28px;
+}
+.trk-sheet-stack { display: flex; flex-direction: column; gap: 16px; }
+.trk-state-card {
+  background: #FCFBF8;
+  border: 1.5px solid #DFD7C8;
+  border-radius: 22px;
+  padding: 40px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 14px 34px rgba(17, 21, 30, 0.07);
+}
+.trk-hero-card {
+  background: radial-gradient(circle at 86% 16%, rgba(212, 175, 106, 0.22) 0%, transparent 48%),
+    linear-gradient(135deg, #10141E 0%, #192132 62%, #212B40 100%);
+  border: 1.5px solid rgba(212, 175, 106, 0.44);
+  border-radius: 22px;
+  padding: 24px 26px;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 18px 42px rgba(12, 16, 26, 0.2);
+}
+.trk-hero-card.is-complete {
+  background: radial-gradient(circle at 86% 16%, rgba(52, 211, 153, 0.22) 0%, transparent 48%),
+    linear-gradient(135deg, #0D1B1A 0%, #112A27 58%, #153530 100%);
+  border-color: rgba(52, 211, 153, 0.55);
+}
+.trk-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.trk-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.trk-status-pill.tone-gold { background: linear-gradient(135deg, #E2BE78 0%, #C6974B 100%); color: #12161F; }
+.trk-status-pill.tone-emerald { background: rgba(16, 185, 129, 0.22); color: #A7F3D0; border: 1px solid rgba(52, 211, 153, 0.5); }
+.trk-status-pill.tone-blue { background: rgba(59, 130, 246, 0.22); color: #BFDBFE; border: 1px solid rgba(96, 165, 250, 0.5); }
+.trk-status-pill.tone-amber { background: rgba(245, 158, 11, 0.22); color: #FDE68A; border: 1px solid rgba(251, 191, 36, 0.5); }
+.trk-status-pill.tone-rose { background: rgba(239, 68, 68, 0.22); color: #FECACA; border: 1px solid rgba(248, 113, 113, 0.5); }
+.trk-inv-no { font-size: 11.5px; font-weight: 700; color: #CBD5E1; background: rgba(255, 255, 255, 0.08); padding: 3px 9px; border-radius: 8px; }
+.trk-brand-heading { font-size: 26px; font-weight: 800; color: #FFFFFF; margin-top: 8px; line-height: 1.18; }
+.trk-hero-meta { font-size: 12px; color: #B8C4D6; margin-top: 4px; font-weight: 500; }
+.trk-overall-box {
+  min-width: 170px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 15px;
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.trk-overall-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #A8B4C7; }
+.trk-overall-pct { font-size: 26px; font-weight: 800; color: #F4DFB4; line-height: 1.05; }
+.trk-progress-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.trk-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #E2BE78 0%, #34D399 100%); transition: width 0.35s ease; }
+.trk-complete-banner {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  border-radius: 13px;
+  padding: 11px 14px;
+  font-size: 12.5px;
+  color: #ECFDF5;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.trk-note-callout {
+  background: rgba(255, 255, 255, 0.07);
+  border-left: 3.5px solid #E2BE78;
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  color: #E2E8F0;
+  line-height: 1.5;
+}
+.trk-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.trk-kpi-card {
+  background: #FCFBF8;
+  border: 1px solid #DFD7C8;
+  border-radius: 16px;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 6px 18px rgba(17, 21, 30, 0.045);
+}
+.trk-kpi-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B; }
+.trk-kpi-val { font-size: 15px; font-weight: 800; color: #141821; line-height: 1.25; }
+.trk-kpi-val.tone-txt-emerald { color: #047857; }
+.trk-kpi-val.tone-txt-blue { color: #1D4ED8; }
+.trk-kpi-val.tone-txt-amber { color: #B45309; }
+.trk-kpi-sub { font-size: 11.5px; font-weight: 600; color: #526072; line-height: 1.38; }
+.trk-panel {
+  background: #FCFBF8;
+  border: 1px solid #DFD7C8;
+  border-radius: 20px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  box-shadow: 0 10px 28px rgba(17, 21, 30, 0.055);
+}
+.trk-bank-panel {
+  background: linear-gradient(135deg, #FFFDF8 0%, #FBF5E8 100%);
+  border: 1.5px solid #DEC491;
+  padding: 16px 20px;
+}
+.trk-panel-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.trk-sec-kicker { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9A6B16; }
+.trk-panel-title { font-size: 18px; font-weight: 800; color: #141821; margin-top: 2px; line-height: 1.22; }
+.trk-live-stats-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.trk-pill-stat { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.trk-pill-stat.is-green { background: #DCFCE7; color: #065F46; border: 1px solid #86EFAC; }
+.trk-pill-stat.is-amber { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+.trk-pill-stat.is-dark { background: #141821; color: #F4DFB4; }
+.trk-bar-wrap { width: 100%; height: 10px; border-radius: 999px; background: #E9E2D4; overflow: hidden; }
+.trk-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+.trk-bar-fill.is-emerald { background: linear-gradient(90deg, #0F5E4E 0%, #10B981 100%); }
+.trk-bar-fill.is-gold { background: linear-gradient(90deg, #B45309 0%, #E2BE78 100%); }
+.trk-sched-hint { font-size: 12px; color: #334155; background: #F5F0E6; border: 1px solid #E3DACB; border-radius: 11px; padding: 8px 12px; line-height: 1.45; }
+.trk-empty-inline { font-size: 12.5px; color: #64748B; background: #FFFFFF; border: 1px dashed #D8CEBC; border-radius: 12px; padding: 16px; text-align: center; line-height: 1.5; }
+.trk-live-log-list { display: flex; flex-direction: column; gap: 8px; }
+.trk-live-log-row {
+  background: #FFFFFF;
+  border: 1px solid #E4DCCD;
+  border-left: 4px solid #0F766E;
+  border-radius: 13px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trk-log-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #F4EFE6;
+  color: #141821;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.trk-log-hrs {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #065F46;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.trk-plat-chip {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid #CBD5E1;
+}
+.trk-video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.trk-video-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E4DCCD;
+  border-radius: 15px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+}
+.trk-video-card.is-done { background: linear-gradient(180deg, #F3FBF8 0%, #FFFFFF 60%); border-color: #86EFAC; }
+.trk-video-card.is-review { background: linear-gradient(180deg, #FFFDF4 0%, #FFFFFF 60%); border-color: #F59E0B; }
+.trk-stage-pill { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.trk-stage-pill.tone-slate { background: #F1F5F9; color: #475569; }
+.trk-stage-pill.tone-blue { background: #DBEAFE; color: #1E40AF; }
+.trk-stage-pill.tone-purple { background: #F3E8FF; color: #6B21A8; }
+.trk-stage-pill.tone-amber { background: #FEF3C7; color: #92400E; }
+.trk-stage-pill.tone-rose { background: #FFE4E6; color: #BE123C; }
+.trk-stage-pill.tone-emerald { background: #DCFCE7; color: #065F46; }
+.trk-vid-title { font-size: 13.5px; font-weight: 800; color: #141821; margin-top: 6px; line-height: 1.32; }
+.trk-vid-note { font-size: 11.5px; color: #526072; line-height: 1.45; }
+.trk-vid-actions { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px dashed #E4DCCD; }
+.trk-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #141821;
+  color: #F4DFB4;
+  text-decoration: none;
+}
+.trk-link-btn:hover { filter: brightness(1.1); }
+.trk-spark-btn {
+  padding: 6.5px 10px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #F4EFE6;
+  color: #141821;
+  border: 1px solid #D8CEBC;
+}
+.trk-spark-btn:hover { border-color: #C89B54; }
+.trk-review-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.trk-approve-btn, .trk-revise-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 8px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  text-align: center;
+}
+.trk-approve-btn { background: #0F5E4E; color: #FFFFFF; }
+.trk-revise-btn { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+.trk-items-list { display: flex; flex-direction: column; gap: 8px; }
+.trk-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  border: 1px solid #E4DCCD;
+  border-radius: 12px;
+}
+.trk-totals-box {
+  background: #F5F0E6;
+  border: 1px solid #DFD5C4;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.trk-tot-line { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: #334155; font-weight: 600; }
+.trk-tot-line.is-grand { font-size: 14.5px; color: #141821; font-weight: 800; padding-top: 6px; border-top: 1px dashed #C8B899; }
+.trk-action-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+@media (max-width: 820px) {
+  .trk-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trk-video-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .trk-topbar { padding: 8px 10px 2px; }
+  .trk-topbar-inner { padding: 8px 11px; border-radius: 14px; }
+  .trk-main { padding: 12px 10px 24px; }
+  .trk-hero-card { padding: 18px 16px; border-radius: 18px; }
+  .trk-brand-heading { font-size: 21px; }
+  .trk-overall-box { width: 100%; }
+  .trk-panel { padding: 15px 14px; border-radius: 18px; }
+  .trk-panel-title { font-size: 16px; }
+  .trk-live-log-row { padding: 10px 11px; gap: 9px; }
+  .trk-action-footer { flex-direction: column; align-items: stretch; }
+  .trk-action-footer > button, .trk-action-footer > a { width: 100%; justify-content: center; min-height: 44px; }
+}
 
   </style>
 </head>
@@ -4410,6 +4742,32 @@ const { useState, useEffect, useMemo, useRef } = React;
       const lastCartCoSigRef = useRef({ sig: '', ts: 0 });
       const pendingBookingInvoiceRef = useRef(null);
       const billingModalBodyRef = useRef(null);
+
+      // 📦 V55.0: CLIENT ORDER TRACKER & PROGRESS REPORT STATES
+      const [activeTrackToken, setActiveTrackToken] = useState(() => {
+        try {
+          const qs = new URLSearchParams(window.location.search);
+          return String(qs.get('track') || qs.get('order') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        } catch (e) { return ''; }
+      });
+      const [clientTrackerData, setClientTrackerData] = useState(null);
+      const [clientTrackerLoading, setClientTrackerLoading] = useState(() => {
+        try {
+          const qs = new URLSearchParams(window.location.search);
+          return Boolean(String(qs.get('track') || qs.get('order') || '').trim());
+        } catch (e) { return false; }
+      });
+      const [clientTrackerError, setClientTrackerError] = useState('');
+      const [clientTrackerExporting, setClientTrackerExporting] = useState(false);
+      const [progressInvoiceId, setProgressInvoiceId] = useState('');
+      const [newLiveLogDraft, setNewLiveLogDraft] = useState({
+        date: realTodayStr,
+        startTime: '18:00',
+        endTime: '20:00',
+        hours: 2,
+        platform: 'TikTok Live',
+        note: ''
+      });
 const [adminSessionPin, setAdminSessionPin] = useState('');
 const [pinInputModal, setPinInputModal] = useState(false);
       const [enteredPin, setEnteredPin] = useState('');
@@ -4799,6 +5157,50 @@ const [pinInputModal, setPinInputModal] = useState(false);
           .sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
       };
 
+      // 📦 V55.0: REAL-TIME LISTENER HALAMAN STATUS PESANAN KLIEN (?track=<TOKEN>)
+      useEffect(() => {
+        if (!activeTrackToken) {
+          setClientTrackerData(null);
+          setClientTrackerLoading(false);
+          setClientTrackerError('');
+          return;
+        }
+        if (!firebaseDb) {
+          setClientTrackerLoading(false);
+          setClientTrackerError('Koneksi database belum siap. Coba muat ulang halaman.');
+          return;
+        }
+        setClientTrackerLoading(true);
+        setClientTrackerError('');
+        const refTrk = firebaseDb.ref(`alisya_public_order_trackers/${activeTrackToken}`);
+        const onVal = (snap) => {
+          const val = snap.val();
+          if (val && typeof val === 'object') {
+            setClientTrackerData(val);
+            setClientTrackerError('');
+          } else {
+            setClientTrackerData(null);
+            setClientTrackerError('not_found');
+          }
+          setClientTrackerLoading(false);
+        };
+        const onErr = (err) => {
+          console.warn('[V55] Gagal memuat tracker pesanan:', err);
+          setClientTrackerData(null);
+          setClientTrackerLoading(false);
+          setClientTrackerError(err && /permission|denied/i.test(String(err.code || err.message || '')) ? 'rules_locked' : 'network');
+        };
+        refTrk.on('value', onVal, onErr);
+        return () => refTrk.off('value', onVal);
+      }, [activeTrackToken]);
+
+      useEffect(() => {
+        if (!activeTrackToken || !clientTrackerData) return;
+        document.title = lang === 'en'
+          ? `Order Progress — ${clientTrackerData.brandName || 'Client'} | ${portfolioData.displayName}`
+          : `Status Pesanan — ${clientTrackerData.brandName || 'Klien'} | ${portfolioData.displayName}`;
+      }, [activeTrackToken, clientTrackerData, lang, portfolioData.displayName]);
+
       // 🔒 LISTENER KONFIGURASI BOT, INVOICE & REKENING ADMIN (HANYA AKTIF SAAT LOGIN ADMIN)
       useEffect(() => {
         if (!firebaseDb || !isAdmin) return;
@@ -5033,15 +5435,390 @@ const [pinInputModal, setPinInputModal] = useState(false);
           bottomCtaDesc: src.bottomCtaDesc !== undefined ? src.bottomCtaDesc : def.bottomCtaDesc
         };
       };
+
+      // 📦 V55.0: CLIENT ORDER TRACKER & PROGRESS HELPERS (AUTO-TARGET, REAL-TIME SYNC, AMAN PRIVASI)
+      const VIDEO_STAGE_FLOW = [
+        { id: 'queued',    idLabel: 'Antrean',      enLabel: 'Queued',        tone: 'slate' },
+        { id: 'shooting',  idLabel: 'Syuting',      enLabel: 'Filming',       tone: 'blue' },
+        { id: 'editing',   idLabel: 'Editing',      enLabel: 'Editing',       tone: 'purple' },
+        { id: 'review',    idLabel: 'Review Klien', enLabel: 'Client Review', tone: 'amber' },
+        { id: 'revision',  idLabel: 'Revisi',       enLabel: 'Revision',      tone: 'rose' },
+        { id: 'published', idLabel: 'Tayang',       enLabel: 'Published',     tone: 'emerald' }
+      ];
+
+      const SAMPLE_STATUS_OPTIONS = [
+        { id: 'waiting',    idLabel: 'Menunggu Dikirim', enLabel: 'Awaiting Shipment', tone: 'amber' },
+        { id: 'in_transit', idLabel: 'Dalam Perjalanan', enLabel: 'In Transit',        tone: 'blue' },
+        { id: 'arrived',    idLabel: 'Sudah di Studio',  enLabel: 'Arrived at Studio', tone: 'emerald' },
+        { id: 'not_needed', idLabel: 'Tanpa Sampel',     enLabel: 'No Samples Needed', tone: 'slate' }
+      ];
+
+      const generateOrderTrackToken = () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        try {
+          const arr = new Uint8Array(12);
+          window.crypto.getRandomValues(arr);
+          for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
+        } catch (e) {
+          for (let i = 0; i < 12; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return `${out.slice(0, 4)}-${out.slice(4, 8)}-${out.slice(8, 12)}`;
+      };
+
+      const getClientTrackerUrl = (token) => {
+        const cleanTok = String(token || '').trim();
+        if (!cleanTok) return '';
+        try {
+          if (window.location && /^https?:/i.test(window.location.protocol)) {
+            return `${window.location.origin}${window.location.pathname}?track=${encodeURIComponent(cleanTok)}`;
+          }
+        } catch (e) {}
+        return `https://developed-by-boby-anggara.github.io/alisya-live-dashboard/portofolio.html?track=${encodeURIComponent(cleanTok)}`;
+      };
+
+      const inferDeliverablesFromInvoice = (inv) => {
+        const items = Array.isArray(inv?.items) ? inv.items : [];
+        let targetLiveHours = 0;
+        let targetVideoCount = 0;
+        let defaultPlat = 'TikTok';
+
+        const allPkgs = Array.isArray(portfolioData.monthlyPackages) ? portfolioData.monthlyPackages : [];
+        const allSm = Array.isArray(portfolioData.socialMediaRates) ? portfolioData.socialMediaRates : [];
+        const allLv = Array.isArray(portfolioData.liveSellingRates) ? portfolioData.liveSellingRates : [];
+
+        items.forEach(it => {
+          const rawName = String(it?.name || '').trim();
+          const unitLbl = String(it?.unitLabel || '').trim();
+          const qty = Math.max(0, Number(it?.qty) || 0);
+          if (!rawName || qty <= 0) return;
+
+          // 1. Cek apakah cocok dengan Paket Bulanan di Rate Card aktif
+          const cleanMatchName = rawName.replace(/\s*\[(?:Exclusive|Non-Exclusive)\]\s*$/i, '').trim().toLowerCase();
+          const matchedPkg = allPkgs.find(p => String(p?.name || '').trim().toLowerCase() === cleanMatchName);
+          if (matchedPkg) {
+            const normBundle = normalizePackageBundleItems(matchedPkg, allSm, allLv);
+            let ttH = 0, spH = 0, othH = 0, vCnt = 0;
+            normBundle.forEach(bi => {
+              const bq = Math.max(0, Number(bi.qty) || 0) * qty;
+              if (bi.source === 'live') {
+                const nm = String(bi.rateName || '').toLowerCase();
+                if (nm.includes('shopee')) spH += bq;
+                else if (nm.includes('tiktok')) ttH += bq;
+                else othH += bq;
+              } else {
+                vCnt += bq;
+              }
+            });
+            const effH = (ttH > 0 && spH > 0) ? Math.max(ttH, spH) + othH : (ttH + spH + othH);
+            targetLiveHours += effH;
+            targetVideoCount += vCnt;
+            return;
+          }
+
+          // 2. Cek pola angka paket pada teks nama (mis. "15 Content + 40 Jam Live")
+          const mLiveInName = rawName.match(/(\d+)\s*(?:jam\s*live|jam\b|hrs?\b)/i);
+          const mVidInName = rawName.match(/(\d+)\s*(?:content|konten|video|reels|story|post)/i);
+          if (mLiveInName || mVidInName) {
+            if (mLiveInName) targetLiveHours += (Number(mLiveInName[1]) || 0) * qty;
+            if (mVidInName) targetVideoCount += (Number(mVidInName[1]) || 0) * qty;
+            return;
+          }
+
+          // 3. Layanan satuan (Live per Jam vs Konten Video)
+          if (/boost|spark\s*ads|keranjang\s*kuning\s*\(/i.test(rawName)) return;
+          if (/^jam$|^hrs?$/i.test(unitLbl) || /\blive\b/i.test(rawName)) {
+            targetLiveHours += qty;
+          } else if (/video|reels|story|feed|konten|content|review|upsell|post|instagram|tiktok|shopee/i.test(rawName)) {
+            targetVideoCount += qty;
+            if (/instagram|\big\b|reels|story|feed/i.test(rawName)) defaultPlat = 'Instagram';
+            else if (/shopee/i.test(rawName)) defaultPlat = 'Shopee';
+          }
+        });
+
+        return {
+          targetLiveHours: Math.round(targetLiveHours * 10) / 10,
+          targetVideoCount: Math.round(targetVideoCount),
+          defaultPlat
+        };
+      };
+
+      const normalizeInvoiceProgress = (inv) => {
+        const inferred = inferDeliverablesFromInvoice(inv);
+        const raw = (inv && inv.progress && typeof inv.progress === 'object') ? inv.progress : {};
+
+        let defSampleStatus = 'waiting';
+        const sInfoLow = String(inv?.sampleInfo || '').toLowerCase();
+        if (/tanpa sampel|tidak perlu kirim sampel|no sample/i.test(sInfoLow)) defSampleStatus = 'not_needed';
+        else if (/sudah tersedia di studio|sudah di studio|already at studio/i.test(sInfoLow)) defSampleStatus = 'arrived';
+
+        const sampleStatus = SAMPLE_STATUS_OPTIONS.some(o => o.id === raw.sampleStatus) ? raw.sampleStatus : defSampleStatus;
+        const targetLiveHours = raw.targetLiveHours !== undefined ? Math.max(0, Number(raw.targetLiveHours) || 0) : inferred.targetLiveHours;
+        const targetVideoCount = raw.targetVideoCount !== undefined ? Math.max(0, Number(raw.targetVideoCount) || 0) : inferred.targetVideoCount;
+
+        const liveLogs = Array.isArray(raw.liveLogs)
+          ? raw.liveLogs.filter(x => x && typeof x === 'object').map((x, idx) => ({
+              id: x.id || `ll_${idx}`,
+              date: String(x.date || realTodayStr),
+              startTime: String(x.startTime || ''),
+              endTime: String(x.endTime || ''),
+              hours: Math.max(0, Number(x.hours) || 0),
+              platform: String(x.platform || 'TikTok Live'),
+              note: String(x.note || ''),
+              fromCalendarId: x.fromCalendarId || ''
+            }))
+          : [];
+
+        let videoItems = Array.isArray(raw.videoItems)
+          ? raw.videoItems.filter(x => x && typeof x === 'object').map((x, idx) => ({
+              id: x.id || `vi_${idx}`,
+              title: String(x.title || `Video #${idx + 1}`),
+              platform: String(x.platform || inferred.defaultPlat || 'TikTok'),
+              stage: VIDEO_STAGE_FLOW.some(s => s.id === x.stage) ? x.stage : 'queued',
+              linkUrl: String(x.linkUrl || ''),
+              sparkCode: String(x.sparkCode || ''),
+              sparkExpiry: String(x.sparkExpiry || ''),
+              note: String(x.note || ''),
+              updatedAt: String(x.updatedAt || '')
+            }))
+          : [];
+
+        if (!Array.isArray(raw.videoItems) && targetVideoCount > 0) {
+          const seedCount = Math.min(24, targetVideoCount);
+          videoItems = Array.from({ length: seedCount }, (_, idx) => ({
+            id: `vi_seed_${idx + 1}`,
+            title: `Video #${idx + 1}`,
+            platform: inferred.defaultPlat || 'TikTok',
+            stage: 'queued',
+            linkUrl: '',
+            sparkCode: '',
+            sparkExpiry: '',
+            note: '',
+            updatedAt: ''
+          }));
+        }
+
+        const doneLiveHours = Math.round(liveLogs.reduce((s, l) => s + (Number(l.hours) || 0), 0) * 10) / 10;
+        const publishedVideoCount = videoItems.filter(v => v.stage === 'published').length;
+        const effectiveVideoTarget = Math.max(targetVideoCount, videoItems.length);
+        const livePct = targetLiveHours > 0 ? Math.min(100, Math.round((doneLiveHours / targetLiveHours) * 100)) : null;
+        const videoPct = effectiveVideoTarget > 0 ? Math.min(100, Math.round((publishedVideoCount / effectiveVideoTarget) * 100)) : null;
+
+        let overallPct = 0;
+        if (livePct !== null && videoPct !== null) overallPct = Math.round((livePct + videoPct) / 2);
+        else if (livePct !== null) overallPct = livePct;
+        else if (videoPct !== null) overallPct = videoPct;
+        else overallPct = inv?.status === 'PAID' ? 100 : inv?.status === 'DP_PAID' ? 50 : 10;
+
+        return {
+          sampleStatus,
+          sampleNote: String(raw.sampleNote || ''),
+          targetLiveHours,
+          liveLogs,
+          targetVideoCount: effectiveVideoTarget,
+          videoItems,
+          clientNote: String(raw.clientNote || ''),
+          updatedAtWib: String(raw.updatedAtWib || ''),
+          doneLiveHours,
+          remainingLiveHours: Math.max(0, Math.round((targetLiveHours - doneLiveHours) * 10) / 10),
+          publishedVideoCount,
+          livePct,
+          videoPct,
+          overallPct
+        };
+      };
+
+      const buildPublicTrackerPayload = (inv) => {
+        if (!inv || !inv.trackToken) return null;
+        const calc = computeInvoiceTotals(inv);
+        const prog = normalizeInvoiceProgress(inv);
+        const cfg = { ...DEFAULT_BILLING_SETTINGS, ...billingSettings };
+        const showBank = inv.status === 'UNPAID' || inv.status === 'DP_PAID' || inv.status === 'NEGOTIATING';
+        return stripUndefinedDeep({
+          trackToken: inv.trackToken,
+          invoiceNo: inv.invoiceNo || '',
+          brandName: inv.brandName || 'Brand Partner',
+          clientPic: inv.clientPic || '',
+          createdAt: inv.createdAt || '',
+          dueDate: inv.dueDate || '',
+          status: inv.status || 'UNPAID',
+          dpPaidAt: inv.dpPaidAt || '',
+          paidAt: inv.paidAt || '',
+          refundedAt: inv.refundedAt || '',
+          cancelReason: inv.cancelReason || '',
+          scheduleSummary: inv.scheduleSummary || '',
+          sampleInfo: inv.sampleInfo || '',
+          items: (inv.items || []).map(it => ({
+            name: String(it.name || ''),
+            unitLabel: String(it.unitLabel || ''),
+            qty: Math.max(0, Number(it.qty) || 0),
+            unitPrice: Math.max(0, Number(it.unitPrice) || 0)
+          })),
+          totals: {
+            subtotal: calc.subtotal,
+            discountAmt: calc.discountAmt,
+            discountNote: inv.discountNote || '',
+            extraFee: calc.extraFee,
+            extraFeeLabel: inv.extraFeeLabel || '',
+            taxPct: calc.taxPct,
+            taxAmt: calc.taxAmt,
+            grandTotal: calc.grandTotal,
+            dpPct: calc.dpPct,
+            dpAmt: calc.dpAmt,
+            paidAmt: calc.paidAmt,
+            remainingAmt: calc.remainingAmt,
+            refundAmt: calc.refundAmt
+          },
+          bank: showBank ? {
+            bankName: cfg.bankName || '',
+            bankAccountNo: cfg.bankAccountNo || '',
+            bankAccountHolder: cfg.bankAccountHolder || '',
+            bank2Name: cfg.bank2Name || '',
+            bank2AccountNo: cfg.bank2AccountNo || '',
+            bank2AccountHolder: cfg.bank2AccountHolder || ''
+          } : null,
+          issuer: {
+            issuerName: cfg.issuerName || `${portfolioData.displayName} Management`,
+            issuerCity: cfg.issuerCity || 'Surabaya, Indonesia',
+            managerName: portfolioData.managerName || 'Zy',
+            managerPhone: portfolioData.managerPhone || '085159810102',
+            displayName: portfolioData.displayName || 'Lisy',
+            igHandle: portfolioData.igHandle || '@chocoovora'
+          },
+          progress: {
+            sampleStatus: prog.sampleStatus,
+            sampleNote: prog.sampleNote,
+            targetLiveHours: prog.targetLiveHours,
+            liveLogs: prog.liveLogs,
+            targetVideoCount: prog.targetVideoCount,
+            videoItems: prog.videoItems,
+            clientNote: prog.clientNote,
+            updatedAtWib: prog.updatedAtWib || getRealtimeWibStamp(new Date()).fullLabel
+          },
+          updatedTs: Date.now()
+        });
+      };
+
+      const syncOrderTrackerToCloud = async (inv) => {
+        if (!firebaseDb || !isAdmin || !inv || !inv.trackToken) return false;
+        try {
+          const payload = buildPublicTrackerPayload(inv);
+          if (!payload) return false;
+          await firebaseDb.ref(`alisya_public_order_trackers/${inv.trackToken}`).set(payload);
+          return true;
+        } catch (err) {
+          console.warn('[V55] Gagal sinkron tracker klien:', err);
+          return false;
+        }
+      };
+
+      const removeOrderTrackerFromCloud = async (inv) => {
+        if (!firebaseDb || !isAdmin || !inv || !inv.trackToken) return;
+        try {
+          await firebaseDb.ref(`alisya_public_order_trackers/${inv.trackToken}`).remove();
+        } catch (err) {
+          console.warn('[V55] Gagal hapus tracker klien:', err);
+        }
+      };
+
+      const buildProgressUpdateWaMessage = (inv) => {
+        if (!inv) return '';
+        const prog = normalizeInvoiceProgress(inv);
+        const calc = computeInvoiceTotals(inv);
+        const picGreet = inv.clientPic ? `Kak ${inv.clientPic}` : `Tim ${inv.brandName || 'Brand'}`;
+        const url = getClientTrackerUrl(inv.trackToken);
+        const sampleMeta = SAMPLE_STATUS_OPTIONS.find(s => s.id === prog.sampleStatus) || SAMPLE_STATUS_OPTIONS[0];
+        const lines = [
+          `Halo ${picGreet}, berikut update progres terbaru untuk kolaborasi *${inv.brandName || 'Brand'}* bersama *${portfolioData.displayName} (${portfolioData.igHandle})*:`,
+          '',
+          `• No. Pesanan : *${inv.invoiceNo || '-'}*`,
+          `• Pembayaran : *${inv.status === 'PAID' ? 'Lunas' : inv.status === 'DP_PAID' ? `DP Masuk (Sisa Rp ${calc.remainingAmt.toLocaleString('id-ID')})` : 'Menunggu DP'}*`,
+          `• Sampel : *${sampleMeta.idLabel}*${prog.sampleNote ? ` (${prog.sampleNote})` : ''}`
+        ];
+        if (prog.targetLiveHours > 0) {
+          lines.push(`• Live Streaming : *${prog.doneLiveHours} / ${prog.targetLiveHours} Jam* (${prog.livePct}% • ${prog.liveLogs.length} sesi tercatat)`);
+        }
+        if (prog.targetVideoCount > 0) {
+          const inReview = prog.videoItems.filter(v => v.stage === 'review').length;
+          const inEdit = prog.videoItems.filter(v => v.stage === 'editing' || v.stage === 'shooting').length;
+          let vDetail = `${prog.publishedVideoCount} / ${prog.targetVideoCount} Tayang`;
+          if (inReview > 0) vDetail += `, ${inReview} siap review`;
+          else if (inEdit > 0) vDetail += `, ${inEdit} sedang produksi`;
+          lines.push(`• Konten Video : *${vDetail}*`);
+        }
+        if (prog.clientNote) {
+          lines.push(`• Catatan : ${prog.clientNote}`);
+        }
+        if (url) {
+          lines.push('', `Detail lengkap & link hasil bisa dipantau kapan saja di sini:
+${url}`);
+        }
+        lines.push('', 'Terima kasih!');
+        return lines.join('
+');
+      };
+
+      const exportClientProgressPDF = async (trkData) => {
+        const el = document.getElementById('pf-client-tracker-printable');
+        if (!el) return;
+        setClientTrackerExporting(true);
+        notify(tx('📄 Menyiapkan file PDF laporan progres...', '📄 Preparing progress report PDF...'));
+        try {
+          await ensureExportLibs(true);
+          const canvas = await window.html2canvas(el, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#F7F4ED',
+            logging: false,
+            ignoreElements: (node) => Boolean(node && node.getAttribute && node.getAttribute('data-export-hide') === '1')
+          });
+          const imgData = canvas.toDataURL('image/jpeg', 0.94);
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const margin = 8;
+          const drawW = pageW - margin * 2;
+          const drawH = (canvas.height * drawW) / canvas.width;
+          if (drawH <= pageH - margin * 2) {
+            pdf.addImage(imgData, 'JPEG', margin, margin, drawW, drawH, undefined, 'FAST');
+          } else {
+            // Multi-page slice if report is long
+            let heightLeft = drawH;
+            let position = margin;
+            pdf.addImage(imgData, 'JPEG', margin, position, drawW, drawH, undefined, 'FAST');
+            heightLeft -= (pageH - margin * 2);
+            while (heightLeft > 4) {
+              pdf.addPage();
+              position = margin - (drawH - heightLeft);
+              pdf.addImage(imgData, 'JPEG', margin, position, drawW, drawH, undefined, 'FAST');
+              heightLeft -= (pageH - margin * 2);
+            }
+          }
+          const safeBrand = String(trkData?.brandName || 'Brand').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+          const safeNo = String(trkData?.invoiceNo || 'ORDER').replace(/[^a-zA-Z0-9_-]+/g, '-');
+          pdf.save(`Laporan_Progres_${safeBrand}_${safeNo}.pdf`);
+          notify(tx('✅ Laporan progres (PDF) berhasil diunduh.', '✅ Progress report PDF downloaded.'));
+        } catch (err) {
+          console.warn('[V55] Export tracker PDF failed:', err);
+          notify(tx('⚠️ Gagal mengunduh PDF. Coba gunakan cetak halaman browser.', '⚠️ Could not generate PDF. Try browser print instead.'));
+        } finally {
+          setClientTrackerExporting(false);
+        }
+      };
+
       // 🧾 V22.0-BILLING-PRO: HELPER KALKULASI, PENOMORAN, SIMPAN CLOUD & EKSPOR JPG/PNG/PDF
-      const saveInvoicesToCloud = async (nextList) => {
-        const sorted = normalizeInvoicesList(nextList);
-        setInvoices(sorted);
-        try { sessionStorage.setItem('alisya_invoices_cache', JSON.stringify(sorted)); } catch (e) {}
+      const saveInvoicesToCloud = async (nextList, syncInvIds = null) => {
+        const enriched = normalizeInvoicesList(nextList).map(inv => ({
+          ...inv,
+          trackToken: inv.trackToken || generateOrderTrackToken()
+        }));
+        setInvoices(enriched);
+        try { sessionStorage.setItem('alisya_invoices_cache', JSON.stringify(enriched)); } catch (e) {}
         if (!firebaseDb) return { ok: true };
         const refInv = firebaseDb.ref('alisya_invoices_v1');
         try {
-          if (sorted.length === 0) {
+          if (enriched.length === 0) {
             try {
               await refInv.remove();
             } catch (remErr) {
@@ -5049,7 +5826,12 @@ const [pinInputModal, setPinInputModal] = useState(false);
               await refInv.set({ _meta_empty: { _isEmptyMarker: true, updatedTs: Date.now() } });
             }
           } else {
-            await refInv.set(stripUndefinedDeep(sorted));
+            await refInv.set(stripUndefinedDeep(enriched));
+            // Sinkronkan ringkasan publik ke Client Order Tracker (aman privasi)
+            const toSync = Array.isArray(syncInvIds)
+              ? enriched.filter(x => syncInvIds.includes(x.id))
+              : enriched.slice(0, 12);
+            Promise.all(toSync.map(inv => syncOrderTrackerToCloud(inv))).catch(() => {});
           }
           return { ok: true };
         } catch (err) {
@@ -5168,6 +5950,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
         return {
           id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          trackToken: generateOrderTrackToken(),
           createdTs: Date.now(),
           invoiceNo: generateNextInvoiceNumber(invoices, realTodayStr),
           createdAt: realTodayStr,
@@ -5547,7 +6330,11 @@ const [pinInputModal, setPinInputModal] = useState(false);
             `────────────────────────\n` +
             `• *Total Dibayar : Rp ${calc.grandTotal.toLocaleString('id-ID')}*\n` +
             `• Terbilang : _${terbilangRupiah(calc.grandTotal)}_\n\n` +
-            `File PDF kwitansi berstempel resmi saya lampirkan di bawah ini. Terima kasih atas kerja samanya bersama ${portfolioData.displayName}.`
+            (inv.trackToken ? `• Pantau progres & hasil kerja sama:
+${getClientTrackerUrl(inv.trackToken)}
+
+` : '') +
+            `File PDF kwitansi resmi saya lampirkan di bawah ini. Terima kasih atas kerja samanya bareng ${portfolioData.displayName}.`
           );
         }
 
@@ -5579,7 +6366,11 @@ const [pinInputModal, setPinInputModal] = useState(false);
             `• DP Diterima : Rp ${calc.paidAmt.toLocaleString('id-ID')}\n` +
             `• *Sisa Pelunasan (H-1) : Rp ${calc.remainingAmt.toLocaleString('id-ID')}*\n\n` +
             `*Rekening Pelunasan:*\n${bankLines}\n\n` +
-            `File PDF bukti pembayaran DP resmi kami lampirkan untuk arsip. Terima kasih.`
+            (inv.trackToken ? `• Pantau progres live & konten secara real-time:
+${getClientTrackerUrl(inv.trackToken)}
+
+` : '') +
+            `File PDF bukti DP kami lampirkan untuk arsip. Terima kasih.`
           );
         }
 
@@ -5603,7 +6394,11 @@ const [pinInputModal, setPinInputModal] = useState(false);
             : `• *Pembayaran Penuh (100%) : Rp ${calc.grandTotal.toLocaleString('id-ID')}*\n`) +
           `────────────────────────\n` +
           `*Rekening Pembayaran:*\n${bankLines}\n\n` +
-          `File PDF invoice resmi saya lampirkan di bawah ini. Mohon konfirmasi bukti transfer setelah pembayaran agar slot segera kami kunci. Terima kasih.`
+          (inv.trackToken ? `• Link pantau status pesanan:
+${getClientTrackerUrl(inv.trackToken)}
+
+` : '') +
+          `File PDF invoice resmi saya lampirkan di bawah ini. Mohon konfirmasi bukti transfer setelah pembayaran agar jadwal segera kami kunci. Terima kasih.`
         );
       };
 
@@ -9321,6 +10116,415 @@ const togglePortfolioVisibility = () => {
         todayFreeCountTop: findAlternativeSlotsOnDate(realTodayStr, 120, 12).length,
         tomorrowFreeCountTop: findAlternativeSlotsOnDate(tomorrowStrTop, 120, 12).length
       }), [schedules, realTodayStr, tomorrowStrTop, nowTime, portfolioData]);
+
+
+      // 📦 V55.0: HALAMAN STATUS PESANAN & LAPORAN PROGRES KLIEN (?track=<TOKEN>)
+      if (activeTrackToken) {
+        const exitTrackerToMediaKit = () => {
+          setActiveTrackToken('');
+          try {
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, '', cleanUrl);
+          } catch (e) {}
+        };
+
+        const trk = clientTrackerData;
+        const trkProg = trk ? normalizeInvoiceProgress(trk) : null;
+        const trkTotals = trk?.totals || {};
+        const trkIssuer = trk?.issuer || {};
+        const mgrName = trkIssuer.managerName || portfolioData.managerName || 'Zy';
+        const mgrPhone = trkIssuer.managerPhone || portfolioData.managerPhone || '085159810102';
+        const creatorName = trkIssuer.displayName || portfolioData.displayName || 'Lisy';
+        const creatorHandle = trkIssuer.igHandle || portfolioData.igHandle || '@chocoovora';
+
+        const statusBadgeMap = {
+          NEGOTIATING: { id: 'Konfirmasi Jadwal', en: 'Scheduling', cls: 'tone-amber' },
+          UNPAID:      { id: 'Menunggu DP', en: 'Awaiting Deposit', cls: 'tone-amber' },
+          DP_PAID:     { id: 'DP Masuk • Berjalan', en: 'Deposit Paid • In Progress', cls: 'tone-blue' },
+          PAID:        { id: 'Lunas', en: 'Paid in Full', cls: 'tone-emerald' },
+          CANCELLED:   { id: 'Dibatalkan', en: 'Cancelled', cls: 'tone-rose' },
+          REFUNDED:    { id: 'Dana Dikembalikan', en: 'Refunded', cls: 'tone-rose' }
+        };
+        const stInfo = statusBadgeMap[trk?.status] || statusBadgeMap.UNPAID;
+        const isAllCompleted = Boolean(
+          trk && trkProg && trk.status === 'PAID' &&
+          (trkProg.targetLiveHours === 0 || trkProg.doneLiveHours >= trkProg.targetLiveHours) &&
+          (trkProg.targetVideoCount === 0 || trkProg.publishedVideoCount >= trkProg.targetVideoCount)
+        );
+
+        const sampleInfoMeta = trkProg
+          ? (SAMPLE_STATUS_OPTIONS.find(s => s.id === trkProg.sampleStatus) || SAMPLE_STATUS_OPTIONS[0])
+          : SAMPLE_STATUS_OPTIONS[0];
+
+        const copySafeText = (txt, okMsg) => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => notify(okMsg)).catch(() => notify(tx('Gagal menyalin otomatis.', 'Could not copy automatically.')));
+          } else {
+            notify(tx('Browser tidak mendukung salin otomatis.', 'Browser does not support auto-copy.'));
+          }
+        };
+
+        return h('div', { className: 'trk-page-wrap' },
+          toast && h('div', {
+            role: 'status',
+            'aria-live': 'polite',
+            style: {
+              position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)', zIndex: 98,
+              background: 'rgba(15, 19, 28, 0.96)', color: '#F5DFB0', padding: '10px 20px', borderRadius: '999px',
+              fontSize: '12.5px', fontWeight: 700, border: '1px solid rgba(212, 175, 106, 0.55)',
+              boxShadow: '0 14px 36px rgba(10, 14, 24, 0.36)', maxWidth: 'calc(100vw - 28px)', textAlign: 'center', pointerEvents: 'none'
+            }
+          }, `✦ ${toast}`),
+
+          // SLIM EXECUTIVE HEADER
+          h('header', { className: 'trk-topbar', 'data-export-hide': '1' },
+            h('div', { className: 'trk-topbar-inner' },
+              h('div', { className: 'flex items-center gap-2-5', style: { gap: '10px', minWidth: 0 } },
+                h('div', { className: 'lux-brand-avatar', style: { width: '38px', height: '38px' } },
+                  hRaw(ProfilePhotoSlideshow, {
+                    photos: getAllProfilePhotos(portfolioData),
+                    intervalSec: portfolioData.profilePhotoIntervalSec || 4,
+                    alt: creatorName,
+                    fallbackSrc: DEFAULT_AVATAR_SVG,
+                    resolveFn: resolvePortfolioImageUrl,
+                    showDots: false,
+                    style: { borderRadius: '10px' }
+                  })
+                ),
+                h('div', { style: { minWidth: 0 } },
+                  h('div', { className: 'font-display', style: { fontSize: '15.5px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.15 } },
+                    `${creatorName} • ${tx('Pantau Pesanan', 'Order Progress')}`
+                  ),
+                  h('div', { style: { fontSize: '11px', color: '#A8B4C7', fontWeight: 500 } }, creatorHandle)
+                )
+              ),
+              h('div', { className: 'flex items-center gap-2' },
+                h('div', { className: 'lux-lang-switch', role: 'group', 'aria-label': 'Language switcher' },
+                  h('button', { type: 'button', className: `lux-lang-btn ${lang === 'id' ? 'active' : ''}`, onClick: () => handleSetLang('id') }, 'ID'),
+                  h('button', { type: 'button', className: `lux-lang-btn ${lang === 'en' ? 'active' : ''}`, onClick: () => handleSetLang('en') }, 'EN')
+                ),
+                h('button', {
+                  type: 'button',
+                  className: 'trk-mediakit-btn',
+                  onClick: exitTrackerToMediaKit
+                }, tx('Media Kit ↗', 'Media Kit ↗'))
+              )
+            )
+          ),
+
+          h('main', { className: 'trk-main' },
+            clientTrackerLoading && h('div', { className: 'trk-state-card' },
+              h('div', { style: { fontSize: '26px', marginBottom: '6px' } }, '⏳'),
+              h('div', { style: { fontSize: '15px', fontWeight: 800, color: '#141821' } }, tx('Memuat progres pesanan...', 'Loading order progress...')),
+              h('div', { style: { fontSize: '12.5px', color: '#526072', marginTop: '4px' } }, tx('Mengambil data terbaru secara real-time.', 'Fetching the latest real-time updates.'))
+            ),
+
+            !clientTrackerLoading && !trk && h('div', { className: 'trk-state-card' },
+              h('div', { style: { fontSize: '28px', marginBottom: '6px' } }, '🔎'),
+              h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#141821' } },
+                clientTrackerError === 'rules_locked'
+                  ? tx('Akses halaman lacak belum dibuka di pengaturan server.', 'Tracker access is not enabled on the server yet.')
+                  : tx('Link pesanan tidak ditemukan atau sudah berakhir.', 'This order link was not found or is no longer active.')
+              ),
+              h('p', { style: { fontSize: '12.5px', color: '#526072', marginTop: '6px', maxWidth: '420px', lineHeight: 1.55 } },
+                tx(
+                  'Pastikan tautan yang dibuka sesuai dengan yang dikirim Manager. Kalau masih berkendala, langsung kabari kami lewat WhatsApp.',
+                  'Please double-check the link shared by our Manager, or message us directly on WhatsApp for assistance.'
+                )
+              ),
+              h('div', { className: 'flex items-center justify-center gap-2 flex-wrap', style: { marginTop: '14px' } },
+                h('a', {
+                  href: `https://wa.me/${formatWaPhone(mgrPhone)}?text=${encodeURIComponent(tx(`Halo Kak ${mgrName}, saya ingin menanyakan link status pesanan dengan kode ${activeTrackToken}.`, `Hi ${mgrName}, I'd like to check on order tracking link ${activeTrackToken}.`))}`,
+                  target: '_blank', rel: 'noopener noreferrer',
+                  className: 'btn btn-emerald', style: { textDecoration: 'none' }
+                }, tx(`💬 Chat Manager ${mgrName}`, `💬 Chat Manager ${mgrName}`)),
+                h('button', { type: 'button', className: 'btn btn-soft', onClick: exitTrackerToMediaKit }, tx('Buka Media Kit', 'Open Media Kit'))
+              )
+            ),
+
+            !clientTrackerLoading && trk && trkProg && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '16px' } },
+              h('div', { id: 'pf-client-tracker-printable', className: 'trk-sheet-stack' },
+                // 1. HERO STATUS CARD
+                h('div', { className: `trk-hero-card ${isAllCompleted ? 'is-complete' : ''}` },
+                  h('div', { className: 'trk-hero-top' },
+                    h('div', { style: { minWidth: 0 } },
+                      h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                        h('span', { className: `trk-status-pill ${isAllCompleted ? 'tone-gold' : stInfo.cls}` },
+                          isAllCompleted ? tx('✦ CAMPAIGN SELESAI', '✦ CAMPAIGN COMPLETED') : tx(stInfo.id, stInfo.en)
+                        ),
+                        h('span', { className: 'trk-inv-no font-mono' }, trk.invoiceNo || activeTrackToken)
+                      ),
+                      h('h1', { className: 'font-display trk-brand-heading' }, trk.brandName || 'Brand Partner'),
+                      h('div', { className: 'trk-hero-meta' },
+                        trk.clientPic ? `PIC: ${trk.clientPic} • ` : '',
+                        tx(`Update terakhir: ${trkProg.updatedAtWib || 'Hari ini'}`, `Last updated: ${trkProg.updatedAtWib || 'Today'}`)
+                      )
+                    ),
+                    h('div', { className: 'trk-overall-box' },
+                      h('span', { className: 'trk-overall-lbl' }, tx('Progres Total', 'Overall Progress')),
+                      h('strong', { className: 'font-mono trk-overall-pct' }, `${trkProg.overallPct}%`),
+                      h('div', { className: 'trk-progress-track' },
+                        h('div', { className: 'trk-progress-fill', style: { width: `${trkProg.overallPct}%` } })
+                      )
+                    )
+                  ),
+                  isAllCompleted && h('div', { className: 'trk-complete-banner' },
+                    tx(
+                      '🎉 Seluruh sesi live & konten pada kerja sama ini sudah tuntas. Terima kasih atas kepercayaannya — laporan ini bisa langsung diunduh dalam format PDF untuk arsip tim.',
+                      '🎉 All live sessions and deliverables in this campaign are complete. Thank you for partnering with us — feel free to save this report as a PDF for your team records.'
+                    )
+                  ),
+                  trkProg.clientNote && h('div', { className: 'trk-note-callout' },
+                    h('strong', { style: { color: '#F4DFB4' } }, tx('Catatan Tim: ', 'Team Update: ')),
+                    h('span', null, trkProg.clientNote)
+                  )
+                ),
+
+                // 2. RINGKASAN 4 KARTU STATUS (PEMBAYARAN • SAMPEL • LIVE • KONTEN)
+                h('div', { className: 'trk-kpi-grid' },
+                  h('div', { className: 'trk-kpi-card' },
+                    h('span', { className: 'trk-kpi-lbl' }, tx('Pembayaran', 'Payment')),
+                    h('strong', { className: 'trk-kpi-val' }, tx(stInfo.id, stInfo.en)),
+                    h('span', { className: 'trk-kpi-sub font-mono' },
+                      trk.status === 'PAID'
+                        ? tx(`Total Rp ${(trkTotals.grandTotal || 0).toLocaleString('id-ID')}`, `Paid IDR ${(trkTotals.grandTotal || 0).toLocaleString('id-ID')}`)
+                        : trk.status === 'DP_PAID'
+                          ? tx(`Sisa Rp ${(trkTotals.remainingAmt || 0).toLocaleString('id-ID')}`, `Balance IDR ${(trkTotals.remainingAmt || 0).toLocaleString('id-ID')}`)
+                          : tx(`DP ${trkTotals.dpPct || 50}%: Rp ${(trkTotals.dpAmt || 0).toLocaleString('id-ID')}`, `${trkTotals.dpPct || 50}% Deposit: IDR ${(trkTotals.dpAmt || 0).toLocaleString('id-ID')}`)
+                    )
+                  ),
+                  h('div', { className: 'trk-kpi-card' },
+                    h('span', { className: 'trk-kpi-lbl' }, tx('Sampel Produk', 'Product Samples')),
+                    h('strong', { className: `trk-kpi-val tone-txt-${sampleInfoMeta.tone}` }, tx(sampleInfoMeta.idLabel, sampleInfoMeta.enLabel)),
+                    h('span', { className: 'trk-kpi-sub' }, trkProg.sampleNote || trk.sampleInfo || tx('Koordinasi via Manager', 'Coordinated via Manager'))
+                  ),
+                  h('div', { className: 'trk-kpi-card' },
+                    h('span', { className: 'trk-kpi-lbl' }, tx('Jam Live', 'Live Hours')),
+                    h('strong', { className: 'trk-kpi-val font-mono' },
+                      trkProg.targetLiveHours > 0 ? `${trkProg.doneLiveHours} / ${trkProg.targetLiveHours} ${tx('Jam', 'Hrs')}` : '—'
+                    ),
+                    h('span', { className: 'trk-kpi-sub' },
+                      trkProg.targetLiveHours > 0
+                        ? tx(`Sisa ${trkProg.remainingLiveHours} jam • ${trkProg.liveLogs.length} sesi`, `${trkProg.remainingLiveHours} hrs left • ${trkProg.liveLogs.length} sessions`)
+                        : tx('Tidak termasuk sesi live', 'No live sessions in order')
+                    )
+                  ),
+                  h('div', { className: 'trk-kpi-card' },
+                    h('span', { className: 'trk-kpi-lbl' }, tx('Konten Video', 'Video Content')),
+                    h('strong', { className: 'trk-kpi-val font-mono' },
+                      trkProg.targetVideoCount > 0 ? `${trkProg.publishedVideoCount} / ${trkProg.targetVideoCount} ${tx('Tayang', 'Live')}` : '—'
+                    ),
+                    h('span', { className: 'trk-kpi-sub' },
+                      trkProg.targetVideoCount > 0
+                        ? (() => {
+                            const revCnt = trkProg.videoItems.filter(v => v.stage === 'review').length;
+                            return revCnt > 0
+                              ? tx(`${revCnt} video menunggu review`, `${revCnt} awaiting review`)
+                              : tx(`${trkProg.videoPct || 0}% selesai tayang`, `${trkProg.videoPct || 0}% published`);
+                          })()
+                        : tx('Tidak termasuk konten video', 'No videos in order')
+                    )
+                  )
+                ),
+
+                // 3. INFO REKENING PEMBAYARAN (HANYA MUNCUL JIKA BELUM LUNAS)
+                trk.bank && trk.bank.bankAccountNo && !/Isi Nomor Rekening/i.test(trk.bank.bankAccountNo) && h('div', { className: 'trk-panel trk-bank-panel' },
+                  h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+                    h('div', null,
+                      h('div', { className: 'trk-sec-kicker' }, tx('INFO PEMBAYARAN', 'PAYMENT DETAILS')),
+                      h('div', { style: { fontSize: '14px', fontWeight: 800, color: '#141821', marginTop: '2px' } },
+                        `${trk.bank.bankName} — `,
+                        h('span', { className: 'font-mono' }, trk.bank.bankAccountNo),
+                        ` (${trk.bank.bankAccountHolder})`
+                      ),
+                      trk.bank.bank2AccountNo && h('div', { style: { fontSize: '12px', color: '#475569', marginTop: '2px' } },
+                        `${trk.bank.bank2Name}: `,
+                        h('span', { className: 'font-mono', style: { fontWeight: 700 } }, trk.bank.bank2AccountNo),
+                        ` (${trk.bank.bank2AccountHolder})`
+                      )
+                    ),
+                    h('button', {
+                      type: 'button',
+                      className: 'btn btn-soft',
+                      'data-export-hide': '1',
+                      onClick: () => copySafeText(trk.bank.bankAccountNo, tx('Nomor rekening disalin.', 'Account number copied.'))
+                    }, tx('📋 Salin No. Rekening', '📋 Copy Account No.'))
+                  )
+                ),
+
+                // 4. BLOK PROGRES LIVE STREAMING
+                (trkProg.targetLiveHours > 0 || trkProg.liveLogs.length > 0) && h('div', { className: 'trk-panel' },
+                  h('div', { className: 'trk-panel-head' },
+                    h('div', null,
+                      h('span', { className: 'trk-sec-kicker' }, tx('PROGRES LIVE STREAMING', 'LIVE STREAMING PROGRESS')),
+                      h('h2', { className: 'font-display trk-panel-title' },
+                        tx(`${trkProg.doneLiveHours} dari ${trkProg.targetLiveHours} Jam Terlaksana`, `${trkProg.doneLiveHours} of ${trkProg.targetLiveHours} Hours Completed`)
+                      )
+                    ),
+                    h('div', { className: 'trk-live-stats-row' },
+                      h('span', { className: 'trk-pill-stat is-green font-mono' }, tx(`Selesai: ${trkProg.doneLiveHours} jam`, `Done: ${trkProg.doneLiveHours}h`)),
+                      h('span', { className: 'trk-pill-stat is-amber font-mono' }, tx(`Sisa: ${trkProg.remainingLiveHours} jam`, `Left: ${trkProg.remainingLiveHours}h`)),
+                      h('span', { className: 'trk-pill-stat is-dark font-mono' }, tx(`${trkProg.liveLogs.length} hari sesi`, `${trkProg.liveLogs.length} sessions`))
+                    )
+                  ),
+                  h('div', { className: 'trk-bar-wrap' },
+                    h('div', { className: 'trk-bar-fill is-emerald', style: { width: `${trkProg.livePct || 0}%` } })
+                  ),
+                  trk.scheduleSummary && h('div', { className: 'trk-sched-hint' },
+                    h('strong', null, tx('Jadwal Terjadwal: ', 'Scheduled Dates: ')),
+                    trk.scheduleSummary
+                  ),
+                  trkProg.liveLogs.length === 0
+                    ? h('div', { className: 'trk-empty-inline' },
+                        tx('Belum ada sesi live yang selesai. Rekap harian akan muncul otomatis di sini begitu sesi pertama berjalan.', 'No completed live sessions yet. Daily session logs will appear here once the first broadcast wraps.')
+                      )
+                    : h('div', { className: 'trk-live-log-list' },
+                        trkProg.liveLogs.map((lg, idx) => h('div', { key: lg.id || idx, className: 'trk-live-log-row' },
+                          h('div', { className: 'trk-log-num font-mono' }, `#${idx + 1}`),
+                          h('div', { style: { flex: 1, minWidth: 0 } },
+                            h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                              h('strong', { style: { fontSize: '13px', color: '#141821' } }, formatPrettyDate(lg.date, false)),
+                              (lg.startTime && lg.endTime) && h('span', { className: 'font-mono', style: { fontSize: '11.5px', color: '#475569', fontWeight: 700 } }, `${lg.startTime}–${lg.endTime} WIB`),
+                              h('span', { className: 'trk-plat-chip' }, lg.platform || 'TikTok Live')
+                            ),
+                            lg.note && h('div', { style: { fontSize: '12px', color: '#526072', marginTop: '3px', lineHeight: 1.45 } }, lg.note)
+                          ),
+                          h('div', { className: 'trk-log-hrs font-mono' }, `${lg.hours} ${tx('Jam', 'Hrs')}`)
+                        ))
+                      )
+                ),
+
+                // 5. BLOK PROGRES KONTEN VIDEO (PIPELINE PER VIDEO)
+                (trkProg.targetVideoCount > 0 || trkProg.videoItems.length > 0) && h('div', { className: 'trk-panel' },
+                  h('div', { className: 'trk-panel-head' },
+                    h('div', null,
+                      h('span', { className: 'trk-sec-kicker' }, tx('PROGRES KONTEN VIDEO', 'VIDEO CONTENT PIPELINE')),
+                      h('h2', { className: 'font-display trk-panel-title' },
+                        tx(`${trkProg.publishedVideoCount} dari ${trkProg.targetVideoCount} Konten Sudah Tayang`, `${trkProg.publishedVideoCount} of ${trkProg.targetVideoCount} Videos Published`)
+                      )
+                    ),
+                    h('span', { className: 'trk-pill-stat is-dark font-mono' }, `${trkProg.videoPct || 0}%`)
+                  ),
+                  h('div', { className: 'trk-bar-wrap' },
+                    h('div', { className: 'trk-bar-fill is-gold', style: { width: `${trkProg.videoPct || 0}%` } })
+                  ),
+                  trkProg.videoItems.length === 0
+                    ? h('div', { className: 'trk-empty-inline' },
+                        tx('Daftar produksi video sedang disiapkan tim kami.', 'Video production schedule is being prepared by our team.')
+                      )
+                    : h('div', { className: 'trk-video-grid' },
+                        trkProg.videoItems.map((vid, vIdx) => {
+                          const stMeta = VIDEO_STAGE_FLOW.find(s => s.id === vid.stage) || VIDEO_STAGE_FLOW[0];
+                          const isReview = vid.stage === 'review';
+                          const isPub = vid.stage === 'published';
+                          const safeHref = /^https?:\/\//i.test(String(vid.linkUrl || '').trim()) ? String(vid.linkUrl).trim() : '';
+                          return h('div', { key: vid.id || vIdx, className: `trk-video-card ${isPub ? 'is-done' : isReview ? 'is-review' : ''}` },
+                            h('div', { className: 'flex items-start justify-between gap-2' },
+                              h('div', { style: { minWidth: 0 } },
+                                h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                                  h('span', { className: 'trk-plat-chip' }, vid.platform || 'TikTok'),
+                                  h('span', { className: `trk-stage-pill tone-${stMeta.tone}` }, tx(stMeta.idLabel, stMeta.enLabel))
+                                ),
+                                h('div', { className: 'trk-vid-title' }, vid.title || `Video #${vIdx + 1}`)
+                              ),
+                              vid.updatedAt && h('span', { className: 'font-mono', style: { fontSize: '10px', color: '#64748B', whiteSpace: 'nowrap' } }, vid.updatedAt)
+                            ),
+                            vid.note && h('div', { className: 'trk-vid-note' }, vid.note),
+                            (safeHref || vid.sparkCode || isReview) && h('div', { className: 'trk-vid-actions', 'data-export-hide': isReview && !safeHref && !vid.sparkCode ? '1' : undefined },
+                              safeHref && h('a', {
+                                href: safeHref,
+                                target: '_blank', rel: 'noopener noreferrer',
+                                className: 'trk-link-btn'
+                              }, isPub ? tx('▶ Lihat Video Tayang ↗', '▶ Watch Live Video ↗') : tx('👁️ Lihat Draft Video ↗', '👁️ Preview Draft ↗')),
+                              vid.sparkCode && h('button', {
+                                type: 'button',
+                                className: 'trk-spark-btn',
+                                onClick: () => copySafeText(vid.sparkCode, tx('Kode Spark Ads disalin.', 'Spark Ads code copied.'))
+                              }, tx(`📋 Salin Spark Ads${vid.sparkExpiry ? ` (s/d ${vid.sparkExpiry})` : ''}`, `📋 Copy Spark Ads${vid.sparkExpiry ? ` (exp ${vid.sparkExpiry})` : ''}`)),
+                              isReview && h('div', { className: 'trk-review-row', 'data-export-hide': '1' },
+                                h('a', {
+                                  href: `https://wa.me/${formatWaPhone(mgrPhone)}?text=${encodeURIComponent(tx(`Halo Kak ${mgrName}, draft "${vid.title}" untuk ${trk.brandName} (${trk.invoiceNo}) sudah kami cek dan oke untuk tayang ya.`, `Hi ${mgrName}, we reviewed the draft "${vid.title}" for ${trk.brandName} (${trk.invoiceNo}) and approve it for publishing.`))}`,
+                                  target: '_blank', rel: 'noopener noreferrer',
+                                  className: 'trk-approve-btn'
+                                }, tx('✓ Setujui Tayang', '✓ Approve Draft')),
+                                h('a', {
+                                  href: `https://wa.me/${formatWaPhone(mgrPhone)}?text=${encodeURIComponent(tx(`Halo Kak ${mgrName}, untuk draft "${vid.title}" (${trk.brandName} • ${trk.invoiceNo}), ada sedikit catatan revisi:\n- `, `Hi ${mgrName}, for draft "${vid.title}" (${trk.brandName} • ${trk.invoiceNo}), here are our revision notes:\n- `))}`,
+                                  target: '_blank', rel: 'noopener noreferrer',
+                                  className: 'trk-revise-btn'
+                                }, tx('✎ Kirim Catatan Revisi', '✎ Request Revision'))
+                              )
+                            )
+                          );
+                        })
+                      )
+                ),
+
+                // 6. RINCIAN LAYANAN & RINGKASAN BIAYA
+                h('div', { className: 'trk-panel' },
+                  h('div', { className: 'trk-panel-head', style: { marginBottom: '6px' } },
+                    h('div', null,
+                      h('span', { className: 'trk-sec-kicker' }, tx('RINCIAN PESANAN', 'ORDER SUMMARY')),
+                      h('h2', { className: 'font-display trk-panel-title' }, tx('Daftar Layanan & Tagihan', 'Services & Billing Summary'))
+                    )
+                  ),
+                  h('div', { className: 'trk-items-list' },
+                    (trk.items || []).map((it, idx) => h('div', { key: idx, className: 'trk-item-row' },
+                      h('div', { style: { minWidth: 0 } },
+                        h('div', { style: { fontSize: '13px', fontWeight: 700, color: '#141821' } }, it.name),
+                        h('div', { className: 'font-mono', style: { fontSize: '11px', color: '#64748B' } },
+                          `${it.qty} ${it.unitLabel || ''} × Rp ${(Number(it.unitPrice) || 0).toLocaleString('id-ID')}`
+                        )
+                      ),
+                      h('strong', { className: 'font-mono', style: { fontSize: '13px', color: '#141821', whiteSpace: 'nowrap' } },
+                        `Rp ${((Number(it.qty) || 0) * (Number(it.unitPrice) || 0)).toLocaleString('id-ID')}`
+                      )
+                    ))
+                  ),
+                  h('div', { className: 'trk-totals-box' },
+                    trkTotals.discountAmt > 0 && h('div', { className: 'trk-tot-line' },
+                      h('span', null, `${tx('Potongan', 'Discount')}${trkTotals.discountNote ? ` (${trkTotals.discountNote})` : ''}`),
+                      h('span', { className: 'font-mono', style: { color: '#047857', fontWeight: 700 } }, `- Rp ${trkTotals.discountAmt.toLocaleString('id-ID')}`)
+                    ),
+                    trkTotals.extraFee > 0 && h('div', { className: 'trk-tot-line' },
+                      h('span', null, trkTotals.extraFeeLabel || tx('Biaya Tambahan', 'Additional Fee')),
+                      h('span', { className: 'font-mono' }, `Rp ${trkTotals.extraFee.toLocaleString('id-ID')}`)
+                    ),
+                    h('div', { className: 'trk-tot-line is-grand' },
+                      h('span', null, tx('Total Kerja Sama', 'Total Investment')),
+                      h('strong', { className: 'font-mono' }, `Rp ${(trkTotals.grandTotal || 0).toLocaleString('id-ID')}`)
+                    ),
+                    trkTotals.paidAmt > 0 && h('div', { className: 'trk-tot-line' },
+                      h('span', null, tx('Sudah Diterima', 'Amount Paid')),
+                      h('strong', { className: 'font-mono', style: { color: '#047857' } }, `Rp ${trkTotals.paidAmt.toLocaleString('id-ID')}`)
+                    ),
+                    trkTotals.remainingAmt > 0 && h('div', { className: 'trk-tot-line' },
+                      h('span', null, tx('Sisa Pelunasan', 'Remaining Balance')),
+                      h('strong', { className: 'font-mono', style: { color: '#B45309' } }, `Rp ${trkTotals.remainingAmt.toLocaleString('id-ID')}`)
+                    )
+                  )
+                )
+              ),
+
+              // 7. ACTION BAR KLIEN (UNDUH PDF LAPORAN & CHAT MANAGER)
+              h('div', { className: 'trk-action-footer', 'data-export-hide': '1' },
+                h('button', {
+                  type: 'button',
+                  className: 'btn btn-pink',
+                  style: { padding: '11px 18px', fontSize: '12.5px' },
+                  disabled: clientTrackerExporting,
+                  onClick: () => exportClientProgressPDF(trk)
+                }, clientTrackerExporting ? tx('⏳ Menyiapkan PDF...', '⏳ Generating PDF...') : tx('📄 Unduh Laporan Progres (PDF)', '📄 Download Progress Report (PDF)')),
+                h('a', {
+                  href: `https://wa.me/${formatWaPhone(mgrPhone)}?text=${encodeURIComponent(tx(`Halo Kak ${mgrName}, saya ingin koordinasi mengenai pesanan *${trk.brandName}* (${trk.invoiceNo}).`, `Hi ${mgrName}, I'd like to follow up on order *${trk.brandName}* (${trk.invoiceNo}).`))}`,
+                  target: '_blank', rel: 'noopener noreferrer',
+                  className: 'btn btn-emerald',
+                  style: { padding: '11px 18px', fontSize: '12.5px', textDecoration: 'none' }
+                }, tx(`💬 Chat Manager ${mgrName}`, `💬 Chat Manager ${mgrName}`))
+              )
+            )
+          )
+        );
+      }
 
       return h('div', null,
         toast && h('div', {
@@ -19200,6 +20404,88 @@ const togglePortfolioVisibility = () => {
             );
           };
 
+          const openInvoiceProgress = async (inv) => {
+            if (!inv) return;
+            let workingInv = inv;
+            if (!inv.trackToken || inv.isUnread) {
+              const tok = inv.trackToken || generateOrderTrackToken();
+              const nextList = invoices.map(x => x.id === inv.id ? { ...x, trackToken: tok, isUnread: false } : x);
+              workingInv = { ...inv, trackToken: tok, isUnread: false };
+              await saveInvoicesToCloud(nextList, [inv.id]);
+            } else {
+              // Pastikan dokumen tracker terbaru langsung tersinkron saat Admin membukanya
+              syncOrderTrackerToCloud(inv);
+            }
+            setProgressInvoiceId(workingInv.id);
+            setPreviewInvoiceId(workingInv.id);
+            setNewLiveLogDraft(prev => ({ ...prev, date: realTodayStr }));
+            setBillingTab('progress');
+          };
+
+          const updateInvoiceProgressCloud = async (invId, updaterFn, toastMsg = '') => {
+            const targetInv = invoices.find(x => x && x.id === invId);
+            if (!targetInv) return;
+            const curProg = normalizeInvoiceProgress(targetInv);
+            const nextProgRaw = updaterFn(curProg, targetInv);
+            const nowStamp = getRealtimeWibStamp(new Date());
+            const cleanProg = {
+              sampleStatus: nextProgRaw.sampleStatus,
+              sampleNote: nextProgRaw.sampleNote || '',
+              targetLiveHours: Math.max(0, Number(nextProgRaw.targetLiveHours) || 0),
+              liveLogs: Array.isArray(nextProgRaw.liveLogs) ? nextProgRaw.liveLogs : [],
+              targetVideoCount: Math.max(0, Number(nextProgRaw.targetVideoCount) || 0),
+              videoItems: Array.isArray(nextProgRaw.videoItems) ? nextProgRaw.videoItems : [],
+              clientNote: nextProgRaw.clientNote || '',
+              updatedAtWib: nowStamp.fullLabel
+            };
+            const tok = targetInv.trackToken || generateOrderTrackToken();
+            const nextList = invoices.map(x => x.id === invId ? { ...x, trackToken: tok, progress: cleanProg, isUnread: false } : x);
+            await saveInvoicesToCloud(nextList, [invId]);
+            if (activeInvoiceDraft && activeInvoiceDraft.id === invId) {
+              setActiveInvoiceDraft(prev => prev ? { ...prev, trackToken: tok, progress: cleanProg } : prev);
+            }
+            if (toastMsg) notify(toastMsg);
+          };
+
+          const handlePullCalendarSessionsToProgress = async (inv) => {
+            if (!inv) return;
+            const linked = getLinkedSchedulesForInvoice(inv, schedules)
+              .filter(s => s && s.status !== 'PENDING' && s.status !== 'OFF');
+            if (linked.length === 0) {
+              notify('Belum ada jadwal terkunci di kalender untuk pesanan ini.');
+              return;
+            }
+            const curProg = normalizeInvoiceProgress(inv);
+            const existingCalIds = new Set(curProg.liveLogs.map(l => l.fromCalendarId).filter(Boolean));
+            const toAdd = [];
+            linked.forEach(s => {
+              if (existingCalIds.has(s.id)) return;
+              const hrs = calculateDurationHours(s.start_time, s.end_time);
+              if (hrs <= 0) return;
+              const plat = /shopee/i.test(`${s.title || ''} ${s.notes || ''}`)
+                ? (/tiktok/i.test(`${s.title || ''} ${s.notes || ''}`) ? 'TikTok & Shopee' : 'Shopee Live')
+                : 'TikTok Live';
+              toAdd.push({
+                id: `ll_cal_${s.id}_${Date.now()}`,
+                date: s.date,
+                startTime: s.start_time,
+                endTime: s.end_time,
+                hours: hrs,
+                platform: plat,
+                note: s.notes ? String(s.notes).split('\n')[0].slice(0, 80) : '',
+                fromCalendarId: s.id
+              });
+            });
+            if (toAdd.length === 0) {
+              notify('Semua sesi dari kalender sudah tercatat di laporan.');
+              return;
+            }
+            await updateInvoiceProgressCloud(inv.id, (p) => ({
+              ...p,
+              liveLogs: [...p.liveLogs, ...toAdd].sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`))
+            }), `✅ ${toAdd.length} sesi dari kalender berhasil ditambahkan ke progres.`);
+          };
+
           const openInvoicePreview = (inv) => {
             if (!inv) return;
             if (inv.isUnread) {
@@ -19389,11 +20675,14 @@ const togglePortfolioVisibility = () => {
               releasedCount = relRes?.releasedCount || 0;
             }
 
-            // Bersihkan sisa draft di inbox publik (jika berasal dari checkout Rate Card) agar tidak muncul ulang
+            // Bersihkan sisa draft di inbox publik & link tracker klien
             if (firebaseDb && targetId) {
               try {
                 await firebaseDb.ref(`alisya_public_invoice_inbox/${targetId}`).remove();
               } catch (e) {}
+            }
+            if (matchedInvObj && matchedInvObj.trackToken) {
+              await removeOrderTrackerFromCloud(matchedInvObj);
             }
 
             const res = await saveInvoicesToCloud(nextList);
@@ -19419,8 +20708,8 @@ const togglePortfolioVisibility = () => {
               // HEADER RINGKAS
               h('div', { className: 'pf-editor-header' },
                 h('div', null,
-                  h('div', { style: { fontSize: '10px', fontWeight: 800, color: '#E8C06F', letterSpacing: '0.07em', textTransform: 'uppercase' } }, '🧾 KWITANSI & TAGIHAN ADMIN • V50.0'),
-                  h('h3', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '15.5px' : '18px', fontWeight: 800, color: '#FFFFFF', marginTop: '2px' } }, 'Kelola Order Rate Card & Kwitansi PDF')
+                  h('div', { style: { fontSize: '10px', fontWeight: 800, color: '#E8C06F', letterSpacing: '0.07em', textTransform: 'uppercase' } }, '🧾 KWITANSI, TAGIHAN & PROGRES KLIEN'),
+                  h('h3', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '15.5px' : '18px', fontWeight: 800, color: '#FFFFFF', marginTop: '2px' } }, 'Kelola Order, Kwitansi PDF & Link Lacak')
                 ),
                 h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                   h('button', {
@@ -19450,12 +20739,13 @@ const togglePortfolioVisibility = () => {
                 )
               ),
 
-              // 3 TAB UTAMA (BERSIH & LANGSUNG PAHAM)
+              // 4 TAB UTAMA (DAFTAR • BUAT • PREVIEW PDF • PROGRES & LINK KLIEN)
               h('div', { className: 'pf-editor-tabs' },
                 [
                   { id: 'list', label: `📋 Daftar (${invoices.length})${unreadOrderCount > 0 ? ` • ${unreadOrderCount} Baru` : ''}` },
                   { id: 'edit', label: activeInvoiceDraft ? `✏️ Isi Cepat (${activeInvoiceDraft.brandName || 'Baru'})` : '✏️ Buat Kwitansi' },
-                  previewInv && { id: 'preview', label: '📄 Preview PDF & WA Manual' }
+                  previewInv && { id: 'preview', label: '📄 Preview PDF & WA' },
+                  (invoices.find(x => x.id === progressInvoiceId) || previewInv) && { id: 'progress', label: '📊 Progres & Link Klien' }
                 ].filter(Boolean).map(tb => h('button', {
                   key: tb.id,
                   type: 'button',
@@ -19464,6 +20754,9 @@ const togglePortfolioVisibility = () => {
                     if (tb.id === 'edit' && !activeInvoiceDraft) {
                       setActiveInvoiceDraft(createBlankInvoiceDraft(false));
                       setBillingShowAdvanced(false);
+                    } else if (tb.id === 'progress') {
+                      const targetP = invoices.find(x => x.id === progressInvoiceId) || previewInv;
+                      if (targetP) { openInvoiceProgress(targetP); return; }
                     }
                     setBillingTab(tb.id);
                   }
@@ -20392,6 +21685,16 @@ const togglePortfolioVisibility = () => {
                                   onClick: () => openInvoicePreview(inv)
                                 }, '📄 Preview & PDF'),
                                 h('button', {
+                                  type: 'button', className: 'pf-editor-icon-btn',
+                                  style: { background: '#FFFBEB', color: '#92400E', borderColor: '#F59E0B', fontWeight: 800 },
+                                  onClick: () => openInvoiceProgress(inv),
+                                  title: 'Update progres live & video konten + salin link pantau klien'
+                                }, (() => {
+                                  const pQuick = normalizeInvoiceProgress(inv);
+                                  const hasProg = pQuick.targetLiveHours > 0 || pQuick.targetVideoCount > 0;
+                                  return hasProg ? `📊 Progres (${pQuick.overallPct}%)` : '📊 Progres & Link';
+                                })()),
+                                h('button', {
                                   type: 'button', className: 'btn btn-emerald', style: { padding: '6.5px 11px', fontSize: '11px' },
                                   onClick: () => handleOpenManualClientWa(inv, 'auto'),
                                   title: inv.clientPhone ? `Buka chat WA ke ${inv.clientPhone}` : 'Lengkapi nomor WA klien di menu Edit'
@@ -21158,6 +22461,397 @@ const togglePortfolioVisibility = () => {
                 })(),
 
                 // =============================================================
+                // TAB 4: UPDATE CEPAT PROGRES LIVE, KONTEN & LINK LACAK KLIEN
+                // =============================================================
+                billingTab === 'progress' && (() => {
+                  const pInv = invoices.find(x => x.id === progressInvoiceId) || previewInv || invoices[0] || null;
+                  if (!pInv) {
+                    return h('div', { className: 'pf-editor-card', style: { textAlign: 'center', padding: '24px' } },
+                      'Pilih salah satu kwitansi dari tab Daftar untuk mengatur progresnya.'
+                    );
+                  }
+                  const prog = normalizeInvoiceProgress(pInv);
+                  const trackUrl = getClientTrackerUrl(pInv.trackToken);
+
+                  const quickAddLiveHours = async (hrsVal) => {
+                    const numH = Math.max(0.5, Number(hrsVal) || 2);
+                    const newEntry = {
+                      id: `ll_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+                      date: newLiveLogDraft.date || realTodayStr,
+                      startTime: newLiveLogDraft.startTime || '',
+                      endTime: newLiveLogDraft.endTime || '',
+                      hours: numH,
+                      platform: newLiveLogDraft.platform || 'TikTok Live',
+                      note: String(newLiveLogDraft.note || '').trim()
+                    };
+                    await updateInvoiceProgressCloud(pInv.id, (p) => ({
+                      ...p,
+                      liveLogs: [...p.liveLogs, newEntry].sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`))
+                    }), `✅ +${numH} jam live tercatat (${prog.doneLiveHours + numH}/${prog.targetLiveHours || numH} jam).`);
+                    setNewLiveLogDraft(prev => ({ ...prev, note: '' }));
+                  };
+
+                  const advanceVideoStage = async (vIdx) => {
+                    const orderFlow = ['queued', 'shooting', 'editing', 'review', 'published'];
+                    const curItem = prog.videoItems[vIdx];
+                    if (!curItem) return;
+                    let nextStage = 'published';
+                    if (curItem.stage === 'revision') nextStage = 'review';
+                    else {
+                      const pos = orderFlow.indexOf(curItem.stage);
+                      nextStage = pos >= 0 && pos < orderFlow.length - 1 ? orderFlow[pos + 1] : 'published';
+                    }
+                    const nextLabel = (VIDEO_STAGE_FLOW.find(s => s.id === nextStage) || {}).idLabel || nextStage;
+                    const stampShort = getRealtimeWibStamp(new Date()).prettyDate;
+                    await updateInvoiceProgressCloud(pInv.id, (p) => ({
+                      ...p,
+                      videoItems: p.videoItems.map((v, i) => i === vIdx ? { ...v, stage: nextStage, updatedAt: stampShort } : v)
+                    }), `🎬 ${curItem.title} → ${nextLabel}`);
+                  };
+
+                  const updateVideoField = (vIdx, field, val) => {
+                    const stampShort = getRealtimeWibStamp(new Date()).prettyDate;
+                    updateInvoiceProgressCloud(pInv.id, (p) => ({
+                      ...p,
+                      videoItems: p.videoItems.map((v, i) => i === vIdx ? { ...v, [field]: val, updatedAt: stampShort } : v)
+                    }));
+                  };
+
+                  const addVideoRow = () => {
+                    const nextNum = prog.videoItems.length + 1;
+                    updateInvoiceProgressCloud(pInv.id, (p) => ({
+                      ...p,
+                      targetVideoCount: Math.max(p.targetVideoCount, nextNum),
+                      videoItems: [
+                        ...p.videoItems,
+                        { id: `vi_${Date.now()}_${nextNum}`, title: `Video #${nextNum}`, platform: 'TikTok', stage: 'queued', linkUrl: '', sparkCode: '', sparkExpiry: '', note: '', updatedAt: '' }
+                      ]
+                    }), `🎬 Video #${nextNum} ditambahkan.`);
+                  };
+
+                  const handleSendProgressWa = () => {
+                    const phoneClean = formatWaPhone(pInv.clientPhone);
+                    const isValidDirect = phoneClean && !SERVER_PARTNER_CODES.includes(phoneClean) && phoneClean.length >= 10;
+                    const msg = buildProgressUpdateWaMessage(pInv);
+                    if (!isValidDirect) {
+                      if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+                      notify('📋 Nomor WA belum diisi — teks rekap progres sudah disalin, tinggal tempel di chat klien.');
+                      return;
+                    }
+                    window.open(`https://api.whatsapp.com/send?phone=${phoneClean}&text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+                    notify(`💬 Membuka WhatsApp update progres ke ${pInv.brandName}.`);
+                  };
+
+                  return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '13px' } },
+                    // CARD A: LINK LACAK KLIEN & AKSI KIRIM
+                    h('div', {
+                      className: 'pf-editor-card',
+                      style: { background: 'linear-gradient(135deg, #10141E 0%, #1C2538 100%)', color: '#FFFFFF', border: '1.5px solid #C89B54' }
+                    },
+                      h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+                        h('div', null,
+                          h('span', { style: { fontSize: '10px', fontWeight: 800, color: '#EBD09B', letterSpacing: '0.07em' } }, `LINK PANTAU KLIEN • ${pInv.invoiceNo}`),
+                          h('div', { style: { fontSize: '15.5px', fontWeight: 800, color: '#FFFFFF', marginTop: '2px' } }, `${pInv.brandName} (${prog.overallPct}% selesai)`)
+                        ),
+                        h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                          h('button', {
+                            type: 'button', className: 'btn btn-gold', style: { padding: '6.5px 12px', fontSize: '11.5px' },
+                            onClick: () => {
+                              if (navigator.clipboard && trackUrl) {
+                                navigator.clipboard.writeText(trackUrl).then(() => notify('📋 Link pantau klien berhasil disalin.'));
+                              }
+                            }
+                          }, '📋 Salin Link Klien'),
+                          h('a', {
+                            href: trackUrl,
+                            target: '_blank', rel: 'noopener noreferrer',
+                            className: 'btn btn-header', style: { padding: '6.5px 11px', fontSize: '11.5px', textDecoration: 'none' }
+                          }, '👁️ Buka ↗'),
+                          h('button', {
+                            type: 'button', className: 'btn btn-emerald', style: { padding: '6.5px 12px', fontSize: '11.5px' },
+                            onClick: handleSendProgressWa
+                          }, '💬 Kirim Update WA')
+                        )
+                      ),
+                      h('div', {
+                        className: 'font-mono',
+                        style: {
+                          fontSize: '11px', color: '#CBD5E1', background: 'rgba(255,255,255,0.07)',
+                          border: '1px solid rgba(255,255,255,0.14)', borderRadius: '9px', padding: '7px 10px',
+                          wordBreak: 'break-all'
+                        }
+                      }, trackUrl)
+                    ),
+
+                    // CARD B: STATUS SAMPEL & CATATAN UNTUK KLIEN
+                    h('div', { className: 'pf-editor-card' },
+                      h('div', { style: { fontSize: '12.5px', fontWeight: 800, color: '#141821' } }, '📦 Status Sampel & Catatan untuk Klien'),
+                      h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                        SAMPLE_STATUS_OPTIONS.map(opt => h('button', {
+                          key: opt.id,
+                          type: 'button',
+                          className: `pf-sim-sub-chip ${prog.sampleStatus === opt.id ? 'active' : ''}`,
+                          onClick: () => updateInvoiceProgressCloud(pInv.id, (p) => ({ ...p, sampleStatus: opt.id }), `📦 Status sampel: ${opt.idLabel}`)
+                        }, opt.idLabel))
+                      ),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1fr 1.4fr', gap: '8px' } },
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Info Resi / Penerimaan Sampel (Opsional)'),
+                          h('input', {
+                            type: 'text',
+                            placeholder: 'Mis. J&T • diterima 14 Des',
+                            defaultValue: prog.sampleNote,
+                            key: `sn_${pInv.id}_${prog.sampleNote}`,
+                            onBlur: e => {
+                              if (e.target.value !== prog.sampleNote) {
+                                updateInvoiceProgressCloud(pInv.id, (p) => ({ ...p, sampleNote: e.target.value }), '📦 Info sampel disimpan.');
+                              }
+                            },
+                            style: { width: '100%' }
+                          })
+                        ),
+                        h('div', null,
+                          h('label', { className: 'pf-editor-label' }, 'Catatan Singkat di Halaman Klien (Opsional)'),
+                          h('input', {
+                            type: 'text',
+                            placeholder: 'Mis. Sesi minggu ini lancar, video ke-2 lagi proses edit.',
+                            defaultValue: prog.clientNote,
+                            key: `cn_${pInv.id}_${prog.clientNote}`,
+                            onBlur: e => {
+                              if (e.target.value !== prog.clientNote) {
+                                updateInvoiceProgressCloud(pInv.id, (p) => ({ ...p, clientNote: e.target.value }), '💬 Catatan klien diperbarui.');
+                              }
+                            },
+                            style: { width: '100%' }
+                          })
+                        )
+                      )
+                    ),
+
+                    // CARD C: PROGRES JAM LIVE (1-KLIK +2/+3/+4/+6 JAM + TARIK KALENDER)
+                    h('div', { className: 'pf-editor-card', style: { borderLeft: '4px solid #0F766E' } },
+                      h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+                        h('div', null,
+                          h('div', { style: { fontSize: '13px', fontWeight: 800, color: '#141821' } },
+                            `🎙️ Progres Jam Live: ${prog.doneLiveHours} / ${prog.targetLiveHours} Jam`,
+                            prog.targetLiveHours > 0 ? ` (${prog.livePct}%)` : ''
+                          ),
+                          h('div', { style: { fontSize: '11px', color: '#526072', marginTop: '2px' } },
+                            `Tercatat ${prog.liveLogs.length} sesi • Sisa ${prog.remainingLiveHours} jam`
+                          )
+                        ),
+                        h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                          h('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 700, color: '#334155' } },
+                            'Target Jam:',
+                            h('input', {
+                              type: 'number', min: 0, max: 300, step: 0.5,
+                              value: prog.targetLiveHours,
+                              onChange: e => updateInvoiceProgressCloud(pInv.id, (p) => ({ ...p, targetLiveHours: Math.max(0, Number(e.target.value) || 0) })),
+                              className: 'font-mono',
+                              style: { width: '68px', textAlign: 'center', padding: '5px 7px' }
+                            })
+                          ),
+                          h('button', {
+                            type: 'button',
+                            className: 'pf-editor-icon-btn',
+                            style: { background: '#ECFDF5', color: '#065F46', borderColor: '#6EE7B7' },
+                            onClick: () => handlePullCalendarSessionsToProgress(pInv)
+                          }, '📅 Tarik dari Kalender')
+                        )
+                      ),
+
+                      // Tombol Tambah Cepat 1-Klik
+                      h('div', { style: { background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '11px', padding: '10px', display: 'flex', flexDirection: 'column', gap: '8px' } },
+                        h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                          h('span', { style: { fontSize: '11px', fontWeight: 800, color: '#334155' } }, 'Catat cepat hari ini:'),
+                          [2, 3, 4, 6].map(hr => h('button', {
+                            key: hr,
+                            type: 'button',
+                            className: 'btn btn-emerald',
+                            style: { padding: '5.5px 11px', fontSize: '11.5px' },
+                            onClick: () => quickAddLiveHours(hr)
+                          }, `+${hr} Jam`))
+                        ),
+                        h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr 1fr' : '130px 1fr 78px 130px auto', gap: '6px', alignItems: 'center' } },
+                          h('input', {
+                            type: 'date',
+                            value: newLiveLogDraft.date,
+                            onChange: e => setNewLiveLogDraft(p => ({ ...p, date: e.target.value }))
+                          }),
+                          h('input', {
+                            type: 'text',
+                            placeholder: 'Catatan sesi (mis. Promo Payday / 18:00-20:00)',
+                            value: newLiveLogDraft.note,
+                            onChange: e => setNewLiveLogDraft(p => ({ ...p, note: e.target.value }))
+                          }),
+                          h('input', {
+                            type: 'number', min: 0.5, max: 24, step: 0.5,
+                            placeholder: 'Jam',
+                            value: newLiveLogDraft.hours,
+                            onChange: e => setNewLiveLogDraft(p => ({ ...p, hours: Number(e.target.value) || 0 })),
+                            className: 'font-mono',
+                            style: { textAlign: 'center' }
+                          }),
+                          h('select', {
+                            value: newLiveLogDraft.platform,
+                            onChange: e => setNewLiveLogDraft(p => ({ ...p, platform: e.target.value }))
+                          },
+                            h('option', { value: 'TikTok Live' }, 'TikTok Live'),
+                            h('option', { value: 'Shopee Live' }, 'Shopee Live'),
+                            h('option', { value: 'TikTok & Shopee' }, 'TikTok & Shopee'),
+                            h('option', { value: 'Instagram Live' }, 'Instagram Live')
+                          ),
+                          h('button', {
+                            type: 'button',
+                            className: 'btn btn-pink',
+                            style: { padding: '7px 12px', fontSize: '11.5px' },
+                            onClick: () => quickAddLiveHours(newLiveLogDraft.hours || 2)
+                          }, '＋ Catat')
+                        )
+                      ),
+
+                      prog.liveLogs.length > 0 && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+                        prog.liveLogs.map((lg, lIdx) => h('div', {
+                          key: lg.id || lIdx,
+                          style: {
+                            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap',
+                            background: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: '10px', padding: '7px 10px'
+                          }
+                        },
+                          h('div', { style: { fontSize: '12px', color: '#141821' } },
+                            h('strong', { className: 'font-mono' }, `#${lIdx + 1} • ${formatPrettyDate(lg.date, false)}`),
+                            (lg.startTime && lg.endTime) ? ` (${lg.startTime}–${lg.endTime})` : '',
+                            ` • ${lg.platform} • `,
+                            h('strong', { style: { color: '#0F766E' } }, `${lg.hours} Jam`),
+                            lg.note ? ` — ${lg.note}` : ''
+                          ),
+                          h('button', {
+                            type: 'button',
+                            className: 'pf-editor-icon-btn danger',
+                            style: { padding: '3px 8px', fontSize: '11px' },
+                            onClick: () => updateInvoiceProgressCloud(pInv.id, (p) => ({
+                              ...p,
+                              liveLogs: p.liveLogs.filter((_, i) => i !== lIdx)
+                            }), 'Sesi live dihapus dari log.')
+                          }, '×')
+                        ))
+                      )
+                    ),
+
+                    // CARD D: PROGRES KONTEN VIDEO (PIPELINE PER VIDEO)
+                    h('div', { className: 'pf-editor-card', style: { borderLeft: '4px solid #C6974B' } },
+                      h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+                        h('div', null,
+                          h('div', { style: { fontSize: '13px', fontWeight: 800, color: '#141821' } },
+                            `🎬 Progres Konten Video: ${prog.publishedVideoCount} / ${prog.targetVideoCount} Tayang`
+                          ),
+                          h('div', { style: { fontSize: '11px', color: '#526072', marginTop: '2px' } },
+                            'Klik "Lanjut →" untuk geser tahap cepat: Antrean → Syuting → Editing → Review → Tayang.'
+                          )
+                        ),
+                        h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                          h('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 700, color: '#334155' } },
+                            'Target Video:',
+                            h('input', {
+                              type: 'number', min: 0, max: 60,
+                              value: prog.targetVideoCount,
+                              onChange: e => updateInvoiceProgressCloud(pInv.id, (p) => ({ ...p, targetVideoCount: Math.max(0, Number(e.target.value) || 0) })),
+                              className: 'font-mono',
+                              style: { width: '64px', textAlign: 'center', padding: '5px 7px' }
+                            })
+                          ),
+                          h('button', {
+                            type: 'button',
+                            className: 'btn btn-gold',
+                            style: { padding: '6px 11px', fontSize: '11.5px' },
+                            onClick: addVideoRow
+                          }, '＋ Tambah Video')
+                        )
+                      ),
+
+                      prog.videoItems.length === 0
+                        ? h('div', { style: { fontSize: '12px', color: '#64748B', padding: '10px', textAlign: 'center', background: '#F8FAFC', borderRadius: '10px' } },
+                            'Belum ada daftar video. Klik "＋ Tambah Video" jika pesanan ini mencakup konten video.'
+                          )
+                        : h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                            prog.videoItems.map((vid, vIdx) => h('div', {
+                              key: vid.id || vIdx,
+                              style: {
+                                background: vid.stage === 'published' ? '#F0FDF8' : '#F8FAFC',
+                                border: `1.5px solid ${vid.stage === 'published' ? '#6EE7B7' : '#CBD5E1'}`,
+                                borderRadius: '12px', padding: '9px 10px', display: 'flex', flexDirection: 'column', gap: '7px'
+                              }
+                            },
+                              h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1.4fr 110px 135px auto auto', gap: '6px', alignItems: 'center' } },
+                                h('input', {
+                                  type: 'text',
+                                  placeholder: `Judul / Produk Video #${vIdx + 1}`,
+                                  defaultValue: vid.title,
+                                  key: `vt_${vid.id}_${vid.title}`,
+                                  onBlur: e => { if (e.target.value !== vid.title) updateVideoField(vIdx, 'title', e.target.value); }
+                                }),
+                                h('select', {
+                                  value: vid.platform || 'TikTok',
+                                  onChange: e => updateVideoField(vIdx, 'platform', e.target.value)
+                                },
+                                  h('option', { value: 'TikTok' }, 'TikTok'),
+                                  h('option', { value: 'Instagram' }, 'Instagram'),
+                                  h('option', { value: 'Shopee' }, 'Shopee')
+                                ),
+                                h('select', {
+                                  value: vid.stage || 'queued',
+                                  onChange: e => updateVideoField(vIdx, 'stage', e.target.value)
+                                },
+                                  VIDEO_STAGE_FLOW.map(st => h('option', { key: st.id, value: st.id }, st.idLabel))
+                                ),
+                                vid.stage !== 'published'
+                                  ? h('button', {
+                                      type: 'button',
+                                      className: 'btn btn-emerald',
+                                      style: { padding: '6px 10px', fontSize: '11px' },
+                                      onClick: () => advanceVideoStage(vIdx)
+                                    }, 'Lanjut →')
+                                  : h('span', { style: { fontSize: '11px', fontWeight: 800, color: '#047857', padding: '0 6px' } }, '✓ Tayang'),
+                                h('button', {
+                                  type: 'button',
+                                  className: 'pf-editor-icon-btn danger',
+                                  style: { padding: '5px 8px' },
+                                  onClick: () => updateInvoiceProgressCloud(pInv.id, (p) => ({
+                                    ...p,
+                                    videoItems: p.videoItems.filter((_, i) => i !== vIdx)
+                                  }), 'Baris video dihapus.')
+                                }, '×')
+                              ),
+                              h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1.3fr 1fr 110px', gap: '6px' } },
+                                h('input', {
+                                  type: 'text',
+                                  placeholder: 'Link Draft Drive / Link Video Tayang (https://...)',
+                                  defaultValue: vid.linkUrl || '',
+                                  key: `vl_${vid.id}_${vid.linkUrl}`,
+                                  onBlur: e => { if (e.target.value !== (vid.linkUrl || '')) updateVideoField(vIdx, 'linkUrl', e.target.value.trim()); }
+                                }),
+                                h('input', {
+                                  type: 'text',
+                                  placeholder: 'Kode Spark Ads (jika ada)',
+                                  defaultValue: vid.sparkCode || '',
+                                  key: `vs_${vid.id}_${vid.sparkCode}`,
+                                  onBlur: e => { if (e.target.value !== (vid.sparkCode || '')) updateVideoField(vIdx, 'sparkCode', e.target.value.trim()); }
+                                }),
+                                h('input', {
+                                  type: 'text',
+                                  placeholder: 'Exp. (mis. 15 Jan)',
+                                  defaultValue: vid.sparkExpiry || '',
+                                  key: `ve_${vid.id}_${vid.sparkExpiry}`,
+                                  onBlur: e => { if (e.target.value !== (vid.sparkExpiry || '')) updateVideoField(vIdx, 'sparkExpiry', e.target.value.trim()); }
+                                })
+                              )
+                            ))
+                          )
+                    )
+                  );
+                })(),
+
+                // =============================================================
                 // PANEL REKENING & STEMPEL RESMI (Cukup Isi 1x!)
                 // =============================================================
                 billingTab === 'settings' && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
@@ -21274,7 +22968,7 @@ const togglePortfolioVisibility = () => {
                     }
                   }, '💾 Simpan Pengaturan')
                 ),
-                (billingTab === 'list' || billingTab === 'preview') && h('button', {
+                (billingTab === 'list' || billingTab === 'preview' || billingTab === 'progress') && h('button', {
                   type: 'button', className: 'btn btn-soft',
                   onClick: () => setBillingModalOpen(false)
                 }, 'Tutup')
