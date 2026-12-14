@@ -66,6 +66,7 @@
     button:active:not(:disabled) { transform: scale(0.94); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     a { color: inherit; text-decoration: none; }
+    input, textarea, select { user-select: text; -webkit-user-select: text; font-size: 16px; }
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -281,10 +282,10 @@
     .bottom-dock {
       position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 46;
       max-width: 480px; margin: 0 auto;
-      background: rgba(7, 17, 34, 0.88); border: 1px solid rgba(226, 242, 255, 0.16);
+      background: rgba(6, 15, 31, 0.92); border: 1px solid rgba(226, 242, 255, 0.22);
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border-radius: 26px; padding: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
     .dock-btn {
       position: relative; min-height: 50px; border-radius: 20px;
@@ -292,8 +293,9 @@
       color: var(--muted); font-size: 10px; font-weight: 700;
     }
     .dock-btn.active {
-      background: linear-gradient(135deg, rgba(45, 212, 191, 0.34), rgba(139, 92, 246, 0.34));
-      border: 1px solid rgba(224, 242, 254, 0.32); color: #FFFFFF;
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.4), rgba(56, 189, 248, 0.36), rgba(168, 85, 247, 0.38));
+      border: 1px solid rgba(224, 242, 254, 0.42); color: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(45, 212, 191, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     /* ================= INNER PAGES & BUTTONS ================= */
@@ -306,10 +308,11 @@
       padding: 0 !important; max-width: 100% !important; gap: 0 !important;
     }
     .surface {
-      background: var(--card); border: 1px solid var(--border);
+      background: linear-gradient(165deg, rgba(13, 28, 54, 0.84) 0%, rgba(8, 19, 38, 0.9) 100%);
+      border: 1px solid rgba(226, 242, 255, 0.2);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-radius: 24px; padding: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -330,18 +333,23 @@
     .arcade-pill-row::-webkit-scrollbar { display: none; }
     .game-pill {
       flex: 0 0 auto; scroll-snap-align: start; min-height: 40px; padding: 6px 13px; border-radius: 999px;
-      background: rgba(10, 22, 42, 0.8); border: 1px solid var(--border);
+      background: rgba(11, 25, 48, 0.86); border: 1px solid rgba(226, 242, 255, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: inline-flex; align-items: center; gap: 7px; color: var(--soft); font-size: 12.5px; font-weight: 700;
     }
     .game-pill.active {
-      background: linear-gradient(135deg, #2DD4BF, #38BDF8, #8B5CF6);
+      background: linear-gradient(135deg, #2DD4BF 0%, #38BDF8 52%, #A855F7 100%);
       border-color: rgba(255,255,255,0.5); color: #FFFFFF; font-weight: 800;
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     .badge-tag { font-family: var(--mono); font-size: 8.5px; font-weight: 800; padding: 2px 5.5px; border-radius: 999px; background: rgba(5, 12, 27, 0.55); color: #FEF08A; }
 
     .reaction-strip {
       width: 100%; max-width: 540px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
-      padding: 7px 12px; border-radius: 18px; background: rgba(10, 23, 44, 0.84); border: 1px solid rgba(226, 242, 255, 0.16);
+      padding: 7px 12px; border-radius: 18px;
+      background: linear-gradient(135deg, rgba(12, 27, 52, 0.9), rgba(16, 24, 48, 0.88));
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
     .reaction-avatar { width: 34px; height: 34px; border-radius: 999px; overflow: hidden; flex-shrink: 0; border: 1.5px solid var(--teal); }
     .reaction-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
@@ -466,6 +474,8 @@
       min-height: 44px; padding: 0 6px; border-radius: 16px;
       font-size: 11px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
     .m2d-mode-scroll {
       display: flex; gap: 4px; background: rgba(6, 16, 32, 0.8); padding: 3px; border-radius: 999px;
@@ -485,12 +495,6 @@
       position: absolute; font-family: var(--mono); font-size: 15px; font-weight: 800; white-space: nowrap;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
       animation: pop3dFloat 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .danger-banner {
-      position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 9;
-      padding: 6px 14px; border-radius: 999px; background: rgba(225, 29, 72, 0.94); border: 1.5px solid #FFE4E6;
-      color: #FFFFFF; font-family: var(--mono); font-size: 12px; font-weight: 800;
-      box-shadow: 0 6px 24px rgba(225, 29, 72, 0.65); white-space: nowrap; pointer-events: none;
     }
     .stage-overlay {
       position: absolute; inset: 0; z-index: 12; background: rgba(5, 11, 24, 0.86);
@@ -557,13 +561,6 @@
     .evo-crown-svg { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 2px 5px rgba(250, 204, 21, 0.75)); pointer-events: none; }
     .evo-ball { width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.72); box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.28), inset 3px 3px 6px rgba(255, 255, 255, 0.55); display: flex; align-items: center; justify-content: center; }
     .evo-ball.is-king { border: 2px solid #FEF08A; box-shadow: 0 0 14px rgba(250, 204, 21, 0.65), inset -3px -3px 6px rgba(180, 83, 9, 0.35), inset 3px 3px 6px rgba(255, 255, 255, 0.75); }
-    .wave-banner { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); z-index: 9; padding: 5px 14px; border-radius: 999px; background: rgba(14, 165, 233, 0.92); border: 1.5px solid #BAE6FD; color: #FFFFFF; font-family: var(--mono); font-size: 11.5px; font-weight: 800; box-shadow: 0 6px 20px rgba(14, 165, 233, 0.55); white-space: nowrap; pointer-events: none; }
-    .bomb-badge { position: absolute; transform: translate(-50%, -50%); z-index: 7; padding: 2px 7px; border-radius: 999px; background: rgba(225, 29, 72, 0.94); border: 1.5px solid #FEF08A; color: #FFFFFF; font-family: var(--mono); font-size: 11px; font-weight: 800; box-shadow: 0 3px 12px rgba(225, 29, 72, 0.75); pointer-events: none; white-space: nowrap; }
-    .mode-pill-bar { display: flex; gap: 5px; background: rgba(6, 16, 32, 0.78); padding: 4px; border-radius: 999px; border: 1px solid rgba(226, 242, 255, 0.16); }
-    .mode-pill-btn { padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #94A3B8; }
-    .mode-pill-btn.active { background: linear-gradient(135deg, #2DD4BF, #38BDF8); color: #050C1B; font-weight: 800; }
-    .drop-timer-bar { width: min(100%, 490px); height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-    .drop-timer-fill { height: 100%; border-radius: 999px; transition: width 0.08s linear, background 0.18s ease; }
 
     /* ================= CHAT, WISH, GALLERY, SHEETS, MODALS ================= */
     .chat-shell { display: flex; flex-direction: column; height: calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 440px; max-height: 760px; background: rgba(7, 17, 34, 0.86); border: 1px solid var(--border); border-radius: 26px; overflow: hidden; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5); }
@@ -609,9 +606,9 @@
     .new-tag { position: absolute; top: 6px; left: 6px; z-index: 2; font-size: 8.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: linear-gradient(135deg, #F59E0B, #EC4899); color: #FFFFFF; }
 
     .sheet-backdrop { position: fixed; inset: 0; z-index: 110; background: rgba(3, 8, 18, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: flex-end; justify-content: center; }
-    .bottom-sheet { width: 100%; max-width: 540px; max-height: 84dvh; overflow-y: auto; background: linear-gradient(180deg, #0D203B 0%, #071324 100%); border-top: 1px solid rgba(94, 234, 212, 0.35); border-top-left-radius: 28px; border-top-right-radius: 28px; padding: 12px 18px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 13px; box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.75); animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bottom-sheet { width: 100%; max-width: 540px; max-height: 84dvh; overflow-y: auto; background: linear-gradient(180deg, #102646 0%, #071326 100%); border-top: 1.5px solid rgba(94, 234, 212, 0.42); border-top-left-radius: 28px; border-top-right-radius: 28px; padding: 12px 18px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 13px; box-shadow: 0 -22px 64px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.16); animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
     .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.24); margin: 0 auto 2px; }
-    .sheet-row { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .sheet-row { background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(226, 242, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .sheet-row.is-highlight { border-color: rgba(253, 230, 138, 0.55); background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(13, 148, 136, 0.14)); }
     .water-row { width: 100%; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
     .water-dot { min-height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 10px; font-weight: 700; gap: 2px; }
@@ -620,7 +617,7 @@
     .modal-card { width: 100%; max-width: 410px; max-height: 90dvh; overflow-y: auto; background: linear-gradient(175deg, #091A33 0%, #102747 58%, #1D153B 100%); border: 1px solid rgba(94, 234, 212, 0.36); border-radius: 28px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85); animation: modalPop 0.22s ease; }
     .eq-bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 22px; }
     .eq-bar { width: 3.5px; border-radius: 999px; background: linear-gradient(180deg, #5EEAD4, #C4B5FD); animation: eqBounce 0.72s ease-in-out infinite; }
-    .sync-input { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 14px; background: rgba(4, 10, 20, 0.88); border: 1px solid rgba(94, 234, 212, 0.42); color: #FFFFFF; font-family: var(--mono); font-size: 13px; outline: none; }
+    .sync-input { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 14px; background: rgba(4, 10, 20, 0.88); border: 1px solid rgba(94, 234, 212, 0.42); color: #FFFFFF; font-family: var(--mono); font-size: 16px; outline: none; }
     .voice-bubble { position: fixed; left: 50%; transform: translateX(-50%); top: calc(56px + env(safe-area-inset-top)); z-index: 105; width: min(92vw, 420px); background: rgba(8, 20, 38, 0.94); border: 1px solid rgba(94, 234, 212, 0.48); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 20px; padding: 9px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72); touch-action: pan-y; transition: opacity 0.2s ease, transform 0.22s ease; }
     .voice-bubble.is-hidden { opacity: 0 !important; pointer-events: none !important; transform: translate(-50%, -18px) scale(0.95) !important; }
     .toast-pill { position: fixed; top: calc(56px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 130; background: rgba(13, 148, 136, 0.96); border: 1px solid rgba(255, 255, 255, 0.3); color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 9px 18px; border-radius: 999px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); max-width: 90vw; text-align: center; pointer-events: none; }
@@ -821,11 +818,6 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65); animation: modalPop 0.22s ease;
     }
-    .room-code-box {
-      padding: 6px 12px; border-radius: 12px; background: rgba(4, 10, 22, 0.85);
-      border: 1.5px dashed #5EEAD4; font-family: var(--mono); font-size: 16px;
-      font-weight: 800; letter-spacing: 0.2em; color: #FEF08A; text-align: center;
-    }
     .h2h-score-card {
       width: 100%; border-radius: 22px; padding: 14px;
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(236, 72, 153, 0.16));
@@ -911,46 +903,7 @@
     }
     .theme-card.active { border-color: #FDE68A; background: rgba(253, 230, 138, 0.12); color: #FFFFFF; }
 
-    /* ================= UPDATE V12: MOBILE-FIRST COZY-LUXURY STYLE REFRESH ================= */
-    .surface {
-      background: linear-gradient(165deg, rgba(13, 28, 54, 0.84) 0%, rgba(8, 19, 38, 0.9) 100%);
-      border: 1px solid rgba(226, 242, 255, 0.2);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-    .bottom-dock {
-      background: rgba(6, 15, 31, 0.92);
-      border: 1px solid rgba(226, 242, 255, 0.22);
-      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    }
-    .dock-btn.active {
-      background: linear-gradient(135deg, rgba(45, 212, 191, 0.4), rgba(56, 189, 248, 0.36), rgba(168, 85, 247, 0.38));
-      border: 1px solid rgba(224, 242, 254, 0.42);
-      box-shadow: 0 4px 16px rgba(45, 212, 191, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    }
-    .game-pill {
-      background: rgba(11, 25, 48, 0.86);
-      border: 1px solid rgba(226, 242, 255, 0.16);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-    .game-pill.active {
-      background: linear-gradient(135deg, #2DD4BF 0%, #38BDF8 52%, #A855F7 100%);
-      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    }
-    .bottom-sheet {
-      background: linear-gradient(180deg, #102646 0%, #071326 100%);
-      border-top: 1.5px solid rgba(94, 234, 212, 0.42);
-      box-shadow: 0 -22px 64px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    }
-    .sheet-row {
-      background: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(226, 242, 255, 0.12);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-    .reaction-strip {
-      background: linear-gradient(135deg, rgba(12, 27, 52, 0.9), rgba(16, 24, 48, 0.88));
-      border: 1px solid rgba(186, 230, 253, 0.22);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    }
+    /* ================= UPDATE V12: MOBILE-FIRST COZY-LUXURY EXTRAS ================= */
     .m2d-topbar-row {
       width: min(100%, 406px); display: flex; align-items: center; justify-content: space-between; gap: 5px;
     }
@@ -959,10 +912,6 @@
       background: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(139, 92, 246, 0.26));
       border: 1px solid rgba(249, 168, 212, 0.48); color: #FCE7F3;
       display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-    }
-    .m2d-skill-btn {
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.18);
     }
     @keyframes recordPop {
       0% { opacity: 0; transform: translate(-50%, -18px) scale(0.84); }
@@ -997,7 +946,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin></script>
 
   <script>
     (function () {
@@ -1111,7 +1059,7 @@
               if (window.firebase && typeof window.firebase.database === 'function') {
                 if (!window.firebase.apps.length) window.firebase.initializeApp(firebaseConfig);
                 firebaseDb = window.firebase.database();
-                try { firebaseDb.ref('.info/serverTimeOffset').on('value', (s) => { const v = s.val(); if (typeof v === 'number' && isFinite(v)) fbServerOffset = v; }); } catch (e) {}
+                try { firebaseDb.ref('.info/serverTimeOffset').on('value', (s) => { const v = s.val(); if (typeof v === 'number' && isFinite(v)) fbServerOffset = v; }, () => {}); } catch (e) {}
               }
             } catch (e) {}
             if (!firebaseDb) firebaseInitPromise = null;
@@ -1119,6 +1067,18 @@
           })();
         }
         return firebaseInitPromise;
+      };
+
+      // Lazy-Load Three.js ONLY when a 3D view/game is actually rendered (saves ~600KB on Portal & 2D games!)
+      let threeInitPromise = null;
+      const initThreeLazy = async () => {
+        if (typeof window !== 'undefined' && typeof window.THREE !== 'undefined') return true;
+        if (!threeInitPromise) {
+          threeInitPromise = loadScriptAsync('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')
+            .then(() => typeof window !== 'undefined' && typeof window.THREE !== 'undefined')
+            .catch(() => { threeInitPromise = null; return false; });
+        }
+        return threeInitPromise;
       };
 
       // Self-Healing Multi-Path Firebase RTDB Helpers (auto-fallback if newer node isn't in RTDB Rules!)
@@ -1130,6 +1090,16 @@
       const preferredFbBase = {};
 
       const safeFbKey = (s) => String(s || 'user').replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 48) || 'user';
+      const getRoomScore = (rm, uid) => {
+        if (!rm || !rm.scores || !uid) return 0;
+        const k = safeFbKey(uid);
+        return Number(rm.scores[k] ?? rm.scores[uid] ?? 0);
+      };
+      const getRoomNote = (rm, uid) => {
+        if (!rm || !rm.notes || !uid) return '';
+        const k = safeFbKey(uid);
+        return String(rm.notes[k] ?? rm.notes[uid] ?? '');
+      };
       const fbErrLabel = (e, fallback = 'Cek koneksi internet ya.') => {
         const raw = String((e && (e.code || e.message)) || e || '');
         if (/permission|denied/i.test(raw)) return 'Akses ditolak Firebase Rules (PERMISSION_DENIED). Update Rules di Firebase Console ya!';
@@ -1159,12 +1129,18 @@
         throw lastErr || new Error('PERMISSION_DENIED');
       };
 
-      const fbMultiWatch = (db, bases, subPath, onMerged, tagBase = true) => {
+      // Queue-based Ping Sender (prevents simultaneous pings from overwriting each other!)
+      const pushUserPing = (db, targetUid, payload) => {
+        if (!db || !targetUid || !payload) return Promise.resolve(null);
+        const pgId = payload.id || `pg_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+        return fbSmartWrite(db, 'pings', PING_BASES, `${safeFbKey(targetUid)}/inbox/${pgId}`, { ...payload, id: pgId }, 'set', false);
+      };
+
+      const fbMultiWatch = (db, bases, subPath, onMerged, tagBase = true, limitN = 0) => {
         const buckets = {};
         const offs = [];
         const emit = () => {
           const merged = {};
-          // Merge from lowest priority to highest so primary base wins on identical key
           for (let i = bases.length - 1; i >= 0; i--) {
             const b = bases[i], val = buckets[b];
             if (val && typeof val === 'object') {
@@ -1178,14 +1154,15 @@
         };
         bases.forEach(base => {
           try {
-            const ref = subPath ? db.ref(`${base}/${subPath}`) : db.ref(base);
+            const baseRef = subPath ? db.ref(`${base}/${subPath}`) : db.ref(base);
+            const qRef = limitN > 0 ? baseRef.limitToLast(limitN) : baseRef;
             const cb = (s) => {
               const v = s.val();
               buckets[base] = (v && typeof v === 'object') ? v : {};
               emit();
             };
-            ref.on('value', cb, () => {});
-            offs.push([ref, cb]);
+            qRef.on('value', cb, () => {});
+            offs.push([qRef, cb]);
           } catch (e) {}
         });
         return () => offs.forEach(([r, fn]) => { try { r.off('value', fn); } catch (e) {} });
@@ -2217,8 +2194,15 @@
 
       const DeepSea3DBackdrop = memo(function DeepSea3DBackdrop() {
         const mountRef = useRef(null);
+        const [threeReady, setThreeReady] = useState(hasThree);
         useEffect(() => {
-          if (!hasThree() || !mountRef.current) return;
+          if (threeReady) return;
+          let act = true;
+          initThreeLazy().then(ok => { if (act && ok) setThreeReady(true); });
+          return () => { act = false; };
+        }, [threeReady]);
+        useEffect(() => {
+          if (!threeReady || !hasThree() || !mountRef.current) return;
           const T = window.THREE, el = mountRef.current;
           const scene = new T.Scene();
           const camera = new T.PerspectiveCamera(55, (el.clientWidth || 400) / (el.clientHeight || 700), 0.1, 100);
@@ -2250,7 +2234,7 @@
           };
           rafId = requestAnimationFrame(animate);
           return () => { if (rafId) cancelAnimationFrame(rafId); window.removeEventListener('pointermove', onPtr); window.removeEventListener('resize', onResize); disposeThree(scene, renderer); };
-        }, []);
+        }, [threeReady]);
         return h('div', { ref: mountRef, className: 'home-3d-layer' });
       });
 
@@ -2368,7 +2352,7 @@
         wormStyle: { skin: 'ocean', head: 'kawaii', acc: 'crown' },
         unlockedStickers: ['baru-rafael-1', 'baru-rafael-2', 'baru-rafael-3', 'rafael1', 'chibi', 'stiker1', 'stiker2', 'stiker3', 'stiker4'],
         plushies: [], plushCounts: {}, vouchers: [],
-        upgrades: { clawGrip: 0, feverBoost: 0, pearlBonus: 0, extraShield: 0, extraMoves: 0, arcadeOverdrive: 0 },
+        upgrades: { clawGrip: 0, feverBoost: 0, pearlBonus: 0, extraMoves: 0, arcadeOverdrive: 0 },
         claimedAchievements: [], completedChats: [], duelWins: 0,
         appTheme: 'lemuria', streakCount: 0, lastCheckInDate: '',
         bestScores: { match3: 0, match3Stage: 1, suika: 0, tetris: 0, worm: 0, zuma: 0, clawCatches: 0, g2048: 0 },
@@ -2498,7 +2482,7 @@
         const stamped = { ...payload, savedAt: Date.now() };
         try { localStorage.setItem(pausedRunKey(uid, gameId), JSON.stringify(stamped)); } catch (e) {}
         if (firebaseDb) {
-          try { firebaseDb.ref(`lemuria_users/${uid}/pausedRuns/${gameId}`).set(stamped); } catch (e) {}
+          try { firebaseDb.ref(`lemuria_users/${uid}/pausedRuns/${gameId}`).set(stamped).catch(() => {}); } catch (e) {}
         }
       };
       const clearPausedRun = (uid, gameId) => {
@@ -2506,7 +2490,7 @@
         if (liveMatchLockedGame && liveMatchLockedGame === gameId) return;
         try { localStorage.removeItem(pausedRunKey(uid, gameId)); } catch (e) {}
         if (firebaseDb) {
-          try { firebaseDb.ref(`lemuria_users/${uid}/pausedRuns/${gameId}`).remove(); } catch (e) {}
+          try { firebaseDb.ref(`lemuria_users/${uid}/pausedRuns/${gameId}`).remove().catch(() => {}); } catch (e) {}
         }
       };
 
@@ -5116,6 +5100,13 @@
         const notifyRef = useRef(notify); notifyRef.current = notify;
         const upRef = useRef(upgrades); upRef.current = upgrades;
 
+        const [threeReady, setThreeReady] = useState(hasThree);
+        useEffect(() => {
+          if (threeReady) return;
+          let act = true;
+          initThreeLazy().then(ok => { if (act && ok) setThreeReady(true); });
+          return () => { act = false; };
+        }, [threeReady]);
         const [camView, setCamView] = useState('front');
         const camViewRef = useRef('front'); camViewRef.current = camView;
         const [layout, setLayout] = useState('pit'); // 'pit' (Tumpukan) | 'tower' (Menara)
@@ -5271,7 +5262,7 @@
         };
 
         useEffect(() => {
-          if (!hasThree() || !mountRef.current) return;
+          if (!threeReady || !hasThree() || !mountRef.current) return;
           const T = window.THREE, el = mountRef.current;
           const scene = new T.Scene();
           const camera = new T.PerspectiveCamera(42, (el.clientWidth || 520) / (el.clientHeight || 400), 0.1, 100);
@@ -5714,7 +5705,7 @@
           };
           rafId = requestAnimationFrame(loop);
           return () => { if (rafId) cancelAnimationFrame(rafId); if (ro) ro.disconnect(); window.removeEventListener('resize', onResize); window.removeEventListener('orientationchange', onResize); disposeThree(scene, renderer); };
-        }, [spawnCabinetPrizes, pushPop]);
+        }, [threeReady, spawnCabinetPrizes, pushPop]);
 
         const updateJoy = (e) => {
           const j = joyRef.current, maxR = 28;
@@ -5780,6 +5771,7 @@
               onPointerUp: resetJoy, onPointerCancel: resetJoy
             }),
             h('div', { className: 'pop-3d-layer' }, pops.map(p => h('span', { key: p.id, className: 'pop-3d-text', style: { left: `${p.left}%`, top: `${p.top}%`, color: p.color } }, p.text))),
+            !threeReady && h('div', { className: 'stage-overlay' }, h('div', { style: { fontSize: '13px', color: '#5EEAD4', fontWeight: 700 } }, 'Menyiapkan mesin 3D...')),
             roundOver && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#FDE68A' } }, roundWins >= roundGoal ? 'Target Tercapai!' : 'Koin Habis'),
               h('div', { style: { fontSize: '13px', color: '#E0F2FE' } }, `Berhasil menangkap ${roundWins} boneka${roundWins >= roundGoal ? ' • Bonus +150 Pearls & +1 Tiket' : ''}`),
@@ -7403,6 +7395,13 @@
         const cloudSnapRef = useRef(cloudPausedRun); cloudSnapRef.current = cloudPausedRun;
         const onLiveRef = useRef(onLiveScore); onLiveRef.current = onLiveScore;
         const seedRef = useRef(boardSeed); seedRef.current = boardSeed;
+        const [threeReady, setThreeReady] = useState(hasThree);
+        useEffect(() => {
+          if (threeReady) return;
+          let act = true;
+          initThreeLazy().then(ok => { if (act && ok) setThreeReady(true); });
+          return () => { act = false; };
+        }, [threeReady]);
         const mountRef = useRef(null);
         const stRef = useRef(null);
         const onClearRef = useRef(onStageClear); onClearRef.current = onStageClear;
@@ -7608,7 +7607,7 @@
         }, []);
 
         useEffect(() => {
-          if (!hasThree() || !mountRef.current) return;
+          if (!threeReady || !hasThree() || !mountRef.current) return;
           const T = window.THREE, el = mountRef.current;
           const scene = new T.Scene();
           const camera = new T.PerspectiveCamera(42, 1, 0.1, 100);
@@ -7917,7 +7916,7 @@
             window.removeEventListener('lemuria-flush-saves', onFlush);
             disposeThree(scene, renderer);
           };
-        }, [initStage, beginPop, spawnGemCell, pushPop, syncHud, togglePause, saveM3Progress]);
+        }, [threeReady, initStage, beginPop, spawnGemCell, pushPop, syncHud, togglePause, saveM3Progress]);
 
         const raycastBoard = (e) => {
           const st = stRef.current, el = mountRef.current; if (!st || !el) return null;
@@ -8026,6 +8025,7 @@
             h('div', { className: 'pop-3d-layer' },
               pops.map(p => h('span', { key: p.id, className: 'pop-3d-text', style: { left: `${p.left}%`, top: `${p.top}%`, color: p.color } }, p.text))
             ),
+            !threeReady && h('div', { className: 'stage-overlay' }, h('div', { style: { fontSize: '13px', color: '#5EEAD4', fontWeight: 700 } }, 'Menyiapkan papan kristal 3D...')),
             paused && !modal && h('div', { className: 'stage-overlay' },
               h('div', { className: 'font-serif', style: { fontSize: '26px', fontWeight: 700, color: '#BAE6FD' } }, 'Lagi Dijeda'),
               h('div', { className: 'font-mono', style: { fontSize: '13px', color: '#FDE68A', fontWeight: 700 } }, `Stage ${hud.stage} • Skor ${hud.score} • Sisa ${hud.moves} Gerak`),
@@ -8167,7 +8167,7 @@
           setStoredHash(hFound);
           if (hFound) setPinMode('verify');
           else if (cloudOk) setPinMode('setup');
-          else { setPinMode('offline'); setErrMsg('Lagi nggak bisa cek PIN ke server. Cek sinyal dulu ya, atau pakai PIN lokal.'); }
+          else { setPinMode('offline'); setErrMsg('Perlu koneksi internet untuk verifikasi PIN pertama kali di perangkat ini.'); }
         };
 
         const submitPin = async (digits) => {
@@ -8177,7 +8177,7 @@
             saveLocalPinHash(selected.id, hVal);
             try {
               const db = await initFirebaseLazy();
-              if (db) db.ref(`lemuria_auth/${selected.id}`).set(hVal);
+              if (db) await db.ref(`lemuria_auth/${selected.id}`).set(hVal).catch(() => {});
             } catch (e) {}
             SFX.win();
             onAuthenticated(selected.id);
@@ -8288,7 +8288,7 @@
               ),
               pinMode === 'offline' && h('div', { style: { display: 'flex', gap: '8px', width: '100%' } },
                 h('button', { type: 'button', className: 'btn btn-ice', style: { flex: 1 }, onClick: () => pickProfile(selected) }, 'Coba Lagi'),
-                h('button', { type: 'button', className: 'btn btn-soft', style: { flex: 1 }, onClick: () => { SFX.tap(); setErrMsg(''); setPinMode('setup'); } }, 'Set PIN Lokal')
+                h('button', { type: 'button', className: 'btn btn-soft', style: { flex: 1 }, onClick: () => { SFX.tap(); setSelected(null); setPin(''); setErrMsg(''); } }, 'Kembali')
               ),
               pinMode !== 'offline' && h('div', { className: 'pin-pad' },
                 [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => h('button', { key: d, type: 'button', className: 'pin-key', onClick: () => pressDigit(d) }, d)),
@@ -8354,6 +8354,10 @@
         const [tetrisAttackIn, setTetrisAttackIn] = useState(null);
         const [pinDraft, setPinDraft] = useState('');
         const lastLivePushRef = useRef(0);
+        const seenPingIdsRef = useRef(new Set());
+        const livePushTimerRef = useRef(null);
+        const pendingLivePushRef = useRef(null);
+        const emitLiveScoreRef = useRef(null);
         const resolvedRoomRef = useRef('');
         const lastPingIdRef = useRef('');
         const seenLiveInviteRef = useRef(new Set());
@@ -8496,7 +8500,7 @@
             try { localStorage.setItem(userStorageKey(uid), JSON.stringify(stamped)); } catch (e) {}
             if (firebaseDb) {
               try {
-                firebaseDb.ref(`lemuria_users/${uid}/state`).set(stamped);
+                firebaseDb.ref(`lemuria_users/${uid}/state`).set(stamped).catch(() => {});
                 const pr = activeProfileRef.current || DEFAULT_PROFILES[0];
                 const sumObj = {
                   id: uid, name: pr.name, accent: pr.accent || '#5EEAD4', avatar: pr.avatar || '',
@@ -8533,7 +8537,10 @@
           seenLiveActiveRef.current = '';
           resolvedRoomRef.current = '';
           lastPingIdRef.current = '';
+          seenPingIdsRef.current = new Set();
           lastLivePushRef.current = 0;
+          if (livePushTimerRef.current) { clearTimeout(livePushTimerRef.current); livePushTimerRef.current = null; }
+          pendingLivePushRef.current = null;
         }, []);
 
         const handleAuthenticated = useCallback((uid) => {
@@ -8590,7 +8597,7 @@
             if (!act || !db) return;
             rw = db.ref('alisya_schedules');
             ow = (s) => { const v = s.val(); if (Array.isArray(v)) setWorkSchedules(v.filter(Boolean)); };
-            rw.on('value', ow);
+            rw.on('value', ow, () => {});
           });
           return () => { act = false; if (rw && ow) rw.off('value', ow); };
         }, []);
@@ -8674,7 +8681,7 @@
               } else {
                 const loc = loadUserGameState(activeUid);
                 if ((loc.updatedAt || 0) > 0) {
-                  try { rState.set(loc); } catch (e) {}
+                  try { rState.set(loc).catch(() => {}); } catch (e) {}
                 }
               }
             };
@@ -8728,7 +8735,7 @@
                   }
                 }
               });
-            }, true);
+            }, true, 40);
             offs.push([null, unsubCh]);
 
             const rCoop = db.ref(`lemuria_coop/${todayWib}`);
@@ -8745,8 +8752,8 @@
               markRoomResolved(activeUid, rm.id);
               const oppId = rm.hostId === activeUid ? rm.guestId : rm.hostId;
               const oppName = rm.hostId === activeUid ? rm.guestName : rm.hostName;
-              const mine = Number((rm.scores && rm.scores[activeUid]) || 0);
-              const opp = Number((rm.scores && oppId && rm.scores[oppId]) || 0);
+              const mine = getRoomScore(rm, activeUid);
+              const opp = getRoomScore(rm, oppId);
               const won = mine > opp, draw = mine === opp;
               const rwP = won ? 220 : draw ? 140 : 100, rwT = won ? 1 : 0;
               SFX[won ? 'ssr' : 'win']();
@@ -8802,22 +8809,44 @@
                   setTetrisAttackIn({ id: runningRoom.attack.id, count: runningRoom.attack.count || 1 });
                 }
               }
-            }, true);
+            }, true, 40);
             offs.push([null, unsubRooms]);
 
             PING_BASES.forEach(pBase => {
               try {
-                const rPing = db.ref(`${pBase}/${safeFbKey(activeUid)}`);
-                const oPing = (s) => {
-                  const v = s.val();
-                  if (v && v.id && v.id !== lastPingIdRef.current && (serverNow() - (v.ts || 0) < 300000)) {
-                    lastPingIdRef.current = v.id;
-                    if (v.kind === 'accepted') { SFX.win(); haptic([40, 30, 60]); showResponseAlert('ok', `${v.fromName} Terima!`, v.text); }
-                    else if (v.kind === 'declined') { SFX.bad(); haptic([50, 40]); showResponseAlert('no', `${v.fromName} Menolak`, v.text); }
-                    else { SFX.coin(); haptic(24); setIncomingPing(v); }
-                  }
+                const uKey = safeFbKey(activeUid);
+                const handlePingItem = (v) => {
+                  if (!v || !v.id || seenPingIdsRef.current.has(v.id) || (serverNow() - (v.ts || 0) >= 300000)) return;
+                  seenPingIdsRef.current.add(v.id);
+                  lastPingIdRef.current = v.id;
+                  if (v.kind === 'accepted') { SFX.win(); haptic([40, 30, 60]); showResponseAlert('ok', `${v.fromName} Terima!`, v.text); }
+                  else if (v.kind === 'declined') { SFX.bad(); haptic([50, 40]); showResponseAlert('no', `${v.fromName} Menolak`, v.text); }
+                  else { SFX.coin(); haptic(24); setIncomingPing(v); }
                 };
-                rPing.on('value', oPing, () => {}); offs.push([rPing, oPing]);
+                const rPingInbox = db.ref(`${pBase}/${uKey}/inbox`).limitToLast(10);
+                const oPingInbox = (s) => {
+                  const obj = s.val();
+                  if (!obj || typeof obj !== 'object') return;
+                  const nowSrv = serverNow();
+                  const items = Object.entries(obj)
+                    .filter(([, x]) => x && typeof x === 'object' && x.id)
+                    .sort(([, a], [, b]) => (a.ts || 0) - (b.ts || 0));
+                  items.forEach(([k, item]) => {
+                    if (item.ts && nowSrv - item.ts > 600000) {
+                      db.ref(`${pBase}/${uKey}/inbox/${k}`).remove().catch(() => {});
+                    } else {
+                      handlePingItem(item);
+                    }
+                  });
+                };
+                rPingInbox.on('value', oPingInbox, () => {}); offs.push([rPingInbox, oPingInbox]);
+
+                const rPingLegacy = db.ref(`${pBase}/${uKey}`);
+                const oPingLegacy = (s) => {
+                  const v = s.val();
+                  if (v && v.id && v.text) handlePingItem(v);
+                };
+                rPingLegacy.on('value', oPingLegacy, () => {}); offs.push([rPingLegacy, oPingLegacy]);
               } catch (e) {}
             });
 
@@ -8846,7 +8875,7 @@
           const pk = livePairKey(activeUid, activePartner.id);
           initFirebaseLazy().then(db => {
             if (!act || !db) return;
-            const rChat = db.ref(`lemuria_coop/pair_chat_${pk}`);
+            const rChat = db.ref(`lemuria_coop/pair_chat_${pk}`).limitToLast(40);
             const oChat = (s) => {
               const v = s.val() || {};
               const arr = Object.values(v).filter(m => m && m.id).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-30);
@@ -8860,15 +8889,15 @@
                 }
               }
             };
-            rChat.on('value', oChat); offs.push([rChat, oChat]);
+            rChat.on('value', oChat, () => {}); offs.push([rChat, oChat]);
 
-            const rHist = db.ref(`lemuria_coop/pair_history_${pk}`);
+            const rHist = db.ref(`lemuria_coop/pair_history_${pk}`).limitToLast(20);
             const oHist = (s) => {
               const v = s.val() || {};
               const arr = Object.values(v).filter(x => x && x.id).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 12);
               setMatchHistory(arr);
             };
-            rHist.on('value', oHist); offs.push([rHist, oHist]);
+            rHist.on('value', oHist, () => {}); offs.push([rHist, oHist]);
           });
           return () => { act = false; offs.forEach(([r, fn]) => r.off('value', fn)); };
         }, [activeUid, activePartner]);
@@ -8889,9 +8918,9 @@
         const isMyLiveMatch = !!(liveRoom && activeUid && (liveRoom.hostId === activeUid || liveRoom.guestId === activeUid));
         const liveOpponentId = isMyLiveMatch ? (liveRoom.hostId === activeUid ? liveRoom.guestId : liveRoom.hostId) : null;
         const liveOpponentName = isMyLiveMatch ? (liveRoom.hostId === activeUid ? liveRoom.guestName : liveRoom.hostName) : '';
-        const myLiveScore = isMyLiveMatch ? Number((liveRoom.scores && liveRoom.scores[activeUid]) || 0) : 0;
-        const oppLiveScore = isMyLiveMatch && liveOpponentId ? Number((liveRoom.scores && liveRoom.scores[liveOpponentId]) || 0) : 0;
-        const oppLiveNote = isMyLiveMatch && liveOpponentId ? ((liveRoom.notes && liveRoom.notes[liveOpponentId]) || '') : '';
+        const myLiveScore = isMyLiveMatch ? getRoomScore(liveRoom, activeUid) : 0;
+        const oppLiveScore = isMyLiveMatch && liveOpponentId ? getRoomScore(liveRoom, liveOpponentId) : 0;
+        const oppLiveNote = isMyLiveMatch && liveOpponentId ? getRoomNote(liveRoom, liveOpponentId) : '';
 
         useEffect(() => {
           if (!isMyLiveMatch || !liveRoom || liveRoom.status !== 'active' || !liveRoom.endsAt) { setLiveLeftSecs(0); return; }
@@ -8901,8 +8930,8 @@
             if (rem <= 0 && resolvedRoomRef.current !== liveRoom.id && !hasResolvedRoom(activeUid, liveRoom.id)) {
               resolvedRoomRef.current = liveRoom.id;
               markRoomResolved(activeUid, liveRoom.id);
-              const mine = Number((liveRoom.scores && liveRoom.scores[activeUid]) || 0);
-              const opp = Number((liveRoom.scores && liveRoom.scores[liveOpponentId]) || 0);
+              const mine = getRoomScore(liveRoom, activeUid);
+              const opp = getRoomScore(liveRoom, liveOpponentId);
               const won = mine > opp, draw = mine === opp;
               const rwP = won ? 220 : draw ? 140 : 100, rwT = won ? 1 : 0;
               SFX[won ? 'ssr' : 'win']();
@@ -8917,7 +8946,7 @@
                   winnerName: won ? activeProfile.name : draw ? 'Seri' : liveOpponentName,
                   ts: serverNow()
                 };
-                try { firebaseDb.ref(`lemuria_coop/pair_history_${pk}/${liveRoom.id}`).set(histItem); } catch (e) {}
+                try { firebaseDb.ref(`lemuria_coop/pair_history_${pk}/${liveRoom.id}`).set(histItem).catch(() => {}); } catch (e) {}
                 const bp = liveRoom.basePath || 'lemuria_live_rooms';
                 setTimeout(() => { try { firebaseDb.ref(`${bp}/${pk}/status`).set('finished').catch(() => {}); } catch (e) {} }, 900);
               }
@@ -8930,13 +8959,16 @@
 
         const contributeCoopAndCheckDuel = useCallback((gameId, scoreVal) => {
           const uid = activeUidRef.current; if (!uid) return;
+          if (liveRoomRef.current && liveRoomRef.current.status === 'active' && liveRoomRef.current.gameId === gameId && emitLiveScoreRef.current) {
+            emitLiveScoreRef.current(scoreVal, 'Selesai', true);
+          }
           setCurrentRunScore(0);
           setLastRun({ gameId, score: scoreVal, ts: Date.now() });
           initFirebaseLazy().then(db => {
             if (!db) return;
             const rCoop = db.ref(`lemuria_coop/${todayWib}`);
-            rCoop.child(`rounds/${uid}`).transaction(cur => (cur || 0) + 1);
-            rCoop.child(`score/${uid}`).transaction(cur => (cur || 0) + Math.max(0, Math.round(scoreVal || 0)));
+            rCoop.child(`rounds/${uid}`).transaction(cur => (cur || 0) + 1).catch(() => {});
+            rCoop.child(`score/${uid}`).transaction(cur => (cur || 0) + Math.max(0, Math.round(scoreVal || 0))).catch(() => {});
           });
           if (activeDuel && activeDuel.gameId === gameId && (activeDuel.status === 'pending' || activeDuel.status === 'accepted')) {
             if (scoreVal > activeDuel.targetScore) {
@@ -8946,7 +8978,7 @@
                 if (db) {
                   const cBase = activeDuel.basePath || 'lemuria_challenges';
                   db.ref(`${cBase}/${activeDuel.id}`).update({ status: 'won', challengerScore: scoreVal, winnerId: uid, resolvedAt: serverNow() }).catch(() => {});
-                  fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(activeDuel.fromId), { id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Aku berhasil kalahin tantangan ${GAME_META[gameId]?.label} (${scoreVal} vs ${activeDuel.targetScore})!`, ts: serverNow() }, 'set', false).catch(() => {});
+                  pushUserPing(db, activeDuel.fromId, { fromName: activeProfile.name, text: `Aku berhasil kalahin tantangan ${GAME_META[gameId]?.label} (${scoreVal} vs ${activeDuel.targetScore})!`, ts: serverNow() }).catch(() => {});
                 }
               });
               notify(`Tantangan berhasil! Skor ${scoreVal} mengalahkan ${activeDuel.targetScore}. +180 Pearls & +1 Tiket!`);
@@ -8976,11 +9008,11 @@
               status: 'pending', createdAt: nowSrv
             };
             await fbSmartWrite(db, 'challenges', CHALLENGE_BASES, id, payload, 'set', true);
-            fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(tgt.id), {
-              id: `pg_${Date.now()}`, fromName: activeProfile.name,
+            pushUserPing(db, tgt.id, {
+              fromName: activeProfile.name,
               text: cleanNote ? `Nantang di ${GAME_META[gameId]?.label} (${sc}): "${cleanNote}"` : `Nantang di ${GAME_META[gameId]?.label} — kalahin skor ${sc}!`,
               ts: nowSrv
-            }, 'set', false).catch(() => {});
+            }).catch(() => {});
             setPartnerId(tgt.id);
             SFX.win(); notify(`Tantangan ${GAME_META[gameId]?.label} (${sc}) udah kekirim ke ${tgt.name}!`);
           } catch (e) { SFX.bad(); notify(fbErrLabel(e, 'Gagal kirim tantangan.')); }
@@ -9005,7 +9037,7 @@
             const id = `cm_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
             const nowSrv = serverNow();
             await db.ref(`lemuria_coop/pair_chat_${pk}/${id}`).set({ id, fromId: activeUid, fromName: activeProfile.name, text, ts: nowSrv });
-            fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(activePartner.id), { id: `pg_${Date.now()}`, fromName: activeProfile.name, text, ts: nowSrv }, 'set', false).catch(() => {});
+            pushUserPing(db, activePartner.id, { fromName: activeProfile.name, text, ts: nowSrv }).catch(() => {});
             setChatDraft('');
             SFX.tap();
           } catch (e) { SFX.bad(); notify('Gagal mengirim pesan.'); }
@@ -9028,7 +9060,7 @@
               note: cleanNote || 'Hadiah spesial buat kamu!', claimed: false, ts: nowSrv
             });
             saveGame(prev => ({ ...prev, pearls: Math.max(0, prev.pearls - pack.costP), tickets: Math.max(0, prev.tickets - pack.costT), affinityExp: prev.affinityExp + 18 }));
-            fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(activePartner.id), { id: `pg_${Date.now()}`, fromName: activeProfile.name, text: `Ngirim kado ${pack.label} buat kamu!`, ts: nowSrv }, 'set', false).catch(() => {});
+            pushUserPing(db, activePartner.id, { fromName: activeProfile.name, text: `Ngirim kado ${pack.label} buat kamu!`, ts: nowSrv }).catch(() => {});
             setGiftNote('');
             SFX.ssr(); notify(`Kado ${pack.label} terkirim ke ${activePartner.name}!`);
           } catch (e) { SFX.bad(); notify('Gagal mengirim kado.'); }
@@ -9065,11 +9097,11 @@
               const cBase = ch.basePath || 'lemuria_challenges';
               db.ref(`${cBase}/${ch.id}`).update({ status: 'accepted', acceptedAt: serverNow() }).catch(() => {});
               if (ch.fromId && ch.fromId !== activeUid) {
-                fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(ch.fromId), {
-                  id: `pg_${Date.now()}`, kind: 'accepted', fromName: activeProfile.name,
+                pushUserPing(db, ch.fromId, {
+                  kind: 'accepted', fromName: activeProfile.name,
                   text: `Gass! Aku terima tantangan ${GAME_META[ch.gameId]?.label || ''} (target > ${ch.targetScore})!`,
                   ts: serverNow()
-                }, 'set', false).catch(() => {});
+                }).catch(() => {});
               }
             }
           } catch (e) {}
@@ -9085,11 +9117,11 @@
               const cBase = ch.basePath || 'lemuria_challenges';
               await db.ref(`${cBase}/${ch.id}`).update({ status: 'declined', resolvedAt: serverNow() }).catch(() => {});
               if (ch.fromId && ch.fromId !== activeUid) {
-                fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(ch.fromId), {
-                  id: `pg_${Date.now()}`, kind: 'declined', fromName: activeProfile.name,
+                pushUserPing(db, ch.fromId, {
+                  kind: 'declined', fromName: activeProfile.name,
                   text: `Tantangan ${GAME_META[ch.gameId]?.label || ''} aku skip dulu ya!`,
                   ts: serverNow()
-                }, 'set', false).catch(() => {});
+                }).catch(() => {});
               }
             }
           } catch (e) {}
@@ -9115,26 +9147,28 @@
           if (qId === 'rounds4' && totalR >= 4) {
             SFX.ssr();
             saveGame(prev => ({ ...prev, pearls: prev.pearls + 150, tickets: prev.tickets + 1, affinityExp: prev.affinityExp + 30 }));
-            if (db) db.ref(`lemuria_coop/${todayWib}/claimed/rounds4_${uid}`).set(true);
+            if (db) db.ref(`lemuria_coop/${todayWib}/claimed/rounds4_${uid}`).set(true).catch(() => {});
             notify('Misi Duet 4 Ronde selesai! +150 Pearls & +1 Tiket.');
           } else if (qId === 'score3k' && totalS >= 3000) {
             SFX.ssr();
             saveGame(prev => ({ ...prev, pearls: prev.pearls + 200, affinityExp: prev.affinityExp + 35 }));
-            if (db) db.ref(`lemuria_coop/${todayWib}/claimed/score3k_${uid}`).set(true);
+            if (db) db.ref(`lemuria_coop/${todayWib}/claimed/score3k_${uid}`).set(true).catch(() => {});
             notify('Misi Duet 3.000 Skor selesai! +200 Pearls.');
           }
         }, [coopData, todayWib, saveGame, notify]);
 
-        const sendQuickPing = useCallback(async (text) => {
-          if (!activePartner || !activeUid) return;
+        const sendQuickPing = useCallback(async (text, explicitTargetId = null, explicitTargetName = null) => {
+          const tId = explicitTargetId || (activePartner && activePartner.id);
+          const tName = explicitTargetName || (profiles.find(p => p.id === tId)?.name) || (activePartner && activePartner.name) || 'Teman';
+          if (!tId || !activeUid || tId === 'open' || tId === activeUid) return;
           SFX.tap();
           const db = await initFirebaseLazy();
           if (!db) { notify('Lagi offline nih, cek koneksi dulu ya.'); return; }
           try {
-            await fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(activePartner.id), { id: `pg_${Date.now()}`, fromName: activeProfile.name, text, ts: serverNow() }, 'set', false);
-            notify(`Pesan terkirim ke ${activePartner.name}!`);
+            await pushUserPing(db, tId, { fromName: activeProfile.name, text, ts: serverNow() });
+            notify(`Pesan terkirim ke ${tName}!`);
           } catch (e) { notify(fbErrLabel(e, 'Gagal kirim pesan.')); }
-        }, [activePartner, activeUid, activeProfile.name, notify]);
+        }, [activePartner, activeUid, activeProfile.name, profiles, notify]);
 
         const copyInviteLink = useCallback((code, gameLabel) => {
           const url = buildInviteUrl(code);
@@ -9149,7 +9183,7 @@
         const shareInviteWA = useCallback((code, gameLabel) => {
           const url = buildInviteUrl(code);
           const txt = encodeURIComponent(`Yuk Mabar Live ${gameLabel} bareng ${activeProfile.name}! 🎮\nKode Room: ${code}\nKlik link buat langsung gabung: ${url}`);
-          window.open(`https://wa.me/?text=${txt}`, '_blank');
+          window.open(`https://wa.me/?text=${txt}`, '_blank', 'noopener,noreferrer');
         }, [activeProfile.name]);
 
         const createLiveMatch = useCallback(async (gameId, explicitTarget = null, isOpenRoom = false) => {
@@ -9188,11 +9222,11 @@
             setLiveRoom({ ...roomObj, basePath: usedBase });
             if (!isOpenRoom && tgt) {
               setPartnerId(tgt.id);
-              fbSmartWrite(db, 'pings', PING_BASES, tgtKey, {
-                id: `pg_${Date.now()}`, fromName: myName,
+              pushUserPing(db, tgt.id, {
+                fromName: myName,
                 text: `Ngajak kamu Mabar Live ${meta.label}! Buruan gabung yuk!`,
                 ts: nowSrv
-              }, 'set', false).catch(() => {});
+              }).catch(() => {});
             }
             SFX.win();
             setLiveInvitePicker(null);
@@ -9228,11 +9262,11 @@
             await db.ref(`${bp}/${pk}`).update(upd);
             if (rm.hostId && rm.hostId !== activeUid) {
               setPartnerId(rm.hostId);
-              fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(rm.hostId), {
-                id: `pg_${Date.now()}`, kind: 'accepted', fromName: myName,
+              pushUserPing(db, rm.hostId, {
+                kind: 'accepted', fromName: myName,
                 text: `Aku udah gabung Mabar Live ${GAME_META[rm.gameId]?.label || ''}! Gas!`,
                 ts: nowSrv
-              }, 'set', false).catch(() => {});
+              }).catch(() => {});
             }
             SFX.ssr();
             setIncomingLiveInvites(prev => prev.filter(x => x.id !== rm.id));
@@ -9258,11 +9292,11 @@
               });
             } catch (e) {}
             if (rm.hostId && rm.hostId !== activeUid) {
-              fbSmartWrite(db, 'pings', PING_BASES, safeFbKey(rm.hostId), {
-                id: `pg_${Date.now()}`, kind: 'declined', fromName: myName,
+              pushUserPing(db, rm.hostId, {
+                kind: 'declined', fromName: myName,
                 text: `Maaf, ajakan Mabar Live ${GAME_META[rm.gameId]?.label || ''} aku tolak dulu ya.`,
                 ts: nowSrv
-              }, 'set', false).catch(() => {});
+              }).catch(() => {});
             }
           }
           notify(`Ajakan Mabar dari ${rm.hostName} ditolak.`);
@@ -9319,26 +9353,47 @@
           setLiveRoom(null);
         }, []);
 
-        const emitLiveScore = useCallback((sc, note = '') => {
+        const emitLiveScore = useCallback((sc, note = '', force = false) => {
           const val = Math.max(0, Math.round(sc || 0));
-          const now = Date.now();
-          if (now - lastLivePushRef.current < 320) return;
-          lastLivePushRef.current = now;
-          setCurrentRunScore(val);
-          const rm = liveRoomRef.current, uid = activeUidRef.current;
-          if (!rm || rm.status !== 'active' || !uid || (rm.hostId !== uid && rm.guestId !== uid) || !firebaseDb) return;
-          const uKey = safeFbKey(uid);
-          const prevBest = Number((rm.scores && rm.scores[uKey]) || 0);
-          const bestVal = Math.max(prevBest, val);
-          const pk = rm.roomKey || livePairKey(safeFbKey(rm.hostId), safeFbKey(rm.guestId));
-          const bp = rm.basePath || preferredFbBase.live_rooms || 'lemuria_live_rooms';
-          try {
-            if (bestVal > prevBest || (prevBest === 0 && bestVal === 0)) {
-              firebaseDb.ref(`${bp}/${pk}/scores/${uKey}`).set(bestVal).catch(() => {});
+          const pushNow = (v, nt) => {
+            lastLivePushRef.current = Date.now();
+            setCurrentRunScore(v);
+            const rm = liveRoomRef.current, uid = activeUidRef.current;
+            if (!rm || rm.status !== 'active' || !uid || (rm.hostId !== uid && rm.guestId !== uid) || !firebaseDb) return;
+            const uKey = safeFbKey(uid);
+            const prevBest = getRoomScore(rm, uid);
+            const bestVal = Math.max(prevBest, v);
+            const pk = rm.roomKey || livePairKey(safeFbKey(rm.hostId), safeFbKey(rm.guestId));
+            const bp = rm.basePath || preferredFbBase.live_rooms || 'lemuria_live_rooms';
+            try {
+              if (bestVal > prevBest || (prevBest === 0 && bestVal === 0)) {
+                firebaseDb.ref(`${bp}/${pk}/scores/${uKey}`).set(bestVal).catch(() => {});
+              }
+              if (nt && bestVal >= prevBest) firebaseDb.ref(`${bp}/${pk}/notes/${uKey}`).set(String(nt)).catch(() => {});
+            } catch (e) {}
+          };
+          const elapsed = Date.now() - lastLivePushRef.current;
+          if (force || elapsed >= 320) {
+            if (livePushTimerRef.current) { clearTimeout(livePushTimerRef.current); livePushTimerRef.current = null; }
+            pendingLivePushRef.current = null;
+            pushNow(val, note);
+          } else {
+            const prevPend = pendingLivePushRef.current;
+            pendingLivePushRef.current = {
+              val: prevPend ? Math.max(prevPend.val, val) : val,
+              note: note || (prevPend && prevPend.note) || ''
+            };
+            if (!livePushTimerRef.current) {
+              livePushTimerRef.current = setTimeout(() => {
+                livePushTimerRef.current = null;
+                const p = pendingLivePushRef.current;
+                pendingLivePushRef.current = null;
+                if (p) pushNow(p.val, p.note);
+              }, Math.max(40, 320 - elapsed));
             }
-            if (note && bestVal >= prevBest) firebaseDb.ref(`${bp}/${pk}/notes/${uKey}`).set(String(note)).catch(() => {});
-          } catch (e) {}
+          }
         }, []);
+        emitLiveScoreRef.current = emitLiveScore;
 
         const emitTetrisAttack = useCallback((count) => {
           const rm = liveRoomRef.current, uid = activeUidRef.current;
@@ -9744,7 +9799,7 @@
               ? h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
                   h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: '#FEF08A' } }, `⏳ Menunggu ${activeMabarCtx.oppName} bergabung...`),
                   h('div', { style: { display: 'flex', gap: '5px' } },
-                    h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '26px', padding: '0 9px', fontSize: '10.5px' }, onClick: () => sendQuickPing(`Ayo gabung Mabar Live ${GAME_META[arcadeGame]?.label}!`) }, 'Ingatkan'),
+                    h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '26px', padding: '0 9px', fontSize: '10.5px' }, onClick: () => sendQuickPing(`Ayo gabung Mabar Live ${GAME_META[arcadeGame]?.label}!`, liveOpponentId, liveOpponentName) }, 'Ingatkan'),
                     h('button', { type: 'button', className: 'btn btn-rose', style: { minHeight: '26px', padding: '0 8px', fontSize: '10.5px' }, onClick: cancelLiveMatch }, 'Batal')
                   )
                 )
@@ -9758,7 +9813,7 @@
                       h('span', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 800, color: liveLeftSecs <= 15 ? '#FB7185' : '#FEF08A' } }, `⏱ ${liveFmt}`),
                       h('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px' } },
                         h('span', { className: 'font-mono', style: { fontSize: '12px', fontWeight: 800, color: '#F9A8D4' } }, `${oppLiveScore} ${liveOpponentName}`),
-                        h('button', { type: 'button', className: 'glass-chip is-icon', style: { width: '24px', height: '24px' }, 'aria-label': 'Kirim reaksi cepat', onClick: () => sendQuickPing(myLiveScore >= oppLiveScore ? 'Hehe aku lagi unggul nih!' : 'Tunggu ya, sebentar lagi kusalip!') }, h(Icon, { name: 'zap', size: 12 }))
+                        h('button', { type: 'button', className: 'glass-chip is-icon', style: { width: '24px', height: '24px' }, 'aria-label': 'Kirim reaksi cepat', onClick: () => sendQuickPing(myLiveScore >= oppLiveScore ? 'Hehe aku lagi unggul nih!' : 'Tunggu ya, sebentar lagi kusalip!', liveOpponentId, liveOpponentName) }, h(Icon, { name: 'zap', size: 12 }))
                       )
                     ),
                     h('div', { className: 'mabar-tug-track' }, h('div', { className: 'mabar-tug-me', style: { width: `${liveTugPct}%` } }))
@@ -9922,7 +9977,7 @@
                           h('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap' } },
                             liveRoom.code && h('button', { type: 'button', className: 'btn btn-gold', style: { minHeight: '28px', padding: '0 10px', fontSize: '10.5px' }, onClick: () => copyInviteLink(liveRoom.code, curMeta.label) }, 'Salin Link'),
                             liveRoom.code && h('button', { type: 'button', className: 'btn btn-primary', style: { minHeight: '28px', padding: '0 10px', fontSize: '10.5px' }, onClick: () => shareInviteWA(liveRoom.code, curMeta.label) }, 'WA'),
-                            liveRoom.guestId !== 'open' && h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '28px', padding: '0 10px', fontSize: '10.5px' }, onClick: () => sendQuickPing(`Ayo gabung Mabar Live ${curMeta.label}!`) }, 'Ingatkan'),
+                            liveRoom.guestId !== 'open' && h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '28px', padding: '0 10px', fontSize: '10.5px' }, onClick: () => sendQuickPing(`Ayo gabung Mabar Live ${curMeta.label}!`, liveOpponentId, liveOpponentName) }, 'Ingatkan'),
                             h('button', { type: 'button', className: 'btn btn-rose', style: { minHeight: '28px', padding: '0 10px', fontSize: '10.5px' }, onClick: cancelLiveMatch }, 'Batal')
                           )
                         )
@@ -9944,7 +9999,7 @@
                         ),
                         h('div', { className: 'mabar-tug-track' }, h('div', { className: 'mabar-tug-me', style: { width: `${liveTugPct}%` } })),
                         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' } },
-                          h('button', { type: 'button', className: 'glass-chip', style: { minHeight: '24px', padding: '2px 9px', fontSize: '10px' }, onClick: () => sendQuickPing(myLiveScore >= oppLiveScore ? 'Hehe aku lagi unggul nih!' : 'Siap-siap aku salip ya!') }, h(Icon, { name: 'zap', size: 11 }), 'Kirim Reaksi'),
+                          h('button', { type: 'button', className: 'glass-chip', style: { minHeight: '24px', padding: '2px 9px', fontSize: '10px' }, onClick: () => sendQuickPing(myLiveScore >= oppLiveScore ? 'Hehe aku lagi unggul nih!' : 'Siap-siap aku salip ya!', liveOpponentId, liveOpponentName) }, h(Icon, { name: 'zap', size: 11 }), 'Kirim Reaksi'),
                           h('button', { type: 'button', className: 'glass-chip', style: { minHeight: '24px', padding: '2px 9px', fontSize: '10px', color: '#FDA4AF' }, onClick: cancelLiveMatch }, 'Keluar Mabar')
                         )
                       )
@@ -10330,7 +10385,7 @@
                       h('div', { style: { fontSize: '11px', color: ch.status === 'accepted' ? '#6EE7B7' : '#94A3B8', fontWeight: ch.status === 'accepted' ? 700 : 500 } }, ch.status === 'accepted' ? `🔥 Diterima! ${ch.toName} lagi main sekarang` : `⏳ Ke ${ch.toName} • Nunggu respon`)
                     ),
                     h('div', { style: { display: 'flex', gap: '5px' } },
-                      h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '32px', padding: '0 10px', fontSize: '11px' }, onClick: () => sendQuickPing(`Ayo terima tantanganku di ${GAME_META[ch.gameId]?.label} (Target > ${ch.targetScore})!`) }, 'Ingatkan'),
+                      h('button', { type: 'button', className: 'btn btn-ice', style: { minHeight: '32px', padding: '0 10px', fontSize: '11px' }, onClick: () => sendQuickPing(`Ayo terima tantanganku di ${GAME_META[ch.gameId]?.label} (Target > ${ch.targetScore})!`, ch.toId, ch.toName) }, 'Ingatkan'),
                       h('button', { type: 'button', className: 'btn btn-soft', style: { minHeight: '32px', padding: '0 9px', fontSize: '11px' }, onClick: () => cancelSentChallenge(ch) }, 'Batal')
                     )
                   ))
@@ -10392,7 +10447,7 @@
                 },
                   h('input', {
                     type: 'text', maxLength: 6, className: 'sync-input',
-                    style: { flex: 1, minHeight: '38px', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.12em' },
+                    style: { flex: 1, minHeight: '38px', fontSize: '16px', textTransform: 'uppercase', letterSpacing: '0.12em' },
                     placeholder: 'Masukin Kode Room (cth: K7M2)',
                     value: joinCodeInput,
                     onChange: (e) => setJoinCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
@@ -10452,13 +10507,13 @@
                   style: { display: 'flex', gap: '7px' },
                   onSubmit: (e) => { e.preventDefault(); sendPairChatMsg(chatDraft); }
                 },
-                  h('input', { type: 'text', maxLength: 120, className: 'sync-input', style: { minHeight: '40px', fontFamily: 'var(--sans)', fontSize: '12.5px' }, placeholder: `Tulis pesan ke ${activePartner.name}...`, value: chatDraft, onChange: (e) => setChatDraft(e.target.value) }),
+                  h('input', { type: 'text', maxLength: 120, className: 'sync-input', style: { minHeight: '40px', fontFamily: 'var(--sans)', fontSize: '16px' }, placeholder: `Tulis pesan ke ${activePartner.name}...`, value: chatDraft, onChange: (e) => setChatDraft(e.target.value) }),
                   h('button', { type: 'submit', className: 'btn btn-ice', style: { minHeight: '40px', padding: '0 13px' }, 'aria-label': 'Kirim pesan' }, h(Icon, { name: 'send', size: 15 }))
                 ),
 
                 h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#F9A8D4', marginTop: '4px' } }, `Kirim Kado ke ${activePartner.name}`),
                 h('div', { className: 'sheet-row', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } },
-                  h('input', { type: 'text', maxLength: 70, className: 'sync-input', style: { minHeight: '36px', fontFamily: 'var(--sans)', fontSize: '12px' }, placeholder: 'Catatan kado (opsional, misal: Semangat live!)', value: giftNote, onChange: (e) => setGiftNote(e.target.value) }),
+                  h('input', { type: 'text', maxLength: 70, className: 'sync-input', style: { minHeight: '38px', fontFamily: 'var(--sans)', fontSize: '16px' }, placeholder: 'Catatan kado (opsional, misal: Semangat live!)', value: giftNote, onChange: (e) => setGiftNote(e.target.value) }),
                   h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' } },
                     GIFT_PACKS.map(pk => h('button', {
                       key: pk.id, type: 'button', className: 'btn btn-gold',
@@ -10570,7 +10625,7 @@
                 }),
                 h('input', {
                   type: 'text', maxLength: 80, className: 'sync-input',
-                  style: { fontFamily: 'var(--sans)', fontSize: '12.5px' },
+                  style: { fontFamily: 'var(--sans)', fontSize: '16px' },
                   placeholder: 'Pesan tantangan (misal: Kalah traktir kopi!)',
                   value: duelDraft.note,
                   onChange: (e) => setDuelDraft(d => ({ ...d, note: e.target.value }))
