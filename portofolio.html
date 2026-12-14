@@ -2361,7 +2361,6 @@ body { background-color: #EDE8DF !important; background-image: radial-gradient(c
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
   <script>
     /* ✦ V51.0 SINGLE-FILE EXECUTIVE PORTFOLIO & RATE CARD (AUDITED) */
@@ -5034,6 +5033,30 @@ const [pinInputModal, setPinInputModal] = useState(false);
         return { ...safeFields, title: safeTitle };
       };
 
+      const cloudSchedulesRef = useRef([]);
+      const publicHoldsRef = useRef({});
+      const applyMergedSchedulesView = (baseList, holdsObj) => {
+        const cleanedBase = Array.isArray(baseList) ? baseList.filter(s => s && !isPendingExpired(s)) : [];
+        const baseIds = new Set(cleanedBase.map(s => s.id));
+        const activeHolds = (holdsObj && typeof holdsObj === 'object')
+          ? Object.values(holdsObj).filter(hd => hd && typeof hd === 'object' && hd.id && !baseIds.has(hd.id) && !isPendingExpired(hd)).map(hd => ({
+              id: hd.id,
+              date: hd.date,
+              start_time: hd.start_time,
+              end_time: hd.end_time,
+              status: 'PENDING',
+              color: '#F59E0B',
+              createdAtTs: hd.createdAtTs || Date.now(),
+              title: '[WAITING] Pengajuan Booking Masuk',
+              is_public_hold_stub: true
+            }))
+          : [];
+        const merged = [...cleanedBase, ...activeHolds];
+        const viewList = isAdmin ? merged : merged.map(sanitizeScheduleForPublicView);
+        setSchedules(viewList);
+        try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(viewList)); } catch (e) {}
+      };
+
       useEffect(() => {
         if (!firebaseDb) return;
         const refSch = firebaseDb.ref('alisya_schedules');
@@ -5041,9 +5064,8 @@ const [pinInputModal, setPinInputModal] = useState(false);
           const val = snap.val();
           if (val && Array.isArray(val)) {
             const cleaned = val.filter(s => s && !isPendingExpired(s));
-            const viewList = isAdmin ? cleaned : cleaned.map(sanitizeScheduleForPublicView);
-            setSchedules(viewList);
-            try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(viewList)); } catch (e) {}
+            cloudSchedulesRef.current = cleaned;
+            applyMergedSchedulesView(cleaned, publicHoldsRef.current);
             if (isAdmin && cleaned.length < val.length) {
               // Atomic transaction cleanup hanya dijalankan oleh sesi Admin (menghindari write dari publik)
               refSch.transaction(cur => {
@@ -5055,6 +5077,21 @@ const [pinInputModal, setPinInputModal] = useState(false);
             refSch.transaction(cur => (cur === null ? INITIAL_SCHEDULES : undefined)).catch(() => {});
           }
         }, err => { console.warn('[V52] Gagal sinkron jadwal:', err && err.code || err); });
+
+        const refHolds = firebaseDb.ref('alisya_public_holds');
+        refHolds.on('value', snap => {
+          const val = snap.val();
+          const holdsMap = (val && typeof val === 'object') ? val : {};
+          publicHoldsRef.current = holdsMap;
+          applyMergedSchedulesView(cloudSchedulesRef.current, holdsMap);
+          if (isAdmin) {
+            Object.entries(holdsMap).forEach(([k, hd]) => {
+              if (hd && isPendingExpired(hd)) {
+                firebaseDb.ref(`alisya_public_holds/${k}`).remove().catch(() => {});
+              }
+            });
+          }
+        }, () => {});
 
        const refBrands = firebaseDb.ref('alisya_brands');
         refBrands.on('value', snap => {
@@ -5125,7 +5162,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           try { localStorage.setItem('alisya_show_engagement_cache', isEngVisible ? '1' : '0'); } catch (e) {}
         }, err => { console.warn('[V52] Gagal baca show_engagement:', err && err.code || err); });
 
-        return () => { refSch.off(); refBrands.off(); refPortfolio.off(); refShowPf.off(); refShowRc.off(); refShowEng.off(); };
+        return () => { refSch.off(); refHolds.off(); refBrands.off(); refPortfolio.off(); refShowPf.off(); refShowRc.off(); refShowEng.off(); };
       }, [isAdmin]);
 
       // ⏱️ V34.0-WIB-LOCK: Pembersihan otomatis antrean PENDING kedaluwarsa berbasis timer 30 detik (WIB)
@@ -5311,7 +5348,54 @@ const [pinInputModal, setPinInputModal] = useState(false);
             firebaseDb.ref('alisya_access_logs').set(normalized).catch(() => {});
           }
         }).catch(() => {});
-        return () => { refRemCfg.off(); refInvoices.off(); refPublicInbox.off(); refBillCfg.off(); };
+        // 🛡️ V55.1: Drain booking publik dari inbox privat ke alisya_schedules secara atomik
+        const refBookingInbox = firebaseDb.ref('alisya_public_booking_inbox');
+        let bkDrainBusy = false;
+        let pendingBkSnap = null;
+        const drainBookingInbox = async (snap) => {
+          if (bkDrainBusy) { pendingBkSnap = snap; return; }
+          const inboxVal = snap.val();
+          if (!inboxVal || typeof inboxVal !== 'object') return;
+          const entries = Object.entries(inboxVal).filter(([, v]) => v && typeof v === 'object' && v.id);
+          if (entries.length === 0) return;
+          bkDrainBusy = true;
+          try {
+            let hadNew = false;
+            const txRes = await firebaseDb.ref('alisya_schedules').transaction(cur => {
+              const base = Array.isArray(cur) ? cur.filter(s => s && !isPendingExpired(s)) : [];
+              const existingIds = new Set(base.map(s => s.id));
+              const nextList = [...base];
+              entries.forEach(([, item]) => {
+                if (!existingIds.has(item.id) && !isPendingExpired(item)) {
+                  const { is_public_hold_stub, ...cleanItem } = item;
+                  nextList.push(cleanItem);
+                  existingIds.add(item.id);
+                  hadNew = true;
+                }
+              });
+              if (!hadNew) return undefined;
+              return stripUndefinedDeep(nextList);
+            });
+            if (!hadNew || (txRes && txRes.committed)) {
+              await Promise.all(entries.map(([k, item]) => Promise.all([
+                firebaseDb.ref(`alisya_public_booking_inbox/${k}`).remove().catch(() => {}),
+                firebaseDb.ref(`alisya_public_holds/${item.id || k}`).remove().catch(() => {})
+              ])));
+            }
+          } catch (err) {
+            console.warn('[V55.1] Gagal drain booking publik:', err);
+          } finally {
+            bkDrainBusy = false;
+            if (pendingBkSnap) {
+              const nxt = pendingBkSnap;
+              pendingBkSnap = null;
+              drainBookingInbox(nxt);
+            }
+          }
+        };
+        refBookingInbox.on('value', drainBookingInbox, () => {});
+
+        return () => { refRemCfg.off(); refInvoices.off(); refPublicInbox.off(); refBookingInbox.off(); refBillCfg.off(); };
       }, [isAdmin]);
 
       useEffect(() => {
@@ -5323,10 +5407,10 @@ const [pinInputModal, setPinInputModal] = useState(false);
       };
 
       const saveSchedulesToCloud = async (newList) => {
-        const cleanList = stripUndefinedDeep(Array.isArray(newList) ? newList.filter(Boolean) : []);
-        setSchedules(cleanList);
-        try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(cleanList)); } catch (e) {}
-        if (!firebaseDb) return { ok: true };
+        const cleanList = stripUndefinedDeep(Array.isArray(newList) ? newList.filter(s => s && !s.is_public_hold_stub) : []);
+        cloudSchedulesRef.current = cleanList;
+        applyMergedSchedulesView(cleanList, publicHoldsRef.current);
+        if (!firebaseDb || !isAdmin) return { ok: true };
         try {
           await firebaseDb.ref('alisya_schedules').set(cleanList);
           return { ok: true };
@@ -9242,14 +9326,10 @@ const togglePortfolioVisibility = () => {
             const bkWeekday = getWibWeekday(pendingItem.date);
             const isWeeklyOffTx = bkWeekday >= 0 && txRules.weeklyOffDays.includes(bkWeekday);
 
-            const txResult = await firebaseDb.ref('alisya_schedules').transaction(currentVal => {
-              if (isWeeklyOffTx) return undefined;
-              const baseList = Array.isArray(currentVal)
-                ? currentVal.filter(s => s && !isPendingExpired(s))
-                : [];
-
-              const hasServerConflict = baseList.some(s => {
-                if (s.status === 'CANCELLED' || s.status === 'REJECTED') return false;
+            const checkServerConflictInList = (baseList) => {
+              if (isWeeklyOffTx) return true;
+              return baseList.some(s => {
+                if (!s || s.status === 'CANCELLED' || s.status === 'REJECTED') return false;
                 const isWorkBuf = isActiveWorkShiftForBuffer(s);
                 const preM = isWorkBuf ? txRules.preBufMins : 0;
                 const postM = isWorkBuf ? txRules.postBufMins : 0;
@@ -9283,15 +9363,57 @@ const togglePortfolioVisibility = () => {
                 }
                 return false;
               });
+            };
 
-              if (hasServerConflict) return undefined; // Abort transaction cleanly on collision
-              return [...baseList, pendingItem];
-            });
+            let bookedViaInbox = false;
+            if (!isAdmin) {
+              try {
+                const [schSnap, holdSnap] = await Promise.all([
+                  firebaseDb.ref('alisya_schedules').once('value'),
+                  firebaseDb.ref('alisya_public_holds').once('value').catch(() => null)
+                ]);
+                const latestSch = Array.isArray(schSnap.val()) ? schSnap.val().filter(s => s && !isPendingExpired(s)) : [];
+                const latestHolds = (holdSnap && holdSnap.val() && typeof holdSnap.val() === 'object')
+                  ? Object.values(holdSnap.val()).filter(h => h && !isPendingExpired(h))
+                  : [];
+                if (checkServerConflictInList([...latestSch, ...latestHolds])) {
+                  setBotSending(false);
+                  notify('⚠️ Maaf, slot jam ini baru saja diambil brand lain beberapa detik lalu! Silakan pilih jam kosong lainnya.');
+                  return;
+                }
+                const safeHold = {
+                  id: pendingItem.id,
+                  date: pendingItem.date,
+                  start_time: pendingItem.start_time,
+                  end_time: pendingItem.end_time,
+                  status: 'PENDING',
+                  color: '#F59E0B',
+                  createdAtTs: pendingItem.createdAtTs || Date.now()
+                };
+                await firebaseDb.ref(`alisya_public_booking_inbox/${pendingItem.id}`).set(stripUndefinedDeep(pendingItem));
+                await firebaseDb.ref(`alisya_public_holds/${pendingItem.id}`).set(safeHold).catch(() => {});
+                bookedViaInbox = true;
+              } catch (inboxErr) {
+                if (!/permission|denied/i.test(String(inboxErr?.code || inboxErr?.message || ''))) {
+                  throw inboxErr;
+                }
+              }
+            }
 
-            if (!txResult.committed) {
-              setBotSending(false);
-              notify('⚠️ Maaf, slot jam ini baru saja diambil brand lain beberapa detik lalu! Silakan pilih jam kosong lainnya.');
-              return;
+            if (!bookedViaInbox) {
+              const txResult = await firebaseDb.ref('alisya_schedules').transaction(currentVal => {
+                const baseList = Array.isArray(currentVal)
+                  ? currentVal.filter(s => s && !isPendingExpired(s))
+                  : [];
+                if (checkServerConflictInList(baseList)) return undefined;
+                return [...baseList, pendingItem];
+              });
+
+              if (!txResult.committed) {
+                setBotSending(false);
+                notify('⚠️ Maaf, slot jam ini baru saja diambil brand lain beberapa detik lalu! Silakan pilih jam kosong lainnya.');
+                return;
+              }
             }
           } catch (txErr) {
             setBotSending(false);
