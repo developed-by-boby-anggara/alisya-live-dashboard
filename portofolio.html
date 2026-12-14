@@ -1567,6 +1567,7 @@ body { background-color: #EDE8DF !important; background-image: radial-gradient(c
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
   <script>
     /* ✦ V51.0 SINGLE-FILE EXECUTIVE PORTFOLIO & RATE CARD (AUDITED) */
@@ -2716,8 +2717,8 @@ const { useState, useEffect, useMemo, useRef } = React;
     let firebaseAuthLoadPromise = null;
     try {
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      firebaseDb = firebase.database();
       if (typeof firebase.auth === 'function') firebaseAuth = firebase.auth();
+      firebaseDb = firebase.database();
     } catch (err) {}
 
     // ⚡ V52.0: Muat Firebase Auth secara lazy hanya saat Admin login/logout
@@ -4333,7 +4334,10 @@ const [pinInputModal, setPinInputModal] = useState(false);
           console.warn(`[V52] Gagal baca ${label}:`, err && err.code || err);
           if (!permAlertShown && err && /permission|denied/i.test(String(err.code || err.message || ''))) {
             permAlertShown = true;
-            notify('⚠️ Akses data Admin ditolak Firebase Rules. Pastikan Custom Token aktif di Apps Script.');
+            const hasUser = Boolean(firebaseAuth && firebaseAuth.currentUser);
+            notify(hasUser
+              ? '⚠️ Akses ditolak Firebase Rules meski Auth aktif. Coba refresh atau cek Rules RTDB.'
+              : '⚠️ Custom Token belum masuk dari Apps Script. Cek FIREBASE_CLIENT_EMAIL & FIREBASE_PRIVATE_KEY di Properti Skrip.');
           }
         };
         const refRemCfg = firebaseDb.ref('alisya_departure_reminder_cfg');
@@ -8146,14 +8150,22 @@ const togglePortfolioVisibility = () => {
                 return;
               }
               try {
-                await authInst.signInWithCustomToken(data.firebaseCustomToken);
+                const cred = await authInst.signInWithCustomToken(data.firebaseCustomToken);
+                if (cred && cred.user && typeof cred.user.getIdToken === 'function') {
+                  await cred.user.getIdToken(true);
+                }
+                if (firebaseDb && typeof firebaseDb.goOffline === 'function' && typeof firebaseDb.goOnline === 'function') {
+                  firebaseDb.goOffline();
+                  firebaseDb.goOnline();
+                }
+                await new Promise(r => setTimeout(r, 180));
               } catch (authErr) {
                 console.warn('[V52] Firebase custom token sign-in failed:', authErr);
-                notify('⚠️ Token sesi Firebase gagal diverifikasi. Coba login ulang ya.');
+                notify(`⚠️ Token sesi Firebase gagal diverifikasi (${authErr && authErr.code ? authErr.code : 'auth_error'}).`);
                 return;
               }
             } else {
-              authWarn = ' (Mode kompatibel — aktifkan Custom Token di Apps Script untuk Rules ketat)';
+              authWarn = ' (Custom Token kosong — cek FIREBASE_CLIENT_EMAIL & FIREBASE_PRIVATE_KEY di Properti Skrip)';
             }
             setAdminSessionPin(enteredPin);
             setIsAdmin(true);
