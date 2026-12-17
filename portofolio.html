@@ -2689,6 +2689,202 @@ body { background-color: #EDE8DF !important; background-image: radial-gradient(c
   .lux-schedule-spotlight .lux-sched-metrics-strip { gap: 5px !important; }
   .lux-schedule-spotlight .lux-sm-val { font-size: 11.5px !important; }
 }
+/* ✨ V57.0: MOBILE OVERFLOW FIX (SCHEDULE SPOTLIGHT) + SHOWREEL INSTANT-TOP ON PHONE */
+.lux-schedule-bar.lux-schedule-spotlight {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+.lux-spot-top-row,
+.lux-spot-status-wrap,
+.lux-spot-slots-row,
+.lux-spot-slots-rail {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.lux-open-calendar-cta.lux-spot-main-cta {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Luxury Obsidian-Gold Play Button & Clean Showreel Filter Bar */
+.pf-play-circle {
+  background: rgba(15, 19, 28, 0.82) !important;
+  border: 2px solid #E5C381 !important;
+  color: #F4DFB4 !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 8px 22px rgba(10, 14, 24, 0.48) !important;
+}
+.pf-video-card {
+  background: #FFFFFF !important;
+  border: 1px solid #DFD7C8 !important;
+  box-shadow: 0 6px 18px rgba(17, 21, 30, 0.06) !important;
+}
+.pf-video-card:hover {
+  border-color: #C89B54 !important;
+  box-shadow: 0 14px 28px rgba(17, 21, 30, 0.12) !important;
+}
+.pf-sr-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.pf-sr-filter-rail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1;
+  padding-bottom: 1px;
+}
+.pf-sr-chip {
+  flex-shrink: 0;
+  padding: 6.5px 13px !important;
+  font-size: 12px !important;
+  border-radius: 10px !important;
+  background: #FFFFFF !important;
+  color: #2B3445 !important;
+  border: 1px solid #DFD5C4 !important;
+  white-space: nowrap;
+}
+.pf-sr-chip.active {
+  background: #141821 !important;
+  color: #F4DFB4 !important;
+  border-color: #C89B54 !important;
+  box-shadow: 0 4px 12px rgba(17, 21, 30, 0.16) !important;
+}
+.pf-sr-count-pill {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5C4B2C;
+  background: #F4EFE6;
+  border: 1px solid #DFD5C4;
+  padding: 4.5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pf-sr-card-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #141821;
+  line-height: 1.32;
+}
+.pf-sr-card-desc {
+  font-size: 11px;
+  color: #526072;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+/* 📱 MOBILE: ZERO OVERFLOW + 3 METRICS IN 1 NEAT ROW + SHOWREEL INSTANTLY AT VERY TOP */
+@media (max-width: 900px) {
+  .lux-schedule-spotlight .lux-sched-metrics-strip {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .lux-schedule-spotlight .lux-sched-metrics-strip > .lux-sched-metric:last-child {
+    grid-column: auto !important;
+  }
+  .lux-schedule-spotlight .lux-sched-metric {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 8px 9px !important;
+  }
+  .lux-spot-top-row {
+    width: 100% !important;
+    gap: 9px !important;
+  }
+  .lux-spot-status-wrap {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+  .lux-open-calendar-cta.lux-spot-main-cta {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 11px 14px !important;
+  }
+  .lux-spot-slots-row {
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+  .lux-spot-slots-rail {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-right: 12px;
+    mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+  }
+
+  /* Di HP, saat buka Showreel: langsung taruh video Showreel di PALING ATAS (tanpa scroll melewati Spotlight & Credibility bar!) */
+  .lux-main-wrap.is-sec-showreel > .lux-tab-stage {
+    order: -2;
+  }
+  .lux-main-wrap.is-sec-showreel > .lux-schedule-spotlight {
+    order: 2;
+  }
+  /* Sembunyikan Credibility Bar ganda di HP karena identitas & CTA sudah ada di Header + Bottom Dock */
+  .lux-global-highlights {
+    display: none !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .pf-showreel-banner {
+    padding: 13px 14px !important;
+    margin-bottom: 11px !important;
+    gap: 9px !important;
+  }
+  .pf-sr-hero-desc { display: none !important; }
+  .pf-sr-hero-actions {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 7px !important;
+  }
+  .pf-sr-hero-actions > * {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 8px 10px !important;
+    font-size: 11.5px !important;
+  }
+  .pf-sr-filter-bar { margin-bottom: 10px; gap: 6px; }
+  .pf-sr-chip { padding: 6px 11px !important; font-size: 11.5px !important; }
+  .pf-sr-count-pill { font-size: 10.5px; padding: 4px 8px; }
+  .pf-video-grid { gap: 9px !important; }
+  .pf-sr-card-title { font-size: 12px; }
+  .pf-sr-card-desc {
+    font-size: 10.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .lux-schedule-spotlight .lux-sched-status-badge {
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lux-schedule-spotlight .lux-sched-clock-pill {
+    flex-shrink: 0;
+  }
+}
+
 
 
   </style>
@@ -2711,6 +2907,25 @@ body { background-color: #EDE8DF !important; background-image: radial-gradient(c
 /* ✦ V51.0 MODULAR BILINGUAL DICTIONARY & TRANSLATION ENGINE (ID <-> EN) */
 // 🌐 V17.0-PRO: FULL-SITE BILINGUAL ENGINE (ID <-> EN) — NATURAL EXECUTIVE COPY
     const EN_EXACT_MAP = {
+
+      // V57.0 Natural Indonesian -> English Sync
+      'Spill detail bahan, cutting, sampai bantu pilih ukuran yang pas langsung waktu live.':
+        'Live fabric walkthrough, fit silhouette check, and real-time sizing guidance.',
+      'Bahas manfaat kandungan produk, spill paket bundling hemat, dan bantu arahkan penonton checkout.':
+        'Breaking down skincare benefits, highlighting bundle savings, and guiding viewers naturally to checkout.',
+      'Ngobrol santai bareng para ibu soal nutrisi menyusui sambil demo detail produknya langsung.':
+        'Warm Q&A with mothers on breastfeeding nutrition paired with hands-on product demos.',
+      'Bantu penonton cek etalase, pilih varian, sampai rutin ingatkan klaim voucher pas flash sale.':
+        'Guiding shoppers through the storefront, sizing options, and timely flash-sale voucher reminders.',
+      'Jelasin fitur, garansi, sampai demo cara pakai produknya biar penonton langsung paham.':
+        'Clear walkthrough of features, warranty coverage, and live hands-on product demos.',
+      'Jadwal tayang dan estimasi pengerjaan selalu mengikuti kalender terbaru, mulai dihitung setelah sampel produk sampai di studio.':
+        'Broadcast slots and production timelines sync with our live calendar, starting once your samples reach the studio.',
+      'Intip gaya bawain live, cara demo produk, dan interaksi bareng penonton di berbagai kategori brand.':
+        'Watch live hosting energy, real-color product demos, and audience interaction across categories.',
+      'Cuplikan Live & Review': 'Live & Review Showreel',
+      'Data akun TikTok, Instagram & Shopee beserta bukti screenshot asli — klik gambar untuk perbesar.':
+        'Verified TikTok, Instagram & Shopee performance stats with real screenshots — tap any image to zoom.',
 
       // Navbar, Hero & Real-Time Bar
       'Berpengalaman memandu sesi live streaming interaktif dan produksi konten kreator dengan konversi tinggi. Spesialis kategori Mom & Baby, Skincare & Beauty, Home Living, Fashion Apparels, Jewelry, hingga Gadget & Tech.':
@@ -4553,35 +4768,35 @@ const { useState, useEffect, useMemo, useRef } = React;
             title: 'Live Try-On & Detail Outfit (BB 40–100 kg)',
             category: 'Fashion & Apparel',
             tag: '🎙️ LIVE HOST',
-            desc: 'Demo detail kancing, adjuster, cutting, dan rekomendasi ukuran langsung saat sesi live streaming.'
+            desc: 'Spill detail bahan, cutting, sampai bantu pilih ukuran yang pas langsung waktu live.'
           },
           {
             driveId: '1QrQFvOkvNqmONlWVAN7ZwxSs_zqNlDNO',
             title: 'Promo Bundling & Skincare Bayi / Dewasa',
             category: 'Mom & Baby • Beauty',
             tag: '🎙️ LIVE HOST',
-            desc: 'Penjelasan paket bundling, manfaat kandungan produk, serta ajakan checkout yang natural.'
+            desc: 'Bahas manfaat kandungan produk, spill paket bundling hemat, dan bantu arahkan penonton checkout.'
           },
           {
             driveId: '1wDdryVeXsFyXlBgaEELhHr3LseH8SDEM',
             title: 'Edukasi Nutrisi Ibu Menyusui & Pompa ASI',
             category: 'Mom & Baby Nutrition',
             tag: '🎙️ LIVE HOST',
-            desc: 'Penjelasan komposisi produk, demo detail cooler bag, serta interaksi hangat bersama para ibu.'
+            desc: 'Ngobrol santai bareng para ibu soal nutrisi menyusui sambil demo detail produknya langsung.'
           },
           {
             driveId: '1B_7NGyo6tjtEhAeBpIWIqDjjnt40xaS8',
             title: 'Spill Produk, Voucher & Promo Flash Sale',
             category: 'E-Commerce Live',
             tag: '🎙️ LIVE HOST',
-            desc: 'Penguasaan etalase yang sigap, panduan memilih ukuran, serta pengingat rutin klaim voucher flash sale.'
+            desc: 'Bantu penonton cek etalase, pilih varian, sampai rutin ingatkan klaim voucher pas flash sale.'
           },
           {
             driveId: '1aumdrYYO-F1E_t__lBWgsA4Lv7X48_Xj',
-            title: 'Live Demo Teknis & Kalibrasi Produk Elektronik',
+            title: 'Live Demo Teknis & Produk Elektronik',
             category: 'Gadget & Tech Demo',
             tag: '🎙️ LIVE HOST',
-            desc: 'Penjelasan fitur, informasi garansi, hingga demo langsung cara pemakaian produk secara runtut.'
+            desc: 'Jelasin fitur, garansi, sampai demo cara pakai produknya biar penonton langsung paham.'
           }
         ],
         studioGuide: {
@@ -6984,6 +7199,35 @@ ${getClientTrackerUrl(inv.trackToken)}
         Object.entries(LEGACY_TEXT_UPGRADES).forEach(([k, rule]) => {
           if (rule.olds.includes(pfObj[k])) upgradedTextFields[k] = rule.next;
         });
+        const LEGACY_VID_DESC_MAP = {
+          'Demo detail kancing, adjuster, cutting, dan rekomendasi ukuran langsung saat sesi live streaming.':
+            'Spill detail bahan, cutting, sampai bantu pilih ukuran yang pas langsung waktu live.',
+          'Pembawaan interaktif menjelaskan paket bundling hemat, manfaat produk, serta dorongan check-out.':
+            'Bahas manfaat kandungan produk, spill paket bundling hemat, dan bantu arahkan penonton checkout.',
+          'Penjelasan paket bundling, manfaat kandungan produk, serta ajakan checkout yang natural.':
+            'Bahas manfaat kandungan produk, spill paket bundling hemat, dan bantu arahkan penonton checkout.',
+          'Spill paket bundling, jelasin manfaat kandungan produk, dan ajak penonton langsung checkout.':
+            'Bahas manfaat kandungan produk, spill paket bundling hemat, dan bantu arahkan penonton checkout.',
+          'Penjelasan komposisi produk, demo detail cooler bag, dan interaksi hangat dengan para ibu.':
+            'Ngobrol santai bareng para ibu soal nutrisi menyusui sambil demo detail produknya langsung.',
+          'Penjelasan komposisi produk, demo detail cooler bag, serta interaksi hangat bersama para ibu.':
+            'Ngobrol santai bareng para ibu soal nutrisi menyusui sambil demo detail produknya langsung.',
+          'Penguasaan etalase, penjelasan varian ukuran, dan ajakan klaim voucher secara energik.':
+            'Bantu penonton cek etalase, pilih varian, sampai rutin ingatkan klaim voucher pas flash sale.',
+          'Penguasaan etalase yang sigap, panduan memilih ukuran, serta pengingat rutin klaim voucher flash sale.':
+            'Bantu penonton cek etalase, pilih varian, sampai rutin ingatkan klaim voucher pas flash sale.',
+          'Menjelaskan spesifikasi teknis, garansi, hingga demo langsung cara pemakaian produk secara runtut.':
+            'Jelasin fitur, garansi, sampai demo cara pakai produknya biar penonton langsung paham.',
+          'Penjelasan fitur, informasi garansi, hingga demo langsung cara pemakaian produk secara runtut.':
+            'Jelasin fitur, garansi, sampai demo cara pakai produknya biar penonton langsung paham.'
+        };
+        if (Array.isArray(pfObj.videoHighlights)) {
+          upgradedTextFields.videoHighlights = pfObj.videoHighlights.map(v => {
+            if (!v || typeof v !== 'object') return v;
+            const repDesc = LEGACY_VID_DESC_MAP[String(v.desc || '').trim()];
+            return repDesc ? { ...v, desc: repDesc } : v;
+          });
+        }
         let nextStudioGuide = pfObj.studioGuide;
         if (nextStudioGuide && typeof nextStudioGuide === 'object') {
           if (nextStudioGuide.heroTitle === 'Setup Studio & Aturan Kerja Sama' || nextStudioGuide.termsSubtitle === 'Aturan main yang jelas biar kerja sama berjalan enak dan lancar dari awal booking sampai selesai.' || nextStudioGuide.termsSubtitle === 'Panduan ringkas terkait pengiriman sampel, pembayaran, revisi, dan perubahan jadwal.' || nextStudioGuide.heroSubtitle === 'Standar perlengkapan produksi di studio serta panduan pengiriman sampel, pembayaran DP, dan penjadwalan.') {
@@ -11023,8 +11267,13 @@ const togglePortfolioVisibility = () => {
               )
             ),
 
-            // MOBILE & TABLET INTEGRATED TAB RAIL (TERPADU RAPI DI DALAM FLOATING DOCK)
+            // MOBILE & TABLET INTEGRATED TAB RAIL (SHOWREEL & RATE CARD PALING DEPAN DI HP!)
             h('div', { className: 'lux-mobile-jumpbar no-scrollbar', role: 'tablist', 'aria-label': 'Media Kit Navigation' },
+              h('button', {
+                type: 'button', role: 'tab', 'aria-selected': activeSection === 'showreel',
+                className: `lux-mobile-jumpchip ${activeSection === 'showreel' ? 'active' : ''}`,
+                onClick: () => switchSection('showreel')
+              }, '🎬 Showreel'),
               (showRateCardPublic || isAdmin) && h('button', {
                 type: 'button', role: 'tab', 'aria-selected': activeSection === 'ratecard',
                 className: `lux-mobile-jumpchip is-accent ${activeSection === 'ratecard' ? 'active' : ''}`,
@@ -11040,11 +11289,6 @@ const togglePortfolioVisibility = () => {
                 className: `lux-mobile-jumpchip ${activeSection === 'insight' ? 'active' : ''}`,
                 onClick: () => switchSection('insight')
               }, tx('Insight', 'Insights')),
-              h('button', {
-                type: 'button', role: 'tab', 'aria-selected': activeSection === 'showreel',
-                className: `lux-mobile-jumpchip ${activeSection === 'showreel' ? 'active' : ''}`,
-                onClick: () => switchSection('showreel')
-              }, 'Showreel'),
               h('button', {
                 type: 'button', role: 'tab', 'aria-selected': activeSection === 'studio',
                 className: `lux-mobile-jumpchip ${activeSection === 'studio' ? 'active' : ''}`,
@@ -11151,7 +11395,7 @@ const togglePortfolioVisibility = () => {
           })()
         ),
 
-        h('main', { className: 'lux-main-wrap' },
+        h('main', { className: `lux-main-wrap is-sec-${activeSection}` },
           // ✨ V56.0: LIVE AVAILABILITY SPOTLIGHT CARD (HIGHLIGHTED & INTERACTIVE DI HP MAUPUN DESKTOP)
           (() => {
             const useTodaySlots = todaySlotsTop.length > 0;
@@ -12290,8 +12534,11 @@ const togglePortfolioVisibility = () => {
                     h('h3', { style: { fontSize: displayMode === 'mobile' ? '17px' : '21px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 } },
                       'Engagement Akun & Riwayat Performa Live'
                     ),
-                    h('p', { style: { fontSize: '12px', color: '#CBD5E1', fontWeight: 600 } },
-                      'Rangkuman performa akun TikTok, Instagram & Shopee lengkap dengan bukti screenshot asli (klik gambar untuk perbesar).'
+                    h('p', { style: { fontSize: '12px', color: '#CBD5E1', fontWeight: 500 } },
+                      tx(
+                        'Data akun TikTok, Instagram & Shopee beserta bukti screenshot asli — klik gambar untuk perbesar.',
+                        'Verified TikTok, Instagram & Shopee performance stats with real screenshots — tap any image to zoom.'
+                      )
                     )
                   ),
                   isAdmin && h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -12486,10 +12733,10 @@ const togglePortfolioVisibility = () => {
               const folderLink = portfolioData.portfolioFolderUrl || DEFAULT_PORTFOLIO_DATA.portfolioFolderUrl;
 
               const srCats = [
-                { id: 'ALL', label: tx('✨ Semua Cuplikan', '✨ All Clips') },
-                { id: 'fashion', label: tx('👗 Fashion & Try-On', '👗 Fashion & Try-On') },
-                { id: 'mombaby', label: tx('🍼 Mom, Baby & Beauty', '🍼 Mom, Baby & Beauty') },
-                { id: 'ecom', label: tx('⚡ Promo & Tech Demo', '⚡ Promo & Tech Demo') }
+                { id: 'ALL', label: tx('Semua', 'All') },
+                { id: 'fashion', label: tx('Fashion', 'Fashion') },
+                { id: 'mombaby', label: tx('Mom, Baby & Beauty', 'Mom, Baby & Beauty') },
+                { id: 'ecom', label: tx('Promo & Tech', 'Promo & Tech') }
               ];
               const filteredVideos = videos.filter(vid => {
                 if (showreelCatFilter === 'ALL') return true;
@@ -12501,50 +12748,50 @@ const togglePortfolioVisibility = () => {
               });
 
               return h('div', { id: 'pf-showreel-section', className: 'exec-card lux-showreel-shell' },
-                h('div', { className: 'lux-tab-hero-banner tone-rose' },
-                  h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '720px' } },
+                h('div', { className: 'lux-tab-hero-banner tone-rose pf-showreel-banner' },
+                  h('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px', maxWidth: '680px' } },
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                      h('span', { className: 'lux-hero-pill-gold' }, '🎬 LIVE & VIDEO SHOWREEL'),
-                      h('span', { className: 'lux-hero-pill-glass' }, tx(`${videos.length} Cuplikan Pilihan • Klik untuk Putar`, `${videos.length} Featured Clips • Click to Play`))
+                      h('span', { className: 'lux-hero-pill-gold' }, '🎬 SHOWREEL'),
+                      h('span', { className: 'lux-hero-pill-glass' }, tx(`${videos.length} Video • Ketuk untuk Putar`, `${videos.length} Clips • Tap to Play`))
                     ),
-                    h('h3', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '19px' : '24px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 } },
-                      'Cuplikan Sesi Live & Pembawaan Produk'
+                    h('h3', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '18px' : '24px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 } },
+                      tx('Cuplikan Live & Review', 'Live & Review Showreel')
                     ),
-                    h('p', { style: { fontSize: '12.5px', color: '#E2E8F0', fontWeight: 600, lineHeight: 1.48 } },
+                    h('p', { className: 'pf-sr-hero-desc', style: { fontSize: '12.5px', color: '#D6DDE8', fontWeight: 500, lineHeight: 1.48 } },
                       tx(
-                        'Lihat langsung gaya pembawaan live, demo detail produk, dan interaksi dengan penonton di berbagai kategori brand.',
-                        'Watch live hosting energy, real-color product demos, and how Lisy drives interactive audience checkouts across categories.'
+                        'Intip gaya bawain live, cara demo produk, dan interaksi bareng penonton di berbagai kategori brand.',
+                        'Watch live hosting energy, real-color product demos, and audience interaction across categories.'
                       )
                     )
                   ),
-                  h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                  h('div', { className: 'pf-sr-hero-actions flex items-center gap-2 flex-wrap' },
                     sanitizeHttpUrl(folderLink) && h('a', {
                       href: sanitizeHttpUrl(folderLink),
                       target: '_blank',
                       rel: 'noopener noreferrer',
                       className: 'btn btn-gold',
-                      style: { padding: '9px 14px', fontSize: '12px', textDecoration: 'none' }
-                    }, '📂 Buka Folder Lengkap Google Drive ↗'),
+                      style: { padding: '8.5px 13px', fontSize: '12px', textDecoration: 'none' }
+                    }, tx('📂 Folder Google Drive ↗', '📂 Google Drive Folder ↗')),
                     showRateCardPublic && h('button', {
                       type: 'button',
-                      className: 'btn btn-emerald',
-                      style: { padding: '9px 14px', fontSize: '12px' },
+                      className: 'btn btn-header',
+                      style: { padding: '8.5px 13px', fontSize: '12px' },
                       onClick: () => switchSection('ratecard')
-                    }, tx('💳 Lihat Rate Card →', '💳 View Rate Card →'))
+                    }, tx('Lihat Rate Card →', 'View Rate Card →'))
                   )
                 ),
 
-                h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginBottom: '14px' } },
-                  h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                h('div', { className: 'pf-sr-filter-bar' },
+                  h('div', { className: 'pf-sr-filter-rail no-scrollbar' },
                     srCats.map(c => h('button', {
                       key: c.id,
                       type: 'button',
                       onClick: () => setShowreelCatFilter(c.id),
-                      className: `lux-filter-chip ${showreelCatFilter === c.id ? 'active tone-rose' : ''}`
+                      className: `lux-filter-chip pf-sr-chip ${showreelCatFilter === c.id ? 'active' : ''}`
                     }, c.label))
                   ),
-                  h('span', { style: { fontSize: '11.5px', fontWeight: 800, color: '#831843', background: '#FCE7F3', border: '1px solid #F9A8D4', padding: '4px 11px', borderRadius: '999px' } },
-                    tx(`Menampilkan ${filteredVideos.length} dari ${videos.length} video`, `Showing ${filteredVideos.length} of ${videos.length} clips`)
+                  h('span', { className: 'pf-sr-count-pill font-mono' },
+                    tx(`${filteredVideos.length}/${videos.length} video`, `${filteredVideos.length}/${videos.length} clips`)
                   )
                 ),
 
@@ -12587,8 +12834,8 @@ const togglePortfolioVisibility = () => {
                         }, vid.category)
                       ),
                       h('div', { style: { padding: '10px 11px', display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 } },
-                        h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#0F172A', lineHeight: 1.3 } }, vid.title),
-                        h('p', { style: { fontSize: '10.5px', color: '#475569', lineHeight: 1.4, fontWeight: 600 } }, vid.desc)
+                        h('div', { className: 'pf-sr-card-title' }, vid.title),
+                        h('p', { className: 'pf-sr-card-desc' }, vid.desc)
                       )
                     );
                   })
@@ -13447,8 +13694,8 @@ const togglePortfolioVisibility = () => {
                     ),
                     h('p', { style: { fontSize: '13px', color: '#D5DBE6', fontWeight: 500, lineHeight: 1.48 } },
                       tx(
-                        'Jadwal live dan estimasi produksi selalu mengikuti kalender aktif, dihitung sejak sampel produk tiba di studio.',
-                        'All timelines sync in real time with our live calendar and begin once your product samples arrive at the studio.'
+                        'Jadwal tayang dan estimasi pengerjaan selalu mengikuti kalender terbaru, mulai dihitung setelah sampel produk sampai di studio.',
+                        'Broadcast slots and production timelines sync with our live calendar, starting once your samples reach the studio.'
                       )
                     )
                   ),
@@ -16170,7 +16417,7 @@ const togglePortfolioVisibility = () => {
                   h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '720px' } },
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                       h('span', { className: 'lux-hero-pill-gold' }, '🤝 TRUSTED BY 50+ BRANDS'),
-                      h('span', { className: 'lux-hero-pill-glass' }, tx('Klik Logo untuk Detail Peran & Kategori', 'Click Any Logo for Role & Category Details'))
+                      h('span', { className: 'lux-hero-pill-glass' }, tx('Ketuk logo untuk lihat detail', 'Tap any logo for details'))
                     ),
                     h('h3', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '19px' : '24px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 } },
                       'Brand Collaborations & Clients'
@@ -16271,7 +16518,7 @@ const togglePortfolioVisibility = () => {
                       tx('Siap jalan bareng di campaign berikutnya?', 'Ready for your next brand campaign?')
                     ),
                     h('div', { style: { fontSize: '12px', color: '#D1E3E0', fontWeight: 600, marginTop: '2px' } },
-                      tx('Mulai dari sesi trial 2 jam live atau pilih paket bulanan dengan jadwal prioritas.', 'Start with a 2-hour trial live session or lock in a monthly retainer with priority calendar slots.')
+                      tx('Bisa mulai dari sesi trial 2 jam live dulu, atau langsung ambil paket bulanan biar lebih hemat.', 'Start with a 2-hour trial live session or save more with a monthly retainer.')
                     )
                   ),
                   h('div', { className: 'flex items-center gap-2 flex-wrap' },
@@ -16633,7 +16880,7 @@ const togglePortfolioVisibility = () => {
                 ),
                 h('p', { style: { fontSize: '13px', color: '#C9DDD9', lineHeight: 1.6, fontWeight: 500 } },
                   tx(
-                    'Host Live Streaming & Content Creator di TikTok, Shopee, dan Instagram — partner brand untuk sesi live interaktif dan video review produk.',
+                    'Host Live & Content Creator untuk TikTok, Shopee, dan Instagram — bantu brand jualan lebih cair lewat sesi live dan video review yang natural.',
                     'Your dedicated partner for high-converting Live Selling sessions and authentic product review content across TikTok, Instagram, and Shopee.'
                   )
                 ),
