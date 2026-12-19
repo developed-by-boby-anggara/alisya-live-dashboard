@@ -8196,6 +8196,17 @@
 
         const submitPin = async (digits) => {
           if (!selected) return;
+          const lockKey = `lemuria_pin_lock_${selected.id}`;
+          try {
+            const lockInfo = JSON.parse(sessionStorage.getItem(lockKey) || '{}');
+            if (lockInfo.until && Date.now() < lockInfo.until) {
+              const remSec = Math.max(1, Math.ceil((lockInfo.until - Date.now()) / 1000));
+              SFX.bad();
+              setErrMsg(`Terlalu banyak percobaan salah. Tunggu ${remSec} detik ya.`);
+              setTimeout(() => setPin(''), 500);
+              return;
+            }
+          } catch (e) {}
           const hVal = hashPin(selected.id, digits);
           if (pinMode === 'setup') {
             saveLocalPinHash(selected.id, hVal);
@@ -8207,12 +8218,20 @@
             onAuthenticated(selected.id);
           } else {
             if (hVal === storedHash) {
+              try { sessionStorage.removeItem(lockKey); } catch (e) {}
               SFX.win();
               onAuthenticated(selected.id);
             } else {
+              let fails = 1;
+              try {
+                const prev = JSON.parse(sessionStorage.getItem(lockKey) || '{}');
+                fails = (Number(prev.fails) || 0) + 1;
+                const until = fails >= 5 ? Date.now() + 30000 : 0;
+                sessionStorage.setItem(lockKey, JSON.stringify({ fails: fails >= 5 ? 0 : fails, until }));
+              } catch (e) {}
               SFX.bad();
-              setErrMsg('PIN salah, coba lagi ya.');
-              setTimeout(() => { setPin(''); setErrMsg(''); }, 680);
+              setErrMsg(fails >= 5 ? 'Salah 5x — kunci otomatis 30 detik demi keamanan.' : `PIN salah (${fails}/5), coba lagi ya.`);
+              setTimeout(() => { setPin(''); setErrMsg(''); }, fails >= 5 ? 1600 : 680);
             }
           }
         };
@@ -8608,9 +8627,23 @@
           if (clean.length !== 4) { SFX.bad(); notify('PIN harus 4 angka ya.'); return; }
           const uid = activeUidRef.current; if (!uid) return;
           const hVal = hashPin(uid, clean);
-          saveLocalPinHash(uid, hVal);
-          try { const db = await initFirebaseLazy(); if (db) await db.ref(`lemuria_auth/${uid}`).set(hVal); } catch (e) {}
-          setPinDraft(''); SFX.win(); notify('PIN udah diganti!');
+          let cloudUpdated = false;
+          try {
+            const db = await initFirebaseLazy();
+            if (db) {
+              await db.ref(`lemuria_auth/${uid}`).set(hVal);
+              cloudUpdated = true;
+            }
+          } catch (e) {
+            cloudUpdated = false;
+          }
+          if (cloudUpdated) {
+            saveLocalPinHash(uid, hVal);
+            setPinDraft(''); SFX.win(); notify('PIN cloud & perangkat berhasil diganti!');
+          } else {
+            setPinDraft(''); SFX.bad();
+            notify('PIN cloud terkunci demi keamanan anti-hack. Reset lewat Firebase Console jika ingin ganti PIN.');
+          }
         };
 
         useEffect(() => {
@@ -8623,8 +8656,19 @@
           let act = true, rw = null, ow = null;
           initFirebaseLazy().then(db => {
             if (!act || !db) return;
-            rw = db.ref('alisya_schedules');
-            ow = (s) => { const v = s.val(); if (Array.isArray(v)) setWorkSchedules(v.filter(Boolean)); };
+            rw = db.ref('alisya_schedules_public');
+            ow = (s) => {
+              const v = s.val();
+              if (Array.isArray(v)) {
+                setWorkSchedules(v.filter(Boolean));
+              } else if (!s.exists()) {
+                db.ref('alisya_schedules').once('value').then(leg => {
+                  if (!act) return;
+                  const lv = leg.val();
+                  if (Array.isArray(lv)) setWorkSchedules(lv.filter(Boolean));
+                }).catch(() => {});
+              }
+            };
             rw.on('value', ow, () => {});
           });
           return () => { act = false; if (rw && ow) rw.off('value', ow); };
