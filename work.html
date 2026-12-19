@@ -1125,7 +1125,7 @@
     <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;">
       <div style="width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0F131C,#1E293B);color:#F4DFB4;border:2px solid #C89B54;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 12px 28px rgba(11,17,32,0.22);">✦</div>
       <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:19px;font-weight:800;letter-spacing:-0.02em;color:#0F172A;">Lisy (@chocoovora) — Work Schedule</div>
-      <div style="font-size:13px;font-weight:600;color:#64748B;">Menyinkronkan jadwal kerja &amp; slot siaran real-time...</div>
+      <div style="font-size:13px;font-weight:600;color:#64748B;">Memuat jadwal terbaru...</div>
     </div>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
@@ -1238,12 +1238,23 @@
       { id: 'b_momuung', name: 'Mom Uung', emoji: '🍼', color: '#B6D7A8' },
       { id: 'b_aquapress', name: 'AquaPress', emoji: '💧', color: '#00FFFF' },
       { id: 'b_moell', name: 'Moell', emoji: '✨', color: '#6F4221' },
-      { id: 'b_booking_wa', name: 'Partner / Booking WA', emoji: '📲', color: '#93C5FD' },
-      { id: 'b_konten', name: 'Take Konten Video Affiliate', emoji: '🎬', color: '#7C3AED' },
-      { id: 'b_sleep', name: 'Jam Tidur / Istirahat', emoji: '😴', color: '#4F46E5' },
-      { id: 'b_sakit', name: 'Sakit / Izin Medis', emoji: '🤒', color: '#EF4444' },
-      { id: 'b_lainlain', name: 'Me Time', emoji: '✍️', color: '#EC4899' },
-      { id: 'b_pribadi', name: 'Agenda Pribadi & OFF', emoji: '☕', color: '#EF4444' }
+      { id: 'b_booking_wa', name: 'Partner / Brand Lain', emoji: '🤝', color: '#93C5FD' },
+      { id: 'b_konten', name: 'Produksi Konten', emoji: '🎬', color: '#7C3AED' },
+      { id: 'b_sleep', name: 'Istirahat & Tidur', emoji: '😴', color: '#4F46E5' },
+      { id: 'b_sakit', name: 'Izin Medis / Sakit', emoji: '🤒', color: '#EF4444' },
+      { id: 'b_lainlain', name: 'Agenda Pribadi', emoji: '🌿', color: '#EC4899' },
+      { id: 'b_pribadi', name: 'Libur (Day Off)', emoji: '☕', color: '#EF4444' }
+    ];
+
+    const ACTIVITY_TYPE_OPTIONS = [
+      { value: 'LIVE', label: 'Live Streaming', group: 'work', titlePrefix: 'Live', standaloneTitle: 'Sesi Live Streaming' },
+      { value: 'Konten', label: 'Shooting & Konten Video', group: 'work', titlePrefix: 'Produksi Konten', standaloneTitle: 'Produksi Konten Video' },
+      { value: 'Meeting', label: 'Briefing / Meeting Brand', group: 'work', titlePrefix: 'Briefing & Meeting', standaloneTitle: 'Briefing & Koordinasi' },
+      { value: 'Event', label: 'Event / Kunjungan Brand', group: 'work', titlePrefix: 'Event & Visit', standaloneTitle: 'Event / Kunjungan Brand' },
+      { value: 'Tidur', label: 'Istirahat / Tidur', group: 'personal', standaloneTitle: 'Istirahat / Tidur', linkedBrandId: 'b_sleep' },
+      { value: 'Me Time', label: 'Agenda Pribadi / Me Time', group: 'personal', standaloneTitle: 'Agenda Pribadi', linkedBrandId: 'b_lainlain' },
+      { value: 'OFF', label: 'Libur (Day Off)', group: 'personal', standaloneTitle: 'Libur (Day Off)', linkedBrandId: 'b_pribadi' },
+      { value: 'Sakit / Medis', label: 'Izin Medis / Sakit', group: 'personal', standaloneTitle: 'Izin Medis / Sakit', linkedBrandId: 'b_sakit' }
     ];
 
     const INITIAL_SCHEDULES = [
@@ -1309,94 +1320,94 @@
       id: {
         locale: 'id-ID',
         weekdaysShort: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
-        portalSub: "Jadwal Siaran Live & Ketersediaan Booking Real-Time",
-        loginBtn: "Login Admin",
-        radarTitle: "STATUS JADWAL REAL-TIME • WIB (00:00 – 23:59)",
+        portalSub: "Jadwal Live Streaming & Ketersediaan Booking (WIB)",
+        loginBtn: "Admin",
+        radarTitle: "STATUS JADWAL HARI INI • WIB",
         availableTitle: "Slot Tersedia",
-        availableSub: "Pilih jam kosong di bawah untuk mengajukan booking via WhatsApp",
-        allSlotsFilled: "Seluruh slot pada tanggal ini telah terisi penuh. Silakan pilih tanggal lain di kalender.",
-        slotsReady: "Slot Tersedia",
+        availableSub: "Pilih jam kosong di bawah untuk ajukan booking lewat WhatsApp",
+        allSlotsFilled: "Slot di tanggal ini sudah penuh. Silakan cek tanggal lain di kalender.",
+        slotsReady: "Slot Kosong",
         calendarTitle: "Kalender",
-        sessionList: "Agenda Terjadwal",
-        noSchedule: "Seluruh Slot Masih Terbuka",
-        noScheduleSub: "Belum ada sesi terjadwal pada tanggal ini. Pilih salah satu jam tersedia atau klik Ajukan Booking WA.",
-        btnShareWA: "Bagikan WA", btnSavePNG: "Simpan PNG",
+        sessionList: "Jadwal Hari Ini",
+        noSchedule: "Belum Ada Jadwal",
+        noScheduleSub: "Semua jam di tanggal ini masih kosong. Pilih jam di panel Slot Tersedia untuk mengajukan booking.",
+        btnShareWA: "Kirim ke WA", btnSavePNG: "Unduh PNG",
         btnShareRekapWA: "Bagikan Slot Kosong",
-        btnDownloadTablePNG: "Simpan PNG",
-        btnAddSch: "+ Tambah Jadwal", btnCloneDay: "📋 Salin 1 Hari",
-        jump: "Pilih Cepat:", today: "Hari Ini", tomorrow: "Besok", dayAfter: "Lusa",
+        btnDownloadTablePNG: "Unduh PNG",
+        btnAddSch: "+ Tambah Jadwal", btnCloneDay: "Salin 1 Hari",
+        jump: "Pintasan:", today: "Hari Ini", tomorrow: "Besok", dayAfter: "Lusa",
         tabAgenda: "Agenda Harian",
-        tabSpreadsheet: "Kalender Spreadsheet",
-        tabKPI: "KPI & Grafik",
-        tabList: "Daftar Semua Jadwal",
+        tabSpreadsheet: "Tabel Bulanan",
+        tabKPI: "Rekap & Grafik",
+        tabList: "Daftar Jadwal",
         tabColors: "Warna Brand",
-        btnExportCSV: "CSV",
+        btnExportCSV: "Ekspor CSV",
         liveNowActive: "Sedang Berlangsung:",
-        liveNowIdle: "✨ Host sedang standby — siap menerima jadwal siaran atau konten",
-        endsAt: "Selesai", timeLeft: "Sisa Waktu:",
-        sessionProgress: "Progres Sesi Berjalan",
-        nextUp: "Agenda Berikutnya:", progressToday: "Progres Agenda Hari Ini",
-        completed: "Selesai", scheduledSessions: "Agenda Terjadwal", productiveActs: "Aktivitas Produktif",
+        liveNowIdle: "Sedang standby — terbuka untuk jadwal live maupun produksi konten",
+        endsAt: "Selesai", timeLeft: "Sisa:",
+        sessionProgress: "Progres Sesi",
+        nextUp: "Berikutnya:", progressToday: "Progres Hari Ini",
+        completed: "Selesai", scheduledSessions: "Sesi Terjadwal", productiveActs: "Sesi Kerja",
         colDate: "Tgl", colStatus: "Status", colDateTime: "TANGGAL & HARI \\ JAM", colDayStatus: "KETERSEDIAAN",
-        statusFree: "✨ TERSEDIA", statusLow: "🟢 BANYAK SLOT", statusMed: "⚡ TERBATAS", statusFull: "🔥 PENUH", statusFullPC: "🔥 JADWAL PADAT", statusOff: "☕ LIBUR",
-        allRegistered: "Semua Jadwal Terdaftar",
-        searchPlaceholder: "🔍 Cari nama shift, brand, catatan...",
-        allCategories: "Semua Kategori", allStatuses: "Semua Status",
+        statusFree: "Tersedia", statusLow: "Banyak Slot", statusMed: "Terbatas", statusFull: "Penuh", statusFullPC: "Penuh", statusOff: "Libur",
+        allRegistered: "Semua Jadwal",
+        searchPlaceholder: "Cari judul, brand, atau catatan...",
+        allCategories: "Semua Kategori", allStatuses: "Semua Kegiatan",
         badgeFinished: "Selesai", badgeUpcoming: "Terjadwal", editBtn: "Edit", deleteBtn: "Hapus",
-        shortBreakWarning: "⚠️ Catatan Internal: Jeda istirahat antar shift cukup singkat (<5 jam).",
-        totalLive: "TOTAL SHIFT LIVE", takeKonten: "PRODUKSI KONTEN", sleepTime: "WAKTU ISTIRAHAT", offDay: "HARI LIBUR",
-        hoursLive: "Jam Streaming", hoursProd: "Jam Produksi", hoursSleep: "Jam Istirahat",
-        propTitle: "PROPORSI WAKTU KERJA", barTitle: "BEBAN AKTIVITAS PER KATEGORI",
-        guideTitle: "Cara Mengajukan Jadwal Kerja Sama",
-        guideStep1: "1. Pilih tanggal pada kalender lalu klik jam kosong yang tersedia di kotak Slot Tersedia.",
-        guideStep2: "2. Lengkapi nama brand dan nomor WhatsApp PIC yang aktif untuk menerima pembaruan status.",
-        guideStep3: "3. Kirim pengajuan — slot otomatis diamankan sementara dan konfirmasi dikirim via WhatsApp."
+        shortBreakWarning: "Catatan: Jeda istirahat antar sesi kurang dari 5 jam.",
+        totalLive: "SESI LIVE", takeKonten: "PRODUKSI KONTEN", sleepTime: "ISTIRAHAT", offDay: "HARI LIBUR",
+        hoursLive: "Jam Live", hoursProd: "Jam Produksi", hoursSleep: "Jam Istirahat",
+        propTitle: "KOMPOSISI JADWAL", barTitle: "RINGKASAN PER BRAND & KATEGORI",
+        guideTitle: "Alur Booking Jadwal",
+        guideStep1: "1. Pilih tanggal di kalender, lalu klik jam kosong yang diinginkan pada kolom Slot Tersedia.",
+        guideStep2: "2. Isi nama brand dan nomor WhatsApp PIC yang aktif untuk menerima konfirmasi.",
+        guideStep3: "3. Kirim pengajuan — slot akan ditahan sementara sambil menunggu konfirmasi lewat WhatsApp."
       },
       en: {
         locale: 'en-US',
         weekdaysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        portalSub: "Live Broadcast Schedule & Real-Time Booking Availability",
+        portalSub: "Live Streaming Schedule & Booking Availability (WIB)",
         loginBtn: "Admin",
-        radarTitle: "LIVE SCHEDULE STATUS • WIB (00:00 – 23:59)",
-        availableTitle: "Open Time Slots",
-        availableSub: "Select an available time slot below to request a booking via WhatsApp",
-        allSlotsFilled: "All time slots for this date are fully booked. Please choose another date on the calendar.",
-        slotsReady: "Slots Open",
+        radarTitle: "TODAY'S SCHEDULE STATUS • WIB",
+        availableTitle: "Available Slots",
+        availableSub: "Pick an open slot below to send a booking request via WhatsApp",
+        allSlotsFilled: "No open slots left on this date. Please check another day on the calendar.",
+        slotsReady: "Open Slots",
         calendarTitle: "Calendar",
-        sessionList: "Scheduled Agenda",
-        noSchedule: "All Time Slots Are Open",
-        noScheduleSub: "No sessions scheduled on this date yet. Select any open time slot to submit a booking request.",
-        btnShareWA: "Share WA", btnSavePNG: "Save PNG",
+        sessionList: "Scheduled Sessions",
+        noSchedule: "No Sessions Scheduled",
+        noScheduleSub: "All time slots are currently open for this date. Select any slot to request a booking.",
+        btnShareWA: "Share via WA", btnSavePNG: "Save PNG",
         btnShareRekapWA: "Share Open Slots",
         btnDownloadTablePNG: "Save PNG",
-        btnAddSch: "+ Add Schedule", btnCloneDay: "📋 Clone Day",
-        jump: "Quick Jump:", today: "Today", tomorrow: "Tomorrow", dayAfter: "Day After",
-        tabAgenda: "Daily Agenda",
-        tabSpreadsheet: "Spreadsheet Calendar",
-        tabKPI: "KPI & Charts",
-        tabList: "Schedule List",
+        btnAddSch: "+ Add Schedule", btnCloneDay: "Copy Day",
+        jump: "Jump to:", today: "Today", tomorrow: "Tomorrow", dayAfter: "Day After",
+        tabAgenda: "Daily Schedule",
+        tabSpreadsheet: "Monthly Table",
+        tabKPI: "Summary & Charts",
+        tabList: "All Schedules",
         tabColors: "Brand Colors",
-        btnExportCSV: "CSV",
-        liveNowActive: "In Progress:",
-        liveNowIdle: "✨ Currently on standby — open for upcoming live or content bookings",
-        endsAt: "Until", timeLeft: "Time Left:",
-        sessionProgress: "Current Session Progress",
-        nextUp: "Up Next:", progressToday: "Today's Agenda Progress",
-        completed: "Done", scheduledSessions: "Scheduled Sessions", productiveActs: "Productive Activities",
+        btnExportCSV: "Export CSV",
+        liveNowActive: "Live Now:",
+        liveNowIdle: "On standby — open for live streaming and content shoots",
+        endsAt: "Until", timeLeft: "Left:",
+        sessionProgress: "Session Progress",
+        nextUp: "Up Next:", progressToday: "Today's Progress",
+        completed: "Done", scheduledSessions: "Scheduled", productiveActs: "Work Sessions",
         colDate: "Date", colStatus: "Status", colDateTime: "DATE & DAY \\ TIME", colDayStatus: "AVAILABILITY",
-        statusFree: "✨ OPEN", statusLow: "🟢 OPEN", statusMed: "⚡ LIMITED", statusFull: "🔥 FULL", statusFullPC: "🔥 FULLY BOOKED", statusOff: "☕ DAY OFF",
-        allRegistered: "All Registered Schedules",
-        searchPlaceholder: "🔍 Search shift title, brand, notes...",
-        allCategories: "All Categories", allStatuses: "All Statuses",
-        badgeFinished: "Completed", badgeUpcoming: "Scheduled", editBtn: "Edit", deleteBtn: "Delete",
-        shortBreakWarning: "⚠️ Internal Note: Short recovery break between shifts (<5 hours).",
-        totalLive: "TOTAL LIVE SHIFTS", takeKonten: "CONTENT PRODUCTION", sleepTime: "REST TIME", offDay: "DAY OFF",
-        hoursLive: "Streaming Hours", hoursProd: "Production Hours", hoursSleep: "Rest Hours",
-        propTitle: "TIME PROPORTION", barTitle: "WORKLOAD BY CATEGORY",
-        guideTitle: "How to Request a Booking Slot",
-        guideStep1: "1. Pick a date on the calendar and click any open time under Open Time Slots.",
-        guideStep2: "2. Fill in your brand name and active WhatsApp number for instant status notifications.",
-        guideStep3: "3. Submit your request — the slot is temporarily held and confirmation is sent via WhatsApp."
+        statusFree: "Open", statusLow: "Available", statusMed: "Limited", statusFull: "Full", statusFullPC: "Fully Booked", statusOff: "Day Off",
+        allRegistered: "All Schedules",
+        searchPlaceholder: "Search title, brand, or notes...",
+        allCategories: "All Categories", allStatuses: "All Activities",
+        badgeFinished: "Done", badgeUpcoming: "Scheduled", editBtn: "Edit", deleteBtn: "Delete",
+        shortBreakWarning: "Note: Break between sessions is under 5 hours.",
+        totalLive: "LIVE SESSIONS", takeKonten: "CONTENT SHOOTS", sleepTime: "REST TIME", offDay: "DAYS OFF",
+        hoursLive: "Live Hours", hoursProd: "Shoot Hours", hoursSleep: "Rest Hours",
+        propTitle: "SCHEDULE BREAKDOWN", barTitle: "HOURS & SESSIONS BY CATEGORY",
+        guideTitle: "How to Book a Slot",
+        guideStep1: "1. Pick a date on the calendar and select an open time under Available Slots.",
+        guideStep2: "2. Enter your brand name and active WhatsApp number for booking confirmation.",
+        guideStep3: "3. Submit your request — the slot will be held temporarily while awaiting WhatsApp confirmation."
       }
     };
 
@@ -2267,6 +2278,97 @@ const [pinInputModal, setPinInputModal] = useState(false);
         title: '', brand_id: 'b_momuung', status: 'LIVE', color: '#B6D7A8', notes: '', gmv: '',
         checklist: { shoot: false, edit: false, upload: false }
       });
+      const lastAutoTitleRef = useRef('');
+
+      const INTERNAL_CATEGORY_IDS = ['b_konten', 'b_sleep', 'b_sakit', 'b_lainlain', 'b_pribadi'];
+      const BRAND_TO_DEFAULT_STATUS = {
+        b_konten: 'Konten',
+        b_sleep: 'Tidur',
+        b_lainlain: 'Me Time',
+        b_pribadi: 'OFF',
+        b_sakit: 'Sakit / Medis'
+      };
+      const STATUS_TO_LINKED_BRAND = {
+        Tidur: 'b_sleep',
+        'Me Time': 'b_lainlain',
+        OFF: 'b_pribadi',
+        'Sakit / Medis': 'b_sakit'
+      };
+
+      const buildAutoScheduleTitle = (brandId, statusVal) => {
+        const act = ACTIVITY_TYPE_OPTIONS.find(a => a.value === statusVal);
+        if (!act) return '';
+        if (act.group === 'personal') return act.standaloneTitle;
+        const brandObj = brands.find(b => b.id === brandId);
+        const isNamedPartner = brandObj && !INTERNAL_CATEGORY_IDS.includes(brandObj.id) && brandObj.id !== 'b_booking_wa';
+        if (isNamedPartner) {
+          return act.value === 'LIVE' ? `Live ${brandObj.name}` : `${act.titlePrefix} — ${brandObj.name}`;
+        }
+        return act.standaloneTitle;
+      };
+
+      const shouldAutoUpdateTitle = (currentTitle) => {
+        const trimmed = String(currentTitle || '').trim();
+        return !trimmed || trimmed === lastAutoTitleRef.current;
+      };
+
+      const handleFormBrandChange = (nextBrandId) => {
+        setFormData(prev => {
+          const prevStatus = prev.status || 'LIVE';
+          let nextStatus = prevStatus;
+          if (BRAND_TO_DEFAULT_STATUS[nextBrandId]) {
+            nextStatus = BRAND_TO_DEFAULT_STATUS[nextBrandId];
+          } else if (['Tidur', 'Me Time', 'OFF', 'Sakit / Medis'].includes(prevStatus)) {
+            nextStatus = 'LIVE';
+          }
+          const bObj = brands.find(b => b.id === nextBrandId);
+          const autoTitle = buildAutoScheduleTitle(nextBrandId, nextStatus);
+          const nextTitle = shouldAutoUpdateTitle(prev.title) ? autoTitle : prev.title;
+          if (nextTitle === autoTitle) lastAutoTitleRef.current = autoTitle;
+          return {
+            ...prev,
+            brand_id: nextBrandId,
+            status: nextStatus,
+            color: bObj ? bObj.color : prev.color,
+            title: nextTitle
+          };
+        });
+      };
+
+      const handleFormStatusChange = (nextStatus) => {
+        setFormData(prev => {
+          let nextBrandId = prev.brand_id;
+          if (STATUS_TO_LINKED_BRAND[nextStatus]) {
+            nextBrandId = STATUS_TO_LINKED_BRAND[nextStatus];
+          } else if (nextStatus === 'Konten') {
+            if (['b_sleep', 'b_lainlain', 'b_pribadi', 'b_sakit'].includes(prev.brand_id)) {
+              nextBrandId = 'b_konten';
+            }
+          } else if (['LIVE', 'Meeting', 'Event'].includes(nextStatus)) {
+            if (INTERNAL_CATEGORY_IDS.includes(prev.brand_id)) {
+              const firstPartner = brands.find(b => !INTERNAL_CATEGORY_IDS.includes(b.id));
+              nextBrandId = firstPartner ? firstPartner.id : 'b_momuung';
+            }
+          }
+          const bObj = brands.find(b => b.id === nextBrandId);
+          const autoTitle = buildAutoScheduleTitle(nextBrandId, nextStatus);
+          const nextTitle = shouldAutoUpdateTitle(prev.title) ? autoTitle : prev.title;
+          if (nextTitle === autoTitle) lastAutoTitleRef.current = autoTitle;
+          return {
+            ...prev,
+            brand_id: nextBrandId,
+            status: nextStatus,
+            color: bObj ? bObj.color : prev.color,
+            title: nextTitle
+          };
+        });
+      };
+
+      const handleResetAutoTitle = () => {
+        const autoTitle = buildAutoScheduleTitle(formData.brand_id, formData.status);
+        lastAutoTitleRef.current = autoTitle;
+        setFormData(prev => ({ ...prev, title: autoTitle }));
+      };
 
       const [toast, setToast] = useState('');
       const toastTimerRef = useRef(null);
@@ -2415,9 +2517,22 @@ const [pinInputModal, setPinInputModal] = useState(false);
                 needsSync = true;
                 nextB.emoji = reqMatch ? reqMatch.emoji : '🏷️';
               }
-              if (nextB.id === 'b_moell' && nextB.name !== 'Moell') {
+              const legacyRenames = {
+                b_moell: 'Moell',
+                b_booking_wa: 'Partner / Brand Lain',
+                b_konten: 'Produksi Konten',
+                b_sleep: 'Istirahat & Tidur',
+                b_sakit: 'Izin Medis / Sakit',
+                b_lainlain: 'Agenda Pribadi',
+                b_pribadi: 'Libur (Day Off)'
+              };
+              const oldSystemLabels = [
+                'Moell', 'Partner / Booking WA', 'Take Konten Video Affiliate',
+                'Jam Tidur / Istirahat', 'Sakit / Izin Medis', 'Me Time', 'Agenda Pribadi & OFF'
+              ];
+              if (legacyRenames[nextB.id] && nextB.name !== legacyRenames[nextB.id] && (nextB.id === 'b_moell' || oldSystemLabels.includes(nextB.name))) {
                 needsSync = true;
-                nextB.name = 'Moell';
+                nextB.name = legacyRenames[nextB.id];
               }
               return nextB;
             });
@@ -2806,7 +2921,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         setAccessLogs([]);
         setConfirmClearLogs(false);
         if (firebaseDb) firebaseDb.ref('alisya_access_logs').set([]);
-        notify('🧹 Seluruh log akses berhasil dibersihkan.');
+        notify('Riwayat akses sudah dibersihkan.');
       };
       const getHariNama = (dateString) => {
         if (!dateString) return '-';
@@ -3201,47 +3316,49 @@ const [pinInputModal, setPinInputModal] = useState(false);
         if (!sch) return 'Terjadwal';
         const st = String(sch.status || '');
         const tLow = String(sch.title || '').toLowerCase();
-        if (sch.is_travel_block || st === 'Perjalanan' || tLow.includes('perjalanan')) return 'Mobilitas';
-        if (st === 'LIVE') return 'Live Session';
+        if (sch.is_travel_block || st === 'Perjalanan' || tLow.includes('perjalanan')) return 'Perjalanan';
+        if (st === 'LIVE') return 'Live Streaming';
         if (st === 'Konten' || sch.brand_id === 'b_konten') return 'Produksi Konten';
-        if (st === 'Meeting') return 'Briefing';
+        if (st === 'Meeting') return 'Briefing / Meeting';
+        if (st === 'Event') return 'Event / Visit';
         if (st === 'Tidur' || sch.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo')) return 'Istirahat';
         if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return 'Pribadi';
-        if (st === 'OFF') return 'Day Off';
+        if (st === 'OFF') return 'Libur';
         if (st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit') return 'Tidak Tersedia';
-        if (st === 'PENDING') return 'Antrean Booking';
+        if (st === 'PENDING') return 'Menunggu Konfirmasi';
         return st || 'Terjadwal';
       };
 
       const getPrivacySafeBusyLabel = (sch, compact = false) => {
-        if (!sch) return 'Jadwal Terkonfirmasi';
-        if (isAdmin) return sch.title || 'Jadwal Terkonfirmasi';
+        if (!sch) return 'Terjadwal';
+        if (isAdmin) return sch.title || 'Terjadwal';
         const st = String(sch.status || '');
         const tLow = String(sch.title || '').toLowerCase();
         if (sch.is_travel_block || st === 'Perjalanan' || tLow.includes('perjalanan')) {
-          return compact ? 'Mobilitas' : 'Mobilitas & Persiapan Sesi';
+          return compact ? 'Perjalanan' : 'Waktu Perjalanan & Persiapan';
         }
-        if (st === 'OFF') return compact ? 'Day Off' : 'Hari Libur (Day Off)';
+        if (st === 'OFF') return compact ? 'Libur' : 'Hari Libur (Day Off)';
         if (st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit') return compact ? 'Tidak Tersedia' : 'Sedang Tidak Tersedia';
-        if (st === 'PENDING') return compact ? 'Menunggu ACC' : 'Dalam Antrean Konfirmasi';
-        if (st === 'LIVE') return compact ? 'Sesi Live' : 'Sesi Live Streaming Terjadwal';
-        if (st === 'Konten' || sch.brand_id === 'b_konten') return compact ? 'Produksi Konten' : 'Sesi Produksi Konten Video';
-        if (st === 'Meeting') return compact ? 'Briefing' : 'Sesi Briefing & Koordinasi';
+        if (st === 'PENDING') return compact ? 'Menunggu ACC' : 'Menunggu Konfirmasi Booking';
+        if (st === 'LIVE') return compact ? 'Live' : 'Sesi Live Streaming';
+        if (st === 'Konten' || sch.brand_id === 'b_konten') return compact ? 'Konten' : 'Produksi Konten Video';
+        if (st === 'Meeting') return compact ? 'Meeting' : 'Briefing / Meeting Brand';
+        if (st === 'Event') return compact ? 'Event' : 'Event / Kunjungan Brand';
         if (st === 'Tidur' || sch.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo')) {
-          return compact ? 'Istirahat' : 'Waktu Istirahat Host';
+          return compact ? 'Istirahat' : 'Waktu Istirahat';
         }
-        if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return compact ? 'Agenda Pribadi' : 'Agenda Pribadi Host';
-        return compact ? 'Terjadwal' : 'Sesi Kerja Sama Terjadwal';
+        if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return compact ? 'Pribadi' : 'Agenda Pribadi';
+        return compact ? 'Terjadwal' : 'Sesi Terjadwal';
       };
 
       const getPartnerSessionCaption = (sch) => {
         if (!sch) return '';
         const st = String(sch.status || '');
-        if (sch.is_travel_block || st === 'Perjalanan') return 'Waktu perjalanan & persiapan teknis sebelum/sesudah sesi';
-        if (st === 'PENDING') return 'Slot sedang ditahan sementara menunggu konfirmasi admin';
-        if (st === 'OFF') return 'Tidak menerima penjadwalan baru pada tanggal ini';
-        if (st === 'Tidur' || sch.brand_id === 'b_sleep') return 'Waktu istirahat untuk menjaga performa optimal saat siaran';
-        return 'Slot waktu telah diamankan — silakan pilih jam tersedia di panel kiri';
+        if (sch.is_travel_block || st === 'Perjalanan') return 'Waktu perjalanan & persiapan sebelum atau sesudah sesi.';
+        if (st === 'PENDING') return 'Slot ditahan sementara sambil menunggu konfirmasi.';
+        if (st === 'OFF') return 'Tidak menerima jadwal baru di tanggal ini.';
+        if (st === 'Tidur' || sch.brand_id === 'b_sleep') return 'Waktu istirahat di antara jadwal siaran.';
+        return 'Jam ini sudah terisi. Silakan pilih jam lain yang masih tersedia.';
       };
 
       const addMinutesToHHMM = (startStr, addMins) => {
@@ -3576,7 +3693,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const handleCopyOpenSlots = () => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(generatedOpenSlotsText)
-            .then(() => notify('📋 Daftar slot kosong berhasil disalin! Siap ditempel ke chat klien.'))
+            .then(() => notify('Daftar slot kosong berhasil disalin.'))
             .catch(() => notify('⚠️ Gagal menyalin otomatis, silakan salin manual dari kotak teks.'));
         } else {
           notify('⚠️ Silakan blok & salin teks dari kotak pratinjau.');
@@ -3829,7 +3946,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const handleCopyMoellText = () => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(activeMoellText)
-            .then(() => notify('📋 Jadwal khusus Moell berhasil disalin! Silakan tempel di WA kamu.'))
+            .then(() => notify('Daftar jadwal Moell berhasil disalin.'))
             .catch(() => notify('⚠️ Gagal menyalin otomatis, silakan salin manual dari kotak teks.'));
         } else {
           notify('⚠️ Silakan blok & salin teks dari kotak pratinjau.');
@@ -3838,7 +3955,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const exportElementAsPNG = async (elementId, filenameLabel) => {
         const el = document.getElementById(elementId);
         if (!el) return;
-        notify('📸 Memproses gambar tabel...');
+        notify('Menyiapkan gambar...');
         try {
           await ensureScriptLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', () => typeof window.html2canvas !== 'undefined');
           const canvas = await window.html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#FAF7F2' });
@@ -3846,7 +3963,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           link.download = `${String(portfolioData.displayName || 'Lisy').replace(/\s+/g, '_')}_Schedule_${filenameLabel}.png`;
           link.href = canvas.toDataURL('image/png');
           link.click();
-          notify('✅ Gambar (.PNG) berhasil diunduh.');
+          notify('Gambar PNG berhasil diunduh.');
         } catch (err) { notify('⚠️ Gagal mengunduh gambar.'); }
       };
 
@@ -3878,7 +3995,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-        notify('📥 CSV berhasil diunduh.');
+        notify('File CSV berhasil diunduh.');
       };
 
       const handleExportToGoogleCalendar = (e, item) => {
@@ -3908,7 +4025,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           return s;
         });
         saveSchedulesToCloud(updated);
-        notify('✅ Progres konten diperbarui!');
+        notify('Progres konten diperbarui.');
       };
 
      // 🎨 V2.9: DETEKSI BRAND, PALET WARNA UNIK & AUTO-REGISTER BRAND BARU
@@ -3944,7 +4061,8 @@ const [pinInputModal, setPinInputModal] = useState(false);
         const combinedLower = `${rawTitleOrClient || ''} ${collabType || ''}`.toLowerCase();
         const isKonten = combinedLower.includes('video') || combinedLower.includes('affiliate') || combinedLower.includes('konten');
         const isMeeting = combinedLower.includes('meeting') || combinedLower.includes('briefing');
-        const nextStatus = isKonten ? 'Konten' : isMeeting ? 'Meeting' : 'LIVE';
+        const isEvent = combinedLower.includes('event') || combinedLower.includes('campaign') || combinedLower.includes('visit') || combinedLower.includes('kunjungan');
+        const nextStatus = isKonten ? 'Konten' : isMeeting ? 'Meeting' : isEvent ? 'Event' : 'LIVE';
 
         // 1. Jika memilih brand partner spesifik (bukan AUTO dan bukan b_booking_wa)
         if (explicitBrandId && explicitBrandId !== 'AUTO' && explicitBrandId !== 'b_booking_wa') {
@@ -4106,7 +4224,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
         if (!isAdmin) {
           if (!smartSlot) {
-            notify('🔒 Maaf, seluruh slot pada tanggal ini sudah terisi penuh / libur. Silakan pilih tanggal lain!');
+            notify('Semua slot di tanggal ini sudah terisi atau libur. Silakan pilih tanggal lain.');
             return;
           }
           setBookingData({
@@ -4125,11 +4243,15 @@ const [pinInputModal, setPinInputModal] = useState(false);
         }
 
         const adminSlot = smartSlot || { start: slotStart, end: slotEnd };
+        const defaultBrandId = brands[0]?.id || 'b_momuung';
+        const defaultStatus = 'LIVE';
+        const initialAutoTitle = buildAutoScheduleTitle(defaultBrandId, defaultStatus);
+        lastAutoTitleRef.current = initialAutoTitle;
         setSelectedSchedule(null);
         setRepeatDays(1);
         setFormData({
           id: 'sch_' + Date.now(), date: targetDate, start_time: adminSlot.start, end_time: adminSlot.end,
-          title: '', brand_id: brands[0]?.id || 'b_momuung', status: 'LIVE',
+          title: initialAutoTitle, brand_id: defaultBrandId, status: defaultStatus,
           color: brands[0]?.color || '#B6D7A8', notes: '', gmv: '',
           checklist: { shoot: false, edit: false, upload: false }
         });
@@ -4308,7 +4430,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         }
         setBookingModalOpen(false);
         setBotSending(true);
-        notify('🤖 Mengirim pengajuan booking via BOT Notifikasi...');
+        notify('Mengirim pengajuan jadwal...');
 
         const adminMsg =
           `*🔔 BOOKING BARU MASUK ANTREAN — LISY*\n` +
@@ -4326,12 +4448,12 @@ const [pinInputModal, setPinInputModal] = useState(false);
           `*PENGAJUAN BOOKING DITERIMA — LISY*\n` +
           `────────────────────────\n` +
           `Halo ${contactPolicy.pic ? `*${contactPolicy.pic}* (${brandText})` : `tim *${brandText}*`},\n` +
-          `Pengajuan booking slot Anda sudah masuk sistem dan *dikunci sementara (Waiting Confirmation)*:\n\n` +
+          `Terima kasih, pengajuan jadwal Anda sudah kami terima dan slot sementara kami tahan sambil menunggu konfirmasi:\n\n` +
           `• *Hari & Tanggal :* ${hari}, ${bookingData.date}\n` +
           `• *Slot Waktu :* ${bookingData.start_time} – ${bookingData.end_time} WIB\n` +
           `• *Jenis Sesi :* ${bookingData.collabType}\n` +
           `────────────────────────\n` +
-          `Pesan ini dikirim otomatis oleh sistem notifikasi jadwal. Anda akan menerima pesan WA otomatis lagi setelah jadwal dikonfirmasi (ACC/Tolak).\n` +
+          `Kami akan segera mengabarkan kembali lewat WhatsApp setelah jadwal dikonfirmasi.\n` +
           `Kontak Manager (${portfolioData.managerName}): wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}`;
 
         const resAdmin = await broadcastToAdminRecipients(adminMsg);
@@ -4345,7 +4467,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
             ? `✅ Booking Mom Uung tersimpan & terkirim ke ${resAdmin.sentCount} nomor Admin/Manager!`
             : `✅ Booking tersimpan & terkirim ke ${resAdmin.sentCount} nomor Admin/Manager + WA Brand!`);
         } else {
-          notify('⚠️ Bot sedang offline, membuka WhatsApp manual...');
+          notify('Mengalihkan ke WhatsApp...');
           openManualWaFallback(portfolioData.managerPhone || MANAGER_WA_NUMBER, adminMsg);
         }
       };
@@ -4428,13 +4550,13 @@ const [pinInputModal, setPinInputModal] = useState(false);
           `*✅ KONFIRMASI BOOKING DISETUJUI — LISY*\n` +
           `────────────────────────\n` +
           `Halo ${contactPolicy.pic ? `*${contactPolicy.pic}* (${brandNameGuess})` : `tim *${brandNameGuess}*`},\n` +
-          `Pengajuan jadwal Anda telah *DISETUJUI & DIKUNCI* di kalender resmi Lisy (@chocoovora) dengan rincian:\n\n` +
+          `Kabar baik, pengajuan jadwal Anda bersama Lisy (@chocoovora) sudah *dikonfirmasi* dengan detail berikut:\n\n` +
           `• *Hari & Tanggal :* ${hari}, ${item.date}\n` +
           `• *Slot Waktu :* ${item.start_time} – ${item.end_time} WIB\n` +
           `• *Agenda :* ${cleanTitle}\n` +
           `• *Status :* CONFIRMED [${resolved.status}]\n` +
           `────────────────────────\n` +
-          `Pesan ini dikirim otomatis oleh sistem notifikasi jadwal.\n` +
+          `Terima kasih banyak atas kerja samanya.\n` +
           `Untuk pengiriman brief / diskusi lebih lanjut, silakan hubungi Manager (${portfolioData.managerName}) di: wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}`;
 
         setBotSending(true);
@@ -4509,7 +4631,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         setRejectModalItem(null);
 
         if (!sendBotMessage || (policy.skipPhone && !formatWaPhone(rejectPhone))) {
-          notify('🔓 Pengajuan ditolak & slot jam kembali kosong (Tanpa kirim WA).');
+          notify('Pengajuan ditolak dan slot kembali dibuka.');
           return;
         }
 
@@ -4530,7 +4652,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           altSection +
           `────────────────────────\n` +
           `Silakan ajukan ulang di jam atau tanggal lain yang tersedia.\n` +
-          `Pesan ini dikirim otomatis oleh sistem notifikasi jadwal. Hubungi Manager (${portfolioData.managerName}): wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}`;
+          `Untuk penyesuaian jadwal, silakan hubungi Manager (${portfolioData.managerName}) di wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}`;
 
         if (targetPhone) {
           setBotSending(true);
@@ -4552,6 +4674,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           notify(`Slot ${sch.start_time}–${sch.end_time} WIB terjadwal (${getPrivacySafeBusyLabel(sch, true)}). Silakan pilih jam yang masih tersedia.`);
           return;
         }
+        lastAutoTitleRef.current = '';
         setSelectedSchedule(sch);
         setRepeatDays(1);
         setFormData({ ...sch, checklist: sch.checklist || { shoot: false, edit: false, upload: false } });
@@ -4684,12 +4807,12 @@ const [pinInputModal, setPinInputModal] = useState(false);
             totalLive++; totalLiveHours += dur;
             if (s.gmv) totalGMV += Number(s.gmv) || 0;
           } else if (s.status === 'OFF') totalOff++;
-          else if (s.status === 'Meeting') totalMeeting++;
+          else if (s.status === 'Meeting' || s.status === 'Event') totalMeeting++;
           else if (s.status === 'Tidur' || s.brand_id === 'b_sleep') { totalSleep++; totalSleepHours += (dur || 7); }
           else if (s.status === 'Konten' || s.brand_id === 'b_konten') { totalKonten++; totalKontenHours += dur; }
           else if (s.status === 'Me Time' || s.brand_id === 'b_lainlain') totalMeTime++;
 
-         const isActualWork = ['LIVE', 'Konten', 'Meeting'].includes(s.status) || ['b_momuung', 'b_aquapress', 'b_moell', 'b_konten', 'b_booking_wa'].includes(s.brand_id);
+         const isActualWork = ['LIVE', 'Konten', 'Meeting', 'Event'].includes(s.status) || ['b_momuung', 'b_aquapress', 'b_moell', 'b_konten', 'b_booking_wa'].includes(s.brand_id);
           if (isActualWork) {
             if (!byDateWork[s.date]) byDateWork[s.date] = [];
             byDateWork[s.date].push(s);
@@ -4723,13 +4846,13 @@ const [pinInputModal, setPinInputModal] = useState(false);
         totalTravelHours = Math.round(totalTravelHours * 10) / 10;
         const avgSleepPerLog = totalSleep > 0 ? Math.round((totalSleepHours / totalSleep) * 10) / 10 : 0;
 
-        let healthBadge = '🟢 JADWAL IDEAL & SEIMBANG';
+        let healthBadge = 'Jadwal Seimbang';
         let healthColor = '#059669';
         if (tightBreakDates.length >= 4 || maxDailyWorkHours >= 13) {
-          healthBadge = '🔴 PADAT / BUTUH RECOVERY';
+          healthBadge = 'Jadwal Sangat Padat';
           healthColor = '#E11D48';
         } else if (tightBreakDates.length > 0 || maxDailyWorkHours >= 10) {
-          healthBadge = '🟡 CUKUP PADAT (JEDA SINGKAT)';
+          healthBadge = 'Cukup Padat';
           healthColor = '#D97706';
         }
 
@@ -4804,7 +4927,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
               osc.stop(now + idx * 0.12 + 0.42);
             });
           } catch (e) {}
-          notify(`🔔 ADA PENGAJUAN BOOKING WA BARU! (${pendingBookingsList.length} Antrean Menunggu ACC)`);
+          notify(`Ada pengajuan booking baru masuk (${pendingBookingsList.length} menunggu konfirmasi).`);
         }
         prevPendingCountRef.current = pendingBookingsList.length;
       }, [pendingBookingsList.length]);
@@ -4942,7 +5065,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         if (pinChecking || !enteredPin.trim()) return;
         setPinChecking(true);
         try {
-          notify('⏳ Memverifikasi PIN ke server...');
+          notify('Memeriksa PIN...');
           const res = await fetch(BOT_WEBAPP_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -4979,7 +5102,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
             setIsAdmin(true); setPinInputModal(false); setEnteredPin(''); setPinError(false);
             // Jangan otomatis tandai perangkat asing sebagai milik saya saat login PIN (selaras dengan Radar portofolio.html)
             recordAccessLog('ADMIN_LOGIN_OK', 'Login Admin berhasil (work.html)');
-            notify(`🔓 Mode Admin aktif.${authWarning}`);
+            notify(`Berhasil masuk Mode Admin.${authWarning}`);
           } else {
             setPinError(true);
             recordAccessLog('ADMIN_LOGIN_FAIL', 'Percobaan PIN Admin gagal');
@@ -4993,10 +5116,12 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
       const applyPresetShift = (brandId, labelPrefix, shiftNum, start, end) => {
         const conflict = checkConflictRange(start, end);
-        if (conflict) { notify(`⛔ Jam ${start}-${end} sudah terisi oleh "${conflict.title}"!`); return; }
+        if (conflict) { notify(`Jam ${start}–${end} sudah terisi oleh "${conflict.title}".`); return; }
         const bObj = brands.find(b => b.id === brandId);
+        const presetTitle = `Shift ${shiftNum} ${labelPrefix}`;
+        lastAutoTitleRef.current = presetTitle;
         setFormData(prev => ({
-          ...prev, title: `Shift ${shiftNum} ${labelPrefix}`, brand_id: brandId, status: 'LIVE',
+          ...prev, title: presetTitle, brand_id: brandId, status: 'LIVE',
           color: bObj?.color || '#B6D7A8', start_time: start, end_time: end
         }));
       };
@@ -5103,7 +5228,7 @@ const formatMinutesWrap = (mins) => {
             .map(s => s.id === selectedSchedule.id ? basePayload : s);
           const extraTravel = buildSafeTravelBlocks(basePayload.date, selectedSchedule.id, withoutOldTravel);
           saveSchedulesToCloud([...withoutOldTravel, ...extraTravel]);
-          notify('✨ Jadwal & estimasi perjalanan berhasil diperbarui!');
+          notify('Jadwal berhasil diperbarui.');
         } else {
           const newItems = [];
           const count = Number(repeatDays) || 1;
@@ -5120,7 +5245,7 @@ const formatMinutesWrap = (mins) => {
           }
           if (newItems.length === 0) { notify('⛔ Jam tersebut sudah terisi!'); return; }
           saveSchedulesToCloud([...schedules, ...newItems]);
-          notify(`✅ ${newItems.length} item jadwal & perjalanan berhasil disimpan!`);
+          notify(`${newItems.length} jadwal berhasil disimpan.`);
         }
         setModalOpen(false);
       };
@@ -5130,7 +5255,7 @@ const formatMinutesWrap = (mins) => {
         if (firebaseDb && isAdmin) firebaseDb.ref(`alisya_public_holds/${id}`).remove().catch(() => {});
         setConfirmDeleteSchId('');
         setModalOpen(false);
-        notify('🗑️ Jadwal berhasil dihapus.');
+        notify('Jadwal sudah dihapus.');
       };
 
       const handleCloneFullDay = (e) => {
@@ -5420,12 +5545,12 @@ const formatMinutesWrap = (mins) => {
             statusLabel = '❌ Tidak Tersedia';
             const tOff = offOnDay || offNextOvernight;
             const offName = isAdmin ? `${tOff.title} [${tOff.status}]` : getPrivacySafeBusyLabel(tOff);
-            reasonText = `Slot tidak tersedia karena bertepatan dengan ${offName}.`;
+            reasonText = `Tidak tersedia — bertepatan dengan ${offName}.`;
           } else if (workConflicts.length > 0) {
             status = 'blocked';
             statusLabel = '❌ Tidak Tersedia';
             const conflictList = workConflicts.map(c => `${isAdmin ? `"${c.title}"` : getPrivacySafeBusyLabel(c, true)} (${c.start_time}–${c.end_time} WIB)`).join(', ');
-            reasonText = `Slot tidak tersedia karena berbenturan dengan ${conflictList}.`;
+            reasonText = `Tidak tersedia — bentrok dengan ${conflictList}.`;
           } else if (isTooSoonToday) {
             status = 'warning';
             statusLabel = '⚠️ Waktu Terlalu Dekat';
@@ -5434,7 +5559,7 @@ const formatMinutesWrap = (mins) => {
             status = 'warning';
             statusLabel = '⚠️ Jeda Terlalu Dekat';
             const nearList = travelConflicts.map(tc => `${isAdmin ? `"${tc.title}"` : getPrivacySafeBusyLabel(tc, true)} (${tc.start_time}–${tc.end_time} WIB)`).join(', ');
-            reasonText = `Jam kosong, namun jeda persiapan & perjalanan (${simTravelMin} menit) terlalu berdekatan dengan ${nearList}.`;
+            reasonText = `Jam ini kosong, tapi jeda persiapannya (${simTravelMin} menit) cukup mepet dengan ${nearList}.`;
           } else if (sleepHours < 5 || restAndMealHours < 2) {
             status = 'warning';
             statusLabel = '⚠️ Istirahat Terbatas';
@@ -5447,7 +5572,7 @@ const formatMinutesWrap = (mins) => {
               reasonText = `Jam kosong, namun total jeda istirahat & makan harian hanya tersisa ${restAndMealHours} jam.`;
             }
           } else {
-            reasonText = `Slot tersedia. Tersisa ${restAndMealHours} jam jeda istirahat harian dan ${sleepHours} jam waktu istirahat malam.`;
+            reasonText = `Tersedia. Sisa waktu luang harian sekitar ${restAndMealHours} jam dan istirahat malam ${sleepHours} jam.`;
           }
 
           const restSubText = (gapBefore !== null || gapAfter !== null)
@@ -5511,8 +5636,8 @@ const formatMinutesWrap = (mins) => {
                   h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                     h('h1', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '17.5px' : '21px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.01em' } }, `${portfolioData.displayName || 'Lisy'} Work Schedule`),
                     isAdmin
-                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V20.0')
-                      : h('span', { style: { background: 'rgba(245,158,11,0.18)', color: '#FDE047', border: '1px solid rgba(251,191,36,0.45)', padding: '2.5px 10px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.04em' } }, 'OFFICIAL PORTAL')
+                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, 'Admin')
+                      : h('span', { style: { background: 'rgba(245,158,11,0.18)', color: '#FDE047', border: '1px solid rgba(251,191,36,0.45)', padding: '2.5px 10px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.04em' } }, 'Jadwal Resmi')
                   ),
                   h('p', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', color: '#94A3B8', marginTop: '2px', fontWeight: 600 } }, t.portalSub)
                 )
@@ -5560,7 +5685,7 @@ const formatMinutesWrap = (mins) => {
                         });
                         setSchedules(safeSch);
                         try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(safeSch)); } catch (e) {}
-                        notify('🔒 Mode Admin dikunci & cache sensitif dibersihkan.');
+                        notify('Mode Admin ditutup.');
                       },
                       title: 'Kunci Mode Admin'
                     }, '🔒')
@@ -5603,7 +5728,7 @@ const formatMinutesWrap = (mins) => {
                   href: './portofolio.html',
                   className: 'nav-pill nav-pill-portfolio',
                   title: lang === 'en' ? 'Open Official Rate Card & Media Kit' : 'Buka Rate Card & Media Kit Resmi'
-                }, '✨ Rate Card ↗')
+                }, 'Rate Card ↗')
               ),
 
               h('div', { className: 'nav-actions-rail' },
@@ -5612,17 +5737,17 @@ const formatMinutesWrap = (mins) => {
                   className: 'btn btn-gold',
                   onClick: () => { setMoellCustomDraft(null); setMoellModalOpen(true); },
                   title: 'Buat & salin jadwal kosong khusus untuk dikirim manual ke Moell'
-                }, '✨ Jadwal Moell'),
+                }, 'Jadwal Moell'),
                 h('button', {
                   className: 'btn btn-soft',
                   onClick: () => setOpenSlotsModalOpen(true)
-                }, lang === 'en' ? '📤 Share Open Slots' : '📤 Share Slot Kosong'),
+                }, lang === 'en' ? 'Share Open Slots' : 'Bagikan Slot Kosong'),
                 h('button', {
                   className: 'btn btn-soft',
                   onClick: () => setGuideModalOpen(true)
-                }, lang === 'en' ? '💡 How to Book' : '💡 Cara Booking'),
-                isAdmin && h('button', { className: 'btn btn-soft', onClick: exportCSV }, `📥 ${t.btnExportCSV}`),
-                isAdmin && h('button', { className: 'btn btn-gold', onClick: handleOpenBulkModal }, '⚡ Input 1 Bulan'),
+                }, lang === 'en' ? 'How to Book' : 'Cara Booking'),
+                isAdmin && h('button', { className: 'btn btn-soft', onClick: exportCSV }, t.btnExportCSV),
+                isAdmin && h('button', { className: 'btn btn-gold', onClick: handleOpenBulkModal }, 'Input Bulanan'),
                 isAdmin && bulkUndoSnapshot && h('button', {
                   type: 'button',
                   className: 'btn btn-soft',
@@ -5635,12 +5760,12 @@ const formatMinutesWrap = (mins) => {
                   className: `btn ${departureReminderCfg.enabled ? 'btn-emerald' : 'btn-soft'}`,
                   onClick: () => setReminderLogModalOpen(true),
                   title: 'Atur Pengingat Otomatis BOT WA (H-30m Jadwal & H-15m OTW)'
-                }, departureReminderCfg.enabled ? '⏰ Pengingat WA' : '⏰ Pengingat: OFF'),
+                }, departureReminderCfg.enabled ? 'Pengingat WA' : 'Pengingat WA (Off)'),
                 isAdmin && h('button', {
                   type: 'button',
                   className: 'btn btn-soft',
                   onClick: () => setAccessLogModalOpen(true)
-                }, `🕵️ Log (${accessLogs.length}/200)`),
+                }, `Riwayat Akses (${accessLogs.length})`),
                 !isAdmin && h('button', {
                   className: 'btn btn-emerald',
                   disabled: availableSlotsForSelectedDate.length === 0,
@@ -5649,7 +5774,7 @@ const formatMinutesWrap = (mins) => {
                     if (firstOpen) handleOpenCreate(selectedDate, firstOpen.start, firstOpen.end);
                     else notify('🔒 Tanggal ini sudah penuh! Silakan pilih tanggal lain.');
                   }
-                }, availableSlotsForSelectedDate.length === 0 ? '🔒 Slot Penuh' : '📲 Booking WA'),
+                }, availableSlotsForSelectedDate.length === 0 ? 'Slot Penuh' : 'Booking via WA'),
                 isAdmin && h('button', { className: 'btn btn-emerald', onClick: () => handleOpenCreate(selectedDate) }, t.btnAddSch)
               )
             )
@@ -5672,26 +5797,26 @@ const formatMinutesWrap = (mins) => {
                   ? h('span', {
                       className: 'ticker-chip',
                       style: { background: 'rgba(16, 185, 129, 0.22)', color: '#6EE7B7', border: '1px solid #34D399', fontWeight: 900 }
-                    }, `🟢 SEDANG BERLANGSUNG: ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} WIB • Sisa `, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec }), ')')
+                    }, `Sedang Berlangsung: ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} WIB • Sisa `, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec }), ')')
                   : liveTracker.nextItem
                     ? h('span', {
                         className: 'ticker-chip',
                         style: { background: 'rgba(245, 158, 11, 0.2)', color: '#FDE047', border: '1px solid #F59E0B', fontWeight: 900 }
-                      }, `⏭️ AGENDA BERIKUTNYA: ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} Pkl ${liveTracker.nextItem.start_time} WIB (`, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }), ')')
+                      }, `Berikutnya: ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} pukul ${liveTracker.nextItem.start_time} WIB (`, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }), ')')
                     : h('span', {
                         className: 'ticker-chip',
                         style: { background: 'rgba(255, 255, 255, 0.1)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.2)' }
-                      }, `✨ STANDBY MODE • Siap Menerima Jadwal Live & Konten`),
+                      }, `Standby — terbuka untuk jadwal live maupun konten`),
 
                 h('span', {
                   className: 'ticker-chip',
                   style: { background: 'rgba(245, 158, 11, 0.16)', color: '#FEF3C7', border: '1px solid rgba(251, 191, 36, 0.45)' }
-                }, `📈 Progres Hari Ini: ${liveTracker.completedCount}/${liveTracker.totalToday} Sesi (${liveTracker.progressPct}%) • ${broadcastMetrics.todayWorkHours} Jam Aktif`),
+                }, `Hari Ini: ${liveTracker.completedCount}/${liveTracker.totalToday} sesi (${liveTracker.progressPct}%) • ${broadcastMetrics.todayWorkHours} jam terjadwal`),
 
                 h('span', {
                   className: 'ticker-chip',
                   style: { background: 'rgba(56, 189, 248, 0.18)', color: '#BAE6FD', border: '1px solid rgba(56, 189, 248, 0.45)' }
-                }, `🗓️ Besok (${getHariNama(tomorrowStr)}): ${tomorrowSessions} Sesi Terjadwal • ${tomorrowFree} Slot Kosong`),
+                }, `Besok (${getHariNama(tomorrowStr)}): ${tomorrowSessions} sesi terjadwal • ${tomorrowFree} slot kosong`),
 
                 h('span', {
                   className: 'ticker-chip',
@@ -5700,12 +5825,12 @@ const formatMinutesWrap = (mins) => {
                     color: broadcastMetrics.freeSlots <= 28 ? '#FDE047' : '#6EE7B7',
                     border: `1px solid ${broadcastMetrics.freeSlots <= 28 ? '#FACC15' : '#34D399'}`
                   }
-                }, `${broadcastMetrics.badge}: Sisa ${broadcastMetrics.freeSlots} Slot Kosong 7 Hari ke Depan (${broadcastMetrics.bookedPct}% Terisi)`),
+                }, `7 Hari ke Depan: ${broadcastMetrics.freeSlots} slot tersedia (${broadcastMetrics.bookedPct}% terisi)`),
 
                 h('span', {
                   className: 'ticker-chip',
                   style: { background: 'rgba(255, 255, 255, 0.1)', color: '#E2E8F0', border: '1px solid rgba(255,255,255,0.2)' }
-                }, `📊 ${monthName}: ${broadcastMetrics.monthLiveHours} Jam Live (${broadcastMetrics.monthLiveSessions} Sesi) • ⏱️ Total Jam Terbang: ${broadcastMetrics.totalHours}+ Jam`)
+                }, `${monthName}: ${broadcastMetrics.monthLiveHours} jam live (${broadcastMetrics.monthLiveSessions} sesi) • Total pengalaman ${broadcastMetrics.totalHours}+ jam`)
               );
             })
           )
@@ -5720,7 +5845,7 @@ const formatMinutesWrap = (mins) => {
             h('div', { className: 'flex items-center gap-2-5 flex-wrap' },
               h('span', {
                 style: { background: '#FEF08A', color: '#991B1B', fontSize: '12.5px', fontWeight: 900, padding: '4px 10px', borderRadius: '999px' }
-              }, `🔔 ${pendingBookingsList.length} BOOKING BARU MENUNGGU ACC`),
+              }, `${pendingBookingsList.length} Pengajuan Baru`),
               h('div', null,
                 h('div', { style: { fontSize: '14px', fontWeight: 900, color: '#FFFFFF' } },
                   `Terbaru: ${pendingBookingsList[pendingBookingsList.length - 1].title}`
@@ -5735,7 +5860,7 @@ const formatMinutesWrap = (mins) => {
               className: 'btn',
               style: { background: '#FEF08A', color: '#1E293B', fontWeight: 900, padding: '9px 16px', fontSize: '12px', borderColor: '#FFFFFF' },
               onClick: () => setActiveTab('pending')
-            }, '⚡ Lihat & ACC Sekarang ❯')
+            }, 'Tinjau Pengajuan')
           ),
 // 🚨 V2.7: SMART 15-MINUTE STUDIO STANDBY BANNER (MUNCUL OTOMATIS H-15 MENIT)
           isAdmin && liveTracker.nextItem && liveTracker.nextItem.startsInMin <= 15 && liveTracker.nextItem.startsInMin > 0 && h('div', {
@@ -5745,7 +5870,7 @@ const formatMinutesWrap = (mins) => {
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
               h('div', null,
                 h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                  h('span', { style: { background: '#FDE047', color: '#78350F', fontSize: '12px', fontWeight: 900, padding: '2px 9px', borderRadius: '999px' } }, '🚨 STUDIO STANDBY MODE • H-15 MENIT'),
+                  h('span', { style: { background: '#FDE047', color: '#78350F', fontSize: '12px', fontWeight: 900, padding: '2px 9px', borderRadius: '999px' } }, 'Persiapan Sesi • 15 Menit Lagi'),
                   h('span', { className: 'font-mono', style: { fontSize: '12px', fontWeight: 900, color: '#FEF08A' } }, `Mulai Pkl ${liveTracker.nextItem.start_time} WIB`)
                 ),
                 h('h3', { style: { fontSize: '16px', fontWeight: 900, marginTop: '4px', color: '#FFFFFF' } },
@@ -5758,7 +5883,7 @@ const formatMinutesWrap = (mins) => {
               }, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '⏳ -' }))
             ),
             h('div', { style: { marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.22)' } },
-              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#FEF08A', marginBottom: '6px' } }, '✅ CEKLIS CEPAT PERSIAPAN STUDIO SEBELUM ON-AIR:'),
+              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#FEF08A', marginBottom: '6px' } }, 'Ceklis Persiapan Sebelum Mulai:'),
               h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'pc' ? 'repeat(4, 1fr)' : 'repeat(2, 1fr)', gap: '6px' } },
                 [
                   { key: 'mic', label: '🎙️ Cek Mic & Audio' },
@@ -5786,7 +5911,7 @@ const formatMinutesWrap = (mins) => {
             h('div', { className: 'flex items-start justify-between gap-2' },
               h('div', { style: { flex: 1 } },
                 h('div', { className: 'flex items-center gap-2 flex-wrap', style: { marginBottom: '6px' } },
-                  h('span', { style: { background: '#0F172A', color: '#FDE047', fontSize: '12px', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' } }, 'PANDUAN BOOKING'),
+                  h('span', { style: { background: '#0F172A', color: '#FDE047', fontSize: '12px', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' } }, 'Panduan'),
                   h('h3', { style: { fontSize: '15px', fontWeight: 900, color: '#1E293B' } }, t.guideTitle)
                 ),
                 h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'pc' ? 'repeat(3, 1fr)' : '1fr', gap: '8px', fontSize: '12.5px', fontWeight: 700, color: '#0F172A' } },
@@ -5797,7 +5922,7 @@ const formatMinutesWrap = (mins) => {
               ),
               h('div', { className: 'flex flex-col gap-1 items-end' },
                 h('button', { className: 'btn btn-soft', style: { padding: '4px 8px', fontSize: '12px' }, onClick: () => setShowGuideBanner(false) }, 'Tutup ✕'),
-                h('button', { className: 'btn btn-pink', style: { padding: '5px 10px', fontSize: '12px' }, onClick: () => setGuideModalOpen(true) }, '📖 Detail')
+                h('button', { className: 'btn btn-pink', style: { padding: '5px 10px', fontSize: '12px' }, onClick: () => setGuideModalOpen(true) }, 'Selengkapnya')
               )
             )
           ),
@@ -5831,7 +5956,7 @@ const formatMinutesWrap = (mins) => {
               // 3 Ringkasan Cepat Eksekutif
               h('div', { className: 'radar-kpi-strip' },
                 h('div', { className: 'radar-kpi-box' },
-                  h('span', { className: 'radar-kpi-lbl' }, 'Slot Terbuka'),
+                  h('span', { className: 'radar-kpi-lbl' }, 'Slot Kosong'),
                   h('span', { className: 'radar-kpi-val', style: { color: availableSlotsForSelectedDate.length > 0 ? '#6EE7B7' : '#FDA4AF' } },
                     availableSlotsForSelectedDate.length > 0 ? `${availableSlotsForSelectedDate.length} Slot Kosong` : 'Penuh Hari Ini'
                   )
@@ -5843,7 +5968,7 @@ const formatMinutesWrap = (mins) => {
                 h('div', { className: 'radar-kpi-box' },
                   h('span', { className: 'radar-kpi-lbl' }, 'Status Saat Ini'),
                   h('span', { className: 'radar-kpi-val', style: { color: liveTracker.activeItem ? '#FDE047' : '#E2E8F0', fontSize: '14.5px' } },
-                    liveTracker.activeItem ? getSessionCategoryLabel(liveTracker.activeItem) : 'Standby / Siap'
+                    liveTracker.activeItem ? getSessionCategoryLabel(liveTracker.activeItem) : 'Standby'
                   )
                 )
               ),
@@ -5942,7 +6067,7 @@ const formatMinutesWrap = (mins) => {
                         h('span', { style: { fontSize: '12px', fontWeight: 900, background: '#0F172A', color: '#FDE047', padding: '3px 10px', borderRadius: '999px' } }, `${selectedDaySchedules.length} Sesi`)
                       ),
                       h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                        isAdmin && h('button', { className: 'btn btn-soft', onClick: handleOpenBulkModal }, '⚡ Input 1 Bulan'),
+                        isAdmin && h('button', { className: 'btn btn-soft', onClick: handleOpenBulkModal }, 'Input Bulanan'),
                         isAdmin
                           ? h('button', { className: 'btn btn-pink', onClick: () => handleOpenCreate(selectedDate) }, t.btnAddSch)
                           : h('button', {
@@ -5952,7 +6077,7 @@ const formatMinutesWrap = (mins) => {
                                 const firstOpen = availableSlotsForSelectedDate[0];
                                 if (firstOpen) handleOpenCreate(selectedDate, firstOpen.start, firstOpen.end);
                               }
-                            }, availableSlotsForSelectedDate.length === 0 ? 'Slot Penuh' : '📲 Ajukan Booking WA')
+                            }, availableSlotsForSelectedDate.length === 0 ? 'Slot Penuh' : 'Ajukan Booking')
                       )
                     ),
                     selectedDaySchedules.length === 0
@@ -6019,7 +6144,7 @@ const formatMinutesWrap = (mins) => {
                               isAdmin && item.notes && h('div', {
                                 style: { marginTop: '6px', background: '#F8FAFC', border: '1px solid #E2E8F0', padding: '7px 11px', borderRadius: '10px', fontSize: '13px', color: '#475569', fontStyle: 'italic' }
                               }, `📌 ${item.notes}`),
-                              renderKontenChecklist(item),
+                              isAdmin && renderKontenChecklist(item),
                               item.status === 'PENDING' && isAdmin && h('div', {
                                 style: {
                                   marginTop: '9px', background: '#FFFBEB', border: '1.5px solid #F59E0B',
@@ -6029,19 +6154,19 @@ const formatMinutesWrap = (mins) => {
                                 onClick: e => e.stopPropagation()
                               },
                                 h('span', { style: { fontSize: '12.5px', fontWeight: 900, color: '#B45309' } },
-                                  '⏳ Antrean Booking WA — Menunggu Konfirmasi Admin'
+                                  'Pengajuan masuk — menunggu konfirmasi'
                                 ),
                                 h('div', { className: 'flex gap-1-5' },
                                   h('button', {
                                     type: 'button', disabled: botSending, className: 'btn btn-emerald',
                                     style: { padding: '5px 11px', fontSize: '12px' },
                                     onClick: e => handleApprovePending(e, item)
-                                  }, botSending ? '⏳ Proses...' : '✅ Terima Jadwal'),
+                                  }, botSending ? '⏳ Proses...' : 'Terima'),
                                   h('button', {
                                     type: 'button', className: 'btn btn-soft',
                                     style: { padding: '5px 11px', fontSize: '12px', color: '#E11D48', borderColor: '#FDA4AF' },
                                     onClick: e => handleRejectPending(e, item)
-                                  }, '❌ Tolak & Buka Slot')
+                                  }, 'Tolak')
                                 )
                               )
                             ),
@@ -6177,7 +6302,7 @@ const formatMinutesWrap = (mins) => {
                             isAdmin && item.notes && h('div', {
                               style: { marginTop: '5px', background: '#F8FAFC', border: '1px solid #E2E8F0', padding: '5px 9px', borderRadius: '8px', fontSize: '12px', color: '#475569', fontStyle: 'italic' }
                             }, `📌 ${item.notes}`),
-                            renderKontenChecklist(item),
+                            isAdmin && renderKontenChecklist(item),
                             item.status === 'PENDING' && isAdmin && h('div', {
                               style: {
                                 marginTop: '8px', background: '#FFFBEB', border: '1.5px solid #F59E0B',
@@ -6311,7 +6436,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         className: 'btn btn-gold',
                         style: { padding: '9px 14px', fontSize: '13px' },
                         onClick: handleOpenBulkModal
-                      }, '⚡ Input 1 Bulan'),
+                      }, 'Input Bulanan'),
                       isAdmin && h('button', {
                         type: 'button',
                         className: 'btn',
@@ -6647,8 +6772,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             h('div', { className: 'exec-card', style: { background: '#FFFFFF', border: '1.5px solid #CBD5E1' } },
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px', marginBottom: '12px' } },
                 h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                  h('span', { style: { background: '#0F172A', color: '#FDE047', fontSize: '12px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, '🔍 REAL-TIME CHECKER'),
-                  h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A' } }, 'Cek Ketersediaan Slot & Jeda Istirahat')
+                  h('span', { style: { background: '#0F172A', color: '#FDE047', fontSize: '12px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, 'Cek Ketersediaan'),
+                  h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A' } }, 'Cek Slot & Jeda Istirahat')
                 ),
                 h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                   h('div', { className: 'flex items-center gap-1', style: { background: '#F1F5F9', padding: '4px', borderRadius: '12px', border: '1px solid #CBD5E1' } },
@@ -6705,7 +6830,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 // Kolom 2: Rencana Jam Sesi (Ketik Manual Bebas)
                 h('div', { style: { background: '#FAF7F2', padding: '12px 14px', borderRadius: '14px', border: '1.5px solid #E5DDD0' } },
                   h('div', { className: 'flex items-center justify-between', style: { marginBottom: '5px' } },
-                    h('label', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, 'Rencana Jam Sesi (Ketik):'),
+                    h('label', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, 'Jam yang Diinginkan:'),
                     simAnalysis && h('span', { className: 'font-mono', style: { fontSize: '13px', fontWeight: 900, background: '#0F172A', color: '#FDE047', padding: '1px 7px', borderRadius: '999px' } },
                       `${simAnalysis.shiftDurHours} Jam${simAnalysis.isOvernight ? ' • Lintas Malam' : ''}`
                     )
@@ -6745,7 +6870,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 // Kolom 3: Jeda Perjalanan / Persiapan (Ketik Angka + Pilih Menit / Jam)
                 h('div', { style: { background: '#FAF7F2', padding: '12px 14px', borderRadius: '14px', border: '1.5px solid #E5DDD0' } },
                   h('div', { className: 'flex items-center justify-between', style: { marginBottom: '5px' } },
-                    h('label', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, 'Jeda Perjalanan / Prep:'),
+                    h('label', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, 'Jeda Perjalanan / Persiapan:'),
                     h('span', { className: 'font-mono', style: { fontSize: '13px', fontWeight: 800, color: '#B45309' } },
                       `= ${simTravelMin} mnt`
                     )
@@ -6778,7 +6903,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             !simAnalysis
               ? h('div', { className: 'exec-card', style: { background: '#FFFFFF', textAlign: 'center', padding: '36px 20px', border: '1.5px dashed #CBD5E1' } },
                   h('div', { style: { fontSize: '26px', marginBottom: '6px' } }, '🗓️'),
-                  h('div', { style: { fontSize: '13.5px', fontWeight: 900, color: '#0F172A' } }, 'Pilih Tanggal & Jam untuk Mengecek Ketersediaan')
+                  h('div', { style: { fontSize: '13.5px', fontWeight: 900, color: '#0F172A' } }, 'Pilih tanggal dan jam di atas untuk mengecek ketersediaan slot.')
                 )
               : h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
                   // Ringkasan Total Hari & Indikator Sinkron Real-Time
@@ -6881,12 +7006,12 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                           ))
                         : h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : '1fr 1fr', gap: '10px' } },
                             h('div', { style: { background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '10px 12px' } },
-                              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase' } }, '☕ Waktu Istirahat & Makan'),
+                              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase' } }, 'Estimasi Waktu Luang Harian'),
                               h('div', { style: { fontSize: '16px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, `${res.restAndMealHours} Jam`),
                               h('div', { style: { fontSize: '12.5px', color: '#475569', marginTop: '2px', fontWeight: 600 } }, res.restSubText)
                             ),
                             h('div', { style: { background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '10px 12px' } },
-                              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase' } }, '😴 Estimasi Istirahat Malam'),
+                              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase' } }, 'Estimasi Istirahat Malam'),
                               h('div', { style: { fontSize: '16px', fontWeight: 900, color: res.sleepHours < 5 ? '#D97706' : '#0F172A', marginTop: '2px' } }, `${res.sleepHours} Jam`),
                               h('div', { style: { fontSize: '12.5px', color: '#475569', marginTop: '2px', fontWeight: 600 } }, res.sleepSubText)
                             )
@@ -6946,8 +7071,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             h('div', { className: 'exec-card', style: { background: '#FFFFFF', border: '1.5px solid #CBD5E1', display: 'flex', flexDirection: 'column', gap: '10px' } },
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
                 h('div', null,
-                  h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#D97706', textTransform: 'uppercase' } }, '🩺 WORK-LIFE BALANCE MONITOR'),
-                  h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Radar Kesehatan Kerja & Jeda Istirahat')
+                  h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#D97706', textTransform: 'uppercase' } }, 'Ringkasan Beban Kerja'),
+                  h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Keseimbangan Jadwal & Jeda Istirahat')
                 ),
                 h('span', {
                   style: { background: '#F8FAFC', color: stats.healthColor, border: `1.5px solid ${stats.healthColor}`, fontSize: '12px', fontWeight: 900, padding: '4px 11px', borderRadius: '999px' }
@@ -6955,19 +7080,19 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               ),
               h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'pc' ? 'repeat(3, 1fr)' : '1fr', gap: '8px' } },
                 h('div', { style: { background: '#FFF7ED', border: '1px solid #FDBA74', borderRadius: '12px', padding: '10px 12px' } },
-                  h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#9A3412' } }, '🛵 TOTAL PERJALANAN (OTW)'),
+                  h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#9A3412' } }, 'Total Perjalanan'),
                   h('div', { className: 'font-mono', style: { fontSize: '18px', fontWeight: 900, color: '#C2410C', marginTop: '2px' } }, `${stats.totalTravelHours} Jam`),
                   h('div', { style: { fontSize: '12px', color: '#7C2D12', fontWeight: 700 } }, `${stats.totalTravel} blok perjalanan tercatat`)
                 ),
                 h('div', { style: { background: '#EFF6FF', border: '1px solid #93C5FD', borderRadius: '12px', padding: '10px 12px' } },
-                  h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#1E40AF' } }, '😴 RATA-RATA DURASI ISTIRAHAT'),
+                  h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#1E40AF' } }, 'Rata-Rata Istirahat'),
                   h('div', { className: 'font-mono', style: { fontSize: '18px', fontWeight: 900, color: '#1D4ED8', marginTop: '2px' } },
                     stats.totalSleep > 0 ? `${stats.avgSleepPerLog} Jam / Sesi` : `${stats.maxDailyWorkHours} Jam Max/Hari`
                   ),
                   h('div', { style: { fontSize: '12px', color: '#1E3A8A', fontWeight: 700 } }, `Beban kerja puncak: ${stats.maxDailyWorkHours} jam/hari`)
                 ),
                 h('div', { style: { background: stats.tightBreakDates.length > 0 ? '#FFF1F2' : '#ECFDF5', border: `1px solid ${stats.tightBreakDates.length > 0 ? '#FDA4AF' : '#6EE7B7'}`, borderRadius: '12px', padding: '10px 12px' } },
-                  h('div', { style: { fontSize: '12px', fontWeight: 900, color: stats.tightBreakDates.length > 0 ? '#9F1239' : '#065F46' } }, '⚠️ DETEKSI JEDA MEPET (< 5 JAM)'),
+                  h('div', { style: { fontSize: '12px', fontWeight: 900, color: stats.tightBreakDates.length > 0 ? '#9F1239' : '#065F46' } }, 'Jeda Mepet (< 5 Jam)'),
                   h('div', { className: 'font-mono', style: { fontSize: '18px', fontWeight: 900, color: stats.tightBreakDates.length > 0 ? '#BE123C' : '#059669', marginTop: '2px' } }, `${stats.tightBreakDates.length} Hari`),
                   h('div', { style: { fontSize: '12px', color: '#0F172A', fontWeight: 700 } },
                     stats.tightBreakDates.length > 0 ? 'Perlu perhatian jeda antar-shift' : 'Semua jeda antar-shift aman'
@@ -6975,7 +7100,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 )
               ),
              stats.tightBreakDates.length > 0 && h('div', { style: { background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '12px', padding: '10px 12px', fontSize: '12.5px', color: '#78350F' } },
-                   h('div', { style: { fontWeight: 900, marginBottom: '8px' } }, '📌 Tanggal dengan Jeda Kerja Singkat (< 5 Jam):'),
+                   h('div', { style: { fontWeight: 900, marginBottom: '8px' } }, 'Tanggal dengan jeda antar sesi kurang dari 5 jam:'),
                    h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'pc' ? 'repeat(3, 1fr)' : '1fr', gap: '6px' } },
                      stats.tightBreakDates.map(tb => h('div', {
                        key: tb.date,
@@ -7066,12 +7191,12 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           activeTab === 'pending' && isAdmin && h('div', { className: 'exec-card', style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
             h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
               h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#B45309', background: '#FEF3C7', padding: '2px 8px', borderRadius: '999px', border: '1px solid #F59E0B' } }, '👑 ADMIN APPROVAL CENTER'),
+                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#B45309', background: '#FEF3C7', padding: '2px 8px', borderRadius: '999px', border: '1px solid #F59E0B' } }, 'Konfirmasi Booking'),
                 h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B', marginTop: '4px' } },
-                  `⏳ Daftar Tunggu Pengajuan Booking WhatsApp (${pendingBookingsList.length} Antrean)`
+                  `Antrean Pengajuan Booking (${pendingBookingsList.length})`
                 ),
                 h('p', { style: { fontSize: '13px', color: '#475569', marginTop: '2px' } },
-                  'Antrean yang tidak di-ACC dalam 7 hari (atau tanggal/jam jadwalnya sudah lewat) otomatis dibatalkan & slot terbuka sendiri tanpa mengirim chat WA ke klien.'
+                  'Pengajuan yang belum dikonfirmasi lebih dari 7 hari atau sudah lewat tanggalnya akan batal otomatis agar slot kembali terbuka.'
                 )
               ),
               pendingBookingsList.length > 0 && h('span', {
@@ -7083,8 +7208,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             pendingBookingsList.length === 0
               ? h('div', { style: { textAlign: 'center', padding: '44px 20px', background: '#FFFFFF', borderRadius: '16px', border: '1.5px dashed #CBD5E1' } },
                   h('div', { style: { fontSize: '36px', marginBottom: '8px' } }, '✨'),
-                  h('div', { style: { fontSize: '14px', fontWeight: 900, color: '#0F172A' } }, 'Tidak Ada Antrean Booking Saat Ini'),
-                  h('p', { style: { fontSize: '13px', color: '#1E293B', marginTop: '4px' } }, 'Seluruh pengajuan jadwal dari klien via WhatsApp sudah kamu konfirmasi (ACC) atau belum ada pengajuan baru.')
+                  h('div', { style: { fontSize: '14px', fontWeight: 900, color: '#0F172A' } }, 'Belum Ada Antrean Booking'),
+                  h('p', { style: { fontSize: '13px', color: '#1E293B', marginTop: '4px' } }, 'Semua pengajuan yang masuk sudah ditindaklanjuti.')
                 )
               : h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
                 pendingBookingsList.map((item, idx) => {
@@ -7188,19 +7313,19 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         className: 'btn btn-emerald',
                         style: { padding: '9px 14px', fontSize: '13px' },
                         onClick: e => handleApprovePending(e, item, previewRes.brand_id)
-                      }, botSending ? '⏳ Memproses...' : '✅ ACC / Terima Jadwal'),
+                      }, botSending ? '⏳ Memproses...' : 'Terima Jadwal'),
                       h('button', {
                         type: 'button',
                         className: 'btn btn-soft',
                         style: { padding: '9px 12px', fontSize: '13px' },
                         onClick: () => handleOpenEdit(item)
-                      }, '✏️ Edit Detail'),
+                      }, 'Edit'),
                       h('button', {
                         type: 'button',
                         className: 'btn btn-soft',
                         style: { padding: '9px 12px', fontSize: '13px', background: '#FFE4E6', color: '#BE123C', borderColor: '#FDA4AF' },
                         onClick: e => handleRejectPending(e, item)
-                      }, '❌ Tolak & Buka Slot')
+                      }, 'Tolak')
                     )
                   );
                 })
@@ -7244,8 +7369,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
               h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#BE123C', textTransform: 'uppercase' } }, '🤖 BOT WA OTOMATIS • TOLAK & BUKA SLOT'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Kirim Alasan Penolakan ke Brand')
+                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#BE123C', textTransform: 'uppercase' } }, 'Konfirmasi Penolakan'),
+                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Tolak Pengajuan & Kirim Info')
               ),
               h('button', { className: 'btn btn-soft', onClick: () => setRejectModalItem(null) }, '✕')
             ),
@@ -7311,14 +7436,14 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 className: 'btn btn-soft',
                 style: { padding: '9px', fontSize: '12.5px' },
                 onClick: () => handleConfirmReject(false)
-              }, '🗑️ Tolak Tanpa WA'),
+              }, 'Tolak Tanpa Kirim WA'),
               h('button', {
                 type: 'button',
                 disabled: botSending,
                 className: 'btn',
                 style: { padding: '9px', fontSize: '13px', background: '#E11D48', color: '#FFFFFF', borderColor: '#FDA4AF', fontWeight: 900 },
                 onClick: () => handleConfirmReject(true)
-              }, botSending ? '⏳ Mengirim...' : '🤖 Tolak & Kirim Bot WA')
+              }, botSending ? 'Mengirim...' : 'Tolak & Kirim Info WA')
             )
           )
         ),
@@ -7329,8 +7454,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           h('div', { className: 'modal-box', style: { maxWidth: '600px', display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
               h('div', null,
-                h('span', { style: { fontSize: '11.5px', fontWeight: 900, color: '#6F4221', background: '#FEF3C7', border: '1px solid #F59E0B', padding: '2px 9px', borderRadius: '999px', textTransform: 'uppercase' } }, '✨ MENU KHUSUS MOELL • KIRIM MANUAL VIA WA'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '4px' } }, '📋 Generator Jadwal Kosong untuk Moell')
+                h('span', { style: { fontSize: '11.5px', fontWeight: 900, color: '#6F4221', background: '#FEF3C7', border: '1px solid #F59E0B', padding: '2px 9px', borderRadius: '999px', textTransform: 'uppercase' } }, 'Khusus Partner Moell'),
+                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '4px' } }, 'Daftar Jam Kosong — Moell')
               ),
               h('button', { className: 'btn btn-soft', onClick: () => setMoellModalOpen(false) }, '✕')
             ),
@@ -7455,8 +7580,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
               h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#059669', textTransform: 'uppercase' } }, '✨ CLIENT-READY • TANPA BOCOR JADWAL BRAND LAIN'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, '📤 Generator Daftar Slot Kosong')
+                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#059669', textTransform: 'uppercase' } }, 'Siap Kirim ke Klien'),
+                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Bagikan Daftar Slot Kosong')
               ),
               h('button', { className: 'btn btn-soft', onClick: () => setOpenSlotsModalOpen(false) }, '✕')
             ),
@@ -7533,21 +7658,21 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         guideModalOpen && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
-              h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#1E293B' } }, '💡 Panduan Pengajuan Jadwal via WhatsApp'),
+              h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#1E293B' } }, 'Cara Mengajukan Booking'),
               h('button', { className: 'btn btn-soft', onClick: () => setGuideModalOpen(false) }, '✕')
             ),
            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '12px', color: '#0F172A', lineHeight: 1.5 } },
               h('div', { style: { background: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', border: '1.5px solid #E2E8F0' } },
-                h('div', { style: { fontWeight: 900, color: '#D97706', marginBottom: '2px' } }, 'Langkah 1: Pilih Tanggal & Slot Jam Kosong'),
-                h('div', null, 'Klik tanggal pada Kalender, lalu pilih slot jam kosong berwarna hijau (atau gunakan tab "🔍 Cek Slot & Istirahat" untuk mengecek kecocokan jam secara otomatis).')
+                h('div', { style: { fontWeight: 900, color: '#D97706', marginBottom: '2px' } }, '1. Pilih Tanggal & Jam Kosong'),
+                h('div', null, 'Pilih tanggal di kalender lalu klik jam kosong yang tersedia. Bisa juga cek langsung lewat tab Cek Slot & Istirahat.')
               ),
               h('div', { style: { background: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', border: '1.5px solid #E2E8F0' } },
-                h('div', { style: { fontWeight: 900, color: '#059669', marginBottom: '2px' } }, 'Langkah 2: Isi Detail Brand & Nomor WhatsApp PIC'),
-                h('div', null, 'Pilih nama Brand Partner atau ketik Nama Brand Baru beserta Nomor WhatsApp PIC yang aktif agar sistem dapat mengirimkan bukti pengajuan dan status konfirmasi.')
+                h('div', { style: { fontWeight: 900, color: '#059669', marginBottom: '2px' } }, '2. Lengkapi Data Brand & PIC'),
+                h('div', null, 'Pilih brand atau ketik nama brand baru, lalu masukkan nomor WhatsApp PIC yang aktif untuk menerima update konfirmasi.')
               ),
               h('div', { style: { background: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', border: '1.5px solid #E2E8F0' } },
-                h('div', { style: { fontWeight: 900, color: '#1E293B', marginBottom: '2px' } }, 'Langkah 3: Klik Ajukan Booking (Notifikasi Otomatis via BOT WA)'),
-                h('div', null, 'Tekan tombol "📲 Ajukan Booking Slot". Jadwal langsung masuk antrean (Hold) dan sistem notifikasi jadwal akan mengirim pesan WhatsApp otomatis begitu jadwal di-ACC atau ditolak.')
+                h('div', { style: { fontWeight: 900, color: '#1E293B', marginBottom: '2px' } }, '3. Kirim Pengajuan'),
+                h('div', null, 'Klik Ajukan Booking. Slot akan ditahan sementara dan kabar konfirmasi akan langsung dikirim ke WhatsApp.')
               )
             ),
             h('div', { className: 'flex justify-between gap-2', style: { marginTop: '4px' } },
@@ -7559,7 +7684,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   const firstOpen = availableSlotsForSelectedDate[0];
                   if (firstOpen) handleOpenCreate(selectedDate, firstOpen.start, firstOpen.end);
                 }
-              }, '📲 Coba Booking Sekarang')
+              }, 'Ajukan Booking Sekarang')
             )
           )
         ),
@@ -7571,8 +7696,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
               h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#D97706', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'OFFICIAL PARTNER BOOKING'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, '📲 Pengajuan Slot Jadwal via WhatsApp')
+                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#D97706', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Pengajuan Jadwal'),
+                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Ajukan Booking Slot')
               ),
               h('button', { className: 'btn btn-soft', onClick: () => setBookingModalOpen(false) }, '✕')
             ),
@@ -7586,7 +7711,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             },
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
                 h('div', null,
-                  h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#B45309' } }, 'TANGGAL TERPILIH (BISA DIGANTI):'),
+                  h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#B45309' } }, 'Tanggal Pilihan'),
                   h('div', { style: { fontSize: '13px', fontWeight: 900, color: '#0F172A' } }, formatPrettyDate(bookingData.date, true))
                 ),
                 h('div', {
@@ -7613,9 +7738,9 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 
             // Daftar Jam yang Sudah Terisi di Tanggal Ini (Privacy-Safe untuk Klien)
             h('div', { style: { background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '12px', padding: '8px 10px' } },
-              h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B', marginBottom: '4px' } }, '🔒 JAM YANG SUDAH TERISI (TIDAK BISA DI-BOOKING):'),
+              h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B', marginBottom: '4px' } }, 'Jam yang Sudah Terisi'),
               schedulesOnBookingDate.length === 0
-                ? h('div', { style: { fontSize: '12.5px', color: '#059669', fontWeight: 800 } }, '✨ Seluruh jam pada tanggal ini masih kosong & bebas dipilih!')
+                ? h('div', { style: { fontSize: '12.5px', color: '#059669', fontWeight: 800 } }, 'Semua jam di tanggal ini masih kosong.')
                 : h('div', { className: 'flex flex-wrap gap-1' },
                     schedulesOnBookingDate.map(s => h('span', {
                       key: s.id,
@@ -7628,7 +7753,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         // Form Pengajuan Klien (Brand Partner / Brand Baru + Pilih Warna Sendiri + Anti-Bentrok)
             h('form', { onSubmit: handleSendBookingWA, style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
               h('div', null,
-                h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Kategori Brand / Partner'),
+                h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Brand / Partner'),
                 h('select', {
                   style: { width: '100%' },
                   value: bookingData.brand_id || 'AUTO',
@@ -7642,7 +7767,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     }));
                   }
                 },
-                  h('option', { value: 'AUTO' }, '🆕 Pilih Brand Terdaftar'),
+                  h('option', { value: 'AUTO' }, 'Brand Baru / Belum Terdaftar'),
                   partnerBrandOptions.map(b => h('option', { key: b.id, value: b.id }, `${getBrandEmoji(b)} ${b.name} (Brand Partner)`))
                 )
               ),
@@ -7675,7 +7800,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     }
                   },
                     h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#065F46' } },
-                      '🤖 Kontak PIC Partner sudah terdaftar otomatis — notifikasi ACC/Tolak langsung dikirim via WhatsApp.'
+                      'Kontak PIC sudah tersimpan. Konfirmasi jadwal akan langsung dikirim lewat WhatsApp.'
                     ),
                     h('input', {
                       type: 'tel',
@@ -7687,7 +7812,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   );
                 }
                 return h('div', null,
-                  h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Nomor WhatsApp PIC / Brand (Wajib diisi untuk balasan otomatis BOT) *'),
+                  h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Nomor WhatsApp PIC *'),
                   h('input', {
                     type: 'tel', required: true,
                     placeholder: 'Masukkan nomor WhatsApp aktif',
@@ -7705,7 +7830,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 }
               },
                 h('div', { className: 'flex items-center justify-between gap-2' },
-                  h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, '🎨 Pilih Warna Ciri Khas Brand Kamu:'),
+                  h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, 'Warna Penanda Brand'),
                   h('div', { className: 'flex items-center gap-1-5' },
                     h('input', {
                       type: 'color',
@@ -7743,7 +7868,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   padding: '7px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '12px'
                 }
               },
-                h('span', { style: { fontWeight: 800, color: '#475569' } }, '🎨 Preview di Kalender:'),
+                h('span', { style: { fontWeight: 800, color: '#475569' } }, 'Tampilan di Kalender:'),
                 h('span', {
                   style: {
                     background: bookingPreviewResolution.color, color: getContrastColor(bookingPreviewResolution.color),
@@ -7754,7 +7879,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 
               h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
                 h('div', null,
-                  h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Jam Mulai (Hanya Slot Kosong)'),
+                  h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Jam Mulai'),
                   h('select', {
                     className: 'font-mono', style: { width: '100%' },
                     value: bookingData.start_time,
@@ -7803,7 +7928,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 return h('div', { className: 'pf-slot-status-box st-conflict' },
                   h('div', null, `⛔ Maaf, pukul ${bookingData.start_time}–${bookingData.end_time} WIB pada ${bookingData.date} sedang terisi (${getPrivacySafeBusyLabel(currentBookingConflict)}). Silakan ganti ke jam kosong di bawah atau tanya Manager via WA.`),
                   bmAlts.length > 0 && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
-                    h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#065F46' } }, '✨ Klik 1x untuk Pindah ke Jam Kosong Hari Ini:'),
+                    h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#065F46' } }, 'Pilihan jam kosong lain di tanggal ini:'),
                     h('div', { className: 'flex flex-wrap gap-1' },
                       bmAlts.map((alt, idxA) => h('button', {
                         key: idxA,
@@ -7823,26 +7948,26 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     target: '_blank',
                     rel: 'noopener noreferrer',
                     className: 'pf-wa-ask-mgr-btn'
-                  }, `📲 Jam Belum Cocok? Tanya Manager (${portfolioData.managerName}) via WA`)
+                  }, `Tanya Manager (${portfolioData.managerName}) via WhatsApp`)
                 );
               })(),
 
               h('div', null,
-                h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Jenis Kerjasama / Sesi'),
+                h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Jenis Kegiatan'),
                 h('select', {
                   style: { width: '100%' },
                   value: bookingData.collabType,
                   onChange: e => setBookingData({ ...bookingData, collabType: e.target.value })
                 },
-                  ['Live Streaming Session', 'Take Video Affiliate (TikTok/Shopee)', 'Briefing / Meeting Online', 'Event / Brand Campaign'].map(tp => h('option', { key: tp, value: tp }, tp))
+                  ['Live Streaming', 'Shooting & Konten Video (TikTok/Shopee)', 'Briefing / Meeting', 'Event / Kunjungan Brand'].map(tp => h('option', { key: tp, value: tp }, tp))
                 )
               ),
 
               h('div', null,
-                h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Catatan Tambahan / Target Produk (Opsional)'),
+                h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Catatan Tambahan (Opsional)'),
                 h('textarea', {
                   rows: 2,
-                  placeholder: 'Tuliskan detail singkat produk atau catatan khusus',
+                  placeholder: 'Misal: nama produk, durasi, atau catatan singkat',
                   value: bookingData.notes,
                   onChange: e => setBookingData({ ...bookingData, notes: e.target.value }),
                   style: { width: '100%' }
@@ -7856,7 +7981,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   disabled: !!currentBookingConflict,
                   className: 'btn btn-emerald',
                   style: { padding: '11px 16px', fontSize: '13.5px' }
-                }, currentBookingConflict ? '🔒 Jam Sudah Terisi' : '📲 Ajukan Booking Slot')
+                }, currentBookingConflict ? 'Jam Sudah Terisi' : 'Ajukan Booking')
               ),
               h('a', {
                 href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}?text=${encodeURIComponent(`Halo Kak ${portfolioData.managerName}, saya ingin bertanya mengenai ketersediaan jadwal ${portfolioData.displayName} pada ${getHariNama(bookingData.date)}, ${bookingData.date} (${bookingData.start_time}–${bookingData.end_time} WIB).`)}`,
@@ -7864,7 +7989,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 rel: 'noopener noreferrer',
                 className: 'pf-wa-ask-mgr-btn',
                 style: { width: '100%', marginTop: '2px' }
-              }, `💬 Ada Pertanyaan? Chat Langsung Manager (${portfolioData.managerName}) via WA`)
+              }, `Ada pertanyaan? Hubungi Manager (${portfolioData.managerName}) via WA`)
             )
           )
         ),
@@ -8040,7 +8165,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         // MODAL PIN ADMIN
         pinInputModal && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { maxWidth: '320px', textAlign: 'center' } },
-            h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#1E293B', marginBottom: '12px' } }, '🔑 Admin Access'),
+            h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#1E293B', marginBottom: '12px' } }, 'Masuk Mode Admin'),
             h('form', { onSubmit: handleVerifyPin, style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
               h('input', {
                 type: 'password', maxLength: 6, autoFocus: true, value: enteredPin,
@@ -8052,7 +8177,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               pinError && h('div', { style: { color: '#E11D48', fontSize: '12.5px', fontWeight: 800 } }, 'PIN salah!'),
               h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
                 h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setPinInputModal(false) }, 'Batal'),
-                h('button', { type: 'submit', disabled: pinChecking, className: 'btn btn-pink' }, pinChecking ? '⏳ Verifikasi...' : 'Buka Akses')
+                h('button', { type: 'submit', disabled: pinChecking, className: 'btn btn-pink' }, pinChecking ? 'Memeriksa...' : 'Masuk')
               )
             )
           )
@@ -8455,52 +8580,104 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 
         // MODAL TAMBAH / EDIT JADWAL (ADMIN)
         modalOpen && h('div', { className: 'modal-overlay' },
-          h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
+          h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '8px' } },
-              h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B' } }, selectedSchedule ? '✏️ Edit Jadwal' : '✨ Tambah Jadwal Baru'),
-              h('button', { className: 'btn btn-soft', onClick: () => setModalOpen(false) }, '✕')
+              h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B' } }, selectedSchedule ? 'Edit Jadwal' : 'Tambah Jadwal Baru'),
+              h('button', { className: 'btn btn-soft', onClick: () => { setModalOpen(false); setConfirmDeleteSchId(''); } }, '✕')
             ),
-    h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
-              // Grup 1: Preset Shift Mom Uung (Shift 1 - 4)
-              h('div', { style: { background: '#F0FDF4', border: '1.5px solid #86EFAC', borderRadius: '12px', padding: '8px' } },
-                h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#166534', marginBottom: '5px', textTransform: 'uppercase' } }, '🍼 Preset Shift Mom Uung'),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+              // Preset Cepat Shift Mom Uung (Shift 1 - 4)
+              h('div', { style: { background: '#F0FDF4', border: '1.5px solid #86EFAC', borderRadius: '12px', padding: '8px 10px' } },
+                h('div', { style: { fontSize: '11.5px', fontWeight: 900, color: '#166534', marginBottom: '6px', letterSpacing: '0.03em' } }, '🍼 Preset Cepat Shift Mom Uung'),
                 h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' } },
                   [
-                   { n: 1, st: '06:00', en: '12:00' },
-                  { n: 2, st: '12:00', en: '18:00' },
-                  { n: 3, st: '18:00', en: '00:00' },
-                  { n: 4, st: '00:00', en: '06:00' }
+                    { n: 1, st: '06:00', en: '12:00' },
+                    { n: 2, st: '12:00', en: '18:00' },
+                    { n: 3, st: '18:00', en: '00:00' },
+                    { n: 4, st: '00:00', en: '06:00' }
                   ].map(p => h('button', {
                     key: 'mu_' + p.n, type: 'button', className: 'btn',
                     style: { background: '#DCFCE7', color: '#14532D', borderColor: '#4ADE80', fontSize: '12px', padding: '6px 8px' },
                     onClick: () => applyPresetShift('b_momuung', 'Mom Uung', p.n, p.st, p.en)
-                  }, `⚡ Shift ${p.n} (${p.st}-${p.en})`))
+                  }, `Shift ${p.n} (${p.st}–${p.en})`))
                 )
               )
             ),
-            
+
             h('form', { onSubmit: handleSave, style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
-              h('input', {
-                type: 'text', required: true, placeholder: 'Judul Shift / Aktivitas...', value: formData.title,
-                onChange: e => setFormData({ ...formData, title: e.target.value })
-              }),
-              h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
-                h('select', { value: formData.brand_id, onChange: e => setFormData({ ...formData, brand_id: e.target.value }) },
-                  brands.map(b => h('option', { key: b.id, value: b.id }, `${b.emoji} ${b.name}`))
+              h('div', null,
+                h('div', { className: 'flex items-center justify-between', style: { marginBottom: '4px' } },
+                  h('label', { style: { fontSize: '12px', fontWeight: 800, color: '#1E293B' } }, 'Judul Shift / Kegiatan'),
+                  h('button', {
+                    type: 'button',
+                    onClick: handleResetAutoTitle,
+                    style: { background: 'transparent', border: 'none', color: '#B45309', fontSize: '11.5px', fontWeight: 800, padding: '1px 4px', cursor: 'pointer' },
+                    title: 'Isi ulang judul otomatis sesuai Brand & Jenis Kegiatan'
+                  }, '↺ Isi Otomatis')
                 ),
-                h('select', { value: formData.status, onChange: e => setFormData({ ...formData, status: e.target.value }) },
-                  ['LIVE', 'Konten', 'Meeting', 'Tidur', 'Me Time', 'OFF', 'Sakit / Medis'].map(st => h('option', { key: st, value: st }, st))
+                h('input', {
+                  type: 'text', required: true, placeholder: 'Terisi otomatis saat memilih kegiatan (bisa diedit bebas)', value: formData.title,
+                  onChange: e => setFormData({ ...formData, title: e.target.value }),
+                  style: { width: '100%' }
+                })
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
+                h('div', null,
+                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Brand / Kategori'),
+                  h('select', {
+                    style: { width: '100%' },
+                    value: formData.brand_id,
+                    onChange: e => handleFormBrandChange(e.target.value)
+                  },
+                    h('optgroup', { label: 'Brand & Kolaborasi' },
+                      brands.filter(b => !INTERNAL_CATEGORY_IDS.includes(b.id)).map(b =>
+                        h('option', { key: b.id, value: b.id }, `${b.emoji || '🏷️'} ${b.name}`)
+                      )
+                    ),
+                    h('optgroup', { label: 'Konten & Agenda Pribadi' },
+                      brands.filter(b => INTERNAL_CATEGORY_IDS.includes(b.id)).map(b =>
+                        h('option', { key: b.id, value: b.id }, `${b.emoji || '•'} ${b.name}`)
+                      )
+                    )
+                  )
+                ),
+                h('div', null,
+                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Jenis Kegiatan'),
+                  h('select', {
+                    style: { width: '100%' },
+                    value: formData.status,
+                    onChange: e => handleFormStatusChange(e.target.value)
+                  },
+                    h('optgroup', { label: 'Pekerjaan & Brand' },
+                      ACTIVITY_TYPE_OPTIONS.filter(a => a.group === 'work').map(a =>
+                        h('option', { key: a.value, value: a.value }, a.label)
+                      )
+                    ),
+                    h('optgroup', { label: 'Istirahat & Pribadi' },
+                      ACTIVITY_TYPE_OPTIONS.filter(a => a.group === 'personal').map(a =>
+                        h('option', { key: a.value, value: a.value }, a.label)
+                      )
+                    ),
+                    !ACTIVITY_TYPE_OPTIONS.some(a => a.value === formData.status) && formData.status &&
+                      h('option', { value: formData.status }, formData.status)
+                  )
+                )
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: selectedSchedule ? '1fr' : '1fr 1fr', gap: '8px' } },
+                h('div', null,
+                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Tanggal'),
+                  h('input', { type: 'date', required: true, style: { width: '100%' }, value: formData.date, onChange: e => setFormData({ ...formData, date: e.target.value }) })
+                ),
+                !selectedSchedule && h('div', null,
+                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Pengulangan'),
+                  h('select', { style: { width: '100%' }, value: repeatDays, onChange: e => setRepeatDays(Number(e.target.value)) },
+                    [1, 2, 3, 5, 7].map(d => h('option', { key: d, value: d }, d === 1 ? 'Sekali saja (1 hari)' : `Ulangi ${d} hari berturut-turut`))
+                  )
                 )
               ),
               h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
-                h('input', { type: 'date', required: true, value: formData.date, onChange: e => setFormData({ ...formData, date: e.target.value }) }),
-                !selectedSchedule && h('select', { value: repeatDays, onChange: e => setRepeatDays(Number(e.target.value)) },
-                  [1, 2, 3, 5, 7].map(d => h('option', { key: d, value: d }, `Ulangi ${d} Hari`))
-                )
-              ),
-h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
                 h('div', null,
-                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Jam Mulai (Terkunci jika terisi)'),
+                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Jam Mulai'),
                   h('select', { className: 'font-mono', style: { width: '100%' }, value: formData.start_time, onChange: e => setFormData({ ...formData, start_time: e.target.value }) },
                     START_TIME_OPTIONS.map(tm => {
                       const conflict = getAdminStartConflict(tm);
@@ -8545,14 +8722,14 @@ h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' 
 
                   return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
                     h('div', { className: 'flex items-center justify-between flex-wrap gap-1', style: { fontSize: '12px', fontWeight: 900, color: '#9A3412' } },
-                      h('span', null, '🛵 Estimasi Perjalanan Kos'),
+                      h('span', null, '🛵 Waktu Perjalanan (OTW)'),
                       trM > 0 && h('span', {
                         className: 'font-mono',
-                        style: { background: '#FDBA74', color: '#431407', padding: '2px 8px', borderRadius: '999px', fontSize: '13px' }
+                        style: { background: '#FDBA74', color: '#431407', padding: '2px 8px', borderRadius: '999px', fontSize: '12.5px' }
                       },
                         travelDirection === 'rt'
-                          ? `PP ${trM}m (${legM}m pergi • ${legM}m pulang)`
-                          : `${trM}m (${travelDirection === 'go' ? 'Pergi' : 'Pulang'})`
+                          ? `PP ${trM} mnt (${legM}m pergi • ${legM}m pulang)`
+                          : `${trM} mnt (${travelDirection === 'go' ? 'Pergi' : 'Pulang'})`
                       )
                     ),
                     trM > 0 && h('div', {
@@ -8563,8 +8740,8 @@ h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' 
                         display: 'flex', flexWrap: 'wrap', gap: '8px'
                       }
                     },
-                      showGo && h('span', null, `➡️ Pergi: ${formatMinutesWrap(sM - legM)}–${formatMinutesWrap(sM)} (${legM}m)`),
-                      showBack && h('span', null, `⬅️ Pulang: ${formatMinutesWrap(rE)}–${formatMinutesWrap(rE + legM)} (${legM}m)`)
+                      showGo && h('span', null, `Pergi: ${formatMinutesWrap(sM - legM)}–${formatMinutesWrap(sM)} (${legM}m)`),
+                      showBack && h('span', null, `Pulang: ${formatMinutesWrap(rE)}–${formatMinutesWrap(rE + legM)} (${legM}m)`)
                     )
                   );
                 })(),
@@ -8574,25 +8751,29 @@ h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' 
                     value: travelMinutes,
                     onChange: e => setTravelMinutes(Number(e.target.value))
                   },
-                    TRAVEL_STEP_OPTIONS.map(m => h('option', { key: m, value: m }, m === 0 ? 'Tanpa Perjalanan (0 mnt)' : `🛵 ${m} Menit (${m / 60} jam)`))
+                    TRAVEL_STEP_OPTIONS.map(m => h('option', { key: m, value: m }, m === 0 ? 'Tanpa perjalanan' : `${m} menit (${m / 60} jam)`))
                   ),
                   h('select', {
                     value: travelDirection,
                     onChange: e => setTravelDirection(e.target.value)
                   },
-                    h('option', { value: 'rt' }, '🔄 PP (Pergi & Pulang)'),
-                    h('option', { value: 'go' }, '➡️ Pergi Saja (OTW)'),
-                    h('option', { value: 'back' }, '⬅️ Pulang Saja')
+                    h('option', { value: 'rt' }, 'Pulang-Pergi (PP)'),
+                    h('option', { value: 'go' }, 'Pergi saja'),
+                    h('option', { value: 'back' }, 'Pulang saja')
                   )
                 )
               ),
               currentFormConflict && h('div', { style: { background: '#FFE4E6', border: '1.5px solid #E11D48', color: '#9F1239', padding: '8px', borderRadius: '10px', fontSize: '12.5px', fontWeight: 800 } },
-                `⛔ Jam bentrok dengan "${currentFormConflict.title}" (${currentFormConflict.start_time}-${currentFormConflict.end_time})`
+                `Jam bentrok dengan "${currentFormConflict.title}" (${currentFormConflict.start_time}–${currentFormConflict.end_time} WIB).`
               ),
-              h('textarea', {
-                rows: 2, placeholder: 'Catatan / Target GMV...', value: formData.notes,
-                onChange: e => setFormData({ ...formData, notes: e.target.value })
-              }),
+              h('div', null,
+                h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Catatan (Opsional)'),
+                h('textarea', {
+                  rows: 2, placeholder: 'Misal: target GMV, dresscode, atau catatan brief...', value: formData.notes,
+                  onChange: e => setFormData({ ...formData, notes: e.target.value }),
+                  style: { width: '100%' }
+                })
+              ),
               h('div', { className: 'flex items-center justify-between', style: { marginTop: '4px' } },
                 selectedSchedule
                   ? (confirmDeleteSchId === selectedSchedule.id
@@ -8600,11 +8781,11 @@ h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' 
                           h('button', { type: 'button', className: 'btn', style: { background: '#DC2626', color: '#FFFFFF', padding: '6px 10px' }, onClick: () => handleDelete(selectedSchedule.id) }, 'Ya, Hapus'),
                           h('button', { type: 'button', className: 'btn btn-soft', style: { padding: '6px 9px' }, onClick: () => setConfirmDeleteSchId('') }, 'Batal')
                         )
-                      : h('button', { type: 'button', className: 'btn btn-soft', style: { color: '#E11D48', borderColor: '#FDA4AF' }, onClick: () => setConfirmDeleteSchId(selectedSchedule.id) }, '🗑️ Hapus'))
+                      : h('button', { type: 'button', className: 'btn btn-soft', style: { color: '#E11D48', borderColor: '#FDA4AF' }, onClick: () => setConfirmDeleteSchId(selectedSchedule.id) }, 'Hapus'))
                   : h('span'),
                 h('div', { className: 'flex gap-2' },
-                  h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setModalOpen(false) }, 'Batal'),
-                  h('button', { type: 'submit', disabled: !!currentFormConflict, className: 'btn btn-pink' }, 'Simpan ke Cloud')
+                  h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { setModalOpen(false); setConfirmDeleteSchId(''); } }, 'Batal'),
+                  h('button', { type: 'submit', disabled: !!currentFormConflict, className: 'btn btn-pink' }, selectedSchedule ? 'Simpan Perubahan' : 'Simpan Jadwal')
                 )
               )
             )
