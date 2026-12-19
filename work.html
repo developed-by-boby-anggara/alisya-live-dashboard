@@ -1455,7 +1455,7 @@
      const [activeTab, setActiveTab] = useState(() => {
         try {
           const p = new URLSearchParams(window.location.search).get('tab');
-          if (['agenda', 'calendar', 'simulator', 'colors'].includes(p)) return p;
+          if (['agenda', 'calendar', 'simulator'].includes(p)) return p;
         } catch (e) {}
         return 'agenda';
       });
@@ -5551,7 +5551,7 @@ const formatMinutesWrap = (mins) => {
                       onClick: () => {
                         setIsAdmin(false);
                         setAdminSessionPin('');
-                        setActiveTab(prev => (prev === 'kpi' || prev === 'pending') ? 'agenda' : prev);
+                        setActiveTab(prev => (prev === 'kpi' || prev === 'pending' || prev === 'colors') ? 'agenda' : prev);
                         if (firebaseAuth && typeof firebaseAuth.signOut === 'function') firebaseAuth.signOut().catch(() => {});
                         const safeSch = schedules.map(item => {
                           if (!item || typeof item !== 'object') return item;
@@ -5580,8 +5580,8 @@ const formatMinutesWrap = (mins) => {
                   { id: 'agenda', icon: '📅', label: t.tabAgenda },
                   { id: 'calendar', icon: '📊', label: t.tabSpreadsheet },
                   { id: 'simulator', icon: '🔍', label: lang === 'en' ? 'Slot & Rest Checker' : 'Cek Slot & Istirahat' },
-                  { id: 'colors', icon: '🎨', label: t.tabColors },
                   ...(isAdmin ? [
+                    { id: 'colors', icon: '🎨', label: t.tabColors },
                     { id: 'kpi', icon: '📈', label: lang === 'en' ? 'Internal Recap' : 'Rekap Internal' },
                     {
                       id: 'pending',
@@ -7003,10 +7003,13 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                  )
                )
           ),
-       // TAB 5: WARNA BRAND
-          activeTab === 'colors' && h('div', { className: 'exec-card', style: { maxWidth: '540px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '10px' } },
+       // TAB 5 (KHUSUS ADMIN): PENGATURAN WARNA BRAND
+          activeTab === 'colors' && isAdmin && h('div', { className: 'exec-card', style: { maxWidth: '540px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '10px' } },
            h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
-            h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B' } }, `🎨 ${t.tabColors}`),
+            h('div', { className: 'flex items-center gap-2 flex-wrap' },
+              h('span', { style: { fontSize: '11px', fontWeight: 900, color: '#B45309', background: '#FEF3C7', padding: '2px 8px', borderRadius: '999px', border: '1px solid #F59E0B' } }, '👑 ADMIN'),
+              h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B' } }, `🎨 ${t.tabColors}`)
+            ),
             isAdmin && h('button', {
               type: 'button',
               className: 'btn btn-emerald',
@@ -7207,7 +7210,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 // 📱 NAVIGASI BAWAH INTERAKTIF KHUSUS LAYAR HP (OTOMATIS MUNCUL DI HP)
        displayMode === 'mobile' && h('div', {
           className: 'mobile-bottom-dock',
-          style: { gridTemplateColumns: 'repeat(5, 1fr)' }
+          style: { gridTemplateColumns: isAdmin ? 'repeat(5, 1fr)' : 'repeat(4, 1fr)' }
         },
           [
             { id: 'agenda', icon: '📅', label: lang === 'en' ? 'Agenda' : 'Agenda' },
@@ -7215,7 +7218,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             { id: 'simulator', icon: '🔍', label: lang === 'en' ? 'Check Slot' : 'Cek Slot' },
             ...(isAdmin
               ? [{ id: 'pending', icon: pendingBookingsList.length > 0 ? '🔔' : '⏳', label: pendingBookingsList.length > 0 ? `WA (${pendingBookingsList.length})` : 'Antrean' }]
-              : [{ id: 'colors', icon: '🎨', label: lang === 'en' ? 'Colors' : 'Warna' }])
+              : [])
           ].map(tb => h('button', {
             key: tb.id,
             type: 'button',
