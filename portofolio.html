@@ -3576,7 +3576,6 @@ body { background-color: #EDE8DF !important; background-image: radial-gradient(c
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
   <script>
     /* ✦ V51.0 SINGLE-FILE EXECUTIVE PORTFOLIO & RATE CARD (AUDITED) */
@@ -6264,10 +6263,11 @@ const [pinInputModal, setPinInputModal] = useState(false);
         monthlyShowAllDates: false
       });
 
-      // ⌨️ V35.0-A11Y: Global Escape key handler untuk menutup modal paling atas secara rapi
+      // ⌨️ V60.0-A11Y: Global Escape key handler untuk menutup modal paling atas secara rapi (termasuk Radar)
       useEffect(() => {
         const hasAnyModalOpen = Boolean(
           pinInputModal ||
+          accessLogModalOpen ||
           insightZoomState ||
           activeVideoHighlight ||
           zoomedBrandIdx !== null ||
@@ -6282,6 +6282,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         const onGlobalEsc = (e) => {
           if (e.key !== 'Escape') return;
           if (pinInputModal) { setPinInputModal(false); return; }
+          if (accessLogModalOpen) { setAccessLogModalOpen(false); return; }
           if (insightZoomState) { setInsightZoomState(null); return; }
           if (activeVideoHighlight) { setActiveVideoHighlight(null); return; }
           if (zoomedBrandIdx !== null) { setZoomedBrandIdx(null); return; }
@@ -6296,6 +6297,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         return () => window.removeEventListener('keydown', onGlobalEsc);
       }, [
         pinInputModal,
+        accessLogModalOpen,
         insightZoomState,
         activeVideoHighlight,
         zoomedBrandIdx,
@@ -6318,40 +6320,130 @@ const [pinInputModal, setPinInputModal] = useState(false);
       };
       useEffect(() => () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current); }, []);
 
-      const sanitizeScheduleForPublicView = (item) => {
-        if (!item || typeof item !== 'object') return item;
-        if (isAdmin) return item;
+      // 🔒 V60.0-PRIVACY: Proyeksi jadwal publik bebas PII (tanpa client_phone, notes, gmv, invoiceNo, payment_status)
+      const sanitizeScheduleForPublicNode = (item) => {
+        if (!item || typeof item !== 'object') return null;
         const tLow = String(item.title || '').toLowerCase();
         const safeTitle = (item.is_travel_block || item.status === 'Perjalanan' || tLow.includes('perjalanan'))
           ? 'Perjalanan'
           : (item.status === 'Tidur' || item.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo'))
             ? 'Istirahat'
             : 'Jadwal Terkonfirmasi';
-        const { client_phone, notes, gmv, custom_brand_name, invoiceNo, invoiceId, payment_status, ...safeFields } = item;
+        const {
+          client_phone, notes, gmv, custom_brand_name, invoiceNo, invoiceId, payment_status,
+          is_public_hold_stub, ...safeFields
+        } = item;
         return { ...safeFields, title: safeTitle };
+      };
+
+      const sanitizeScheduleForPublicView = (item) => {
+        if (!item || typeof item !== 'object') return item;
+        if (isAdmin) return item;
+        return sanitizeScheduleForPublicNode(item);
+      };
+
+      const cloudSchedulesRef = useRef([]);
+      const publicHoldsRef = useRef({});
+      const lastPublicProjectionSigRef = useRef('');
+
+      const syncPublicSchedulesProjection = (fullList) => {
+        if (!firebaseDb || !isAdmin) return;
+        const cleanArr = (Array.isArray(fullList) ? fullList : [])
+          .filter(s => s && !s.is_public_hold_stub && !isPendingExpired(s))
+          .map(sanitizeScheduleForPublicNode)
+          .filter(Boolean);
+        let sig = '';
+        try { sig = JSON.stringify(cleanArr); } catch (e) {}
+        if (sig && sig === lastPublicProjectionSigRef.current) return;
+        lastPublicProjectionSigRef.current = sig;
+        firebaseDb.ref('alisya_schedules_public').set(cleanArr.length > 0 ? cleanArr : null).catch(() => {});
+      };
+
+      const applyMergedSchedulesState = (baseList, holdsObj) => {
+        const cleanedBase = Array.isArray(baseList) ? baseList.filter(s => s && !isPendingExpired(s)) : [];
+        const baseIds = new Set(cleanedBase.map(s => s.id));
+        const activeHolds = (holdsObj && typeof holdsObj === 'object')
+          ? Object.values(holdsObj)
+              .filter(hd => hd && typeof hd === 'object' && hd.id && !baseIds.has(hd.id) && !isPendingExpired(hd))
+              .map(hd => ({
+                id: hd.id,
+                date: hd.date,
+                start_time: hd.start_time,
+                end_time: hd.end_time,
+                status: 'PENDING',
+                color: '#F59E0B',
+                createdAtTs: hd.createdAtTs || Date.now(),
+                title: '[WAITING] Pengajuan Booking Masuk',
+                is_public_hold_stub: true
+              }))
+          : [];
+        const merged = [...cleanedBase, ...activeHolds];
+        const viewList = isAdmin ? merged : merged.map(sanitizeScheduleForPublicView);
+        setSchedules(viewList);
+        try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(viewList)); } catch (e) {}
       };
 
       useEffect(() => {
         if (!firebaseDb) return;
-        const refSch = firebaseDb.ref('alisya_schedules');
+        const refSch = firebaseDb.ref(isAdmin ? 'alisya_schedules' : 'alisya_schedules_public');
+        let legacyFallbackTried = false;
         refSch.on('value', snap => {
           const val = snap.val();
           if (val && Array.isArray(val)) {
             const cleaned = val.filter(s => s && !isPendingExpired(s));
-            const viewList = isAdmin ? cleaned : cleaned.map(sanitizeScheduleForPublicView);
-            setSchedules(viewList);
-            try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(viewList)); } catch (e) {}
-            if (isAdmin && cleaned.length < val.length) {
-              // Atomic transaction cleanup hanya dijalankan oleh sesi Admin (menghindari write dari publik)
-              refSch.transaction(cur => {
-                if (!Array.isArray(cur)) return cur;
-                return cur.filter(s => s && !isPendingExpired(s));
-              }).catch(() => {});
+            cloudSchedulesRef.current = cleaned;
+            applyMergedSchedulesState(cleaned, publicHoldsRef.current);
+            if (isAdmin) {
+              syncPublicSchedulesProjection(cleaned);
+              if (cleaned.length < val.length) {
+                refSch.transaction(cur => {
+                  if (!Array.isArray(cur)) return cur;
+                  return cur.filter(s => s && !isPendingExpired(s));
+                }).catch(() => {});
+              }
             }
           } else if (isAdmin && !snap.exists()) {
-            refSch.transaction(cur => (cur === null ? INITIAL_SCHEDULES : undefined)).catch(() => {});
+            cloudSchedulesRef.current = [];
+            applyMergedSchedulesState([], publicHoldsRef.current);
+            syncPublicSchedulesProjection([]);
+          } else if (!isAdmin && !snap.exists()) {
+            if (!legacyFallbackTried) {
+              legacyFallbackTried = true;
+              firebaseDb.ref('alisya_schedules').once('value').then(legSnap => {
+                const lv = legSnap.val();
+                if (Array.isArray(lv)) {
+                  const cleaned = lv.filter(s => s && !isPendingExpired(s));
+                  cloudSchedulesRef.current = cleaned;
+                  applyMergedSchedulesState(cleaned, publicHoldsRef.current);
+                } else {
+                  cloudSchedulesRef.current = [];
+                  applyMergedSchedulesState([], publicHoldsRef.current);
+                }
+              }).catch(() => {
+                cloudSchedulesRef.current = [];
+                applyMergedSchedulesState([], publicHoldsRef.current);
+              });
+            } else {
+              cloudSchedulesRef.current = [];
+              applyMergedSchedulesState([], publicHoldsRef.current);
+            }
           }
-        }, err => { console.warn('[V52] Gagal sinkron jadwal:', err && err.code || err); });
+        }, err => { console.warn('[V60] Gagal sinkron jadwal:', err && err.code || err); });
+
+        const refHolds = firebaseDb.ref('alisya_public_holds');
+        refHolds.on('value', snap => {
+          const val = snap.val();
+          const holdsMap = (val && typeof val === 'object') ? val : {};
+          publicHoldsRef.current = holdsMap;
+          applyMergedSchedulesState(cloudSchedulesRef.current, holdsMap);
+          if (isAdmin) {
+            Object.entries(holdsMap).forEach(([k, hd]) => {
+              if (hd && isPendingExpired(hd)) {
+                firebaseDb.ref(`alisya_public_holds/${k}`).remove().catch(() => {});
+              }
+            });
+          }
+        }, () => {});
 
        const refBrands = firebaseDb.ref('alisya_brands');
         refBrands.on('value', snap => {
@@ -6422,7 +6514,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           try { localStorage.setItem('alisya_show_engagement_cache', isEngVisible ? '1' : '0'); } catch (e) {}
         }, err => { console.warn('[V52] Gagal baca show_engagement:', err && err.code || err); });
 
-        return () => { refSch.off(); refBrands.off(); refPortfolio.off(); refShowPf.off(); refShowRc.off(); refShowEng.off(); };
+        return () => { refSch.off(); refHolds.off(); refBrands.off(); refPortfolio.off(); refShowPf.off(); refShowRc.off(); refShowEng.off(); };
       }, [isAdmin]);
 
       // ⏱️ V34.0-WIB-LOCK: Pembersihan otomatis antrean PENDING kedaluwarsa berbasis timer 30 detik (WIB)
@@ -6439,6 +6531,11 @@ const [pinInputModal, setPinInputModal] = useState(false);
           firebaseDb.ref('alisya_schedules').transaction(cur => {
             if (!Array.isArray(cur)) return cur;
             return cur.filter(s => s && !isPendingExpired(s, nowTime));
+          }).then(res => {
+            if (res && res.committed && res.snapshot) {
+              const v = res.snapshot.val();
+              syncPublicSchedulesProjection(Array.isArray(v) ? v : []);
+            }
           }).catch(() => {});
         }
       }, [nowTime, schedules, isAdmin]);
@@ -6647,7 +6744,58 @@ const [pinInputModal, setPinInputModal] = useState(false);
           }
         }, onAdminReadErr('access_logs'));
 
-        return () => { refRemCfg.off(); refInvoices.off(); refPublicInbox.off(); refBillCfg.off(); refAccessLogs.off(); };
+        // 🛡️ V60.0: Drain juga antrean booking satuan publik dari alisya_public_booking_inbox saat Admin buka portofolio.html
+        const refPublicBkInbox = firebaseDb.ref('alisya_public_booking_inbox');
+        let bkDrainBusy = false;
+        let pendingBkSnap = null;
+        const drainPublicBkInbox = async (snap) => {
+          if (bkDrainBusy) { pendingBkSnap = snap; return; }
+          const inboxVal = snap.val();
+          if (!inboxVal || typeof inboxVal !== 'object') return;
+          const entries = Object.entries(inboxVal).filter(([, v]) => v && typeof v === 'object' && v.id);
+          if (entries.length === 0) return;
+          bkDrainBusy = true;
+          try {
+            let hadNew = false;
+            const txRes = await firebaseDb.ref('alisya_schedules').transaction(cur => {
+              const base = Array.isArray(cur) ? cur.filter(s => s && !isPendingExpired(s)) : [];
+              const existingIds = new Set(base.map(s => s.id));
+              const nextList = [...base];
+              entries.forEach(([, item]) => {
+                if (!existingIds.has(item.id) && !isPendingExpired(item)) {
+                  const { is_public_hold_stub, ...cleanItem } = item;
+                  nextList.push(cleanItem);
+                  existingIds.add(item.id);
+                  hadNew = true;
+                }
+              });
+              if (!hadNew) return undefined;
+              return stripUndefinedDeep(nextList);
+            });
+            if (!hadNew || (txRes && txRes.committed)) {
+              if (txRes && txRes.snapshot) {
+                const v = txRes.snapshot.val();
+                if (Array.isArray(v)) syncPublicSchedulesProjection(v);
+              }
+              await Promise.all(entries.map(([k, item]) => Promise.all([
+                firebaseDb.ref(`alisya_public_booking_inbox/${k}`).remove().catch(() => {}),
+                firebaseDb.ref(`alisya_public_holds/${item.id || k}`).remove().catch(() => {})
+              ])));
+            }
+          } catch (err) {
+            console.warn('[V60] Gagal drain public booking inbox:', err);
+          } finally {
+            bkDrainBusy = false;
+            if (pendingBkSnap) {
+              const nxt = pendingBkSnap;
+              pendingBkSnap = null;
+              drainPublicBkInbox(nxt);
+            }
+          }
+        };
+        refPublicBkInbox.on('value', drainPublicBkInbox, () => {});
+
+        return () => { refRemCfg.off(); refInvoices.off(); refPublicInbox.off(); refPublicBkInbox.off(); refBillCfg.off(); refAccessLogs.off(); };
       }, [isAdmin]);
 
       useEffect(() => {
@@ -6684,15 +6832,16 @@ const [pinInputModal, setPinInputModal] = useState(false);
       };
 
       const saveSchedulesToCloud = async (newList) => {
-        const cleanList = stripUndefinedDeep(Array.isArray(newList) ? newList.filter(Boolean) : []);
-        setSchedules(cleanList);
-        try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(cleanList)); } catch (e) {}
+        const cleanList = stripUndefinedDeep(Array.isArray(newList) ? newList.filter(s => s && !s.is_public_hold_stub) : []);
+        cloudSchedulesRef.current = cleanList;
+        applyMergedSchedulesState(cleanList, publicHoldsRef.current);
         if (!firebaseDb) return { ok: true };
         try {
-          await firebaseDb.ref('alisya_schedules').set(cleanList);
+          await firebaseDb.ref('alisya_schedules').set(cleanList.length > 0 ? cleanList : null);
+          syncPublicSchedulesProjection(cleanList);
           return { ok: true };
         } catch (err) {
-          console.warn('[V45.1] Gagal menyimpan jadwal ke Firebase:', err);
+          console.warn('[V60] Gagal menyimpan jadwal ke Firebase:', err);
           return { ok: false, error: err?.message || 'Akses tulis jadwal Firebase ditolak.' };
         }
       };
@@ -8772,15 +8921,6 @@ ${getClientTrackerUrl(inv.trackToken)}
         notify(`🗑️ "${oldName}" dilepas dari daftar perangkat terpercaya.`);
       };
 
-      const toggleMyDeviceTag = async () => {
-        const curTrust = resolveDeviceTrustInfo({ deviceId: currentDeviceId });
-        if (curTrust.isTrusted && radarConfig.trustedDevices[currentDeviceId]) {
-          removeTrustedDevice(currentDeviceId);
-        } else {
-          await registerDeviceAsTrusted(currentDeviceId, '', 'owner', null);
-        }
-      };
-
       const openVisitorRadarModal = (initialTab = 'visitors') => {
         const nowTs = Date.now();
         setAccessLogLastSeenTs(nowTs);
@@ -8862,18 +9002,27 @@ ${getClientTrackerUrl(inv.trackToken)}
           notify('⚠️ Tidak ada data log untuk diunduh.');
           return;
         }
-        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const header = ['Waktu WIB', 'Event', 'Detail', 'Perangkat', 'Model', 'OS & Browser', 'Sumber', 'Kota', 'Provinsi', 'Negara', 'ISP', 'IP', 'Layar', 'Jaringan', 'Perangkat Sendiri'];
+        const esc = (v) => {
+          let s = String(v ?? '');
+          if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+          return `"${s.replace(/"/g, '""')}"`;
+        };
+        const header = ['Waktu WIB', 'Event', 'Detail', 'Status Perangkat', 'Tipe Perangkat', 'Model', 'OS & Browser', 'In-App', 'Sumber', 'Brand Tag', 'Kota', 'Provinsi', 'Negara', 'ISP', 'IP', 'Layar', 'Jaringan', 'Device ID'];
         const csvLines = [header.map(esc).join(',')];
         rows.forEach(r => {
+          const trust = resolveDeviceTrustInfo(r);
+          const trustLabel = trust.isTrusted ? `${trust.role === 'team' ? 'Tim' : 'Milik Saya'} (${trust.label})` : 'Pengunjung / Asing';
           csvLines.push([
             r.timeWIB || '',
             r.eventType || '',
             r.detail || '',
-            r.deviceType || '',
+            trustLabel,
+            r.deviceClass || r.deviceType || '',
             r.deviceModel || '',
             r.platform || '',
+            r.inApp || '',
             r.source || 'Direct',
+            r.brandTag || '',
             r.city || '',
             r.region || '',
             r.country || '',
@@ -8881,7 +9030,7 @@ ${getClientTrackerUrl(inv.trackToken)}
             r.ip || '-',
             r.screenSize || '',
             r.connection || '',
-            r.isOwnerDevice ? 'Ya' : 'Bukan'
+            r.deviceId || ''
           ].map(esc).join(','));
         });
         const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -11160,7 +11309,7 @@ const togglePortfolioVisibility = () => {
           checklist: { shoot: false, edit: false, upload: false }
         };
 
-        // 🛡️ V33.0-ATOMIC-BOOKING: Anti-race-condition transaction directly against latest Firebase schedule
+        // 🛡️ V60.0-PUBLIC-SAFE-BOOKING: Jalur publik tulis ke alisya_public_booking_inbox + alisya_public_holds (bebas PERMISSION_DENIED!)
         if (firebaseDb) {
           setBotSending(true);
           try {
@@ -11173,14 +11322,10 @@ const togglePortfolioVisibility = () => {
             const bkWeekday = getWibWeekday(pendingItem.date);
             const isWeeklyOffTx = bkWeekday >= 0 && txRules.weeklyOffDays.includes(bkWeekday);
 
-            const txResult = await firebaseDb.ref('alisya_schedules').transaction(currentVal => {
-              if (isWeeklyOffTx) return undefined;
-              const baseList = Array.isArray(currentVal)
-                ? currentVal.filter(s => s && !isPendingExpired(s))
-                : [];
-
-              const hasServerConflict = baseList.some(s => {
-                if (s.status === 'CANCELLED' || s.status === 'REJECTED') return false;
+            const hasServerCollisionInList = (baseList) => {
+              if (isWeeklyOffTx) return true;
+              return baseList.some(s => {
+                if (!s || s.status === 'CANCELLED' || s.status === 'REJECTED') return false;
                 const isWorkBuf = isActiveWorkShiftForBuffer(s);
                 const preM = isWorkBuf ? txRules.preBufMins : 0;
                 const postM = isWorkBuf ? txRules.postBufMins : 0;
@@ -11214,17 +11359,58 @@ const togglePortfolioVisibility = () => {
                 }
                 return false;
               });
+            };
 
-              if (hasServerConflict) return undefined; // Abort transaction cleanly on collision
-              return [...baseList, pendingItem];
-            });
+            if (!isAdmin) {
+              const [pubSchSnap, holdSnap] = await Promise.all([
+                firebaseDb.ref('alisya_schedules_public').once('value').catch(() => null),
+                firebaseDb.ref('alisya_public_holds').once('value').catch(() => null)
+              ]);
+              let latestPubSch = (pubSchSnap && Array.isArray(pubSchSnap.val()))
+                ? pubSchSnap.val().filter(s => s && !isPendingExpired(s))
+                : [];
+              if (latestPubSch.length === 0) {
+                latestPubSch = (Array.isArray(schedules) ? schedules : []).filter(s => s && !isPendingExpired(s));
+              }
+              const latestHolds = (holdSnap && holdSnap.val() && typeof holdSnap.val() === 'object')
+                ? Object.values(holdSnap.val()).filter(hd => hd && !isPendingExpired(hd))
+                : [];
+              if (hasServerCollisionInList([...latestPubSch, ...latestHolds])) {
+                setBotSending(false);
+                notify('⚠️ Maaf, slot jam ini baru saja diambil brand lain beberapa detik lalu! Silakan pilih jam kosong lainnya.');
+                return;
+              }
+              const safeHold = {
+                id: pendingItem.id,
+                date: pendingItem.date,
+                start_time: pendingItem.start_time,
+                end_time: pendingItem.end_time,
+                status: 'PENDING',
+                color: '#F59E0B',
+                createdAtTs: pendingItem.createdAtTs
+              };
+              await firebaseDb.ref(`alisya_public_booking_inbox/${pendingItem.id}`).set(stripUndefinedDeep(pendingItem));
+              await firebaseDb.ref(`alisya_public_holds/${pendingItem.id}`).set(safeHold).catch(() => {});
+            } else {
+              const txResult = await firebaseDb.ref('alisya_schedules').transaction(currentVal => {
+                const baseList = Array.isArray(currentVal)
+                  ? currentVal.filter(s => s && !isPendingExpired(s))
+                  : [];
+                if (hasServerCollisionInList(baseList)) return undefined;
+                return [...baseList, pendingItem];
+              });
 
-            if (!txResult.committed) {
-              setBotSending(false);
-              notify('⚠️ Maaf, slot jam ini baru saja diambil brand lain beberapa detik lalu! Silakan pilih jam kosong lainnya.');
-              return;
+              if (!txResult.committed) {
+                setBotSending(false);
+                notify('⚠️ Maaf, slot jam ini baru saja diambil brand lain beberapa detik lalu! Silakan pilih jam kosong lainnya.');
+                return;
+              }
+              if (txResult.snapshot && Array.isArray(txResult.snapshot.val())) {
+                syncPublicSchedulesProjection(txResult.snapshot.val());
+              }
             }
           } catch (txErr) {
+            console.warn('[V60] Gagal mengunci slot ke server:', txErr);
             setBotSending(false);
             notify('⚠️ Gagal mengunci slot ke server. Periksa koneksi internet Anda lalu coba lagi.');
             return;
