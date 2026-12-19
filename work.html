@@ -1132,7 +1132,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
   <script>
     const { useState, useEffect, useMemo, useRef } = React;
     const h = React.createElement;
@@ -1149,11 +1148,45 @@
 
     let firebaseDb = null;
     let firebaseAuth = null;
+    let firebaseAuthLoadPromise = null;
     try {
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       firebaseDb = firebase.database();
       if (typeof firebase.auth === 'function') firebaseAuth = firebase.auth();
     } catch (err) {}
+
+    // ⚡ V20.0: Muat Firebase Auth secara lazy hanya saat Admin login/logout
+    const ensureFirebaseAuth = () => {
+      if (firebaseAuth) return Promise.resolve(firebaseAuth);
+      if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') {
+        try { firebaseAuth = firebase.auth(); return Promise.resolve(firebaseAuth); } catch (e) {}
+      }
+      if (firebaseAuthLoadPromise) return firebaseAuthLoadPromise;
+      const authSrc = 'https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js';
+      firebaseAuthLoadPromise = new Promise((resolve) => {
+        const existing = document.querySelector(`script[src="${authSrc}"]`);
+        const finish = () => {
+          try {
+            if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') firebaseAuth = firebase.auth();
+          } catch (e) {}
+          if (!firebaseAuth) firebaseAuthLoadPromise = null;
+          resolve(firebaseAuth);
+        };
+        if (existing) {
+          if (existing.dataset.loaded === '1') { finish(); return; }
+          existing.addEventListener('load', finish, { once: true });
+          existing.addEventListener('error', () => { firebaseAuthLoadPromise = null; resolve(null); }, { once: true });
+          return;
+        }
+        const sc = document.createElement('script');
+        sc.src = authSrc;
+        sc.async = true;
+        sc.onload = () => { sc.dataset.loaded = '1'; finish(); };
+        sc.onerror = () => { sc.remove(); firebaseAuthLoadPromise = null; resolve(null); };
+        document.head.appendChild(sc);
+      });
+      return firebaseAuthLoadPromise;
+    };
 
     // 🇮🇩 V17.0 WIB-LOCK (UTC+7): KONSISTEN DI SEMUA PERANGKAT & ZONA WAKTU
     const getWibParts = (refDate = new Date()) => {
@@ -2244,18 +2277,40 @@ const [pinInputModal, setPinInputModal] = useState(false);
       };
       useEffect(() => () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current); }, []);
 
-      // 🔒 V17.0 PRIVACY SANITIZER: PENGUNJUNG PUBLIK TIDAK PERNAH MENYIMPAN DATA SENSITIF KLIEN DI STATE / LOCALSTORAGE
-      const sanitizeScheduleForPublicView = (item) => {
-        if (!item || typeof item !== 'object') return item;
-        if (isAdmin) return item;
+      // 🔒 V20.0 PRIVACY SPLIT: PROYEKSI PUBLIK BEBAS PII (alisya_schedules_public) + PRIVAT ADMIN (alisya_schedules)
+      const sanitizeScheduleForPublicNode = (item) => {
+        if (!item || typeof item !== 'object') return null;
         const tLow = String(item.title || '').toLowerCase();
         const safeTitle = (item.is_travel_block || item.status === 'Perjalanan' || tLow.includes('perjalanan'))
           ? 'Perjalanan'
           : (item.status === 'Tidur' || item.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo'))
             ? 'Istirahat'
             : 'Jadwal Terkonfirmasi';
-        const { client_phone, notes, gmv, custom_brand_name, invoiceNo, invoiceId, payment_status, ...safeFields } = item;
+        const {
+          client_phone, notes, gmv, custom_brand_name, invoiceNo, invoiceId, payment_status,
+          is_public_hold_stub, ...safeFields
+        } = item;
         return { ...safeFields, title: safeTitle };
+      };
+
+      const sanitizeScheduleForPublicView = (item) => {
+        if (!item || typeof item !== 'object') return item;
+        if (isAdmin) return item;
+        return sanitizeScheduleForPublicNode(item);
+      };
+
+      const lastPublicProjectionSigRef = useRef('');
+      const syncPublicSchedulesProjection = (fullList) => {
+        if (!firebaseDb || !isAdmin) return;
+        const cleanArr = (Array.isArray(fullList) ? fullList : [])
+          .filter(s => s && !s.is_public_hold_stub && !isPendingExpired(s))
+          .map(sanitizeScheduleForPublicNode)
+          .filter(Boolean);
+        let sig = '';
+        try { sig = JSON.stringify(cleanArr); } catch (e) {}
+        if (sig && sig === lastPublicProjectionSigRef.current) return;
+        lastPublicProjectionSigRef.current = sig;
+        firebaseDb.ref('alisya_schedules_public').set(cleanArr.length > 0 ? cleanArr : null).catch(() => {});
       };
 
       useEffect(() => {
@@ -2288,21 +2343,48 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
       useEffect(() => {
         if (!firebaseDb) return;
-        const refSch = firebaseDb.ref('alisya_schedules');
+        const refSch = firebaseDb.ref(isAdmin ? 'alisya_schedules' : 'alisya_schedules_public');
+        let legacyFallbackTried = false;
         refSch.on('value', snap => {
           const val = snap.val();
           if (val && Array.isArray(val)) {
             const cleaned = val.filter(s => s && !isPendingExpired(s));
             cloudSchedulesRef.current = cleaned;
             applyMergedSchedulesState(cleaned, publicHoldsRef.current);
-            if (isAdmin && cleaned.length < val.length) {
-              refSch.transaction(cur => {
-                if (!Array.isArray(cur)) return cur;
-                return cur.filter(s => s && !isPendingExpired(s));
-              }).catch(() => {});
+            if (isAdmin) {
+              syncPublicSchedulesProjection(cleaned);
+              if (cleaned.length < val.length) {
+                refSch.transaction(cur => {
+                  if (!Array.isArray(cur)) return cur;
+                  return cur.filter(s => s && !isPendingExpired(s));
+                }).catch(() => {});
+              }
             }
           } else if (isAdmin && !snap.exists()) {
-            refSch.transaction(cur => (cur === null ? INITIAL_SCHEDULES : undefined)).catch(() => {});
+            cloudSchedulesRef.current = [];
+            applyMergedSchedulesState([], publicHoldsRef.current);
+            syncPublicSchedulesProjection([]);
+          } else if (!isAdmin && !snap.exists()) {
+            if (!legacyFallbackTried) {
+              legacyFallbackTried = true;
+              firebaseDb.ref('alisya_schedules').once('value').then(legSnap => {
+                const lv = legSnap.val();
+                if (Array.isArray(lv)) {
+                  const cleaned = lv.filter(s => s && !isPendingExpired(s));
+                  cloudSchedulesRef.current = cleaned;
+                  applyMergedSchedulesState(cleaned, publicHoldsRef.current);
+                } else {
+                  cloudSchedulesRef.current = [];
+                  applyMergedSchedulesState([], publicHoldsRef.current);
+                }
+              }).catch(() => {
+                cloudSchedulesRef.current = [];
+                applyMergedSchedulesState([], publicHoldsRef.current);
+              });
+            } else {
+              cloudSchedulesRef.current = [];
+              applyMergedSchedulesState([], publicHoldsRef.current);
+            }
           }
         });
 
@@ -2450,6 +2532,9 @@ const [pinInputModal, setPinInputModal] = useState(false);
               return nextList;
             });
             if (!hadNew || (txRes && txRes.committed)) {
+              if (txRes && txRes.snapshot && Array.isArray(txRes.snapshot.val())) {
+                syncPublicSchedulesProjection(txRes.snapshot.val());
+              }
               await Promise.all(entries.map(([k, item]) => Promise.all([
                 firebaseDb.ref(`alisya_public_booking_inbox/${k}`).remove().catch(() => {}),
                 firebaseDb.ref(`alisya_public_holds/${item.id || k}`).remove().catch(() => {})
@@ -2481,8 +2566,10 @@ const [pinInputModal, setPinInputModal] = useState(false);
         cloudSchedulesRef.current = cleanList;
         applyMergedSchedulesState(cleanList, publicHoldsRef.current);
         if (firebaseDb && isAdmin) {
-          firebaseDb.ref('alisya_schedules').set(cleanList).catch(err => {
-            console.warn('[V18.4] Gagal simpan jadwal:', err);
+          firebaseDb.ref('alisya_schedules').set(cleanList.length > 0 ? cleanList : null).then(() => {
+            syncPublicSchedulesProjection(cleanList);
+          }).catch(err => {
+            console.warn('[V20.0] Gagal simpan jadwal:', err);
             notify('⚠️ Gagal menyimpan jadwal ke server. Periksa koneksi atau sesi Admin.');
           });
         }
@@ -2506,14 +2593,17 @@ const [pinInputModal, setPinInputModal] = useState(false);
           });
         };
 
-        // Jalur Publik Aman: tulis detail ke inbox privat + hold tanpa PII (dengan fallback otomatis bila Rules belum diupdate)
+        // Jalur Publik Aman: cek bentrok terhadap alisya_schedules_public + holds lalu tulis ke inbox privat + hold tanpa PII
         if (!isAdmin) {
           try {
             const [schSnap, holdSnap] = await Promise.all([
-              firebaseDb.ref('alisya_schedules').once('value'),
+              firebaseDb.ref('alisya_schedules_public').once('value').catch(() => null),
               firebaseDb.ref('alisya_public_holds').once('value').catch(() => null)
             ]);
-            const latestSch = Array.isArray(schSnap.val()) ? schSnap.val().filter(s => s && !isPendingExpired(s)) : [];
+            let latestSch = (schSnap && Array.isArray(schSnap.val())) ? schSnap.val().filter(s => s && !isPendingExpired(s)) : [];
+            if (latestSch.length === 0 && Array.isArray(schedules)) {
+              latestSch = schedules.filter(s => s && !isPendingExpired(s));
+            }
             const latestHolds = (holdSnap && holdSnap.val() && typeof holdSnap.val() === 'object')
               ? Object.values(holdSnap.val()).filter(h => h && !isPendingExpired(h))
               : [];
@@ -4684,7 +4774,12 @@ const [pinInputModal, setPinInputModal] = useState(false);
             firebaseDb.ref('alisya_schedules').transaction(cur => {
               if (!Array.isArray(cur)) return cur;
               return cur.filter(s => s && !isPendingExpired(s, nowTime));
-            });
+            }).then(res => {
+              if (res && res.committed && res.snapshot) {
+                const v = res.snapshot.val();
+                syncPublicSchedulesProjection(Array.isArray(v) ? v : []);
+              }
+            }).catch(() => {});
           }
         }
       }, [nowTime, schedules, isAdmin]);
@@ -4857,12 +4952,13 @@ const [pinInputModal, setPinInputModal] = useState(false);
           if (data && data.status === true) {
             let authWarning = '';
             if (data.firebaseCustomToken) {
-              if (!firebaseAuth || typeof firebaseAuth.signInWithCustomToken !== 'function') {
-                notify('⚠️ Modul Firebase Auth belum siap. Muat ulang halaman lalu coba lagi.');
+              const authInst = await ensureFirebaseAuth();
+              if (!authInst || typeof authInst.signInWithCustomToken !== 'function') {
+                notify('⚠️ Modul Firebase Auth gagal dimuat. Cek koneksi lalu coba login lagi.');
                 return;
               }
               try {
-                const cred = await firebaseAuth.signInWithCustomToken(data.firebaseCustomToken);
+                const cred = await authInst.signInWithCustomToken(data.firebaseCustomToken);
                 if (cred && cred.user && typeof cred.user.getIdToken === 'function') {
                   await cred.user.getIdToken(true);
                 }
@@ -4944,10 +5040,11 @@ const formatMinutesWrap = (mins) => {
             });
             return res;
           };
-          if (getCov(dStr).some(ex => ex.status === 'OFF' || (tS < ex.effEndMin && tEndToday > ex.effStartMin))) return false;
+          const isBlockedDayStatus = (ex) => ex.status === 'OFF' || ex.status === 'SAKIT' || ex.status === 'Sakit / Medis' || ex.brand_id === 'b_sakit';
+          if (getCov(dStr).some(ex => isBlockedDayStatus(ex) || (tS < ex.effEndMin && tEndToday > ex.effStartMin))) return false;
           if (tCross) {
             const nextD = addDaysToDateStr(dStr, 1);
-            if (getCov(nextD).some(ex => ex.status === 'OFF' || (0 < ex.effEndMin && tRawE > ex.effStartMin))) return false;
+            if (getCov(nextD).some(ex => isBlockedDayStatus(ex) || (0 < ex.effEndMin && tRawE > ex.effStartMin))) return false;
           }
           return true;
         };
@@ -5414,7 +5511,7 @@ const formatMinutesWrap = (mins) => {
                   h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                     h('h1', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '17.5px' : '21px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.01em' } }, `${portfolioData.displayName || 'Lisy'} Work Schedule`),
                     isAdmin
-                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V19.0')
+                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V20.0')
                       : h('span', { style: { background: 'rgba(245,158,11,0.18)', color: '#FDE047', border: '1px solid rgba(251,191,36,0.45)', padding: '2.5px 10px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.04em' } }, 'OFFICIAL PORTAL')
                   ),
                   h('p', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', color: '#94A3B8', marginTop: '2px', fontWeight: 600 } }, t.portalSub)
