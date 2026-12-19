@@ -1035,8 +1035,13 @@
       border: 1px solid #F59E0B;
     }
     @media (max-width: 640px) {
-      .radar-kpi-strip { grid-template-columns: 1fr; gap: 7px; }
-      .session-card-item { padding: 12px 13px 12px 17px; }
+      .radar-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+      .radar-kpi-box { padding: 8px 9px; border-radius: 12px; }
+      .radar-kpi-lbl { font-size: 9.5px; letter-spacing: 0.02em; }
+      .radar-kpi-val { font-size: 13px; }
+      .radar-card { padding: 14px 14px; border-radius: 18px; }
+      .exec-card { padding: 13px 14px; border-radius: 16px; }
+      .session-card-item { padding: 11px 12px 11px 16px; border-radius: 14px; }
     }
 
     /* ✦ V17.0 UNIFIED EDITORIAL THEME (SERAGAM DENGAN PORTOFOLIO.HTML) + MOBILE POLISH */
@@ -1091,18 +1096,43 @@
         linear-gradient(135deg, #10141E 0%, #192030 60%, #20293C 100%) !important;
       border: 1px solid rgba(212, 175, 106, 0.42) !important;
     }
+    @media (max-width: 1023px) {
+      .top-chrome-sticky { position: relative !important; }
+      .exec-header { padding: 9px 12px !important; }
+      .exec-header-inner { gap: 8px !important; }
+      .exec-nav { padding: 7px 10px !important; }
+      .nav-tabs-rail { padding: 3px; gap: 4px; }
+      .nav-pill { padding: 7px 11px !important; font-size: 12px !important; }
+      .exec-ticker { padding: 6px 0; }
+      .ticker-chip { padding: 3.5px 10px; font-size: 11px; }
+      .wrap-hp { padding: 10px 10px 22px 10px; }
+      .matrix-shell { border-radius: 16px; }
+    }
     @media (max-width: 720px) {
       .modal-overlay {
-        padding: 8px !important;
+        padding: 0 !important;
         align-items: flex-end !important;
       }
       .modal-box {
         width: 100% !important;
         max-width: 100% !important;
-        max-height: 92dvh !important;
-        border-radius: 20px 20px 14px 14px !important;
-        padding: 15px 14px calc(15px + env(safe-area-inset-bottom)) !important;
+        max-height: 90dvh !important;
+        border-radius: 22px 22px 0 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-bottom: none !important;
+        padding: 14px 15px calc(18px + env(safe-area-inset-bottom)) !important;
         -webkit-overflow-scrolling: touch;
+      }
+      .modal-box::before {
+        content: '';
+        display: block;
+        width: 38px;
+        height: 4px;
+        border-radius: 999px;
+        background: #CBD5E1;
+        margin: -4px auto 8px auto;
+        flex-shrink: 0;
       }
       .modal-box input[type="text"],
       .modal-box input[type="tel"],
@@ -1111,11 +1141,12 @@
       .modal-box input[type="password"],
       .modal-box select,
       .modal-box textarea {
-        font-size: 16px !important;
-        min-height: 42px;
-        padding: 9px 11px !important;
+        font-size: 15px !important;
+        min-height: 40px;
+        padding: 8px 10px !important;
+        min-width: 0;
       }
-      .modal-box textarea { min-height: 72px; }
+      .modal-box textarea { min-height: 68px; }
     }
 
   </style>
@@ -1324,48 +1355,48 @@
       id: {
         locale: 'id-ID',
         weekdaysShort: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
-        portalSub: "Jadwal Live Streaming & Ketersediaan Booking (WIB)",
+        portalSub: "Jadwal Live & Booking (WIB)",
         loginBtn: "Admin",
-        radarTitle: "STATUS JADWAL HARI INI • WIB",
+        radarTitle: "STATUS HARI INI • WIB",
         availableTitle: "Slot Tersedia",
-        availableSub: "Pilih jam kosong di bawah untuk ajukan booking lewat WhatsApp",
-        allSlotsFilled: "Slot di tanggal ini sudah penuh. Silakan cek tanggal lain di kalender.",
+        availableSub: "Pilih jam kosong untuk booking",
+        allSlotsFilled: "Slot tanggal ini penuh. Cek tanggal lain.",
         slotsReady: "Slot Kosong",
         calendarTitle: "Kalender",
         sessionList: "Jadwal Hari Ini",
         noSchedule: "Belum Ada Jadwal",
-        noScheduleSub: "Semua jam di tanggal ini masih kosong. Pilih jam di panel Slot Tersedia untuk mengajukan booking.",
-        btnShareWA: "Kirim ke WA", btnSavePNG: "Unduh PNG",
-        btnShareRekapWA: "Bagikan Slot Kosong",
+        noScheduleSub: "Semua jam masih kosong.",
+        btnShareWA: "Kirim WA", btnSavePNG: "Unduh PNG",
+        btnShareRekapWA: "Share Slot",
         btnDownloadTablePNG: "Unduh PNG",
-        btnAddSch: "+ Tambah Jadwal", btnCloneDay: "Salin 1 Hari",
-        jump: "Pintasan:", today: "Hari Ini", tomorrow: "Besok", dayAfter: "Lusa",
-        tabAgenda: "Agenda Harian",
+        btnAddSch: "+ Tambah", btnCloneDay: "Salin Hari",
+        jump: "Cepat:", today: "Hari Ini", tomorrow: "Besok", dayAfter: "Lusa",
+        tabAgenda: "Agenda",
         tabSpreadsheet: "Tabel Bulanan",
-        tabKPI: "Rekap & Grafik",
-        tabList: "Daftar Jadwal",
+        tabKPI: "Rekap",
+        tabList: "Daftar",
         tabColors: "Warna Brand",
-        btnExportCSV: "Ekspor CSV",
-        liveNowActive: "Sedang Berlangsung:",
-        liveNowIdle: "Sedang standby — terbuka untuk jadwal live maupun produksi konten",
+        btnExportCSV: "CSV",
+        liveNowActive: "Berlangsung:",
+        liveNowIdle: "Standby — terbuka untuk booking",
         endsAt: "Selesai", timeLeft: "Sisa:",
         sessionProgress: "Progres Sesi",
         nextUp: "Berikutnya:", progressToday: "Progres Hari Ini",
-        completed: "Selesai", scheduledSessions: "Sesi Terjadwal", productiveActs: "Sesi Kerja",
-        colDate: "Tgl", colStatus: "Status", colDateTime: "TANGGAL & HARI \\ JAM", colDayStatus: "KETERSEDIAAN",
-        statusFree: "Tersedia", statusLow: "Banyak Slot", statusMed: "Terbatas", statusFull: "Penuh", statusFullPC: "Penuh", statusOff: "Libur",
+        completed: "Selesai", scheduledSessions: "Sesi", productiveActs: "Sesi Kerja",
+        colDate: "Tgl", colStatus: "Status", colDateTime: "TANGGAL & HARI \\ JAM", colDayStatus: "STATUS",
+        statusFree: "Kosong", statusLow: "Longgar", statusMed: "Terbatas", statusFull: "Penuh", statusFullPC: "Penuh", statusOff: "Libur",
         allRegistered: "Semua Jadwal",
-        searchPlaceholder: "Cari judul, brand, atau catatan...",
+        searchPlaceholder: "Cari jadwal...",
         allCategories: "Semua Kategori", allStatuses: "Semua Kegiatan",
         badgeFinished: "Selesai", badgeUpcoming: "Terjadwal", editBtn: "Edit", deleteBtn: "Hapus",
-        shortBreakWarning: "Catatan: Jeda istirahat antar sesi kurang dari 5 jam.",
-        totalLive: "SESI LIVE", takeKonten: "PRODUKSI KONTEN", sleepTime: "ISTIRAHAT", offDay: "HARI LIBUR",
-        hoursLive: "Jam Live", hoursProd: "Jam Produksi", hoursSleep: "Jam Istirahat",
-        propTitle: "KOMPOSISI JADWAL", barTitle: "RINGKASAN PER BRAND & KATEGORI",
-        guideTitle: "Alur Booking Jadwal",
-        guideStep1: "1. Pilih tanggal di kalender, lalu klik jam kosong yang diinginkan pada kolom Slot Tersedia.",
-        guideStep2: "2. Isi nama brand dan nomor WhatsApp PIC yang aktif untuk menerima konfirmasi.",
-        guideStep3: "3. Kirim pengajuan — slot akan ditahan sementara sambil menunggu konfirmasi lewat WhatsApp."
+        shortBreakWarning: "Jeda antar sesi kurang dari 5 jam.",
+        totalLive: "SESI LIVE", takeKonten: "KONTEN", sleepTime: "ISTIRAHAT", offDay: "LIBUR",
+        hoursLive: "Jam Live", hoursProd: "Jam Konten", hoursSleep: "Jam Istirahat",
+        propTitle: "KOMPOSISI JADWAL", barTitle: "RINGKASAN PER BRAND",
+        guideTitle: "Cara Booking",
+        guideStep1: "1. Pilih tanggal & jam kosong.",
+        guideStep2: "2. Isi nama brand & nomor WA.",
+        guideStep3: "3. Kirim & tunggu konfirmasi WA."
       },
       en: {
         locale: 'en-US',
@@ -5899,24 +5930,24 @@ const formatMinutesWrap = (mins) => {
         h('div', { className: 'top-chrome-sticky' },
           h('header', { className: 'exec-header' },
             h('div', { className: 'exec-header-inner' },
-              h('div', { className: 'flex items-center gap-2-5' },
+              h('div', { className: 'flex items-center gap-2' },
                 h('div', {
                   style: {
-                    width: '40px', height: '40px', borderRadius: '13px',
+                    width: displayMode === 'mobile' ? '34px' : '40px',
+                    height: displayMode === 'mobile' ? '34px' : '40px',
+                    borderRadius: displayMode === 'mobile' ? '11px' : '13px',
                     background: 'linear-gradient(135deg, #F59E0B 0%, #FDE047 100%)',
                     color: '#0F172A',
                     border: '1.5px solid #FEF08A', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '19px', flexShrink: 0, boxShadow: '0 4px 14px rgba(245,158,11,0.32)'
+                    fontSize: displayMode === 'mobile' ? '16px' : '19px', flexShrink: 0, boxShadow: '0 4px 14px rgba(245,158,11,0.32)'
                   }
                 }, '💼'),
                 h('div', null,
                   h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                    h('h1', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '17.5px' : '21px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.01em' } }, `${portfolioData.displayName || 'Lisy'} Work Schedule`),
-                    isAdmin
-                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, 'Admin')
-                      : h('span', { style: { background: 'rgba(245,158,11,0.18)', color: '#FDE047', border: '1px solid rgba(251,191,36,0.45)', padding: '2.5px 10px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.04em' } }, 'Jadwal Resmi')
+                    h('h1', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '16px' : '21px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.01em' } }, `${portfolioData.displayName || 'Lisy'} Schedule`),
+                    isAdmin && h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2px 8px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 900 } }, 'Admin')
                   ),
-                  h('p', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', color: '#94A3B8', marginTop: '2px', fontWeight: 600 } }, t.portalSub)
+                  displayMode !== 'mobile' && h('p', { style: { fontSize: '12px', color: '#94A3B8', marginTop: '1px', fontWeight: 600 } }, t.portalSub)
                 )
               ),
 
@@ -5977,34 +6008,39 @@ const formatMinutesWrap = (mins) => {
           // NAVIGASI TAB + TOMBOL AKSI (TERKUNCI RAPI BERSAMA HEADER)
           h('nav', { className: 'exec-nav' },
             h('div', { className: 'exec-nav-inner no-scrollbar' },
-              h('div', { className: 'nav-tabs-rail' },
-                [
-                  { id: 'agenda', icon: '📅', label: t.tabAgenda },
-                  { id: 'calendar', icon: '📊', label: t.tabSpreadsheet },
-                  { id: 'simulator', icon: '🔍', label: lang === 'en' ? 'Slot & Rest Checker' : 'Cek Slot & Istirahat' },
-                  ...(isAdmin ? [
-                    { id: 'colors', icon: '🎨', label: t.tabColors },
-                    { id: 'kpi', icon: '📈', label: lang === 'en' ? 'Internal Recap' : 'Rekap Internal' },
-                    {
-                      id: 'pending',
-                      icon: pendingBookingsList.length > 0 ? '🔔' : '⏳',
-                      label: lang === 'en'
-                        ? `WA Queue (${pendingBookingsList.length})`
-                        : `Antrean WA (${pendingBookingsList.length})`
-                    }
-                  ] : [])
-                ].map(tb => {
+              (displayMode !== 'mobile' || isAdmin) && h('div', { className: 'nav-tabs-rail' },
+                (displayMode === 'mobile'
+                  ? [
+                      { id: 'colors', icon: '🎨', label: t.tabColors },
+                      { id: 'kpi', icon: '📈', label: t.tabKPI }
+                    ]
+                  : [
+                      { id: 'agenda', icon: '📅', label: t.tabAgenda },
+                      { id: 'calendar', icon: '📊', label: t.tabSpreadsheet },
+                      { id: 'simulator', icon: '🔍', label: lang === 'en' ? 'Slot Checker' : 'Cek Slot' },
+                      ...(isAdmin ? [
+                        { id: 'colors', icon: '🎨', label: t.tabColors },
+                        { id: 'kpi', icon: '📈', label: t.tabKPI },
+                        {
+                          id: 'pending',
+                          icon: pendingBookingsList.length > 0 ? '🔔' : '⏳',
+                          label: lang === 'en'
+                            ? `Queue (${pendingBookingsList.length})`
+                            : `Antrean (${pendingBookingsList.length})`
+                        }
+                      ] : [])
+                    ]
+                ).map(tb => {
                   const isPendingAlert = tb.id === 'pending' && pendingBookingsList.length > 0;
                   return h('button', {
                     key: tb.id,
                     onClick: () => setActiveTab(tb.id),
                     className: `nav-pill ${activeTab === tb.id ? 'active' : ''} ${isPendingAlert ? 'nav-pill-alert' : ''}`
-                  }, `${tb.icon} ${tb.label}${isPendingAlert ? ' 🔥' : ''}`);
+                  }, `${tb.icon} ${tb.label}`);
                 }),
-                h('a', {
+                displayMode !== 'mobile' && h('a', {
                   href: './portofolio.html',
-                  className: 'nav-pill nav-pill-portfolio',
-                  title: lang === 'en' ? 'Open Official Rate Card & Media Kit' : 'Buka Rate Card & Media Kit Resmi'
+                  className: 'nav-pill nav-pill-portfolio'
                 }, 'Rate Card ↗')
               ),
 
@@ -6018,7 +6054,7 @@ const formatMinutesWrap = (mins) => {
                 h('button', {
                   className: 'btn btn-soft',
                   onClick: () => setOpenSlotsModalOpen(true)
-                }, lang === 'en' ? 'Share Open Slots' : 'Bagikan Slot Kosong'),
+                }, lang === 'en' ? 'Open Slots' : 'Slot Kosong'),
                 h('button', {
                   className: 'btn btn-soft',
                   onClick: () => setGuideModalOpen(true)
@@ -6051,7 +6087,7 @@ const formatMinutesWrap = (mins) => {
                     if (firstOpen) handleOpenCreate(selectedDate, firstOpen.start, firstOpen.end);
                     else notify('🔒 Tanggal ini sudah penuh! Silakan pilih tanggal lain.');
                   }
-                }, availableSlotsForSelectedDate.length === 0 ? 'Slot Penuh' : 'Booking via WA'),
+                }, availableSlotsForSelectedDate.length === 0 ? 'Penuh' : 'Booking WA'),
                 isAdmin && h('button', { className: 'btn btn-emerald', onClick: () => handleOpenCreate(selectedDate) }, t.btnAddSch)
               )
             )
@@ -6087,43 +6123,43 @@ const formatMinutesWrap = (mins) => {
                   ? h('span', {
                       className: 'ticker-chip',
                       style: { background: 'rgba(16, 185, 129, 0.22)', color: '#6EE7B7', border: '1px solid #34D399', fontWeight: 900 }
-                    }, `● Sedang Berlangsung: ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} WIB • Sisa `, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec }), ')')
+                    }, `● Berlangsung: ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} • `, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec, prefix: 'sisa ' }), ')')
                   : liveTracker.nextItem
                     ? h('span', {
                         className: 'ticker-chip',
                         style: { background: 'rgba(245, 158, 11, 0.2)', color: '#FDE047', border: '1px solid #F59E0B', fontWeight: 900 }
-                      }, `Berikutnya Hari Ini: ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} pukul ${liveTracker.nextItem.start_time} WIB (`, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }), ')')
+                      }, `Berikutnya: ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} ${liveTracker.nextItem.start_time} WIB (`, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }), ')')
                     : nextUpFuture
                       ? h('span', {
                           className: 'ticker-chip',
                           style: { background: 'rgba(255, 255, 255, 0.11)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.24)' }
-                        }, `Standby • Jadwal terdekat: ${nextUpFuture.dayLabel} ${nextUpFuture.item.start_time} WIB (${isAdmin ? nextUpFuture.item.title : getPrivacySafeBusyLabel(nextUpFuture.item, true)})`)
+                        }, `Standby • Terdekat: ${nextUpFuture.dayLabel} ${nextUpFuture.item.start_time} WIB (${isAdmin ? nextUpFuture.item.title : getPrivacySafeBusyLabel(nextUpFuture.item, true)})`)
                       : h('span', {
                           className: 'ticker-chip',
                           style: { background: 'rgba(255, 255, 255, 0.1)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.2)' }
-                        }, `Standby — terbuka untuk jadwal live maupun konten`),
+                        }, 'Standby — terbuka untuk booking'),
 
                 isAdmin && pendingBookingsList.length > 0 && h('span', {
                   className: 'ticker-chip',
                   onClick: () => setActiveTab('pending'),
                   style: { background: 'rgba(225, 29, 72, 0.28)', color: '#FECDD3', border: '1px solid #FB7185', fontWeight: 900, cursor: 'pointer' }
-                }, `Antrean WA: ${pendingBookingsList.length} menunggu konfirmasi`),
+                }, `Antrean WA: ${pendingBookingsList.length}`),
 
                 h('span', {
                   className: 'ticker-chip',
                   style: { background: 'rgba(245, 158, 11, 0.16)', color: '#FEF3C7', border: '1px solid rgba(251, 191, 36, 0.45)' }
-                }, `Hari Ini: ${broadcastMetrics.todayWorkDone}/${broadcastMetrics.todayTotalSessions} sesi kerja (${todayDonePct}%) • ${broadcastMetrics.todayWorkHours}j • ${broadcastMetrics.todayRemainingSlots} slot tersisa`),
+                }, `Hari Ini: ${broadcastMetrics.todayWorkDone}/${broadcastMetrics.todayTotalSessions} sesi (${todayDonePct}%) • ${broadcastMetrics.todayWorkHours}j • ${broadcastMetrics.todayRemainingSlots} slot kosong`),
 
                 h('span', {
                   className: 'ticker-chip',
                   style: { background: 'rgba(56, 189, 248, 0.18)', color: '#BAE6FD', border: '1px solid rgba(56, 189, 248, 0.45)' }
-                }, `Besok (${getHariNama(broadcastMetrics.tomorrowStr)}): ${broadcastMetrics.tomorrowWorkSessions} sesi (${broadcastMetrics.tomorrowWorkHours}j) • ${broadcastMetrics.tomorrowFreeSlots} slot kosong`),
+                }, `Besok (${getHariNama(broadcastMetrics.tomorrowStr)}): ${broadcastMetrics.tomorrowWorkSessions} sesi (${broadcastMetrics.tomorrowWorkHours}j) • ${broadcastMetrics.tomorrowFreeSlots} kosong`),
 
                 broadcastMetrics.nearestOpenSlot && h('span', {
                   className: 'ticker-chip',
                   onClick: () => { setSelectedDate(broadcastMetrics.nearestOpenSlot.dateStr); setActiveTab('agenda'); },
                   style: { background: 'rgba(16, 185, 129, 0.2)', color: '#A7F3D0', border: '1px solid #34D399', cursor: 'pointer' }
-                }, `Slot Kosong Terdekat: ${broadcastMetrics.nearestOpenSlot.dayLabel} ${broadcastMetrics.nearestOpenSlot.start}–${broadcastMetrics.nearestOpenSlot.end} WIB`),
+                }, `Slot Terdekat: ${broadcastMetrics.nearestOpenSlot.dayLabel} ${broadcastMetrics.nearestOpenSlot.start}–${broadcastMetrics.nearestOpenSlot.end}`),
 
                 h('span', {
                   className: 'ticker-chip',
@@ -6132,7 +6168,7 @@ const formatMinutesWrap = (mins) => {
                     color: broadcastMetrics.freeSlots <= 28 ? '#FDE047' : '#6EE7B7',
                     border: `1px solid ${broadcastMetrics.freeSlots <= 28 ? '#FACC15' : '#34D399'}`
                   }
-                }, `7 Hari ke Depan: ${broadcastMetrics.freeSlots} slot tersedia (${broadcastMetrics.bookedPct}% terisi • ${broadcastMetrics.weekLiveHours}j live)`),
+                }, `7 Hari: ${broadcastMetrics.freeSlots} slot kosong (${broadcastMetrics.bookedPct}% terisi • ${broadcastMetrics.weekLiveHours}j live)`),
 
                 h('span', {
                   className: 'ticker-chip',
@@ -6142,7 +6178,7 @@ const formatMinutesWrap = (mins) => {
                 h('span', {
                   className: 'ticker-chip',
                   style: { background: 'rgba(255, 255, 255, 0.1)', color: '#E2E8F0', border: '1px solid rgba(255,255,255,0.22)' }
-                }, `Keseluruhan: ${allTimeParts}`)
+                }, `Total: ${allTimeParts}`)
               );
             })
           )
@@ -6218,24 +6254,18 @@ const formatMinutesWrap = (mins) => {
               )
             )
           ),
-          // 💡 V2.2: BANNER PEMBERITAHUAN CARA BOOKING VIA WHATSAPP
-          showGuideBanner && !isAdmin && h('div', { className: 'guide-banner', style: { marginBottom: '16px' } },
-            h('div', { className: 'flex items-start justify-between gap-2' },
-              h('div', { style: { flex: 1 } },
-                h('div', { className: 'flex items-center gap-2 flex-wrap', style: { marginBottom: '6px' } },
-                  h('span', { style: { background: '#0F172A', color: '#FDE047', fontSize: '12px', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' } }, 'Panduan'),
-                  h('h3', { style: { fontSize: '15px', fontWeight: 900, color: '#1E293B' } }, t.guideTitle)
-                ),
-                h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'pc' ? 'repeat(3, 1fr)' : '1fr', gap: '8px', fontSize: '12.5px', fontWeight: 700, color: '#0F172A' } },
-                  h('div', { style: { background: '#FFFFFF', padding: '8px 10px', borderRadius: '11px', border: '1px solid #E2E8F0' } }, t.guideStep1),
-                  h('div', { style: { background: '#FFFFFF', padding: '8px 10px', borderRadius: '11px', border: '1px solid #E2E8F0' } }, t.guideStep2),
-                  h('div', { style: { background: '#FFFFFF', padding: '8px 10px', borderRadius: '11px', border: '1px solid #E2E8F0' } }, t.guideStep3)
-                )
+          // Banner Ringkas Panduan Booking (hanya tampil di PC agar layar HP langsung ke jadwal)
+          showGuideBanner && !isAdmin && displayMode === 'pc' && h('div', { className: 'guide-banner', style: { marginBottom: '14px', padding: '11px 15px' } },
+            h('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
+              h('div', { className: 'flex items-center gap-3 flex-wrap', style: { fontSize: '12.5px', fontWeight: 700, color: '#0F172A' } },
+                h('span', { style: { fontWeight: 900, color: '#92400E' } }, `${t.guideTitle}:`),
+                h('span', null, t.guideStep1),
+                h('span', { style: { color: '#CBD5E1' } }, '•'),
+                h('span', null, t.guideStep2),
+                h('span', { style: { color: '#CBD5E1' } }, '•'),
+                h('span', null, t.guideStep3)
               ),
-              h('div', { className: 'flex flex-col gap-1 items-end' },
-                h('button', { className: 'btn btn-soft', style: { padding: '4px 8px', fontSize: '12px' }, onClick: () => setShowGuideBanner(false) }, 'Tutup ✕'),
-                h('button', { className: 'btn btn-pink', style: { padding: '5px 10px', fontSize: '12px' }, onClick: () => setGuideModalOpen(true) }, 'Selengkapnya')
-              )
+              h('button', { className: 'btn btn-soft', style: { padding: '4px 9px', fontSize: '11.5px' }, onClick: () => setShowGuideBanner(false) }, '✕')
             )
           ),
 
@@ -6265,21 +6295,20 @@ const formatMinutesWrap = (mins) => {
                 h('span', { className: `status-pill-hp ${dayDensity.cls}`, style: { width: 'auto', fontSize: '11.5px', padding: '5px 13px', borderRadius: '999px' } }, dayDensity.text)
               ),
 
-              // 3 Ringkasan Cepat Eksekutif
               h('div', { className: 'radar-kpi-strip' },
                 h('div', { className: 'radar-kpi-box' },
                   h('span', { className: 'radar-kpi-lbl' }, 'Slot Kosong'),
                   h('span', { className: 'radar-kpi-val', style: { color: availableSlotsForSelectedDate.length > 0 ? '#6EE7B7' : '#FDA4AF' } },
-                    availableSlotsForSelectedDate.length > 0 ? `${availableSlotsForSelectedDate.length} Slot Kosong` : 'Penuh Hari Ini'
+                    availableSlotsForSelectedDate.length > 0 ? `${availableSlotsForSelectedDate.length} Slot` : 'Penuh'
                   )
                 ),
                 h('div', { className: 'radar-kpi-box' },
-                  h('span', { className: 'radar-kpi-lbl' }, 'Agenda Terjadwal'),
+                  h('span', { className: 'radar-kpi-lbl' }, 'Terjadwal'),
                   h('span', { className: 'radar-kpi-val' }, `${selectedDaySchedules.length} Sesi`)
                 ),
                 h('div', { className: 'radar-kpi-box' },
-                  h('span', { className: 'radar-kpi-lbl' }, 'Status Saat Ini'),
-                  h('span', { className: 'radar-kpi-val', style: { color: liveTracker.activeItem ? '#FDE047' : '#E2E8F0', fontSize: '14.5px' } },
+                  h('span', { className: 'radar-kpi-lbl' }, 'Status'),
+                  h('span', { className: 'radar-kpi-val', style: { color: liveTracker.activeItem ? '#FDE047' : '#E2E8F0', fontSize: displayMode === 'mobile' ? '12.5px' : '14.5px' } },
                     liveTracker.activeItem ? getSessionCategoryLabel(liveTracker.activeItem) : 'Standby'
                   )
                 )
@@ -6460,7 +6489,6 @@ const formatMinutesWrap = (mins) => {
                                   marginTop: '7px'
                                 }
                               }, isAdmin ? item.title : getPrivacySafeBusyLabel(item)),
-                              !isAdmin && !isMobility && h('div', { style: { fontSize: '12px', color: '#64748B', marginTop: '3px', fontWeight: 600 } }, getPartnerSessionCaption(item)),
                               isAdmin && Number(item.gmv) > 0 && h('div', {
                                 className: 'font-mono',
                                 style: { display: 'inline-block', marginTop: '6px', background: '#D1FAE5', border: '1px solid #10B981', color: '#065F46', padding: '2px 9px', borderRadius: '8px', fontSize: '12px', fontWeight: 900 }
@@ -6634,7 +6662,6 @@ const formatMinutesWrap = (mins) => {
                                 marginTop: '6px'
                               }
                             }, isAdmin ? item.title : getPrivacySafeBusyLabel(item)),
-                            !isAdmin && !isMobility && h('div', { style: { fontSize: '11.5px', color: '#64748B', marginTop: '2px', fontWeight: 600 } }, getPartnerSessionCaption(item)),
                             isAdmin && item.notes && h('div', {
                               style: { marginTop: '5px', background: '#F8FAFC', border: '1px solid #E2E8F0', padding: '5px 9px', borderRadius: '8px', fontSize: '12px', color: '#475569', fontStyle: 'italic' }
                             }, `📌 ${item.notes}`),
@@ -6932,7 +6959,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         style: { padding: '8px 12px', fontSize: '12.5px', background: showTravelInMatrix ? undefined : '#FFFFFF' },
                         onClick: () => setShowTravelInMatrix(v => !v),
                         title: 'Tampilkan atau sembunyikan blok OTW di dalam tabel agar tidak menumpuk'
-                      }, showTravelInMatrix ? '🛵 OTW Tabel: Tampil' : '🛵 OTW Tabel: Ringkas')
+                      }, showTravelInMatrix ? 'OTW: Tampil' : 'OTW: Ringkas')
                     ),
 
                     // Tombol Aksi Rapi di Kanan Atas (Tidak Melebar Berlebihan)
@@ -6964,34 +6991,35 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     )
                   ),
 
-                  // Baris 2: Strip Statistik Ringkas Bulan Ini (Sinkron Penuh dengan Tabel)
+                  // Baris 2: Strip Statistik Ringkas Bulan Ini
                   h('div', {
                     style: {
                       display: 'grid',
                       gridTemplateColumns: displayMode === 'mobile' ? 'repeat(2, 1fr)' : 'repeat(4, minmax(170px, 1fr))',
-                      gap: '8px'
+                      gap: displayMode === 'mobile' ? '6px' : '8px'
                     }
                   },
                     [
-                      { icon: '🟢', label: 'Sesi Live', val: `${liveSessionsCount} sesi • ${liveHoursMonth}j`, bg: '#ECFDF5', border: '#6EE7B7', col: '#065F46' },
+                      { icon: '🟢', label: 'Live', val: `${liveSessionsCount} sesi • ${liveHoursMonth}j`, bg: '#ECFDF5', border: '#6EE7B7', col: '#065F46' },
                       { icon: '🎬', label: 'Konten & Meet', val: `${kontenMeetCount} sesi • ${kontenMeetHours}j`, bg: '#F5F3FF', border: '#C4B5FD', col: '#5B21B6' },
-                      { icon: '✨', label: 'Hari Kosong', val: `${freeDaysCount} hari (${monthOccPct}% isi)`, bg: '#FFFFFF', border: '#FCD34D', col: '#92400E' },
-                      { icon: '🏷️', label: 'Brand & Libur', val: `${activeBrandsMonthCount} brand • ${offDaysCount} OFF`, bg: '#FFF1F2', border: '#FDA4AF', col: '#9F1239' }
+                      { icon: '✨', label: 'Kosong', val: `${freeDaysCount} hari (${monthOccPct}%)`, bg: '#FFFFFF', border: '#FCD34D', col: '#92400E' },
+                      { icon: '🏷️', label: 'Brand • OFF', val: `${activeBrandsMonthCount} • ${offDaysCount} OFF`, bg: '#FFF1F2', border: '#FDA4AF', col: '#9F1239' }
                     ].map((st, idx) => h('div', {
                       key: idx,
                       style: {
                         background: st.bg,
                         border: `1.5px solid ${st.border}`,
-                        borderRadius: '12px',
-                        padding: '7px 11px',
+                        borderRadius: '11px',
+                        padding: displayMode === 'mobile' ? '6px 9px' : '7px 11px',
                         display: 'flex',
-                        alignItems: 'center',
+                        flexDirection: displayMode === 'mobile' ? 'column' : 'row',
+                        alignItems: displayMode === 'mobile' ? 'flex-start' : 'center',
                         justifyContent: 'space-between',
-                        gap: '6px',
+                        gap: displayMode === 'mobile' ? '2px' : '6px',
                         minWidth: 0
                       }
                     },
-                      h('span', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', fontWeight: 800, color: st.col, whiteSpace: 'nowrap' } }, `${st.icon} ${st.label}`),
+                      h('span', { style: { fontSize: displayMode === 'mobile' ? '10.5px' : '12px', fontWeight: 800, color: st.col, whiteSpace: 'nowrap' } }, `${st.icon} ${st.label}`),
                       h('span', { className: 'font-mono', style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', fontWeight: 900, color: st.col, whiteSpace: 'nowrap' } }, st.val)
                     ))
                   ),
@@ -7008,22 +7036,17 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       gap: '7px'
                     }
                   },
-                    h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
-                      h('span', { style: { fontSize: '11.5px', fontWeight: 800, color: '#475569' } },
-                        allLegendItems.length > 0
-                          ? `Legenda Aktif ${monthName} (${allLegendItems.length} kategori di tabel • klik untuk sorot)`
-                          : `Legenda ${monthName}`
-                      ),
-                      matrixLegendFilter && h('button', {
+                    matrixLegendFilter && h('div', { className: 'flex items-center justify-end' },
+                      h('button', {
                         type: 'button',
                         className: 'btn btn-soft',
                         style: { padding: '3px 9px', fontSize: '11px', borderColor: '#F59E0B', color: '#92400E', background: '#FFFBEB' },
                         onClick: () => setMatrixLegendFilter(null)
-                      }, '✕ Tampilkan Semua')
+                      }, '✕ Reset Sorotan')
                     ),
                     allLegendItems.length === 0
-                      ? h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#64748B', padding: '6px 4px' } },
-                          `Belum ada jadwal di tabel ${monthName} ${currentYear}. Warna brand & kegiatan akan muncul otomatis saat jadwal masuk.`
+                      ? h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#64748B', padding: '4px' } },
+                          `Belum ada jadwal di ${monthName} ${currentYear}.`
                         )
                       : h('div', {
                           style: {
@@ -7119,16 +7142,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                               )
                             );
                           })
-                        ),
-                    allLegendItems.some(it => it.hasBrandStripHint) && h('div', {
-                      style: {
-                        fontSize: displayMode === 'mobile' ? '11px' : '11.5px',
-                        fontWeight: 700,
-                        color: '#475569',
-                        paddingTop: '2px',
-                        borderTop: '1px dashed #E2E8F0'
-                      }
-                    }, 'Garis warna di sisi kiri kotak Meeting, Event, atau Konten menandakan Brand terkait (berbeda dari kotak solid saat Live).')
+                        )
                   )
                 );
               })(),
@@ -7369,10 +7383,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             // 1. Panel Input Filter
             h('div', { className: 'exec-card', style: { background: '#FFFFFF', border: '1.5px solid #CBD5E1' } },
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px', marginBottom: '12px' } },
-                h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                  h('span', { style: { background: '#0F172A', color: '#FDE047', fontSize: '12px', fontWeight: 900, padding: '3px 9px', borderRadius: '999px' } }, 'Cek Ketersediaan'),
-                  h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A' } }, 'Cek Slot & Jeda Istirahat')
-                ),
+                h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#0F172A' } }, 'Cek Slot & Istirahat'),
                 h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                   h('div', { className: 'flex items-center gap-1', style: { background: '#F1F5F9', padding: '4px', borderRadius: '12px', border: '1px solid #CBD5E1' } },
                     h('button', {
@@ -7401,7 +7412,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 // Kolom 1: Tanggal (Tgl - Bln - Thn)
                 h('div', { style: { background: '#FAF7F2', padding: '12px 14px', borderRadius: '14px', border: '1.5px solid #E5DDD0' } },
                   h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 900, color: '#1E293B', marginBottom: '5px' } },
-                    simMode === 'single' ? 'Tanggal Pengecekan:' : 'Rentang Tanggal (Tgl - Bln - Thn):'
+                    simMode === 'single' ? 'Tanggal' : 'Rentang Tanggal'
                   ),
                   simMode === 'single'
                     ? renderDMYSelector(simStartDate, (val) => {
@@ -7428,7 +7439,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 // Kolom 2: Rencana Jam Sesi (Ketik Manual Bebas)
                 h('div', { style: { background: '#FAF7F2', padding: '12px 14px', borderRadius: '14px', border: '1.5px solid #E5DDD0' } },
                   h('div', { className: 'flex items-center justify-between', style: { marginBottom: '5px' } },
-                    h('label', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, 'Jam yang Diinginkan:'),
+                    h('label', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, 'Jam Sesi'),
                     simAnalysis && h('span', { className: 'font-mono', style: { fontSize: '13px', fontWeight: 900, background: '#0F172A', color: '#FDE047', padding: '1px 7px', borderRadius: '999px' } },
                       `${simAnalysis.shiftDurHours} Jam${simAnalysis.isOvernight ? ' • Lintas Malam' : ''}`
                     )
@@ -7468,7 +7479,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 // Kolom 3: Jeda Perjalanan / Persiapan (Ketik Angka + Pilih Menit / Jam)
                 h('div', { style: { background: '#FAF7F2', padding: '12px 14px', borderRadius: '14px', border: '1.5px solid #E5DDD0' } },
                   h('div', { className: 'flex items-center justify-between', style: { marginBottom: '5px' } },
-                    h('label', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, 'Jeda Perjalanan / Persiapan:'),
+                    h('label', { style: { fontSize: '12px', fontWeight: 900, color: '#1E293B' } }, 'Jeda Persiapan'),
                     h('span', { className: 'font-mono', style: { fontSize: '13px', fontWeight: 800, color: '#B45309' } },
                       `= ${simTravelMin} mnt`
                     )
@@ -7501,7 +7512,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             !simAnalysis
               ? h('div', { className: 'exec-card', style: { background: '#FFFFFF', textAlign: 'center', padding: '36px 20px', border: '1.5px dashed #CBD5E1' } },
                   h('div', { style: { fontSize: '26px', marginBottom: '6px' } }, '🗓️'),
-                  h('div', { style: { fontSize: '13.5px', fontWeight: 900, color: '#0F172A' } }, 'Pilih tanggal dan jam di atas untuk mengecek ketersediaan slot.')
+                  h('div', { style: { fontSize: '13.5px', fontWeight: 900, color: '#0F172A' } }, 'Pilih tanggal dan jam untuk cek ketersediaan.')
                 )
               : h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
                   // Ringkasan Total Hari & Indikator Sinkron Real-Time
@@ -7729,15 +7740,12 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
        // TAB 5 (KHUSUS ADMIN): PENGATURAN WARNA BRAND
           activeTab === 'colors' && isAdmin && h('div', { className: 'exec-card', style: { maxWidth: '540px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '10px' } },
            h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
-            h('div', { className: 'flex items-center gap-2 flex-wrap' },
-              h('span', { style: { fontSize: '11px', fontWeight: 900, color: '#B45309', background: '#FEF3C7', padding: '2px 8px', borderRadius: '999px', border: '1px solid #F59E0B' } }, '👑 ADMIN'),
-              h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B' } }, `🎨 ${t.tabColors}`)
-            ),
+            h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B' } }, `🎨 ${t.tabColors}`),
             isAdmin && h('button', {
               type: 'button',
               className: 'btn btn-emerald',
               onClick: handleSyncMomUungShiftTimes
-            }, '🍼 Update Jam Shift Mom Uung')
+            }, '🍼 Sync Shift Mom Uung')
           ),
             h('form', {
               onSubmit: (e) => {
@@ -7768,7 +7776,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               }),
               h('input', {
                 type: 'text',
-                placeholder: 'Tambah brand baru (mis. Wardah, Skintific)...',
+                placeholder: 'Nama brand baru...',
                 value: tabNewBrandName,
                 onChange: e => setTabNewBrandName(e.target.value),
                 style: { flex: 1, minWidth: '170px' }
@@ -7812,45 +7820,24 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 display: 'flex', flexDirection: 'column', gap: '8px'
               }
             },
-              h('div', null,
-                h('div', { style: { fontSize: '13px', fontWeight: 900, color: '#0F172A' } }, 'Warna Khusus Kegiatan Non-Live'),
-                h('div', { style: { fontSize: '11.5px', fontWeight: 600, color: '#64748B', marginTop: '2px' } },
-                  'Di tabel jadwal, kotak Meeting / Event memakai warna di bawah dengan garis warna Brand di sisi kiri agar langsung beda dari jadwal Live.'
-                )
-              ),
-              brands.filter(b => ACTIVITY_COLOR_IDS.includes(b.id)).map(b => {
-                const sampleMomColor = (brands.find(x => x.id === 'b_momuung') || {}).color || '#B6D7A8';
-                return h('div', {
-                  key: b.id, className: 'flex items-center justify-between gap-2',
-                  style: { background: '#FFFFFF', padding: '10px 14px', borderRadius: '14px', border: '1.5px solid #FDE68A' }
-                },
-                  h('div', { className: 'flex items-center gap-2' },
-                    h('input', {
-                      type: 'color', disabled: !isAdmin, value: b.color,
-                      onChange: e => {
-                        const newColor = e.target.value;
-                        saveBrandsToCloud(brands.map(it => it.id === b.id ? { ...it, color: newColor } : it));
-                      },
-                      style: { width: '36px', height: '36px', padding: '2px', cursor: 'pointer' }
-                    }),
-                    h('div', null,
-                      h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#0F172A' } }, `${b.emoji} ${b.name}`),
-                      h('div', { className: 'flex items-center gap-1-5', style: { marginTop: '3px' } },
-                        h('span', {
-                          style: {
-                            display: 'inline-block', width: '26px', height: '13px', borderRadius: '3px',
-                            background: b.color, border: '1px solid rgba(0,0,0,0.28)',
-                            borderLeft: `5px solid ${sampleMomColor}`,
-                            boxShadow: 'inset 1px 0 0 rgba(15,23,42,0.22)'
-                          }
-                        }),
-                        h('span', { style: { fontSize: '11px', fontWeight: 700, color: '#64748B' } }, 'Contoh tampilan di HP (strip kiri = Brand)')
-                      )
-                    )
-                  ),
-                  h('span', { className: 'font-mono', style: { fontSize: '13px', color: '#B45309', fontWeight: 800 } }, b.color)
-                );
-              }),
+              h('div', { style: { fontSize: '13px', fontWeight: 900, color: '#0F172A' } }, 'Warna Kegiatan'),
+              brands.filter(b => ACTIVITY_COLOR_IDS.includes(b.id)).map(b => h('div', {
+                key: b.id, className: 'flex items-center justify-between gap-2',
+                style: { background: '#FFFFFF', padding: '10px 14px', borderRadius: '14px', border: '1.5px solid #FDE68A' }
+              },
+                h('div', { className: 'flex items-center gap-2' },
+                  h('input', {
+                    type: 'color', disabled: !isAdmin, value: b.color,
+                    onChange: e => {
+                      const newColor = e.target.value;
+                      saveBrandsToCloud(brands.map(it => it.id === b.id ? { ...it, color: newColor } : it));
+                    },
+                    style: { width: '36px', height: '36px', padding: '2px', cursor: 'pointer' }
+                  }),
+                  h('span', { style: { fontSize: '12.5px', fontWeight: 900, color: '#0F172A' } }, `${b.emoji} ${b.name}`)
+                ),
+                h('span', { className: 'font-mono', style: { fontSize: '13px', color: '#B45309', fontWeight: 800 } }, b.color)
+              )),
               h('div', {
                 className: 'flex items-center justify-between',
                 style: { background: '#FFFFFF', padding: '10px 14px', borderRadius: '14px', border: '1.5px dashed #CBD5E1' }
@@ -7884,12 +7871,11 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           activeTab === 'pending' && isAdmin && h('div', { className: 'exec-card', style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
             h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
               h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#B45309', background: '#FEF3C7', padding: '2px 8px', borderRadius: '999px', border: '1px solid #F59E0B' } }, 'Konfirmasi Booking'),
-                h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B', marginTop: '4px' } },
-                  `Antrean Pengajuan Booking (${pendingBookingsList.length})`
+                h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B' } },
+                  `Antrean Booking (${pendingBookingsList.length})`
                 ),
-                h('p', { style: { fontSize: '13px', color: '#475569', marginTop: '2px' } },
-                  'Pengajuan yang belum dikonfirmasi lebih dari 7 hari atau sudah lewat tanggalnya akan batal otomatis agar slot kembali terbuka.'
+                h('p', { style: { fontSize: '12.5px', color: '#64748B', marginTop: '2px' } },
+                  'Batal otomatis jika lewat 7 hari atau tanggal berlalu.'
                 )
               ),
               pendingBookingsList.length > 0 && h('span', {
@@ -7902,7 +7888,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               ? h('div', { style: { textAlign: 'center', padding: '44px 20px', background: '#FFFFFF', borderRadius: '16px', border: '1.5px dashed #CBD5E1' } },
                   h('div', { style: { fontSize: '36px', marginBottom: '8px' } }, '✨'),
                   h('div', { style: { fontSize: '14px', fontWeight: 900, color: '#0F172A' } }, 'Belum Ada Antrean Booking'),
-                  h('p', { style: { fontSize: '13px', color: '#1E293B', marginTop: '4px' } }, 'Semua pengajuan yang masuk sudah ditindaklanjuti.')
+                  h('p', { style: { fontSize: '13px', color: '#1E293B', marginTop: '4px' } }, 'Belum ada pengajuan masuk.')
                 )
               : h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
                 pendingBookingsList.map((item, idx) => {
@@ -8061,10 +8047,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         rejectModalItem && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
-              h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#BE123C', textTransform: 'uppercase' } }, 'Konfirmasi Penolakan'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Tolak Pengajuan & Kirim Info')
-              ),
+              h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#0F172A' } }, 'Tolak Pengajuan'),
               h('button', { className: 'btn btn-soft', onClick: () => setRejectModalItem(null) }, '✕')
             ),
 
@@ -8087,7 +8070,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             ),
 
             h('div', null,
-              h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '5px' } }, 'Pilih Alasan Cepat atau Tulis Sendiri:'),
+              h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '5px' } }, 'Alasan Penolakan'),
               h('div', { className: 'flex flex-wrap gap-1', style: { marginBottom: '6px' } },
                 [
                   { l: '⏳ Istirahat Mepet', t: 'Jadwal di jam tersebut berdekatan dengan sesi lain sehingga waktu istirahat & persiapan kurang memadai.' },
@@ -8120,7 +8103,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 checked: rejectIncludeAlts,
                 onChange: e => setRejectIncludeAlts(e.target.checked)
               }),
-              'Sertakan otomatis alternatif jam kosong di tanggal tersebut'
+              'Sertakan jam kosong lain'
             ),
 
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '8px', marginTop: '4px' } },
@@ -8129,14 +8112,14 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 className: 'btn btn-soft',
                 style: { padding: '9px', fontSize: '12.5px' },
                 onClick: () => handleConfirmReject(false)
-              }, 'Tolak Tanpa Kirim WA'),
+              }, 'Tolak Saja'),
               h('button', {
                 type: 'button',
                 disabled: botSending,
                 className: 'btn',
                 style: { padding: '9px', fontSize: '13px', background: '#E11D48', color: '#FFFFFF', borderColor: '#FDA4AF', fontWeight: 900 },
                 onClick: () => handleConfirmReject(true)
-              }, botSending ? 'Mengirim...' : 'Tolak & Kirim Info WA')
+              }, botSending ? 'Mengirim...' : 'Tolak & Kirim WA')
             )
           )
         ),
@@ -8146,10 +8129,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         moellModalOpen && isAdmin && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { maxWidth: '600px', display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
-              h('div', null,
-                h('span', { style: { fontSize: '11.5px', fontWeight: 900, color: '#6F4221', background: '#FEF3C7', border: '1px solid #F59E0B', padding: '2px 9px', borderRadius: '999px', textTransform: 'uppercase' } }, 'Khusus Partner Moell'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '4px' } }, 'Daftar Jam Kosong — Moell')
-              ),
+              h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#0F172A' } }, 'Jadwal Kosong — Moell'),
               h('button', { className: 'btn btn-soft', onClick: () => setMoellModalOpen(false) }, '✕')
             ),
 
@@ -8187,7 +8167,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               }
             },
               h('div', null,
-                h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 800, color: '#475569', marginBottom: '3px' } }, '🕒 Jam Live Moell (Mulai)'),
+                h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 800, color: '#475569', marginBottom: '3px' } }, 'Mulai'),
                 h('select', {
                   className: 'font-mono',
                   value: moellStartHour,
@@ -8198,7 +8178,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 )
               ),
               h('div', null,
-                h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 800, color: '#475569', marginBottom: '3px' } }, '🏁 Jam Live Moell (Sampai)'),
+                h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 800, color: '#475569', marginBottom: '3px' } }, 'Sampai'),
                 h('select', {
                   className: 'font-mono',
                   value: moellEndHour,
@@ -8209,7 +8189,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 )
               ),
               h('div', null,
-                h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 800, color: '#475569', marginBottom: '3px' } }, '☕ Jeda Istirahat (±)'),
+                h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 800, color: '#475569', marginBottom: '3px' } }, 'Jeda Istirahat'),
                 h('select', {
                   className: 'font-mono',
                   value: moellRestBufMin,
@@ -8226,18 +8206,13 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               )
             ),
 
-            h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { fontSize: '12px' } },
-              h('label', { className: 'flex items-center gap-1-5', style: { fontWeight: 800, color: '#065F46', cursor: 'pointer' } },
-                h('input', {
-                  type: 'checkbox',
-                  checked: moellSkipPastToday,
-                  onChange: e => { setMoellSkipPastToday(e.target.checked); setMoellCustomDraft(null); }
-                }),
-                'Lewati jam hari ini yang sudah terlewat'
-              ),
-              h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: '#64748B' } },
-                `✨ Ada blok Moell = Sudah terjadwal • Istirahat < ${moellMinRest24h}j/24j = FULL • Libur = OFF`
-              )
+            h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12px', fontWeight: 800, color: '#065F46', cursor: 'pointer' } },
+              h('input', {
+                type: 'checkbox',
+                checked: moellSkipPastToday,
+                onChange: e => { setMoellSkipPastToday(e.target.checked); setMoellCustomDraft(null); }
+              }),
+              'Lewati jam yang sudah lewat'
             ),
 
             // Kotak Teks Siap Edit & Salin Manual
@@ -8255,7 +8230,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 className: 'btn btn-emerald',
                 style: { padding: '11px', fontSize: '13.5px' },
                 onClick: handleCopyMoellText
-              }, '📋 Salin Teks (Kirim Manual di WA)'),
+              }, '📋 Salin Teks'),
               h('button', {
                 type: 'button',
                 className: 'btn btn-soft',
@@ -8272,10 +8247,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         openSlotsModalOpen && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
-              h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#059669', textTransform: 'uppercase' } }, 'Siap Kirim ke Klien'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Bagikan Daftar Slot Kosong')
-              ),
+              h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#0F172A' } }, 'Slot Kosong'),
               h('button', { className: 'btn btn-soft', onClick: () => setOpenSlotsModalOpen(false) }, '✕')
             ),
 
@@ -8305,7 +8277,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     checked: openSlotsRestBuffer,
                     onChange: e => setOpenSlotsRestBuffer(e.target.checked)
                   }),
-                  lang === 'en' ? '☕ 1h rest before/after busy' : '☕ Jeda istirahat ±1 jam'
+                  lang === 'en' ? '1h rest buffer' : 'Jeda ±1 jam'
                 ),
                 h('label', {
                   className: 'flex items-center gap-1',
@@ -8316,7 +8288,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     checked: openSlotsDaytimeOnly,
                     onChange: e => setOpenSlotsDaytimeOnly(e.target.checked)
                   }),
-                  lang === 'en' ? '07:00–23:00 only' : 'Jam 07:00–23:00 saja'
+                  lang === 'en' ? '07:00–23:00 only' : '07:00–23:00 saja'
                 )
               )
             ),
@@ -8356,16 +8328,16 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             ),
            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '12px', color: '#0F172A', lineHeight: 1.5 } },
               h('div', { style: { background: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', border: '1.5px solid #E2E8F0' } },
-                h('div', { style: { fontWeight: 900, color: '#D97706', marginBottom: '2px' } }, '1. Pilih Tanggal & Jam Kosong'),
-                h('div', null, 'Pilih tanggal di kalender lalu klik jam kosong yang tersedia. Bisa juga cek langsung lewat tab Cek Slot & Istirahat.')
+                h('div', { style: { fontWeight: 900, color: '#D97706', marginBottom: '2px' } }, '1. Pilih Tanggal & Jam'),
+                h('div', null, 'Pilih tanggal di kalender lalu klik jam kosong yang tersedia.')
               ),
               h('div', { style: { background: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', border: '1.5px solid #E2E8F0' } },
-                h('div', { style: { fontWeight: 900, color: '#059669', marginBottom: '2px' } }, '2. Lengkapi Data Brand & PIC'),
-                h('div', null, 'Pilih brand atau ketik nama brand baru, lalu masukkan nomor WhatsApp PIC yang aktif untuk menerima update konfirmasi.')
+                h('div', { style: { fontWeight: 900, color: '#059669', marginBottom: '2px' } }, '2. Isi Data Brand & WA'),
+                h('div', null, 'Masukkan nama brand dan nomor WhatsApp aktif untuk konfirmasi.')
               ),
               h('div', { style: { background: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', border: '1.5px solid #E2E8F0' } },
-                h('div', { style: { fontWeight: 900, color: '#1E293B', marginBottom: '2px' } }, '3. Kirim Pengajuan'),
-                h('div', null, 'Klik Ajukan Booking. Slot akan ditahan sementara dan kabar konfirmasi akan langsung dikirim ke WhatsApp.')
+                h('div', { style: { fontWeight: 900, color: '#1E293B', marginBottom: '2px' } }, '3. Kirim Booking'),
+                h('div', null, 'Slot ditahan sementara sambil menunggu konfirmasi via WhatsApp.')
               )
             ),
             h('div', { className: 'flex justify-between gap-2', style: { marginTop: '4px' } },
@@ -8388,10 +8360,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         bookingModalOpen && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
-              h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#D97706', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Pengajuan Jadwal'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, 'Ajukan Booking Slot')
-              ),
+              h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#0F172A' } }, 'Booking Slot'),
               h('button', { className: 'btn btn-soft', onClick: () => setBookingModalOpen(false) }, '✕')
             ),
 
@@ -8483,7 +8452,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       background: '#F0FDF4', border: '1px solid #86EFAC', borderRadius: '11px',
                       padding: '8px 10px', fontSize: '12.5px', fontWeight: 800, color: '#166534'
                     }
-                  }, '🍼 Khusus partner Mom Uung tidak perlu memasukkan nomor HP/WA.');
+                  }, 'Partner Mom Uung tidak perlu nomor WA.');
                 }
                 if (activePolicy.phone) {
                   return h('div', {
@@ -8493,7 +8462,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     }
                   },
                     h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#065F46' } },
-                      'Kontak PIC sudah tersimpan. Konfirmasi jadwal akan langsung dikirim lewat WhatsApp.'
+                      'Kontak PIC sudah terdaftar.'
                     ),
                     h('input', {
                       type: 'tel',
@@ -8555,21 +8524,6 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 )
               ),
 
-              h('div', {
-                style: {
-                  background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '11px',
-                  padding: '7px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '12px'
-                }
-              },
-                h('span', { style: { fontWeight: 800, color: '#475569' } }, 'Tampilan di Kalender:'),
-                h('span', {
-                  style: {
-                    background: bookingPreviewResolution.color, color: getContrastColor(bookingPreviewResolution.color),
-                    border: '1px solid rgba(0,0,0,0.2)', padding: '2px 9px', borderRadius: '999px', fontWeight: 900
-                  }
-                }, `${bookingPreviewResolution.matchedBrand.emoji} ${bookingPreviewResolution.matchedBrand.name}`)
-              ),
-
               h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
                 h('div', null,
                   h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Jam Mulai'),
@@ -8619,7 +8573,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   (bookingData.notes ? `Catatan: ${bookingData.notes}` : '');
 
                 return h('div', { className: 'pf-slot-status-box st-conflict' },
-                  h('div', null, `⛔ Maaf, pukul ${bookingData.start_time}–${bookingData.end_time} WIB pada ${bookingData.date} sedang terisi (${getPrivacySafeBusyLabel(currentBookingConflict)}). Silakan ganti ke jam kosong di bawah atau tanya Manager via WA.`),
+                  h('div', null, `Pukul ${bookingData.start_time}–${bookingData.end_time} WIB sudah terisi (${getPrivacySafeBusyLabel(currentBookingConflict)}). Pilih jam lain di bawah atau hubungi Manager.`),
                   bmAlts.length > 0 && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
                     h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#065F46' } }, 'Pilihan jam kosong lain di tanggal ini:'),
                     h('div', { className: 'flex flex-wrap gap-1' },
@@ -8682,7 +8636,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 rel: 'noopener noreferrer',
                 className: 'pf-wa-ask-mgr-btn',
                 style: { width: '100%', marginTop: '2px' }
-              }, `Ada pertanyaan? Hubungi Manager (${portfolioData.managerName}) via WA`)
+              }, `Tanya Manager (${portfolioData.managerName}) via WA`)
             )
           )
         ),
@@ -8691,10 +8645,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         accessLogModalOpen && isAdmin && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { maxWidth: '660px', display: 'flex', flexDirection: 'column', gap: '10px' } },
             h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '8px' } },
-              h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#B45309', textTransform: 'uppercase' } }, '👑 ADMIN ONLY • MULTI-PROVIDER IP • AUTO-TRIM 200'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, `🕵️ Riwayat Kunjungan & Login (${accessLogs.length}/200)`)
-              ),
+              h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#0F172A' } }, `Riwayat Akses (${accessLogs.length})`),
               h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                 h('button', {
                   type: 'button',
@@ -8727,7 +8678,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     const isLoginFail = lg.eventType === 'ADMIN_LOGIN_FAIL';
                     const badgeBg = isLoginOk ? '#D1FAE5' : isLoginFail ? '#FFE4E6' : '#E0F2FE';
                     const badgeCol = isLoginOk ? '#065F46' : isLoginFail ? '#9F1239' : '#0369A1';
-                    const badgeLbl = isLoginOk ? '👑 LOGIN ADMIN' : isLoginFail ? '⚠️ PIN SALAH' : '👀 VISIT WEB';
+                    const badgeLbl = isLoginOk ? 'Login Admin' : isLoginFail ? 'PIN Salah' : 'Kunjungan';
 
                     return h('div', {
                       key: lg.id,
@@ -8745,8 +8696,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                           h('span', { style: { background: badgeBg, color: badgeCol, fontSize: '13px', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' } }, badgeLbl),
                           lg.isOwnerDevice
-                            ? h('span', { style: { background: '#ECFDF5', color: '#065F46', border: '1px solid #6EE7B7', fontSize: '13px', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' } }, '🏷️ PERANGKAT SAYA')
-                            : h('span', { style: { background: '#FEF3C7', color: '#92400E', border: '1px solid #FCD34D', fontSize: '13px', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' } }, '🌐 PENGUNJUNG / LAINNYA')
+                            ? h('span', { style: { background: '#ECFDF5', color: '#065F46', border: '1px solid #6EE7B7', fontSize: '13px', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' } }, 'Perangkat Saya')
+                            : h('span', { style: { background: '#FEF3C7', color: '#92400E', border: '1px solid #FCD34D', fontSize: '13px', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' } }, 'Pengunjung')
                         ),
                         h('span', { className: 'font-mono', style: { fontSize: '12px', color: '#475569', fontWeight: 800 } }, lg.timeWIB)
                       ),
@@ -8765,10 +8716,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         reminderLogModalOpen && isAdmin && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { maxWidth: '520px', display: 'flex', flexDirection: 'column', gap: '12px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '8px' } },
-              h('div', null,
-                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#D97706', textTransform: 'uppercase' } }, '⏰ AUTO SCHEDULE REMINDER • BOT WHATSAPP'),
-                h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', marginTop: '2px' } }, '⏰ Pengingat Jadwal Otomatis (H-30m Sesi & H-15m OTW)')
-              ),
+              h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#0F172A' } }, 'Pengingat WhatsApp'),
               h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setReminderLogModalOpen(false) }, '✕')
             ),
 
@@ -8789,7 +8737,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 
               h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
                 h('div', null,
-                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, '🔒 Penerima 1 (Kode Server Pribadi):'),
+                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Penerima 1 (Admin)'),
                   h('input', {
                     type: 'text',
                     placeholder: 'admin_main',
@@ -8797,10 +8745,9 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     onChange: e => saveDepartureReminderCfg({ targetPhone: e.target.value.trim() }),
                     style: { width: '100%' }
                   }),
-                  h('div', { style: { fontSize: '13px', color: '#059669', fontWeight: 700, marginTop: '3px' } }, 'Pakai "admin_main" agar nomor pribadi aman di server.')
                 ),
                 h('div', null,
-                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, '📱 Penerima 2 (Manager / Alisya 2):'),
+                  h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Penerima 2 (Manager)'),
                   h('input', {
                     type: 'tel',
                     placeholder: '6285159810102',
@@ -8817,7 +8764,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   checked: departureReminderCfg.sendToSecondPhone !== false,
                   onChange: e => saveDepartureReminderCfg({ sendToSecondPhone: e.target.checked })
                 }),
-                'Kirim ganda otomatis ke Nomor Penerima 2 (Booking WA & Pengingat)'
+                'Kirim juga ke Penerima 2'
               ),
 
               h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12.5px', fontWeight: 800, color: '#475569', cursor: 'pointer' } },
@@ -8826,7 +8773,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   checked: !!departureReminderCfg.remindAllSessions,
                   onChange: e => saveDepartureReminderCfg({ remindAllSessions: e.target.checked })
                 }),
-                'Ingatkan semua jadwal (H-30m) + keberangkatan OTW (H-15m)'
+                'Ingatkan semua sesi (H-30m) & OTW (H-15m)'
               ),
 
               h('button', {
@@ -8835,7 +8782,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 className: 'btn btn-emerald',
                 style: { width: '100%', padding: '9px' },
                 onClick: sendTestDepartureReminder
-              }, botSending ? '⏳ Mengirim Pesan Tes...' : '📲 Kirim Tes Pengingat Sekarang')
+              }, botSending ? 'Mengirim...' : 'Kirim Tes WA')
             ),
 
             h('div', null,
@@ -8888,9 +8835,9 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           const otwAdjustedDays = bulkPreviewPlan.dayPlans.filter(p => p.otwNotes && p.otwNotes.length > 0);
 
           const conflictModes = [
-            { id: 'skip', icon: '🛡️', label: 'Lewati Bentrok (Aman)', desc: 'Lindungi semua jadwal yang sudah ada' },
-            { id: 'override_soft', icon: '✨', label: 'Timpa Non-Brand', desc: 'Geser Tidur/Me Time/OTW, jaga jadwal Brand & DP' },
-            { id: 'force', icon: '⚡', label: 'Prioritas Mom Uung', desc: 'Timpa semua bentrok (+ tombol WA Reschedule)' }
+            { id: 'skip', icon: '🛡️', label: 'Lewati Bentrok', desc: 'Jadwal lama tetap aman' },
+            { id: 'override_soft', icon: '✨', label: 'Timpa Pribadi', desc: 'Jaga jadwal Brand & DP' },
+            { id: 'force', icon: '⚡', label: 'Timpa Semua', desc: 'Prioritas Mom Uung' }
           ];
 
           return h('div', {
@@ -8900,10 +8847,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             h('div', { className: 'modal-box', style: { maxWidth: '680px', display: 'flex', flexDirection: 'column', gap: '11px' } },
               // HEADER
               h('div', { className: 'flex items-center justify-between gap-2', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '9px' } },
-                h('div', null,
-                  h('span', { style: { fontSize: '11.5px', fontWeight: 900, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.04em' } }, '⚡ SMART BULK v2 • DETEKSI BENTROK REAL-TIME'),
-                  h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#1E293B', marginTop: '2px' } }, 'Input Cepat Jadwal Bulanan Mom Uung')
-                ),
+                h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#1E293B' } }, 'Input Jadwal Bulanan'),
                 h('div', { className: 'flex items-center gap-1-5' },
                   bulkUndoSnapshot && h('button', {
                     type: 'button',
@@ -8943,7 +8887,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               // TEXTAREA INPUT EXCEL / KODE
               h('div', null,
                 h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } },
-                  `Tempel baris Excel atau ketik kode Tgl 1–${bulkDaysCount} (1/2/3/4 atau S1–S4 = Shift, L = Libur):`
+                  `Kode Shift Tgl 1–${bulkDaysCount} (1–4 = Shift, L = Libur)`
                 ),
                 h('textarea', {
                   rows: 2,
@@ -9197,15 +9141,15 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '11px', padding: '8px 10px' } },
                 h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12px', fontWeight: 800, color: '#065F46', cursor: 'pointer' } },
                   h('input', { type: 'checkbox', checked: bulkProtectPastDates, onChange: e => setBulkProtectPastDates(e.target.checked) }),
-                  `🔒 Jangan ubah tanggal sebelum hari ini (${realTodayStr}) — jaga catatan & histori GMV`
+                  `Kunci tanggal sebelum hari ini (${realTodayStr})`
                 ),
                 h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12px', fontWeight: 800, color: '#0F172A', cursor: 'pointer' } },
                   h('input', { type: 'checkbox', checked: bulkReplaceExisting, onChange: e => setBulkReplaceExisting(e.target.checked) }),
-                  'Ganti jadwal Mom Uung lama di bulan ini (termasuk blok OTW lintas bulan; jadwal brand lain tetap aman)'
+                  'Ganti jadwal Mom Uung lama bulan ini'
                 ),
                 h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12px', fontWeight: 800, color: '#9F1239', cursor: 'pointer' } },
                   h('input', { type: 'checkbox', checked: bulkMarkOffAsDayOff, onChange: e => setBulkMarkOffAsDayOff(e.target.checked) }),
-                  'Tandai kode "L" sebagai DAY OFF penuh (biarkan kosong agar hari libur Mom Uung tetap bisa di-booking brand lain)'
+                  'Tandai "L" sebagai Day Off penuh'
                 )
               ),
 
@@ -9217,7 +9161,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 }
               },
                 h('div', { className: 'flex items-center justify-between flex-wrap gap-1', style: { fontSize: '12px', fontWeight: 900, color: '#9A3412' } },
-                  h('span', null, '🛵 Estimasi Perjalanan Kos (Otomatis 2-Pass • Aman S3→S4)'),
+                  h('span', null, '🛵 Waktu Perjalanan (OTW)'),
                   bulkTravelMinutes > 0 && h('span', { className: 'font-mono', style: { background: '#FDBA74', color: '#431407', padding: '1px 7px', borderRadius: '999px', fontSize: '11px' } },
                     bulkTravelDirection === 'rt'
                       ? `PP ${bulkTravelMinutes} mnt (${Math.floor(bulkTravelMinutes / 2)}m pergi + ${Math.floor(bulkTravelMinutes / 2)}m pulang)`
@@ -9252,7 +9196,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   disabled: sum.totalShiftApplied === 0 && sum.totalOffApplied === 0,
                   style: { padding: '10px', fontSize: '12.5px' },
                   onClick: handleApplyBulkMonth
-                }, `⚡ Simpan ${sum.totalShiftApplied} Shift${sum.totalOffApplied > 0 ? ` + ${sum.totalOffApplied} OFF` : ''} ke Cloud`)
+                }, `Simpan ${sum.totalShiftApplied} Shift${sum.totalOffApplied > 0 ? ` + ${sum.totalOffApplied} OFF` : ''}`)
               )
             )
           );
@@ -9275,7 +9219,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         modalOpen && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '8px' } },
-              h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B' } }, selectedSchedule ? 'Edit Jadwal' : 'Tambah Jadwal Baru'),
+              h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#1E293B' } }, selectedSchedule ? 'Edit Jadwal' : 'Tambah Jadwal'),
               h('button', { className: 'btn btn-soft', onClick: () => { setModalOpen(false); setConfirmDeleteSchId(''); } }, '✕')
             ),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
@@ -9309,7 +9253,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   }, '↺ Isi Otomatis')
                 ),
                 h('input', {
-                  type: 'text', required: true, placeholder: 'Terisi otomatis saat memilih kegiatan (bisa diedit bebas)', value: formData.title,
+                  type: 'text', required: true, placeholder: 'Nama shift atau kegiatan', value: formData.title,
                   onChange: e => setFormData({ ...formData, title: e.target.value }),
                   style: { width: '100%' }
                 })
@@ -9363,11 +9307,11 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   padding: '9px 11px', display: 'flex', flexDirection: 'column', gap: '7px'
                 }
               },
-                h('div', { style: { fontSize: '11.5px', fontWeight: 900, color: '#92400E' } }, 'Brand Baru (otomatis tersimpan ke daftar warna & legenda tabel)'),
+                h('div', { style: { fontSize: '11.5px', fontWeight: 900, color: '#92400E' } }, 'Brand Baru'),
                 h('div', { className: 'flex items-center gap-2' },
                   h('input', {
                     type: 'text', required: true,
-                    placeholder: 'Ketik nama brand baru (mis. Wardah, Skintific)',
+                    placeholder: 'Nama brand baru...',
                     value: newBrandName,
                     onChange: e => handleNewBrandNameInput(e.target.value),
                     style: { flex: 1 }
@@ -9394,33 +9338,6 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   }))
                 )
               ),
-              (() => {
-                const pv = getScheduleVisualColors(formData);
-                const pvBrand = formData.brand_id === '__NEW_BRAND__'
-                  ? { name: newBrandName.trim() || 'Brand Baru' }
-                  : brands.find(b => b.id === formData.brand_id);
-                return h('div', {
-                  style: {
-                    background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '11px',
-                    padding: '6px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px'
-                  }
-                },
-                  h('span', { style: { fontSize: '11.5px', fontWeight: 800, color: '#475569' } }, 'Tampilan kotak di Tabel HP:'),
-                  h('div', { className: 'flex items-center gap-2' },
-                    h('span', {
-                      style: {
-                        display: 'inline-block', width: '28px', height: '16px', borderRadius: '4px',
-                        background: pv.fill, border: '1px solid rgba(0,0,0,0.28)',
-                        borderLeft: pv.strip ? `6px solid ${pv.strip}` : '1px solid rgba(0,0,0,0.25)',
-                        boxShadow: pv.strip ? 'inset 1px 0 0 rgba(15,23,42,0.22)' : 'none'
-                      }
-                    }),
-                    h('span', { style: { fontSize: '11.5px', fontWeight: 800, color: '#0F172A' } },
-                      pv.strip ? `${getSessionCategoryLabel(formData)} • strip ${pvBrand ? pvBrand.name : 'Brand'}` : `${getSessionCategoryLabel(formData)} (warna penuh)`
-                    )
-                  )
-                );
-              })(),
               h('div', { style: { display: 'grid', gridTemplateColumns: selectedSchedule ? '1fr' : '1fr 1fr', gap: '8px' } },
                 h('div', null,
                   h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Tanggal'),
@@ -9429,7 +9346,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 !selectedSchedule && h('div', null,
                   h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Pengulangan'),
                   h('select', { style: { width: '100%' }, value: repeatDays, onChange: e => setRepeatDays(Number(e.target.value)) },
-                    [1, 2, 3, 5, 7].map(d => h('option', { key: d, value: d }, d === 1 ? 'Sekali saja (1 hari)' : `Ulangi ${d} hari berturut-turut`))
+                    [1, 2, 3, 5, 7].map(d => h('option', { key: d, value: d }, d === 1 ? '1 hari' : `${d} hari berturut-turut`))
                   )
                 )
               ),
@@ -9527,7 +9444,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               h('div', null,
                 h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Catatan (Opsional)'),
                 h('textarea', {
-                  rows: 2, placeholder: 'Misal: target GMV, dresscode, atau catatan brief...', value: formData.notes,
+                  rows: 2, placeholder: 'Catatan singkat...', value: formData.notes,
                   onChange: e => setFormData({ ...formData, notes: e.target.value }),
                   style: { width: '100%' }
                 })
