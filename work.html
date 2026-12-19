@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -1541,13 +1541,17 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const [repeatDays, setRepeatDays] = useState(1);
       const [cloneModalOpen, setCloneModalOpen] = useState(false);
       const [cloneTargetDate, setCloneTargetDate] = useState(() => addDaysToDateStr(realTodayStr, 1));
- // ⚡ V2.15: INPUT CEPAT JADWAL 1 BULAN PENUH (BULK SHIFT MOM UUNG)
+ // ⚡ V19.0: INPUT CEPAT JADWAL 1 BULAN MOM UUNG v2 — SMART CONFLICT RESOLVER + 2-PASS ENGINE + UNDO
       const [bulkModalOpen, setBulkModalOpen] = useState(false);
       const [bulkYear, setBulkYear] = useState(() => getWibParts().year);
       const [bulkMonth, setBulkMonth] = useState(() => getWibParts().monthZero);
       const [bulkPatternText, setBulkPatternText] = useState('');
       const [bulkReplaceExisting, setBulkReplaceExisting] = useState(true);
+      const [bulkProtectPastDates, setBulkProtectPastDates] = useState(true);
       const [bulkMarkOffAsDayOff, setBulkMarkOffAsDayOff] = useState(false);
+      const [bulkConflictMode, setBulkConflictMode] = useState('skip'); // 'skip' | 'override_soft' | 'force'
+      const [bulkDayOverrides, setBulkDayOverrides] = useState({}); // { [dayNum]: 'skip' | 'override' }
+      const [bulkUndoSnapshot, setBulkUndoSnapshot] = useState(null); // { prevSchedules, label, savedAtWib }
       const [bulkTravelMinutes, setBulkTravelMinutes] = useState(() => {
         try { return Number(localStorage.getItem('alisya_default_travel_min')) || 0; } catch (e) { return 0; }
       });
@@ -1560,6 +1564,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         '3': { label: 'Shift 3 Mom Uung', start: '18:00', end: '00:00', bg: '#86EFAC', col: '#14532D' },
         '4': { label: 'Shift 4 Mom Uung', start: '00:00', end: '06:00', bg: '#4ADE80', col: '#052E16' }
       };
+
       const parseBulkShiftTokens = (rawText, maxDays) => {
         const rawNoNl = String(rawText || '').replace(/\r/g, '').replace(/\n/g, ' ');
         if (!rawNoNl.trim()) return Array(maxDays).fill('');
@@ -1570,201 +1575,559 @@ const [pinInputModal, setPinInputModal] = useState(false);
         const tokens = [];
         for (let i = 0; i < maxDays; i++) {
           if (i >= parts.length) { tokens.push(''); continue; }
-          const v = String(parts[i] || '').trim().toUpperCase();
+          const v = String(parts[i] || '').trim().toUpperCase().replace(/^SHIFT\s*/, '').replace(/^S(?=[1-4]$)/, '');
           if (['1', '2', '3', '4'].includes(v)) tokens.push(v);
           else if ((isTab && v === '') || ['L', '0', '-', 'OFF', 'LIBUR', 'CUTI', 'X'].includes(v)) tokens.push('L');
           else tokens.push('');
         }
         return tokens;
       };
+
+      const isMomUungScheduleItem = (s) => {
+        if (!s || typeof s !== 'object') return false;
+        const tLow = String(s.title || '').toLowerCase();
+        return s.brand_id === 'b_momuung' || s.is_bulk_momuung_off || tLow.includes('mom uung') || tLow.includes('muu shift');
+      };
+
+      const detectMomUungCodeFromItem = (s) => {
+        if (!s) return '';
+        if (s.is_bulk_momuung_off) return 'L';
+        if (s.is_travel_block || s.status === 'Perjalanan') return '';
+        const tLow = String(s.title || '').toLowerCase();
+        if (tLow.includes('shift 1') || s.start_time === '06:00') return '1';
+        if (tLow.includes('shift 2') || s.start_time === '12:00') return '2';
+        if (tLow.includes('shift 3') || s.start_time === '18:00') return '3';
+        if (tLow.includes('shift 4') || s.start_time === '00:00') return '4';
+        return '';
+      };
+
+      const handleLoadExistingMonthToBulk = (yr = bulkYear, mo = bulkMonth, silent = false) => {
+        const totalDays = new Date(yr, mo + 1, 0).getDate();
+        const mPref = `${yr}-${String(mo + 1).padStart(2, '0')}-`;
+        const tokens = Array(totalDays).fill('L');
+        let foundShifts = 0;
+        schedules.forEach(s => {
+          if (!s || !s.date || !s.date.startsWith(mPref)) return;
+          if (!isMomUungScheduleItem(s) || s.is_travel_block || s.status === 'Perjalanan') return;
+          const dNum = parseInt(s.date.slice(8, 10), 10);
+          if (!dNum || dNum < 1 || dNum > totalDays) return;
+          const cd = detectMomUungCodeFromItem(s);
+          if (['1', '2', '3', '4'].includes(cd)) {
+            tokens[dNum - 1] = cd;
+            foundShifts++;
+          } else if (cd === 'L' && tokens[dNum - 1] === 'L') {
+            tokens[dNum - 1] = 'L';
+          }
+        });
+        setBulkDayOverrides({});
+        if (foundShifts > 0) {
+          setBulkPatternText(tokens.join(','));
+          if (!silent) notify(`📥 Memuat ${foundShifts} shift Mom Uung yang sudah ada di bulan ini.`);
+        } else if (!silent) {
+          notify('ℹ️ Belum ada jadwal Mom Uung tersimpan di bulan ini.');
+        }
+      };
+
       const handleOpenBulkModal = () => {
         setBulkYear(currentYear);
         setBulkMonth(currentMonth);
+        setBulkDayOverrides({});
         setBulkModalOpen(true);
+      };
+
+      const handleSetBulkDayCode = (dayIndex, totalDays, nextCode) => {
+        const tokens = parseBulkShiftTokens(bulkPatternText, totalDays).map(x => x || 'L');
+        tokens[dayIndex] = nextCode;
+        setBulkPatternText(tokens.join(','));
+        setBulkDayOverrides(prev => {
+          const copy = { ...prev };
+          delete copy[dayIndex + 1];
+          return copy;
+        });
       };
 
       const handleCycleBulkDay = (dayIndex, totalDays) => {
         const tokens = parseBulkShiftTokens(bulkPatternText, totalDays).map(x => x || 'L');
         const order = ['L', '1', '2', '3', '4'];
         const curr = tokens[dayIndex] || 'L';
-        tokens[dayIndex] = order[(order.indexOf(curr) + 1) % order.length];
-        setBulkPatternText(tokens.join(','));
+        const nextCode = order[(order.indexOf(curr) + 1) % order.length];
+        handleSetBulkDayCode(dayIndex, totalDays, nextCode);
       };
-const handleApplyBulkMonth = () => {
-        if (!isAdmin) { setPinInputModal(true); return; }
-        const totalDays = new Date(bulkYear, bulkMonth + 1, 0).getDate();
-        const tokens = parseBulkShiftTokens(bulkPatternText, totalDays);
+
+      // 🧠 V19.0: MESIN SIMULASI & EKSEKUSI 2-PASS (SINGLE SOURCE OF TRUTH UNTUK PRATINJAU & SIMPAN)
+      const simulateBulkMonthPlan = (yr, mo, patternRaw, opts) => {
+        const totalDays = new Date(yr, mo + 1, 0).getDate();
+        const tokens = parseBulkShiftTokens(patternRaw, totalDays);
+        const monthPrefix = `${yr}-${String(mo + 1).padStart(2, '0')}-`;
         const momBrand = brands.find(b => b.id === 'b_momuung');
         const momColor = momBrand ? momBrand.color : '#B6D7A8';
         const offBrand = brands.find(b => b.id === 'b_pribadi');
         const offColor = offBrand ? offBrand.color : '#EF4444';
-        const monthPrefix = `${bulkYear}-${String(bulkMonth + 1).padStart(2, '0')}-`;
-        const trMin = Number(bulkTravelMinutes) || 0;
-        const legMin = bulkTravelDirection === 'rt' ? Math.floor(trMin / 2) : trMin;
-        const hasGo = legMin > 0 && (bulkTravelDirection === 'go' || bulkTravelDirection === 'rt');
-        const hasBack = legMin > 0 && (bulkTravelDirection === 'back' || bulkTravelDirection === 'rt');
 
-        try { localStorage.setItem('alisya_default_travel_min', String(trMin)); } catch (err) {}
+        const trMin = Number(opts.travelMinutes) || 0;
+        const legMin = opts.travelDirection === 'rt' ? Math.floor(trMin / 2) : trMin;
+        const hasGo = legMin > 0 && (opts.travelDirection === 'go' || opts.travelDirection === 'rt');
+        const hasBack = legMin > 0 && (opts.travelDirection === 'back' || opts.travelDirection === 'rt');
+        const conflictMode = opts.conflictMode || 'skip';
+        const dayOverrides = opts.dayOverrides || {};
+        const tsSeed = opts.tsSeed || 1;
 
-        const isMomUungItem = (s) => {
+        const isOffOrSickEx = (s) => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit';
+        const classifySchedule = (s) => {
+          if (!s) return 'soft';
+          if (isOffOrSickEx(s)) return 'off_sick';
           const tLow = String(s.title || '').toLowerCase();
-          return s.brand_id === 'b_momuung' || s.is_bulk_momuung_off || tLow.includes('mom uung') || tLow.includes('muu shift');
+          if (s.is_travel_block || s.status === 'Perjalanan' || s.status === 'Tidur' || s.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo') || s.status === 'Me Time' || s.brand_id === 'b_lainlain') {
+            return 'soft';
+          }
+          if (s.status === 'PENDING') return 'pending';
+          if (s.payment_status === 'DP_PAID' || s.payment_status === 'PAID') return 'paid_brand';
+          return 'brand';
         };
 
-        const baseList = bulkReplaceExisting
-          ? schedules.filter(s => !(s.date && s.date.startsWith(monthPrefix) && isMomUungItem(s)))
+        // PASS 0: Bersihkan jadwal Mom Uung lama (termasuk blok OTW lintas bulan yang induknya dihapus!)
+        // Jika protectPastDates aktif, tanggal < realTodayStr tetap 100% dilindungi (GMV & histori aman).
+        const removedOldMainIds = new Set();
+        if (opts.replaceExisting) {
+          schedules.forEach(s => {
+            if (!s || !s.date || !s.date.startsWith(monthPrefix)) return;
+            if (opts.protectPastDates && s.date < realTodayStr) return;
+            if (isMomUungScheduleItem(s) && !s.is_travel_block && s.status !== 'Perjalanan') {
+              removedOldMainIds.add(s.id);
+            }
+          });
+        }
+
+        const baseList = opts.replaceExisting
+          ? schedules.filter(s => {
+              if (!s) return false;
+              if (s.parent_travel_for && removedOldMainIds.has(s.parent_travel_for)) return false;
+              if (s.date && s.date.startsWith(monthPrefix) && isMomUungScheduleItem(s)) {
+                if (opts.protectPastDates && s.date < realTodayStr) return true;
+                return false;
+              }
+              return true;
+            })
           : [...schedules];
 
-        const checkBulkCollision = (dStr, stStr, enStr, accumulated) => {
+        const getCoveringFromPool = (poolList, targetD) => {
+          const prevD = addDaysToDateStr(targetD, -1);
+          const res = [];
+          poolList.forEach(s => {
+            if (!s || !s.date) return;
+            const sM = timeToMinutes(s.start_time);
+            const rE = timeToMinutes(s.end_time);
+            const cr = rE > 0 && rE < sM;
+            if (s.date === targetD) res.push({ ...s, effStartMin: sM, effEndMin: rE <= sM ? 1440 : rE });
+            else if (s.date === prevD && cr) res.push({ ...s, effStartMin: 0, effEndMin: rE });
+          });
+          return res;
+        };
+
+        const findConflictsInPool = (poolList, dStr, stStr, enStr) => {
           const sMin = timeToMinutes(stStr);
           const rawEnd = timeToMinutes(enStr);
           const crosses = rawEnd > 0 && rawEnd < sMin;
           const eMinToday = rawEnd <= sMin ? 1440 : rawEnd;
-          const pool = [...baseList, ...accumulated];
-
-          const getCov = (targetD) => {
-            const prevD = addDaysToDateStr(targetD, -1);
-            const res = [];
-            pool.forEach(s => {
-              const sM = timeToMinutes(s.start_time);
-              const rE = timeToMinutes(s.end_time);
-              const cr = rE > 0 && rE < sM;
-              if (s.date === targetD) res.push({ ...s, effStartMin: sM, effEndMin: rE <= sM ? 1440 : rE });
-              else if (s.date === prevD && cr) res.push({ ...s, effStartMin: 0, effEndMin: rE });
-            });
-            return res;
-          };
-
-          const hitToday = getCov(dStr).find(ex => ex.status === 'OFF' || (sMin < ex.effEndMin && eMinToday > ex.effStartMin));
-          if (hitToday) return hitToday;
-
+          const hits = [];
+          const seen = new Set();
+          getCoveringFromPool(poolList, dStr).forEach(ex => {
+            if (isOffOrSickEx(ex) || (sMin < ex.effEndMin && eMinToday > ex.effStartMin)) {
+              if (!seen.has(ex.id)) { seen.add(ex.id); hits.push(ex); }
+            }
+          });
           if (crosses) {
             const nextD = addDaysToDateStr(dStr, 1);
-            const hitNext = getCov(nextD).find(ex => ex.status === 'OFF' || (0 < ex.effEndMin && rawEnd > ex.effStartMin));
-            if (hitNext) return hitNext;
+            getCoveringFromPool(poolList, nextD).forEach(ex => {
+              if (isOffOrSickEx(ex) || (0 < ex.effEndMin && rawEnd > ex.effStartMin)) {
+                if (!seen.has(ex.id)) { seen.add(ex.id); hits.push(ex); }
+              }
+            });
           }
-          return null;
+          return hits;
         };
 
-        const newItems = [];
-        let shiftCount = 0;
-        let offCount = 0;
-        let skippedCollisions = [];
-        const ts = Date.now();
+        // PASS 1: Evaluasi & tempatkan semua Shift Utama (1-4) + OFF opsional terlebih dahulu
+        const dayPlans = [];
+        const placedMains = [];
+        const overriddenIds = new Set();
 
         for (let d = 1; d <= totalDays; d++) {
-          const code = tokens[d - 1];
+          const code = tokens[d - 1] || '';
           const dateStr = `${monthPrefix}${String(d).padStart(2, '0')}`;
-          if (MOMUUNG_SHIFT_PRESETS[code]) {
-            const p = MOMUUNG_SHIFT_PRESETS[code];
-            const conflict = checkBulkCollision(dateStr, p.start, p.end, newItems);
-            if (conflict) {
-              skippedCollisions.push(`Tgl ${d}`);
-              continue;
-            }
-            shiftCount++;
-            const mainId = `sch_bulk_${ts}_${d}`;
-            newItems.push({
-              id: mainId,
-              date: dateStr,
-              start_time: p.start,
-              end_time: p.end,
-              title: p.label,
-              brand_id: 'b_momuung',
-              status: 'LIVE',
-              color: momColor,
-              notes: 'Input Cepat Bulanan Mom Uung',
-              gmv: '',
-              checklist: { shoot: false, edit: false, upload: false }
+          const isPastLocked = Boolean(opts.protectPastDates && dateStr < realTodayStr);
+          const preset = MOMUUNG_SHIFT_PRESETS[code] || null;
+          const wantsOff = code === 'L' && Boolean(opts.markOffAsDayOff);
+
+          if (isPastLocked) {
+            const existingMom = schedules.find(s => s && s.date === dateStr && isMomUungScheduleItem(s) && !s.is_travel_block && s.status !== 'Perjalanan');
+            dayPlans.push({
+              day: d, dateStr, code, status: 'past_locked',
+              existingMomCode: existingMom ? detectMomUungCodeFromItem(existingMom) : '',
+              conflicts: [], freeAltShifts: [], otwNotes: [], tightBreak: false
             });
+            continue;
+          }
 
-            const sMin = timeToMinutes(p.start);
-            const rawEnd = timeToMinutes(p.end);
+          if (!preset && !wantsOff) {
+            dayPlans.push({
+              day: d, dateStr, code, status: code === 'L' ? 'libur_open' : 'empty',
+              conflicts: [], freeAltShifts: [], otwNotes: [], tightBreak: false
+            });
+            continue;
+          }
 
-            if (hasGo) {
-              const goStart = formatMinutesWrap(sMin - legMin);
-              const goEnd = formatMinutesWrap(sMin);
-              const goDate = (sMin - legMin) < 0 ? addDaysToDateStr(dateStr, -1) : dateStr;
-              if (!checkBulkCollision(goDate, goStart, goEnd, newItems)) {
-                newItems.push({
-                  id: `tr_go_${mainId}`,
-                  date: goDate,
-                  start_time: goStart,
-                  end_time: goEnd,
-                  title: `🛵 Perjalanan Pergi (${p.label})`,
-                  brand_id: 'b_momuung',
-                  status: 'Perjalanan',
-                  color: travelColor,
-                  is_travel_block: true,
-                  parent_travel_for: mainId,
-                  notes: `Estimasi OTW ${legMin} mnt`
-                });
-              }
-            }
+          const checkStart = preset ? preset.start : '00:00';
+          const checkEnd = preset ? preset.end : '23:59';
+          const activeBasePool = baseList.filter(s => !overriddenIds.has(s.id) && !(s.parent_travel_for && overriddenIds.has(s.parent_travel_for)));
+          const hits = findConflictsInPool([...activeBasePool, ...placedMains], dateStr, checkStart, checkEnd);
 
-            if (hasBack) {
-              const backStart = formatMinutesWrap(rawEnd);
-              const backEnd = formatMinutesWrap(rawEnd + legMin);
-              const backDate = p.end === '00:00' ? addDaysToDateStr(dateStr, 1) : dateStr;
-              if (!checkBulkCollision(backDate, backStart, backEnd, newItems)) {
-                newItems.push({
-                  id: `tr_back_${mainId}`,
-                  date: backDate,
-                  start_time: backStart,
-                  end_time: backEnd,
-                  title: `🛵 Perjalanan Pulang (${p.label})`,
-                  brand_id: 'b_momuung',
-                  status: 'Perjalanan',
-                  color: travelColor,
-                  is_travel_block: true,
-                  parent_travel_for: mainId,
-                  notes: `Estimasi pulang ${legMin} mnt`
-                });
-              }
-            }
-          } else if (code === 'L' && bulkMarkOffAsDayOff) {
-            const conflictOff = checkBulkCollision(dateStr, '00:00', '23:59', newItems);
-            if (conflictOff) {
-              skippedCollisions.push(`Tgl ${d}`);
-              continue;
-            }
-            offCount++;
-            newItems.push({
-              id: `sch_bulk_off_${ts}_${d}`,
-              date: dateStr,
-              start_time: '00:00',
-              end_time: '23:59',
-              title: 'OFF / Libur Mom Uung',
-              brand_id: 'b_pribadi',
-              status: 'OFF',
-              color: offColor,
-              is_bulk_momuung_off: true,
-              notes: 'Libur Bulanan Mom Uung',
-              gmv: '',
-              checklist: { shoot: false, edit: false, upload: false }
+          const hitDetails = hits.map(hItem => ({
+            ...hItem,
+            cls: classifySchedule(hItem),
+            brandName: (brands.find(b => b.id === hItem.brand_id) || {}).name || ''
+          }));
+
+          const hasPaidBrand = hitDetails.some(x => x.cls === 'paid_brand');
+          const hasHardBrand = hitDetails.some(x => x.cls === 'brand' || x.cls === 'paid_brand' || x.cls === 'off_sick');
+          const hasPending = hitDetails.some(x => x.cls === 'pending');
+          const onlySoft = hitDetails.length > 0 && hitDetails.every(x => x.cls === 'soft');
+
+          // Cari alternatif shift Mom Uung (S1-S4) yang 100% bersih di tanggal ini
+          const freeAltShifts = ['1', '2', '3', '4'].filter(altKey => {
+            if (altKey === code) return false;
+            const ap = MOMUUNG_SHIFT_PRESETS[altKey];
+            return findConflictsInPool([...activeBasePool, ...placedMains], dateStr, ap.start, ap.end).length === 0;
+          });
+
+          let decision = 'apply';
+          if (hitDetails.length > 0) {
+            const perDayOv = dayOverrides[d];
+            if (perDayOv === 'override') decision = 'override';
+            else if (perDayOv === 'skip') decision = 'skip';
+            else if (conflictMode === 'force') decision = 'override';
+            else if (conflictMode === 'override_soft' && onlySoft) decision = 'override';
+            else decision = 'skip';
+          }
+
+          if (decision === 'skip') {
+            dayPlans.push({
+              day: d, dateStr, code, preset, wantsOff,
+              status: hasHardBrand ? 'conflict_hard' : 'conflict_soft',
+              decision: 'skip',
+              hasPaidBrand, hasHardBrand, hasPending, onlySoft,
+              conflicts: hitDetails,
+              freeAltShifts,
+              otwNotes: [],
+              tightBreak: false
+            });
+            continue;
+          }
+
+          if (decision === 'override') {
+            hitDetails.forEach(hItem => {
+              overriddenIds.add(hItem.id);
+              if (hItem.parent_travel_for) overriddenIds.add(hItem.parent_travel_for);
             });
           }
+
+          const mainId = preset ? `sch_bulk_${tsSeed}_${d}` : `sch_bulk_off_${tsSeed}_${d}`;
+          const mainItem = preset
+            ? {
+                id: mainId,
+                date: dateStr,
+                start_time: preset.start,
+                end_time: preset.end,
+                title: preset.label,
+                brand_id: 'b_momuung',
+                status: 'LIVE',
+                color: momColor,
+                notes: 'Input Cepat Bulanan Mom Uung',
+                gmv: '',
+                checklist: { shoot: false, edit: false, upload: false }
+              }
+            : {
+                id: mainId,
+                date: dateStr,
+                start_time: '00:00',
+                end_time: '23:59',
+                title: 'OFF / Libur Mom Uung',
+                brand_id: 'b_pribadi',
+                status: 'OFF',
+                color: offColor,
+                is_bulk_momuung_off: true,
+                notes: 'Libur Bulanan Mom Uung',
+                gmv: '',
+                checklist: { shoot: false, edit: false, upload: false }
+              };
+
+          placedMains.push(mainItem);
+          dayPlans.push({
+            day: d, dateStr, code, preset, wantsOff, mainId,
+            status: hitDetails.length > 0 ? (hasHardBrand ? 'override_hard' : 'override_soft') : 'ok',
+            decision,
+            hasPaidBrand, hasHardBrand, hasPending, onlySoft,
+            conflicts: hitDetails,
+            freeAltShifts,
+            otwNotes: [],
+            tightBreak: false
+          });
         }
 
-        if (newItems.length === 0 && skippedCollisions.length > 0) {
-          notify(`🔒 Semua tanggal yang diisi sudah terkunci oleh jadwal lain (${skippedCollisions.length} bentrok)!`);
+        // PASS 2: Generate Blok OTW Setelah SEMUA Shift Utama Terpasang (Anti Shift 3 Blokir Shift 4 + Auto-Trim OTW!)
+        const finalBaseKept = baseList.filter(s => !overriddenIds.has(s.id) && !(s.parent_travel_for && overriddenIds.has(s.parent_travel_for)));
+        const placedTravels = [];
+        const mainPoolForOtw = [...finalBaseKept, ...placedMains];
+
+        const tryPlaceOtwLeg = (plan, dir, targetDate, rawStartMin, rawEndMin) => {
+          const allBusyNow = [...mainPoolForOtw, ...placedTravels];
+          const cov = getCoveringFromPool(allBusyNow, targetDate);
+          if (cov.some(isOffOrSickEx)) {
+            plan.otwNotes.push(`OTW ${dir} dilewati (hari OFF/Sakit)`);
+            return;
+          }
+
+          let st = rawStartMin;
+          let en = rawEndMin;
+          const overlaps = cov.filter(ex => st < ex.effEndMin && en > ex.effStartMin);
+
+          if (overlaps.length > 0) {
+            if (dir === 'Pergi') {
+              const latestEnd = Math.max(...overlaps.map(o => o.effEndMin));
+              const avail = en - latestEnd;
+              if (avail >= 15) {
+                st = latestEnd;
+                plan.otwNotes.push(`OTW Pergi dipangkas jadi ${avail} mnt agar tidak tabrakan`);
+              } else {
+                plan.otwNotes.push('OTW Pergi dilewati karena mepet jadwal sebelumnya');
+                return;
+              }
+            } else {
+              const earliestStart = Math.min(...overlaps.map(o => o.effStartMin));
+              const avail = earliestStart - st;
+              if (avail >= 15) {
+                en = earliestStart;
+                plan.otwNotes.push(`OTW Pulang dipangkas jadi ${avail} mnt agar tidak tabrakan`);
+              } else {
+                plan.otwNotes.push('OTW Pulang dilewati karena mepet jadwal berikutnya');
+                return;
+              }
+            }
+          }
+
+          const durMins = Math.max(15, en - st);
+          placedTravels.push({
+            id: `tr_${dir === 'Pergi' ? 'go' : 'back'}_${plan.mainId}`,
+            date: targetDate,
+            start_time: formatMinutesWrap(st),
+            end_time: formatMinutesWrap(en),
+            title: `🛵 Perjalanan ${dir} (${plan.preset.label})`,
+            brand_id: 'b_momuung',
+            status: 'Perjalanan',
+            color: travelColor,
+            is_travel_block: true,
+            parent_travel_for: plan.mainId,
+            notes: `Estimasi ${dir === 'Pergi' ? 'OTW' : 'pulang'} ${durMins} mnt`
+          });
+        };
+
+        const placedMainByDate = new Map();
+        placedMains.forEach(m => {
+          if (m.brand_id === 'b_momuung' && m.status === 'LIVE') placedMainByDate.set(m.date, m);
+        });
+
+        dayPlans.forEach(plan => {
+          if (!plan.preset || !plan.mainId) return;
+          const sMin = timeToMinutes(plan.preset.start);
+          const rawEnd = timeToMinutes(plan.preset.end);
+          const prevDateStr = addDaysToDateStr(plan.dateStr, -1);
+          const nextDateStr = addDaysToDateStr(plan.dateStr, 1);
+
+          // Cek shift berdempetan langsung (Shift 3 kemarin 18:00-00:00 -> Shift 4 hari ini 00:00-06:00)
+          const prevMom = placedMainByDate.get(prevDateStr);
+          const nextMom = placedMainByDate.get(nextDateStr);
+          const backToBackFromPrev = Boolean(plan.code === '4' && prevMom && prevMom.end_time === '00:00');
+          const backToBackToNext = Boolean(plan.code === '3' && nextMom && nextMom.start_time === '00:00');
+
+          if (hasGo) {
+            if (backToBackFromPrev) {
+              plan.otwNotes.push('OTW Pergi ditiadakan (nyambung langsung dari Shift 3 kemarin)');
+            } else if (sMin - legMin < 0) {
+              const prevStart = 1440 + (sMin - legMin);
+              tryPlaceOtwLeg(plan, 'Pergi', prevDateStr, prevStart, 1440);
+            } else {
+              tryPlaceOtwLeg(plan, 'Pergi', plan.dateStr, sMin - legMin, sMin);
+            }
+          }
+
+          if (hasBack) {
+            if (backToBackToNext) {
+              plan.otwNotes.push('OTW Pulang ditiadakan (langsung lanjut Shift 4 pukul 00:00)');
+            } else if (plan.preset.end === '00:00') {
+              tryPlaceOtwLeg(plan, 'Pulang', nextDateStr, 0, legMin);
+            } else {
+              tryPlaceOtwLeg(plan, 'Pulang', plan.dateStr, rawEnd, Math.min(1440, rawEnd + legMin));
+            }
+          }
+        });
+
+        // PASS 3: Deteksi Jeda Mepet (< 5 Jam) antar shift kerja pada jadwal akhir
+        const finalSchedules = [...finalBaseKept, ...placedMains, ...placedTravels];
+        const isWorkForGap = (s) => s && !s.is_travel_block && s.status !== 'Perjalanan' && s.status !== 'Tidur' && s.brand_id !== 'b_sleep' && !isOffOrSickEx(s) && s.status !== 'Me Time' && s.brand_id !== 'b_lainlain';
+
+        dayPlans.forEach(plan => {
+          if (!plan.preset || !plan.mainId) return;
+          const sMin = timeToMinutes(plan.preset.start);
+          const eMin = plan.preset.end === '00:00' ? 1440 : timeToMinutes(plan.preset.end);
+          const prevD = addDaysToDateStr(plan.dateStr, -1);
+          const nextD = addDaysToDateStr(plan.dateStr, 1);
+
+          const nearbyWork = [];
+          finalSchedules.forEach(s => {
+            if (!isWorkForGap(s) || s.id === plan.mainId) return;
+            if (s.date !== prevD && s.date !== plan.dateStr && s.date !== nextD) return;
+            const st = timeToMinutes(s.start_time);
+            const rawE = timeToMinutes(s.end_time);
+            const en = rawE <= st ? (rawE === 0 ? 1440 : rawE + 1440) : rawE;
+            const offset = s.date === prevD ? -1440 : (s.date === nextD ? 1440 : 0);
+            nearbyWork.push({ ...s, absS: st + offset, absE: en + offset });
+          });
+
+          const tightHit = nearbyWork.find(w => {
+            const gapBefore = sMin - w.absE;
+            const gapAfter = w.absS - eMin;
+            return (gapBefore >= 0 && gapBefore < 300) || (gapAfter >= 0 && gapAfter < 300);
+          });
+          if (tightHit) {
+            plan.tightBreak = true;
+            const gapM = tightHit.absE <= sMin ? (sMin - tightHit.absE) : (tightHit.absS - eMin);
+            plan.tightBreakNote = `Jeda ${Math.round((gapM / 60) * 10) / 10}j dengan "${tightHit.title}" (${tightHit.start_time}–${tightHit.end_time})`;
+          }
+        });
+
+        const summary = {
+          totalShiftApplied: placedMains.filter(x => x.status === 'LIVE').length,
+          totalOffApplied: placedMains.filter(x => x.status === 'OFF').length,
+          totalOtwApplied: placedTravels.length,
+          skippedHard: dayPlans.filter(p => p.status === 'conflict_hard').length,
+          skippedSoft: dayPlans.filter(p => p.status === 'conflict_soft').length,
+          overriddenHard: dayPlans.filter(p => p.status === 'override_hard').length,
+          overriddenSoft: dayPlans.filter(p => p.status === 'override_soft').length,
+          overriddenPaidCount: dayPlans.filter(p => p.status === 'override_hard' && p.hasPaidBrand).length,
+          pastLockedCount: dayPlans.filter(p => p.status === 'past_locked').length,
+          tightCount: dayPlans.filter(p => p.tightBreak).length,
+          otwAdjustedCount: dayPlans.filter(p => p.otwNotes && p.otwNotes.length > 0).length
+        };
+
+        return { totalDays, tokens, monthPrefix, dayPlans, placedMains, placedTravels, overriddenIds, finalSchedules, summary };
+      };
+
+      const bulkPreviewPlan = useMemo(() => {
+        if (!bulkModalOpen) return null;
+        return simulateBulkMonthPlan(bulkYear, bulkMonth, bulkPatternText, {
+          replaceExisting: bulkReplaceExisting,
+          protectPastDates: bulkProtectPastDates,
+          markOffAsDayOff: bulkMarkOffAsDayOff,
+          travelMinutes: bulkTravelMinutes,
+          travelDirection: bulkTravelDirection,
+          conflictMode: bulkConflictMode,
+          dayOverrides: bulkDayOverrides,
+          tsSeed: 0
+        });
+      }, [
+        bulkModalOpen, bulkYear, bulkMonth, bulkPatternText,
+        bulkReplaceExisting, bulkProtectPastDates, bulkMarkOffAsDayOff,
+        bulkTravelMinutes, bulkTravelDirection, bulkConflictMode, bulkDayOverrides,
+        schedules, brands, realTodayStr, travelColor
+      ]);
+
+      const copyBulkRescheduleWA = (plan, conflictItem) => {
+        const hari = getHariNama(plan.dateStr);
+        const freeRanges = getFreeRangesForDate(plan.dateStr);
+        const brandLbl = conflictItem.brandName || conflictItem.title || 'Kak';
+        const msg =
+          `Halo tim *${brandLbl}* 🙏
+` +
+          `Mohon maaf, jadwal kami pada *${hari}, ${plan.dateStr}* pukul *${conflictItem.start_time}–${conflictItem.end_time} WIB* berbenturan dengan jadwal shift rutin Mom Uung (${plan.preset ? `${plan.preset.start}–${plan.preset.end} WIB` : 'jadwal utama'}).
+
+` +
+          (freeRanges.length > 0
+            ? `Untuk tanggal *${plan.dateStr}*, jam yang masih kosong:
+• ${freeRanges.join(', ')}
+
+`
+            : '') +
+          `Apakah memungkinkan untuk kita geser ke jam tersebut atau ke tanggal terdekat lainnya ya Kak? Terima kasih banyak atas pengertiannya 🙏`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg)
+            .then(() => notify(`📋 Teks WA reschedule untuk "${brandLbl}" disalin!`))
+            .catch(() => notify('⚠️ Gagal menyalin otomatis.'));
+        } else {
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+      };
+
+      const handleUndoLastBulk = () => {
+        if (!isAdmin || !bulkUndoSnapshot || !Array.isArray(bulkUndoSnapshot.prevSchedules)) return;
+        if (!window.confirm(`Kembalikan seluruh jadwal ke kondisi sebelum "${bulkUndoSnapshot.label}"?`)) return;
+        saveSchedulesToCloud(bulkUndoSnapshot.prevSchedules);
+        setBulkUndoSnapshot(null);
+        notify('↺ Jadwal berhasil dikembalikan ke kondisi sebelum Input 1 Bulan terakhir.');
+      };
+
+      const handleApplyBulkMonth = () => {
+        if (!isAdmin) { setPinInputModal(true); return; }
+        const trMin = Number(bulkTravelMinutes) || 0;
+        try { localStorage.setItem('alisya_default_travel_min', String(trMin)); } catch (err) {}
+
+        const plan = simulateBulkMonthPlan(bulkYear, bulkMonth, bulkPatternText, {
+          replaceExisting: bulkReplaceExisting,
+          protectPastDates: bulkProtectPastDates,
+          markOffAsDayOff: bulkMarkOffAsDayOff,
+          travelMinutes: bulkTravelMinutes,
+          travelDirection: bulkTravelDirection,
+          conflictMode: bulkConflictMode,
+          dayOverrides: bulkDayOverrides,
+          tsSeed: Date.now()
+        });
+
+        const totalSkipped = plan.summary.skippedHard + plan.summary.skippedSoft;
+        if (plan.placedMains.length === 0 && totalSkipped > 0) {
+          notify(`🔒 Semua tanggal bentrok (${totalSkipped} hari). Cek panel konflik di bawah untuk pindah shift atau pilih aksi timpa.`);
           return;
         }
-        if (newItems.length === 0) {
-          notify('⚠️ Belum ada kode shift (1/2/3/4) yang diisi.');
+        if (plan.placedMains.length === 0) {
+          notify('⚠️ Belum ada kode shift (1/2/3/4) yang akan disimpan.');
           return;
+        }
+        if (plan.summary.overriddenHard > 0) {
+          const warnMsg = plan.summary.overriddenPaidCount > 0
+            ? `⚠️ PERHATIAN! Ada ${plan.summary.overriddenPaidCount} jadwal berstatus DP MASUK / LUNAS (dan total ${plan.summary.overriddenHard} jadwal brand/OFF) yang akan tertimpa. Yakin lanjutkan?`
+            : `⚠️ Ada ${plan.summary.overriddenHard} jadwal brand/OFF yang akan tertimpa oleh Mom Uung. Lanjutkan?`;
+          if (!window.confirm(warnMsg)) return;
         }
 
-        saveSchedulesToCloud([...baseList, ...newItems]);
+        // Simpan snapshot Undo sebelum menimpa ke Firebase
+        const monthLbl = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(new Date(bulkYear, bulkMonth, 1));
+        setBulkUndoSnapshot({
+          prevSchedules: JSON.parse(JSON.stringify(schedules.filter(s => s && !s.is_public_hold_stub))),
+          label: `Input Bulanan ${monthLbl}`,
+          savedAtWib: getWibParts().hms.slice(0, 5)
+        });
+
+        saveSchedulesToCloud(plan.finalSchedules);
         setCurrentYear(bulkYear);
         setCurrentMonth(bulkMonth);
-        setSelectedDate(`${monthPrefix}01`);
+        setSelectedDate(plan.monthPrefix === realTodayStr.slice(0, 8) ? realTodayStr : `${plan.monthPrefix}01`);
         setBulkModalOpen(false);
-        if (skippedCollisions.length > 0) {
-          notify(`⚡ ${shiftCount} Shift tersimpan! 🔒 ${skippedCollisions.length} tanggal dilewati karena jam sudah terisi.`);
-        } else {
-          notify(`⚡ Sukses! ${shiftCount} Shift Mom Uung${legMin > 0 ? ` + Perjalanan ${legMin}m/arah` : ''}${offCount > 0 ? ` + ${offCount} Hari OFF` : ''} tersimpan!`);
-        }
+        notify(
+          `⚡ ${plan.summary.totalShiftApplied} Shift Mom Uung` +
+          (plan.summary.totalOtwApplied > 0 ? ` + ${plan.summary.totalOtwApplied} blok OTW` : '') +
+          (plan.summary.totalOffApplied > 0 ? ` + ${plan.summary.totalOffApplied} OFF` : '') +
+          ` tersimpan!` +
+          (totalSkipped > 0 ? ` (🔒 ${totalSkipped} bentrok dilewati)` : '') +
+          (plan.summary.overriddenHard + plan.summary.overriddenSoft > 0 ? ` • ${plan.summary.overriddenHard + plan.summary.overriddenSoft} ditimpa` : '')
+        );
       };
 // 🚨 V2.7: State Ceklis Persiapan Studio (15 Menit Sebelum Mulai) & Slot Jam Aktif
       const [standbyChecklist, setStandbyChecklist] = useState({
@@ -2055,11 +2418,7 @@ const handleApplyBulkMonth = () => {
             ? val.filter(Boolean)
             : (val && typeof val === 'object' ? Object.values(val).filter(Boolean) : []);
           list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-          const trimmed = list.slice(0, 200);
-          setAccessLogs(trimmed);
-          if (val && !Array.isArray(val) && typeof val === 'object') {
-            firebaseDb.ref('alisya_access_logs').set(trimmed).catch(() => {});
-          }
+          setAccessLogs(list.slice(0, 250));
         }, onAdminReadErr('access_logs'));
 
         // 🛡️ V18.4: Drain antrean booking publik dari inbox privat ke alisya_schedules secara atomik
@@ -2347,17 +2706,8 @@ const handleApplyBulkMonth = () => {
             isOwnerDevice: taggedOwn
           };
 
-          const refLogs = firebaseDb.ref('alisya_access_logs');
-          if (isAdmin) {
-            await refLogs.transaction(cur => {
-              const currentList = Array.isArray(cur)
-                ? cur.filter(Boolean)
-                : (cur && typeof cur === 'object' ? Object.values(cur).filter(Boolean) : []);
-              return [entry, ...currentList].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 200);
-            });
-          } else {
-            await refLogs.push(entry);
-          }
+          // Selalu gunakan push() agar aman untuk Firebase Rules & tidak memotong batas log kustom dari portofolio.html
+          await firebaseDb.ref('alisya_access_logs').push(entry);
         } catch (e) {}
       };
 
@@ -4531,9 +4881,8 @@ const handleApplyBulkMonth = () => {
             }
             setAdminSessionPin(enteredPin);
             setIsAdmin(true); setPinInputModal(false); setEnteredPin(''); setPinError(false);
-            setIsMyDevice(true);
-            try { localStorage.setItem('alisya_my_device_tag', '1'); } catch (e) {}
-            recordAccessLog('ADMIN_LOGIN_OK', 'Login Admin berhasil');
+            // Jangan otomatis tandai perangkat asing sebagai milik saya saat login PIN (selaras dengan Radar portofolio.html)
+            recordAccessLog('ADMIN_LOGIN_OK', 'Login Admin berhasil (work.html)');
             notify(`🔓 Mode Admin aktif.${authWarning}`);
           } else {
             setPinError(true);
@@ -5065,7 +5414,7 @@ const formatMinutesWrap = (mins) => {
                   h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
                     h('h1', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '17.5px' : '21px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.01em' } }, `${portfolioData.displayName || 'Lisy'} Work Schedule`),
                     isAdmin
-                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V18.0')
+                      ? h('span', { style: { background: '#FDE047', color: '#0F172A', padding: '2.5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 900 } }, '👑 ADMIN • V19.0')
                       : h('span', { style: { background: 'rgba(245,158,11,0.18)', color: '#FDE047', border: '1px solid rgba(251,191,36,0.45)', padding: '2.5px 10px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.04em' } }, 'OFFICIAL PORTAL')
                   ),
                   h('p', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', color: '#94A3B8', marginTop: '2px', fontWeight: 600 } }, t.portalSub)
@@ -5177,6 +5526,13 @@ const formatMinutesWrap = (mins) => {
                 }, lang === 'en' ? '💡 How to Book' : '💡 Cara Booking'),
                 isAdmin && h('button', { className: 'btn btn-soft', onClick: exportCSV }, `📥 ${t.btnExportCSV}`),
                 isAdmin && h('button', { className: 'btn btn-gold', onClick: handleOpenBulkModal }, '⚡ Input 1 Bulan'),
+                isAdmin && bulkUndoSnapshot && h('button', {
+                  type: 'button',
+                  className: 'btn btn-soft',
+                  style: { borderColor: '#F59E0B', color: '#FDE047' },
+                  onClick: handleUndoLastBulk,
+                  title: `Batalkan ${bulkUndoSnapshot.label} (${bulkUndoSnapshot.savedAtWib} WIB)`
+                }, '↺ Undo Bulk'),
                 isAdmin && h('button', {
                   type: 'button',
                   className: `btn ${departureReminderCfg.enabled ? 'btn-emerald' : 'btn-soft'}`,
@@ -7601,107 +7957,350 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             )
           )
         ),
-// ⚡ V2.15: MODAL INPUT CEPAT JADWAL 1 BULAN PENUH (MOM UUNG)
-        bulkModalOpen && (() => {
-          const bulkDaysCount = new Date(bulkYear, bulkMonth + 1, 0).getDate();
-          const parsedTokens = parseBulkShiftTokens(bulkPatternText, bulkDaysCount);
+// ⚡ V19.0: MODAL INPUT CEPAT JADWAL 1 BULAN MOM UUNG v2 (SMART CONFLICT RESOLVER)
+        bulkModalOpen && bulkPreviewPlan && (() => {
+          const bulkDaysCount = bulkPreviewPlan.totalDays;
+          const parsedTokens = bulkPreviewPlan.tokens;
           const countMap = { '1': 0, '2': 0, '3': 0, '4': 0, 'L': 0 };
           parsedTokens.forEach(tk => { if (countMap[tk] !== undefined) countMap[tk]++; });
           const totalShiftWork = countMap['1'] + countMap['2'] + countMap['3'] + countMap['4'];
+          const sum = bulkPreviewPlan.summary;
+          const conflictDays = bulkPreviewPlan.dayPlans.filter(p => p.conflicts && p.conflicts.length > 0);
+          const tightDays = bulkPreviewPlan.dayPlans.filter(p => p.tightBreak);
+          const otwAdjustedDays = bulkPreviewPlan.dayPlans.filter(p => p.otwNotes && p.otwNotes.length > 0);
 
-          return h('div', { className: 'modal-overlay' },
-            h('div', { className: 'modal-box', style: { maxWidth: '560px', display: 'flex', flexDirection: 'column', gap: '11px' } },
-              h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '9px' } },
+          const conflictModes = [
+            { id: 'skip', icon: '🛡️', label: 'Lewati Bentrok (Aman)', desc: 'Lindungi semua jadwal yang sudah ada' },
+            { id: 'override_soft', icon: '✨', label: 'Timpa Non-Brand', desc: 'Geser Tidur/Me Time/OTW, jaga jadwal Brand & DP' },
+            { id: 'force', icon: '⚡', label: 'Prioritas Mom Uung', desc: 'Timpa semua bentrok (+ tombol WA Reschedule)' }
+          ];
+
+          return h('div', {
+            className: 'modal-overlay',
+            onClick: e => { if (e.target === e.currentTarget) setBulkModalOpen(false); }
+          },
+            h('div', { className: 'modal-box', style: { maxWidth: '680px', display: 'flex', flexDirection: 'column', gap: '11px' } },
+              // HEADER
+              h('div', { className: 'flex items-center justify-between gap-2', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '9px' } },
                 h('div', null,
-                  h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#059669', textTransform: 'uppercase' } }, '⚡ BULK IMPORT • 1 KLIK FULL 1 BULAN'),
+                  h('span', { style: { fontSize: '11.5px', fontWeight: 900, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.04em' } }, '⚡ SMART BULK v2 • DETEKSI BENTROK REAL-TIME'),
                   h('h3', { style: { fontSize: '17px', fontWeight: 900, color: '#1E293B', marginTop: '2px' } }, 'Input Cepat Jadwal Bulanan Mom Uung')
                 ),
-                h('button', { className: 'btn btn-soft', onClick: () => setBulkModalOpen(false) }, '✕')
+                h('div', { className: 'flex items-center gap-1-5' },
+                  bulkUndoSnapshot && h('button', {
+                    type: 'button',
+                    className: 'btn btn-soft',
+                    style: { padding: '6px 10px', fontSize: '11.5px', borderColor: '#F59E0B', color: '#92400E', background: '#FFFBEB' },
+                    onClick: handleUndoLastBulk
+                  }, `↺ Undo (${bulkUndoSnapshot.savedAtWib})`),
+                  h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setBulkModalOpen(false) }, '✕')
+                )
               ),
 
-              h('div', { style: { display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '8px' } },
-                h('select', { value: bulkMonth, onChange: e => setBulkMonth(Number(e.target.value)) },
+              // BULAN, TAHUN & TOMBOL MUAT JADWAL EXISTING
+              h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr 0.8fr' : '1.1fr 0.7fr auto', gap: '7px', alignItems: 'center' } },
+                h('select', {
+                  value: bulkMonth,
+                  onChange: e => { setBulkMonth(Number(e.target.value)); setBulkDayOverrides({}); }
+                },
                   Array.from({ length: 12 }).map((_, idx) =>
                     h('option', { key: idx, value: idx }, new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(new Date(2026, idx, 1)))
                   )
                 ),
-                h('select', { className: 'font-mono', value: bulkYear, onChange: e => setBulkYear(Number(e.target.value)) },
+                h('select', {
+                  className: 'font-mono',
+                  value: bulkYear,
+                  onChange: e => { setBulkYear(Number(e.target.value)); setBulkDayOverrides({}); }
+                },
                   [2025, 2026, 2027, 2028, 2029, 2030].map(yr => h('option', { key: yr, value: yr }, yr))
-                )
+                ),
+                h('button', {
+                  type: 'button',
+                  className: 'btn btn-soft',
+                  style: { gridColumn: displayMode === 'mobile' ? '1 / -1' : 'auto', padding: '8.5px 12px', fontSize: '12px', background: '#EFF6FF', color: '#1D4ED8', borderColor: '#93C5FD' },
+                  onClick: () => handleLoadExistingMonthToBulk(bulkYear, bulkMonth, false)
+                }, '📥 Muat Jadwal Bulan Ini')
               ),
 
+              // TEXTAREA INPUT EXCEL / KODE
               h('div', null,
-                h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } },
-                  `Tempel baris Excel atau ketik kode Tgl 1–${bulkDaysCount} (1/2/3/4 = Shift, L = Libur):`
+                h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } },
+                  `Tempel baris Excel atau ketik kode Tgl 1–${bulkDaysCount} (1/2/3/4 atau S1–S4 = Shift, L = Libur):`
                 ),
                 h('textarea', {
                   rows: 2,
                   className: 'font-mono',
                   placeholder: 'Contoh: 4,4,L,3,3,2,1,L,2,1,4,4,L,3,3,2,1,L,2,1,4,4,L,3,3,2,1,L,2,1,4',
                   value: bulkPatternText,
-                  onChange: e => setBulkPatternText(e.target.value),
+                  onChange: e => { setBulkPatternText(e.target.value); setBulkDayOverrides({}); },
                   style: { width: '100%', fontSize: '13px' }
                 })
               ),
 
+              // RINGKASAN REAL-TIME (AMAN / BENTROK / TIMPA / MEPET)
               h('div', {
                 className: 'flex flex-wrap items-center justify-between gap-1-5',
-                style: { background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '11px', padding: '7px 10px', fontSize: '12px', fontWeight: 800 }
+                style: { background: '#FAF7F2', border: '1.5px solid #E5DDD0', borderRadius: '11px', padding: '8px 11px', fontSize: '11.5px', fontWeight: 800 }
               },
-                h('span', { style: { color: '#065F46' } }, `✅ Kerja: ${totalShiftWork} Hari`),
-                h('span', { style: { color: '#BE123C' } }, `🔴 Libur: ${countMap['L']}`),
-                h('span', { className: 'font-mono', style: { color: '#0F172A' } },
-                  `S1:${countMap['1']} | S2:${countMap['2']} | S3:${countMap['3']} | S4:${countMap['4']}`
+                h('div', { className: 'flex flex-wrap items-center gap-2' },
+                  h('span', { style: { color: '#065F46' } }, `✅ Masuk: ${sum.totalShiftApplied} Shift`),
+                  (sum.skippedHard + sum.skippedSoft) > 0 && h('span', { style: { color: '#BE123C', background: '#FFE4E6', padding: '1px 7px', borderRadius: '999px' } }, `🔴 Dilewati: ${sum.skippedHard + sum.skippedSoft}`),
+                  (sum.overriddenHard + sum.overriddenSoft) > 0 && h('span', { style: { color: '#92400E', background: '#FEF3C7', padding: '1px 7px', borderRadius: '999px' } }, `⚡ Timpa: ${sum.overriddenHard + sum.overriddenSoft}`),
+                  sum.tightCount > 0 && h('span', { style: { color: '#B45309' } }, `🟡 Mepet: ${sum.tightCount}`),
+                  sum.pastLockedCount > 0 && h('span', { style: { color: '#64748B' } }, `🔒 Lewat: ${sum.pastLockedCount}`)
+                ),
+                h('span', { className: 'font-mono', style: { color: '#0F172A', fontSize: '11px' } },
+                  `S1:${countMap['1']} | S2:${countMap['2']} | S3:${countMap['3']} | S4:${countMap['4']} | L:${countMap['L']}`
                 )
               ),
 
-              h('div', null,
-                h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#B45309', marginBottom: '5px' } },
-                  'Pratinjau Tanggal (Klik kotak mana saja untuk ganti shift):'
-                ),
-                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px' } },
-                  Array.from({ length: bulkDaysCount }).map((_, idx) => {
-                    const code = parsedTokens[idx] || '';
-                    const isOff = code === 'L';
-                    const p = MOMUUNG_SHIFT_PRESETS[code];
+              // PILIHAN ATURAN TABRAKAN GLOBAL
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px' } },
+                h('div', { style: { fontSize: '11.5px', fontWeight: 900, color: '#1E293B' } }, '🧭 Aturan Jika Terjadi Tabrakan Jadwal:'),
+                h('div', { style: { display: 'grid', gridTemplateColumns: displayMode === 'mobile' ? '1fr' : 'repeat(3, 1fr)', gap: '6px' } },
+                  conflictModes.map(cm => {
+                    const active = bulkConflictMode === cm.id;
                     return h('button', {
-                      key: idx,
+                      key: cm.id,
                       type: 'button',
-                      onClick: () => handleCycleBulkDay(idx, bulkDaysCount),
+                      onClick: () => { setBulkConflictMode(cm.id); setBulkDayOverrides({}); },
                       style: {
-                        padding: '5px 2px', borderRadius: '8px',
-                        background: p ? p.bg : isOff ? '#FFE4E6' : '#FFFFFF',
-                        color: p ? p.col : isOff ? '#BE123C' : '#64748B',
-                        border: `1.5px solid ${p ? '#22C55E' : isOff ? '#FDA4AF' : '#CBD5E1'}`,
-                        display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.15
+                        textAlign: 'left',
+                        padding: '8px 10px',
+                        borderRadius: '11px',
+                        background: active ? '#0F172A' : '#FFFFFF',
+                        color: active ? '#FDE047' : '#0F172A',
+                        border: `1.5px solid ${active ? '#F59E0B' : '#CBD5E1'}`,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '2px'
                       }
                     },
-                      h('span', { style: { fontSize: '12.5px', opacity: 0.75, fontWeight: 800 } }, idx + 1),
-                      h('span', { className: 'font-mono', style: { fontSize: '13px', fontWeight: 900 } }, code || '-')
+                      h('span', { style: { fontSize: '12px', fontWeight: 900 } }, `${cm.icon} ${cm.label}`),
+                      h('span', { style: { fontSize: '10.5px', fontWeight: 600, color: active ? '#CBD5E1' : '#64748B', lineHeight: 1.3 } }, cm.desc)
                     );
                   })
                 )
               ),
 
-              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '11px', padding: '8px 10px' } },
-                h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12.5px', fontWeight: 800, color: '#0F172A', cursor: 'pointer' } },
-                  h('input', { type: 'checkbox', checked: bulkReplaceExisting, onChange: e => setBulkReplaceExisting(e.target.checked) }),
-                  'Ganti jadwal Mom Uung lama di bulan ini (jadwal AquaPress/brand lain tetap aman)'
+              // PRATINJAU KALENDER 1–31 DENGAN INDIKATOR WARNA KONFLIK
+              h('div', null,
+                h('div', { className: 'flex items-center justify-between flex-wrap gap-1', style: { marginBottom: '5px' } },
+                  h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#B45309' } }, 'Pratinjau 1 Bulan (Klik tanggal untuk ganti shift):'),
+                  h('div', { className: 'flex items-center gap-2 flex-wrap', style: { fontSize: '10.5px', fontWeight: 800, color: '#475569' } },
+                    h('span', null, '🟢 Aman'),
+                    h('span', null, '🔴 Bentrok'),
+                    h('span', null, '🟠 Timpa/OTW'),
+                    h('span', null, '🟡 Mepet'),
+                    h('span', null, '🔒 Lewat')
+                  )
                 ),
-                h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12.5px', fontWeight: 800, color: '#9F1239', cursor: 'pointer' } },
-                  h('input', { type: 'checkbox', checked: bulkMarkOffAsDayOff, onChange: e => setBulkMarkOffAsDayOff(e.target.checked) }),
-                  'Tandai kode "L" sebagai DAY OFF penuh (biarkan tidak dicentang jika hari libur Mom Uung boleh di-booking brand lain)'
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px' } },
+                  bulkPreviewPlan.dayPlans.map((plan, idx) => {
+                    const code = plan.code || '';
+                    const p = plan.preset;
+                    const isLockedPast = plan.status === 'past_locked';
+                    const isConflictHard = plan.status === 'conflict_hard';
+                    const isConflictSoft = plan.status === 'conflict_soft';
+                    const isOverrideAny = plan.status === 'override_hard' || plan.status === 'override_soft';
+                    const hasOtwNote = plan.otwNotes && plan.otwNotes.length > 0;
+                    const isOff = code === 'L';
+
+                    let bgCol = p ? p.bg : isOff ? '#FFF1F2' : '#FFFFFF';
+                    let txtCol = p ? p.col : isOff ? '#BE123C' : '#64748B';
+                    let brCol = p ? '#22C55E' : isOff ? '#FDA4AF' : '#CBD5E1';
+                    let dotMark = '';
+
+                    if (isLockedPast) {
+                      bgCol = '#F1F5F9'; txtCol = '#64748B'; brCol = '#CBD5E1'; dotMark = '🔒';
+                    } else if (isConflictHard) {
+                      bgCol = '#FEE2E2'; txtCol = '#991B1B'; brCol = '#DC2626'; dotMark = '🔴';
+                    } else if (isConflictSoft) {
+                      bgCol = '#FFEDD5'; txtCol = '#9A3412'; brCol = '#F97316'; dotMark = '🟠';
+                    } else if (isOverrideAny) {
+                      bgCol = '#FEF3C7'; txtCol = '#92400E'; brCol = '#D97706'; dotMark = '⚡';
+                    } else if (plan.tightBreak) {
+                      brCol = '#F59E0B'; dotMark = '🟡';
+                    } else if (hasOtwNote) {
+                      dotMark = '🛵';
+                    }
+
+                    const titleTip = isLockedPast
+                      ? `Tgl ${plan.day}: Tanggal sudah lewat (dilindungi)`
+                      : plan.conflicts.length > 0
+                        ? `Tgl ${plan.day}: Bentrok dengan ${plan.conflicts.map(c => `${c.title} (${c.start_time}-${c.end_time})`).join(', ')}`
+                        : (plan.tightBreakNote || (plan.otwNotes.join('; ') || `Tgl ${plan.day}: ${p ? p.label : 'Libur/Kosong'}`));
+
+                    return h('button', {
+                      key: idx,
+                      type: 'button',
+                      disabled: isLockedPast,
+                      title: titleTip,
+                      onClick: () => handleCycleBulkDay(idx, bulkDaysCount),
+                      style: {
+                        position: 'relative',
+                        padding: '5px 2px',
+                        borderRadius: '8px',
+                        background: bgCol,
+                        color: txtCol,
+                        border: `1.5px solid ${brCol}`,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        lineHeight: 1.15,
+                        opacity: isLockedPast ? 0.72 : 1
+                      }
+                    },
+                      dotMark && h('span', { style: { position: 'absolute', top: '2px', right: '2px', fontSize: '8.5px', lineHeight: 1 } }, dotMark),
+                      h('span', { style: { fontSize: '11.5px', opacity: 0.78, fontWeight: 800 } }, plan.day),
+                      h('span', { className: 'font-mono', style: { fontSize: '12.5px', fontWeight: 900 } },
+                        isLockedPast ? (plan.existingMomCode || '—') : (code || '-')
+                      )
+                    );
+                  })
                 )
               ),
-h('div', {
+
+              // PANEL RESOLUSI KONFLIK INTERAKTIF (HANYA MUNCUL JIKA ADA TABRAKAN!)
+              conflictDays.length > 0 && h('div', {
+                style: {
+                  background: '#FFF8F8',
+                  border: '1.5px solid #FCA5A5',
+                  borderRadius: '13px',
+                  padding: '10px 12px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                  maxHeight: '220px',
+                  overflowY: 'auto'
+                }
+              },
+                h('div', { className: 'flex items-center justify-between flex-wrap gap-1' },
+                  h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#991B1B' } },
+                    `🚨 Rincian ${conflictDays.length} Tanggal Bentrok (Pilih Solusi Cepat per Tanggal):`
+                  ),
+                  sum.overriddenPaidCount > 0 && h('span', {
+                    style: { fontSize: '10.5px', fontWeight: 900, background: '#DC2626', color: '#FFFFFF', padding: '2px 8px', borderRadius: '999px' }
+                  }, `⚠️ ${sum.overriddenPaidCount} Jadwal DP/Lunas Akan Tertimpa!`)
+                ),
+                conflictDays.map(plan => {
+                  const isOverriding = plan.decision === 'override';
+                  const firstBrandConflict = plan.conflicts.find(c => c.cls === 'paid_brand' || c.cls === 'brand' || c.cls === 'pending');
+                  return h('div', {
+                    key: `cf_${plan.day}`,
+                    style: {
+                      background: '#FFFFFF',
+                      border: `1.5px solid ${isOverriding ? '#F59E0B' : (plan.hasHardBrand ? '#FCA5A5' : '#FDBA74')}`,
+                      borderLeft: `4px solid ${isOverriding ? '#D97706' : (plan.hasHardBrand ? '#DC2626' : '#F97316')}`,
+                      borderRadius: '10px',
+                      padding: '8px 10px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px'
+                    }
+                  },
+                    h('div', { className: 'flex items-center justify-between flex-wrap gap-1' },
+                      h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#0F172A' } },
+                        `Tgl ${plan.day} (${getHariNama(plan.dateStr)}) • `,
+                        h('span', { style: { color: '#065F46' } }, plan.preset ? `S${plan.code} (${plan.preset.start}–${plan.preset.end})` : 'OFF Penuh')
+                      ),
+                      h('span', {
+                        style: {
+                          fontSize: '10px', fontWeight: 900, padding: '2px 7px', borderRadius: '999px',
+                          background: isOverriding ? '#FEF3C7' : '#FFE4E6',
+                          color: isOverriding ? '#92400E' : '#9F1239'
+                        }
+                      }, isOverriding ? '⚡ Akan Ditimpa' : '🛡️ Akan Dilewati')
+                    ),
+                    h('div', { className: 'flex flex-wrap gap-1' },
+                      plan.conflicts.map((cf, cIdx) => h('span', {
+                        key: cIdx,
+                        className: 'font-mono',
+                        style: {
+                          fontSize: '11px', fontWeight: 800, padding: '2px 7px', borderRadius: '6px',
+                          background: cf.cls === 'paid_brand' ? '#FEF2F2' : cf.cls === 'soft' ? '#F1F5F9' : '#FFF7ED',
+                          color: cf.cls === 'paid_brand' ? '#B91C1C' : cf.cls === 'soft' ? '#475569' : '#9A3412',
+                          border: `1px solid ${cf.cls === 'paid_brand' ? '#F87171' : '#CBD5E1'}`
+                        }
+                      }, `${cf.cls === 'paid_brand' ? '💎 DP/Lunas: ' : cf.cls === 'pending' ? '⏳ Pending: ' : ''}${cf.title} (${cf.start_time}–${cf.end_time})`))
+                    ),
+                    // Tombol Aksi Cepat per Tanggal Konflik
+                    h('div', { className: 'flex flex-wrap items-center gap-1' },
+                      plan.freeAltShifts.slice(0, 3).map(altK => h('button', {
+                        key: altK,
+                        type: 'button',
+                        className: 'btn',
+                        style: { padding: '3.5px 8px', fontSize: '11px', background: '#ECFDF5', color: '#065F46', borderColor: '#6EE7B7' },
+                        onClick: () => handleSetBulkDayCode(plan.day - 1, bulkDaysCount, altK)
+                      }, `Ganti ke S${altK} (${MOMUUNG_SHIFT_PRESETS[altK].start.slice(0, 2)}–${MOMUUNG_SHIFT_PRESETS[altK].end.slice(0, 2)}) ✓`)),
+                      h('button', {
+                        type: 'button',
+                        className: 'btn btn-soft',
+                        style: { padding: '3.5px 8px', fontSize: '11px' },
+                        onClick: () => handleSetBulkDayCode(plan.day - 1, bulkDaysCount, 'L')
+                      }, 'Jadikan L'),
+                      h('button', {
+                        type: 'button',
+                        className: 'btn',
+                        style: {
+                          padding: '3.5px 8px', fontSize: '11px',
+                          background: isOverriding ? '#F1F5F9' : '#FEF3C7',
+                          color: isOverriding ? '#334155' : '#92400E',
+                          borderColor: isOverriding ? '#CBD5E1' : '#F59E0B'
+                        },
+                        onClick: () => setBulkDayOverrides(prev => ({ ...prev, [plan.day]: isOverriding ? 'skip' : 'override' }))
+                      }, isOverriding ? '🛡️ Batalkan Timpa' : '⚡ Timpa Tgl Ini'),
+                      firstBrandConflict && h('button', {
+                        type: 'button',
+                        className: 'btn',
+                        style: { padding: '3.5px 8px', fontSize: '11px', background: '#0F172A', color: '#FDE047', borderColor: '#F59E0B' },
+                        onClick: () => copyBulkRescheduleWA(plan, firstBrandConflict)
+                      }, '📲 Salin WA Reschedule')
+                    )
+                  );
+                })
+              ),
+
+              // INFO RINGKAS JEDA MEPET / PENYESUAIAN OTW OTOMATIS
+              (tightDays.length > 0 || otwAdjustedDays.length > 0) && h('div', {
+                style: { background: '#FFFBEB', border: '1px solid #FCD34D', borderRadius: '11px', padding: '8px 10px', fontSize: '11.5px', color: '#78350F', display: 'flex', flexDirection: 'column', gap: '4px' }
+              },
+                tightDays.length > 0 && h('div', null,
+                  h('strong', null, `🟡 Jeda Mepet (< 5 Jam) di ${tightDays.length} tgl: `),
+                  tightDays.slice(0, 4).map(td => `Tgl ${td.day} (${td.tightBreakNote})`).join(' • ')
+                ),
+                otwAdjustedDays.length > 0 && h('div', null,
+                  h('strong', null, `🛵 OTW Disesuaikan Otomatis (${otwAdjustedDays.length} tgl): `),
+                  otwAdjustedDays.slice(0, 3).map(od => `Tgl ${od.day}: ${od.otwNotes[0]}`).join(' • ')
+                )
+              ),
+
+              // CHECKBOX PENGATURAN PROTEKSI & OFF
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '11px', padding: '8px 10px' } },
+                h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12px', fontWeight: 800, color: '#065F46', cursor: 'pointer' } },
+                  h('input', { type: 'checkbox', checked: bulkProtectPastDates, onChange: e => setBulkProtectPastDates(e.target.checked) }),
+                  `🔒 Jangan ubah tanggal sebelum hari ini (${realTodayStr}) — jaga catatan & histori GMV`
+                ),
+                h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12px', fontWeight: 800, color: '#0F172A', cursor: 'pointer' } },
+                  h('input', { type: 'checkbox', checked: bulkReplaceExisting, onChange: e => setBulkReplaceExisting(e.target.checked) }),
+                  'Ganti jadwal Mom Uung lama di bulan ini (termasuk blok OTW lintas bulan; jadwal brand lain tetap aman)'
+                ),
+                h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12px', fontWeight: 800, color: '#9F1239', cursor: 'pointer' } },
+                  h('input', { type: 'checkbox', checked: bulkMarkOffAsDayOff, onChange: e => setBulkMarkOffAsDayOff(e.target.checked) }),
+                  'Tandai kode "L" sebagai DAY OFF penuh (biarkan kosong agar hari libur Mom Uung tetap bisa di-booking brand lain)'
+                )
+              ),
+
+              // PENGATURAN OTW PERJALANAN (2-PASS ANTI-BENTROK SHIFT 3 -> SHIFT 4)
+              h('div', {
                 style: {
                   background: '#FFF7ED', border: '1.5px solid #FDBA74', borderRadius: '11px',
                   padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: '6px'
                 }
               },
-                h('div', { className: 'flex items-center justify-between', style: { fontSize: '12px', fontWeight: 900, color: '#9A3412' } },
-                  h('span', null, '🛵 Estimasi Perjalanan Kos (Otomatis Semua Shift)'),
-                  bulkTravelMinutes > 0 && h('span', { className: 'font-mono', style: { background: '#FDBA74', color: '#431407', padding: '1px 7px', borderRadius: '999px' } },
+                h('div', { className: 'flex items-center justify-between flex-wrap gap-1', style: { fontSize: '12px', fontWeight: 900, color: '#9A3412' } },
+                  h('span', null, '🛵 Estimasi Perjalanan Kos (Otomatis 2-Pass • Aman S3→S4)'),
+                  bulkTravelMinutes > 0 && h('span', { className: 'font-mono', style: { background: '#FDBA74', color: '#431407', padding: '1px 7px', borderRadius: '999px', fontSize: '11px' } },
                     bulkTravelDirection === 'rt'
                       ? `PP ${bulkTravelMinutes} mnt (${Math.floor(bulkTravelMinutes / 2)}m pergi + ${Math.floor(bulkTravelMinutes / 2)}m pulang)`
                       : `${bulkTravelMinutes} mnt (${bulkTravelDirection === 'go' ? 'Pergi' : 'Pulang'})`
@@ -7725,15 +8324,17 @@ h('div', {
                   )
                 )
               ),
-              
+
+              // TOMBOL AKSI BAWAH
               h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: '8px', marginTop: '2px' } },
-                h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setBulkPatternText('') }, '🗑️ Bersihkan'),
+                h('button', { type: 'button', className: 'btn btn-soft', onClick: () => { setBulkPatternText(''); setBulkDayOverrides({}); } }, '🗑️ Bersihkan'),
                 h('button', {
                   type: 'button',
                   className: 'btn btn-pink',
-                  style: { padding: '10px', fontSize: '12px' },
+                  disabled: sum.totalShiftApplied === 0 && sum.totalOffApplied === 0,
+                  style: { padding: '10px', fontSize: '12.5px' },
                   onClick: handleApplyBulkMonth
-                }, `⚡ Simpan ${totalShiftWork} Shift ke Cloud`)
+                }, `⚡ Simpan ${sum.totalShiftApplied} Shift${sum.totalOffApplied > 0 ? ` + ${sum.totalOffApplied} OFF` : ''} ke Cloud`)
               )
             )
           );
@@ -7911,8 +8512,51 @@ h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' 
         )
       );
     }
+    class AppErrorBoundary extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+      }
+      static getDerivedStateFromError() {
+        return { hasError: true };
+      }
+      componentDidCatch(err) {
+        console.error('[V19 WorkApp ErrorBoundary]', err);
+      }
+      render() {
+        if (this.state.hasError) {
+          return React.createElement('div', {
+            style: {
+              minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              padding: '24px', background: '#EDE8DF', fontFamily: '"Plus Jakarta Sans", sans-serif'
+            }
+          },
+            React.createElement('div', {
+              style: {
+                maxWidth: '420px', width: '100%', background: '#FFFFFF', border: '1px solid #DFD7C8',
+                borderRadius: '20px', padding: '28px 24px', textAlign: 'center',
+                boxShadow: '0 20px 44px rgba(17, 21, 30, 0.08)'
+              }
+            },
+              React.createElement('div', { style: { fontSize: '26px', marginBottom: '10px', color: '#B48336' } }, '✦'),
+              React.createElement('h2', { style: { fontSize: '18px', fontWeight: 800, color: '#141821', marginBottom: '8px' } }, 'Halaman Perlu Dimuat Ulang'),
+              React.createElement('p', { style: { fontSize: '13px', color: '#475569', lineHeight: 1.55, marginBottom: '18px' } }, 'Terjadi gangguan sementara saat merender jadwal. Klik tombol di bawah untuk menyegarkan tampilan.'),
+              React.createElement('button', {
+                type: 'button',
+                onClick: () => window.location.reload(),
+                style: {
+                  padding: '10px 20px', borderRadius: '11px', background: '#141821', color: '#EED19A',
+                  border: '1px solid #C89B54', fontWeight: 700, fontSize: '13px', cursor: 'pointer'
+                }
+              }, 'Muat Ulang Halaman')
+            )
+          );
+        }
+        return this.props.children;
+      }
+    }
     const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(React.createElement(WorkApp));
+    root.render(React.createElement(AppErrorBoundary, null, React.createElement(WorkApp)));
   </script>
 </body>
 </html>
