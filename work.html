@@ -920,7 +920,7 @@
     /* ✨ V16.3-PRO: EXECUTIVE SESSION CARDS, RADAR METRICS & COMPACT MOBILITY ROWS */
     .radar-kpi-strip {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
       margin-top: 14px;
     }
@@ -1035,10 +1035,10 @@
       border: 1px solid #F59E0B;
     }
     @media (max-width: 640px) {
-      .radar-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
-      .radar-kpi-box { padding: 8px 9px; border-radius: 12px; }
-      .radar-kpi-lbl { font-size: 9.5px; letter-spacing: 0.02em; }
-      .radar-kpi-val { font-size: 13px; }
+      .radar-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+      .radar-kpi-box { padding: 9px 10px; border-radius: 12px; }
+      .radar-kpi-lbl { font-size: 10px; letter-spacing: 0.02em; }
+      .radar-kpi-val { font-size: 13.5px; }
       .radar-card { padding: 14px 14px; border-radius: 18px; }
       .exec-card { padding: 13px 14px; border-radius: 16px; }
       .session-card-item { padding: 11px 12px 11px 16px; border-radius: 14px; }
@@ -1272,8 +1272,8 @@
       { id: 'b_booking_wa', name: 'Partner / Brand Lain', emoji: '🤝', color: '#93C5FD' },
       { id: 'b_konten', name: 'Produksi Konten', emoji: '🎬', color: '#7C3AED' },
       { id: 'b_sleep', name: 'Istirahat & Tidur', emoji: '😴', color: '#4F46E5' },
-      { id: 'b_sakit', name: 'Izin Medis / Sakit', emoji: '🤒', color: '#EF4444' },
-      { id: 'b_lainlain', name: 'Agenda Pribadi', emoji: '🌿', color: '#EC4899' },
+      { id: 'b_sakit', name: 'Dokter / Sakit', emoji: '🩺', color: '#EF4444' },
+      { id: 'b_lainlain', name: 'Agenda Pribadi / Keluar', emoji: '🌿', color: '#EC4899' },
       { id: 'b_pribadi', name: 'Libur (Day Off)', emoji: '☕', color: '#EF4444' },
       { id: 'b_meeting_color', name: 'Briefing / Meeting', emoji: '📋', color: '#FACC15' },
       { id: 'b_event_color', name: 'Event / Kunjungan', emoji: '🎟️', color: '#14B8A6' }
@@ -1287,9 +1287,11 @@
       { value: 'Meeting', label: 'Briefing / Meeting Brand', group: 'work', titlePrefix: 'Briefing & Meeting', standaloneTitle: 'Briefing & Koordinasi' },
       { value: 'Event', label: 'Event / Kunjungan Brand', group: 'work', titlePrefix: 'Event & Visit', standaloneTitle: 'Event / Kunjungan Brand' },
       { value: 'Tidur', label: 'Istirahat / Tidur', group: 'personal', standaloneTitle: 'Istirahat / Tidur', linkedBrandId: 'b_sleep' },
-      { value: 'Me Time', label: 'Agenda Pribadi / Me Time', group: 'personal', standaloneTitle: 'Agenda Pribadi', linkedBrandId: 'b_lainlain' },
-      { value: 'OFF', label: 'Libur (Day Off)', group: 'personal', standaloneTitle: 'Libur (Day Off)', linkedBrandId: 'b_pribadi' },
-      { value: 'Sakit / Medis', label: 'Izin Medis / Sakit', group: 'personal', standaloneTitle: 'Izin Medis / Sakit', linkedBrandId: 'b_sakit' }
+      { value: 'Agenda Keluar', label: 'Agenda Keluar / Urusan', group: 'personal', standaloneTitle: 'Agenda Keluar', linkedBrandId: 'b_lainlain' },
+      { value: 'Me Time', label: 'Pribadi / Me Time', group: 'personal', standaloneTitle: 'Agenda Pribadi', linkedBrandId: 'b_lainlain' },
+      { value: 'Dokter / Periksa', label: 'Dokter / Periksa', group: 'personal', standaloneTitle: 'Periksa / Kontrol Dokter', linkedBrandId: 'b_sakit' },
+      { value: 'Sakit', label: 'Sakit', group: 'personal', standaloneTitle: 'Sakit / Istirahat', linkedBrandId: 'b_sakit' },
+      { value: 'OFF', label: 'Libur (Day Off)', group: 'personal', standaloneTitle: 'Libur (Day Off)', linkedBrandId: 'b_pribadi' }
     ];
 
     const INITIAL_SCHEDULES = [
@@ -1760,7 +1762,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         const dayOverrides = opts.dayOverrides || {};
         const tsSeed = opts.tsSeed || 1;
 
-        const isOffOrSickEx = (s) => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit';
+        const isOffOrSickEx = (s) => isAllDayOffItem(s);
         const classifySchedule = (s) => {
           if (!s) return 'soft';
           if (isOffOrSickEx(s)) return 'off_sick';
@@ -2375,15 +2377,25 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const BRAND_TO_DEFAULT_STATUS = {
         b_konten: 'Konten',
         b_sleep: 'Tidur',
-        b_lainlain: 'Me Time',
+        b_lainlain: 'Agenda Keluar',
         b_pribadi: 'OFF',
-        b_sakit: 'Sakit / Medis'
+        b_sakit: 'Dokter / Periksa'
       };
       const STATUS_TO_LINKED_BRAND = {
         Tidur: 'b_sleep',
+        'Agenda Keluar': 'b_lainlain',
         'Me Time': 'b_lainlain',
         OFF: 'b_pribadi',
+        'Dokter / Periksa': 'b_sakit',
+        Sakit: 'b_sakit',
         'Sakit / Medis': 'b_sakit'
+      };
+      const isAllDayOffItem = (s) => {
+        if (!s) return false;
+        if (s.status === 'OFF') return true;
+        const isFullDayRange = s.start_time === '00:00' && (s.end_time === '23:59' || s.end_time === '00:00');
+        if (isFullDayRange && (s.status === 'Sakit' || s.status === 'SAKIT' || s.status === 'Sakit / Medis')) return true;
+        return false;
       };
 
       const buildAutoScheduleTitle = (brandId, statusVal, customNameOverride = '') => {
@@ -2422,7 +2434,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           let nextStatus = prevStatus;
           if (BRAND_TO_DEFAULT_STATUS[nextBrandId]) {
             nextStatus = BRAND_TO_DEFAULT_STATUS[nextBrandId];
-          } else if (['Tidur', 'Me Time', 'OFF', 'Sakit / Medis'].includes(prevStatus)) {
+          } else if (['Tidur', 'Agenda Keluar', 'Me Time', 'OFF', 'Dokter / Periksa', 'Sakit', 'Sakit / Medis'].includes(prevStatus)) {
             nextStatus = 'LIVE';
           }
           const bObj = nextBrandId === '__NEW_BRAND__' ? null : brands.find(b => b.id === nextBrandId);
@@ -2637,17 +2649,22 @@ const [pinInputModal, setPinInputModal] = useState(false);
                 b_booking_wa: 'Partner / Brand Lain',
                 b_konten: 'Produksi Konten',
                 b_sleep: 'Istirahat & Tidur',
-                b_sakit: 'Izin Medis / Sakit',
-                b_lainlain: 'Agenda Pribadi',
+                b_sakit: 'Dokter / Sakit',
+                b_lainlain: 'Agenda Pribadi / Keluar',
                 b_pribadi: 'Libur (Day Off)'
               };
               const oldSystemLabels = [
                 'Moell', 'Partner / Booking WA', 'Take Konten Video Affiliate',
-                'Jam Tidur / Istirahat', 'Sakit / Izin Medis', 'Me Time', 'Agenda Pribadi & OFF'
+                'Jam Tidur / Istirahat', 'Sakit / Izin Medis', 'Izin Medis / Sakit',
+                'Me Time', 'Agenda Pribadi', 'Agenda Pribadi & OFF'
               ];
               if (legacyRenames[nextB.id] && nextB.name !== legacyRenames[nextB.id] && (nextB.id === 'b_moell' || oldSystemLabels.includes(nextB.name))) {
                 needsSync = true;
                 nextB.name = legacyRenames[nextB.id];
+              }
+              if (nextB.id === 'b_sakit' && nextB.emoji === '🤒') {
+                needsSync = true;
+                nextB.emoji = '🩺';
               }
               return nextB;
             });
@@ -2816,7 +2833,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           const eMin = timeToMinutes(pendingItem.end_time) <= sMin ? 1440 : timeToMinutes(pendingItem.end_time);
           return base.some(s => {
             if (!s || s.date !== pendingItem.date) return false;
-            if (s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit') return true;
+            if (isAllDayOffItem(s)) return true;
             const st = timeToMinutes(s.start_time);
             const en = timeToMinutes(s.end_time) <= st ? 1440 : timeToMinutes(s.end_time);
             return sMin < en && eMin > st;
@@ -3062,51 +3079,78 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
       const liveTracker = useMemo(() => {
         const prevDateStr = addDaysToDateStr(realTodayStr, -1);
-        const todayList = [];
+        const todayAll = [];
+        let isDayOffToday = false;
         schedules.forEach(s => {
-          if (!s || s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit') return;
+          if (!s || !s.date) return;
+          if (s.date === realTodayStr && isAllDayOffItem(s)) {
+            isDayOffToday = true;
+            return;
+          }
           const sM = timeToMinutes(s.start_time);
           const rawE = timeToMinutes(s.end_time);
           const crosses = rawE > 0 && rawE < sM;
           if (s.date === realTodayStr) {
-            todayList.push({ ...s, effStartMin: sM, effEndMin: rawE <= sM ? 1440 : rawE });
+            todayAll.push({ ...s, effStartMin: sM, effEndMin: rawE <= sM ? 1440 : rawE });
           } else if (s.date === prevDateStr && crosses) {
-            todayList.push({ ...s, effStartMin: 0, effEndMin: rawE, isOvernightCarry: true });
+            todayAll.push({ ...s, effStartMin: 0, effEndMin: rawE, isOvernightCarry: true });
           }
         });
-        todayList.sort((a, b) => a.effStartMin - b.effStartMin);
+        todayAll.sort((a, b) => a.effStartMin - b.effStartMin);
+
+        // Agenda utama hari ini (tanpa blok OTW agar hitungan progres sesi akurat; OTW tetap terdeteksi jika sedang aktif)
+        const todayList = todayAll.filter(s => !s.is_travel_block && s.status !== 'Perjalanan');
 
         const nowTotalSeconds = wibNow.nowTotalSeconds;
-        let activeItem = null, nextItem = null, completedCount = 0;
+        let activeItem = null, nextItem = null, lastCompletedItem = null, completedCount = 0;
 
-        todayList.forEach(item => {
+        // Cek item aktif sekarang (prioritaskan agenda utama, lalu OTW jika sedang di jalan)
+        todayAll.forEach(item => {
           const sSec = (Number(item.effStartMin) || 0) * 60;
           const eSec = (Number(item.effEndMin) || 1440) * 60;
-
           if (nowTotalSeconds >= sSec && nowTotalSeconds < eSec) {
             const remSec = eSec - nowTotalSeconds;
             const totalDurSec = Math.max(1, eSec - sSec);
             const sessionPct = Math.min(100, Math.max(0, (((nowTotalSeconds - sSec) / totalDurSec) * 100).toFixed(1)));
-            activeItem = { ...item, endSec: eSec, remainingSec: remSec, remainingHMS: formatSecondsToHMS(remSec), sessionPct };
-          } else if (nowTotalSeconds >= eSec) {
+            const cand = { ...item, endSec: eSec, remainingSec: remSec, remainingHMS: formatSecondsToHMS(remSec), sessionPct };
+            if (!activeItem || (activeItem.is_travel_block && !cand.is_travel_block)) {
+              activeItem = cand;
+            }
+          }
+        });
+
+        todayList.forEach(item => {
+          const sSec = (Number(item.effStartMin) || 0) * 60;
+          const eSec = (Number(item.effEndMin) || 1440) * 60;
+          if (nowTotalSeconds >= eSec) {
             completedCount++;
+            lastCompletedItem = item;
           } else if (nowTotalSeconds < sSec && !nextItem) {
             const diffSec = sSec - nowTotalSeconds;
             nextItem = { ...item, startSec: sSec, startsInSec: diffSec, startsInHMS: formatSecondsToHMS(diffSec), startsInMin: Math.ceil(diffSec / 60) };
           }
         });
 
-        const activeFraction = activeItem ? Number(activeItem.sessionPct) / 100 : 0;
+        const activeIsMain = activeItem && !activeItem.is_travel_block && activeItem.status !== 'Perjalanan';
+        const activeFraction = activeIsMain ? Number(activeItem.sessionPct) / 100 : 0;
         const progressPct = todayList.length > 0 ? Math.min(100, Math.round(((completedCount + activeFraction) / todayList.length) * 100)) : 0;
+        const allDoneToday = !isDayOffToday && todayList.length > 0 && !activeItem && !nextItem && completedCount >= todayList.length;
+        const inBreakBetween = !isDayOffToday && !activeItem && !!nextItem && completedCount > 0;
+        const waitingFirstToday = !isDayOffToday && !activeItem && !!nextItem && completedCount === 0;
+        const noScheduleToday = !isDayOffToday && todayList.length === 0 && !activeItem;
 
-        return { activeItem, nextItem, progressPct, totalToday: todayList.length, completedCount };
+        return {
+          activeItem, nextItem, lastCompletedItem, progressPct,
+          totalToday: todayList.length, completedCount,
+          isDayOffToday, allDoneToday, inBreakBetween, waitingFirstToday, noScheduleToday
+        };
       }, [schedules, realTodayStr, nowTime]);
 
     const broadcastMetrics = useMemo(() => {
         const isTravelItem = (s) => Boolean(s.is_travel_block) || s.status === 'Perjalanan';
-        const isOffOrSick = (s) => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit';
+        const isOffOrSick = (s) => isAllDayOffItem(s);
         const isSleepItem = (s) => s.status === 'Tidur' || s.brand_id === 'b_sleep' || /tidur|bobo/i.test(String(s.title || ''));
-        const isPersonalOnly = (s) => s.status === 'Me Time' || s.brand_id === 'b_lainlain';
+        const isPersonalOnly = (s) => ['Me Time', 'Agenda Keluar', 'Dokter / Periksa', 'Sakit', 'SAKIT', 'Sakit / Medis'].includes(s.status) || s.brand_id === 'b_lainlain' || s.brand_id === 'b_sakit';
         const isWorkItem = (s) => s && !isTravelItem(s) && !isOffOrSick(s) && !isSleepItem(s) && !isPersonalOnly(s) && s.status !== 'PENDING';
         const isNamedBrandId = (bId) => Boolean(bId) && !INTERNAL_CATEGORY_IDS.includes(bId) && !ACTIVITY_COLOR_IDS.includes(bId) && bId !== 'b_booking_wa';
 
@@ -3342,7 +3386,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const shortBreakWarnings = useMemo(() => {
         const map = {}, grouped = {};
         schedules.forEach(s => {
-          if (s.status === 'Tidur' || s.brand_id === 'b_sleep' || s.status === 'OFF' || s.brand_id === 'b_sakit' || s.status === 'Sakit / Medis') return;
+          if (s.status === 'Tidur' || s.brand_id === 'b_sleep' || s.status === 'OFF' || s.brand_id === 'b_sakit' || s.status === 'Sakit' || s.status === 'Dokter / Periksa' || s.status === 'Sakit / Medis') return;
           if (!grouped[s.date]) grouped[s.date] = [];
           grouped[s.date].push(s);
         });
@@ -3436,7 +3480,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
       const availableSlotsForSelectedDate = useMemo(() => {
         if (selectedDate < realTodayStr) return [];
-        const isDayOff = selectedDaySchedules.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
+        const isDayOff = selectedDaySchedules.some(s => isAllDayOffItem(s));
         if (isDayOff) return [];
         const nowMinToday = wibNow.nowMin;
         return TIME_SLOTS.filter(slot => {
@@ -3588,9 +3632,11 @@ const [pinInputModal, setPinInputModal] = useState(false);
         if (st === 'Meeting') return 'Briefing / Meeting';
         if (st === 'Event') return 'Event / Visit';
         if (st === 'Tidur' || sch.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo')) return 'Istirahat';
-        if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return 'Pribadi';
+        if (st === 'Agenda Keluar') return isAdmin ? 'Agenda Keluar' : 'Tidak Tersedia';
+        if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return isAdmin ? 'Agenda Pribadi' : 'Tidak Tersedia';
         if (st === 'OFF') return 'Libur';
-        if (st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit') return 'Tidak Tersedia';
+        if (st === 'Dokter / Periksa') return isAdmin ? 'Dokter / Periksa' : 'Tidak Tersedia';
+        if (st === 'Sakit' || st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit') return isAdmin ? 'Sakit' : 'Tidak Tersedia';
         if (st === 'PENDING') return 'Menunggu Konfirmasi';
         return st || 'Terjadwal';
       };
@@ -3604,7 +3650,8 @@ const [pinInputModal, setPinInputModal] = useState(false);
           return compact ? 'Perjalanan' : 'Waktu Perjalanan & Persiapan';
         }
         if (st === 'OFF') return compact ? 'Libur' : 'Hari Libur (Day Off)';
-        if (st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit') return compact ? 'Tidak Tersedia' : 'Sedang Tidak Tersedia';
+        if (st === 'Dokter / Periksa' || st === 'Sakit' || st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit') return compact ? 'Tidak Tersedia' : 'Jadwal Pribadi / Tidak Tersedia';
+        if (st === 'Agenda Keluar') return compact ? 'Tidak Tersedia' : 'Agenda Luar / Tidak Tersedia';
         if (st === 'PENDING') return compact ? 'Menunggu ACC' : 'Menunggu Konfirmasi Booking';
         if (st === 'LIVE') return compact ? 'Live' : 'Sesi Live Streaming';
         if (st === 'Konten' || sch.brand_id === 'b_konten') return compact ? 'Konten' : 'Produksi Konten Video';
@@ -3668,7 +3715,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
         }
 
         const dayItems = getSchedulesCoveringDate(dateStr);
-        const offItem = dayItems.find(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit');
+        const offItem = dayItems.find(s => isAllDayOffItem(s));
         if (offItem) {
           return {
             status: 'day_off',
@@ -3719,7 +3766,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const findAlternativeSlotsOnDate = (dateStr, desiredDurMin = 120, maxResults = 6) => {
         if (!dateStr || dateStr < realTodayStr) return [];
         const dayItems = getSchedulesCoveringDate(dateStr);
-        if (dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit')) {
+        if (dayItems.some(s => isAllDayOffItem(s))) {
           return [];
         }
         const dur = Math.max(60, Math.min(480, Number(desiredDurMin) || 120));
@@ -3827,7 +3874,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           return new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(y, m - 1, d));
         };
 
-        const isOffStatus = (s) => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit';
+        const isOffStatus = (s) => isAllDayOffItem(s);
         const isSleepStatus = (s) => {
           const tLow = String(s.title || '').toLowerCase();
           return s.status === 'Tidur' || s.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo');
@@ -4000,7 +4047,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           return `${hariId}, ${d} ${blnId}`;
         };
 
-        const isOffStatus = (s) => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit';
+        const isOffStatus = (s) => isAllDayOffItem(s);
         const isSleepStatus = (s) => {
           const tLow = String(s.title || '').toLowerCase();
           return s.status === 'Tidur' || s.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo');
@@ -4406,7 +4453,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
       const getFreeRangesForDate = (dStr) => {
         const dayItems = getSchedulesCoveringDate(dStr).filter(s => s.status !== 'PENDING');
-        if (dayItems.some(s => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit')) {
+        if (dayItems.some(s => isAllDayOffItem(s))) {
           return [];
         }
         const winStart = 420; // 07:00
@@ -4959,43 +5006,90 @@ const [pinInputModal, setPinInputModal] = useState(false);
         setModalOpen(true);
       };
 
-      const renderLiveNowBanner = () => {
+      const renderLiveNowBanner = (selectedFreeRanges = []) => {
         const activeTitleSafe = liveTracker.activeItem ? (isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)) : '';
         const nextTitleSafe = liveTracker.nextItem ? (isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)) : '';
+        const lastTitleSafe = liveTracker.lastCompletedItem ? (isAdmin ? liveTracker.lastCompletedItem.title : getPrivacySafeBusyLabel(liveTracker.lastCompletedItem)) : '';
+        const nextFuture = broadcastMetrics.nextUpcomingAcrossDays;
+        const nearestOpen = broadcastMetrics.nearestOpenSlot;
+
+        let primaryStatusNode = null;
+        if (liveTracker.activeItem) {
+          primaryStatusNode = h('div', { className: 'flex flex-wrap items-center gap-2' },
+            h('span', { className: 'flex items-center gap-1-5', style: { fontWeight: 900, color: '#6EE7B7', fontSize: '13px' } },
+              h('span', { className: 'radar-dot-wrap' }, h('span', { className: 'radar-dot-core' })),
+              `${t.liveNowActive} ${activeTitleSafe}`
+            ),
+            h('span', { className: 'font-mono', style: { background: 'rgba(255,255,255,0.14)', padding: '3px 9px', borderRadius: '8px', color: '#FFFFFF', fontWeight: 800, fontSize: '12px' } },
+              `${liveTracker.activeItem.start_time} – ${liveTracker.activeItem.end_time} WIB`
+            ),
+            h('span', { className: 'font-mono', style: { background: '#047857', color: '#FFFFFF', fontWeight: 900, padding: '3px 10px', borderRadius: '8px', fontSize: '12px' } },
+              h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec, prefix: `⏳ ${t.timeLeft} ` })
+            )
+          );
+        } else if (liveTracker.isDayOffToday) {
+          primaryStatusNode = h('span', { style: { color: '#FDA4AF', fontWeight: 800 } }, '☕ Hari ini libur (Day Off)');
+        } else if (liveTracker.inBreakBetween) {
+          primaryStatusNode = h('div', { className: 'flex flex-wrap items-center gap-2' },
+            h('span', { style: { color: '#FDE047', fontWeight: 900 } }, '☕ Jeda antar sesi'),
+            lastTitleSafe && h('span', { style: { color: '#CBD5E1', fontSize: '12px', fontWeight: 700 } }, `Baru selesai: ${lastTitleSafe} (${liveTracker.lastCompletedItem.end_time} WIB)`)
+          );
+        } else if (liveTracker.waitingFirstToday) {
+          primaryStatusNode = h('span', { style: { color: '#BAE6FD', fontWeight: 800 } },
+            `⏳ Menuju sesi pertama hari ini (${liveTracker.totalToday} agenda terjadwal)`
+          );
+        } else if (liveTracker.allDoneToday) {
+          primaryStatusNode = h('div', { className: 'flex flex-wrap items-center gap-2' },
+            h('span', { style: { color: '#6EE7B7', fontWeight: 900 } }, `✓ Semua ${liveTracker.totalToday} sesi hari ini selesai`),
+            lastTitleSafe && h('span', { style: { color: '#CBD5E1', fontSize: '12px', fontWeight: 700 } }, `Terakhir: ${lastTitleSafe} (${liveTracker.lastCompletedItem.end_time} WIB)`)
+          );
+        } else if (broadcastMetrics.todayRemainingSlots > 0) {
+          primaryStatusNode = h('span', { style: { color: '#A7F3D0', fontWeight: 800 } },
+            `🟢 Hari ini kosong • ${broadcastMetrics.todayRemainingSlots} slot tersedia`
+          );
+        } else {
+          primaryStatusNode = h('span', { style: { color: '#CBD5E1', fontWeight: 800 } }, 'Tidak ada jadwal tersisa hari ini');
+        }
+
+        const rightChipNode = liveTracker.nextItem
+          ? h('div', {
+              className: 'flex items-center gap-1-5 flex-wrap',
+              style: { background: 'rgba(245, 158, 11, 0.16)', border: '1px solid rgba(251, 191, 36, 0.45)', padding: '4px 11px', borderRadius: '10px', color: '#FEF08A', fontWeight: 800, fontSize: '12px' }
+            },
+              h('span', null, `⏭️ ${t.nextUp}`),
+              h('span', { style: { color: '#FFFFFF', fontWeight: 900 } }, nextTitleSafe),
+              h('span', { className: 'font-mono' }, `(${liveTracker.nextItem.start_time})`),
+              h('span', { className: 'font-mono', style: { background: 'rgba(0,0,0,0.45)', padding: '2px 7px', borderRadius: '6px', fontWeight: 900, color: '#FDE047' } }, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }))
+            )
+          : nextFuture
+            ? h('button', {
+                type: 'button',
+                onClick: () => setSelectedDate(nextFuture.dateStr),
+                style: {
+                  background: 'rgba(56, 189, 248, 0.16)', border: '1px solid rgba(56, 189, 248, 0.45)',
+                  padding: '4px 11px', borderRadius: '10px', color: '#BAE6FD', fontWeight: 800, fontSize: '12px',
+                  display: 'inline-flex', alignItems: 'center', gap: '6px'
+                }
+              },
+                h('span', null, `⏭️ ${nextFuture.dayLabel}`),
+                h('span', { className: 'font-mono', style: { color: '#FFFFFF', fontWeight: 900 } }, `${nextFuture.item.start_time} WIB`),
+                h('span', { style: { opacity: 0.9 } }, `• ${isAdmin ? nextFuture.item.title : getPrivacySafeBusyLabel(nextFuture.item, true)}`)
+              )
+            : null;
 
         return h('div', {
           style: {
             background: 'rgba(0, 0, 0, 0.28)', border: '1.5px solid rgba(255, 255, 255, 0.16)',
-            borderRadius: '16px', padding: '14px 16px', marginTop: '14px'
+            borderRadius: '16px', padding: displayMode === 'mobile' ? '12px' : '14px 16px', marginTop: '12px',
+            display: 'flex', flexDirection: 'column', gap: '10px'
           }
         },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-2', style: { fontSize: '13px' } },
-            liveTracker.activeItem
-              ? h('div', { className: 'flex flex-wrap items-center gap-2' },
-                  h('span', { className: 'flex items-center gap-1-5', style: { fontWeight: 900, color: '#6EE7B7', fontSize: '13px' } },
-                    h('span', { className: 'radar-dot-wrap' }, h('span', { className: 'radar-dot-core' })),
-                    `${t.liveNowActive} ${activeTitleSafe}`
-                  ),
-                  h('span', { className: 'font-mono', style: { background: 'rgba(255,255,255,0.14)', padding: '3px 9px', borderRadius: '8px', color: '#FFFFFF', fontWeight: 800, fontSize: '12px' } },
-                    `${liveTracker.activeItem.start_time} – ${liveTracker.activeItem.end_time} WIB`
-                  ),
-                  h('span', { className: 'font-mono', style: { background: '#047857', color: '#FFFFFF', fontWeight: 900, padding: '3px 10px', borderRadius: '8px', fontSize: '12px' } },
-                    h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec, prefix: `⏳ ${t.timeLeft} ` })
-                  )
-                )
-              : h('span', { style: { color: '#E2E8F0', fontWeight: 700 } }, t.liveNowIdle),
-            liveTracker.nextItem && h('div', {
-              className: 'flex items-center gap-1-5 flex-wrap',
-              style: { background: 'rgba(245, 158, 11, 0.16)', border: '1px solid rgba(251, 191, 36, 0.45)', padding: '4px 11px', borderRadius: '10px', color: '#FEF08A', fontWeight: 800, fontSize: '12.5px' }
-            },
-              h('span', null, `⏭️ ${t.nextUp}`),
-              h('span', { style: { color: '#FFFFFF', fontWeight: 900 } }, nextTitleSafe),
-              h('span', { className: 'font-mono' }, `(${liveTracker.nextItem.start_time} WIB)`),
-              h('span', { className: 'font-mono', style: { background: 'rgba(0,0,0,0.45)', padding: '2px 7px', borderRadius: '6px', fontWeight: 900, color: '#FDE047' } }, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }))
-            )
+            primaryStatusNode,
+            rightChipNode
           ),
-          liveTracker.activeItem && h('div', { style: { marginTop: '10px' } },
-            h('div', { className: 'flex justify-between', style: { fontSize: '12px', color: '#A7F3D0', fontWeight: 800, marginBottom: '4px' } },
+          liveTracker.activeItem && h('div', null,
+            h('div', { className: 'flex justify-between', style: { fontSize: '11.5px', color: '#A7F3D0', fontWeight: 800, marginBottom: '4px' } },
               h('span', null, `${t.sessionProgress} • ${activeTitleSafe}`),
               h('span', { className: 'font-mono' }, `${liveTracker.activeItem.sessionPct}%`)
             ),
@@ -5003,14 +5097,45 @@ const [pinInputModal, setPinInputModal] = useState(false);
               h('div', { style: { width: `${liveTracker.activeItem.sessionPct}%`, height: '100%', background: 'linear-gradient(90deg, #F59E0B, #10B981)' } })
             )
           ),
-          h('div', { style: { marginTop: '10px' } },
-            h('div', { className: 'flex justify-between', style: { fontSize: '12px', color: '#CBD5E1', fontWeight: 800, marginBottom: '4px' } },
-              h('span', null, `${t.progressToday} (${formatPrettyDate(realTodayStr, false)})`),
-              h('span', { className: 'font-mono', style: { color: '#FDE047' } }, `${liveTracker.progressPct}% ${t.completed}`)
+          liveTracker.totalToday > 0 && h('div', null,
+            h('div', { className: 'flex justify-between', style: { fontSize: '11.5px', color: '#CBD5E1', fontWeight: 800, marginBottom: '4px' } },
+              h('span', null, `${t.progressToday} (${liveTracker.completedCount}/${liveTracker.totalToday} sesi)`),
+              h('span', { className: 'font-mono', style: { color: '#FDE047' } }, `${liveTracker.progressPct}%`)
             ),
-            h('div', { style: { width: '100%', height: '7px', background: 'rgba(255,255,255,0.12)', borderRadius: '999px', overflow: 'hidden' } },
+            h('div', { style: { width: '100%', height: '6px', background: 'rgba(255,255,255,0.12)', borderRadius: '999px', overflow: 'hidden' } },
               h('div', { style: { width: `${liveTracker.progressPct}%`, height: '100%', background: 'linear-gradient(90deg, #38BDF8, #F59E0B, #10B981)' } })
             )
+          ),
+          // Info Jam Kosong Tanggal Terpilih atau Pintasan ke Slot Kosong Terdekat
+          (selectedFreeRanges.length > 0 || (nearestOpen && availableSlotsForSelectedDate.length === 0)) && h('div', {
+            className: 'flex flex-wrap items-center justify-between gap-2',
+            style: { paddingTop: '8px', borderTop: '1px dashed rgba(255,255,255,0.14)', fontSize: '12px' }
+          },
+            selectedFreeRanges.length > 0
+              ? h('div', { className: 'flex flex-wrap items-center gap-1-5' },
+                  h('span', { style: { color: '#94A3B8', fontWeight: 800 } }, `Jam kosong ${formatPrettyDate(selectedDate, false)}:`),
+                  selectedFreeRanges.slice(0, 4).map((rg, idx) => h('button', {
+                    key: idx,
+                    type: 'button',
+                    onClick: () => handleOpenCreate(selectedDate, rg.start, rg.end),
+                    className: 'font-mono',
+                    style: {
+                      background: 'rgba(16, 185, 129, 0.2)', color: '#A7F3D0',
+                      border: '1px solid rgba(52, 211, 153, 0.45)', borderRadius: '8px',
+                      padding: '2.5px 8px', fontSize: '11.5px', fontWeight: 800
+                    }
+                  }, `${rg.start}–${rg.end}`))
+                )
+              : h('button', {
+                  type: 'button',
+                  onClick: () => setSelectedDate(nearestOpen.dateStr),
+                  style: {
+                    background: 'rgba(16, 185, 129, 0.2)', color: '#A7F3D0',
+                    border: '1px solid rgba(52, 211, 153, 0.45)', borderRadius: '9px',
+                    padding: '4px 10px', fontSize: '12px', fontWeight: 800,
+                    display: 'inline-flex', alignItems: 'center', gap: '6px'
+                  }
+                }, `🟢 Slot kosong terdekat: ${nearestOpen.dayLabel} (${nearestOpen.start}–${nearestOpen.end} WIB) ↗`)
           )
         );
       };
@@ -5129,7 +5254,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           b_konten: 'Konten Video',
           b_sleep: 'Istirahat',
           b_pribadi: 'Pribadi/OFF',
-          b_sakit: 'Izin Medis',
+          b_sakit: 'Dokter / Sakit',
           b_booking_wa: 'Partner WA'
         };
         const perBrand = brands.filter(b => !ACTIVITY_COLOR_IDS.includes(b.id)).map(b => {
@@ -5473,7 +5598,7 @@ const formatMinutesWrap = (mins) => {
             });
             return res;
           };
-          const isBlockedDayStatus = (ex) => ex.status === 'OFF' || ex.status === 'SAKIT' || ex.status === 'Sakit / Medis' || ex.brand_id === 'b_sakit';
+          const isBlockedDayStatus = (ex) => isAllDayOffItem(ex);
           if (getCov(dStr).some(ex => isBlockedDayStatus(ex) || (tS < ex.effEndMin && tEndToday > ex.effStartMin))) return false;
           if (tCross) {
             const nextD = addDaysToDateStr(dStr, 1);
@@ -5738,7 +5863,7 @@ const formatMinutesWrap = (mins) => {
               absStart: st + s.dayOffset,
               absEnd: en + s.dayOffset,
               isSleep: isSleepItem(s),
-              isOffOrSick: s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit'
+              isOffOrSick: isAllDayOffItem(s)
             };
           });
 
@@ -6051,7 +6176,7 @@ const formatMinutesWrap = (mins) => {
                   onClick: () => { setMoellCustomDraft(null); setMoellModalOpen(true); },
                   title: 'Buat & salin jadwal kosong khusus untuk dikirim manual ke Moell'
                 }, 'Jadwal Moell'),
-                h('button', {
+                isAdmin && h('button', {
                   className: 'btn btn-soft',
                   onClick: () => setOpenSlotsModalOpen(true)
                 }, lang === 'en' ? 'Open Slots' : 'Slot Kosong'),
@@ -6133,11 +6258,11 @@ const formatMinutesWrap = (mins) => {
                       ? h('span', {
                           className: 'ticker-chip',
                           style: { background: 'rgba(255, 255, 255, 0.11)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.24)' }
-                        }, `Standby • Terdekat: ${nextUpFuture.dayLabel} ${nextUpFuture.item.start_time} WIB (${isAdmin ? nextUpFuture.item.title : getPrivacySafeBusyLabel(nextUpFuture.item, true)})`)
+                        }, `${liveTracker.allDoneToday ? '✓ Selesai hari ini' : (liveTracker.isDayOffToday ? '☕ Hari ini libur' : 'Hari ini kosong')} • Berikutnya: ${nextUpFuture.dayLabel} ${nextUpFuture.item.start_time} WIB (${isAdmin ? nextUpFuture.item.title : getPrivacySafeBusyLabel(nextUpFuture.item, true)})`)
                       : h('span', {
                           className: 'ticker-chip',
                           style: { background: 'rgba(255, 255, 255, 0.1)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.2)' }
-                        }, 'Standby — terbuka untuk booking'),
+                        }, liveTracker.allDoneToday ? '✓ Semua sesi hari ini selesai' : (liveTracker.isDayOffToday ? '☕ Hari ini libur' : (broadcastMetrics.todayRemainingSlots > 0 ? `Hari ini kosong • ${broadcastMetrics.todayRemainingSlots} slot tersedia` : 'Tidak ada jadwal tersisa hari ini'))),
 
                 isAdmin && pendingBookingsList.length > 0 && h('span', {
                   className: 'ticker-chip',
@@ -6273,64 +6398,158 @@ const formatMinutesWrap = (mins) => {
           // TAB 1: AGENDA HARIAN (PC = GRID KOTAK 2 KOLOM | HP = STRIP 1 BARIS)
           activeTab === 'agenda' && h('div', { id: 'work-agenda-capture', style: { display: 'flex', flexDirection: 'column', gap: '18px' } },
             // 1. Kartu Status Jadwal Real-Time Utama
-            h('div', { className: 'radar-card' },
-              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-                h('div', { className: 'flex items-center gap-2' },
-                  h('span', { className: 'radar-dot-wrap' }, h('span', { className: 'radar-dot-core' })),
-                  h('span', { style: { fontSize: '11.5px', fontWeight: 900, letterSpacing: '0.07em', color: '#FDE047' } }, t.radarTitle)
+            (() => {
+              const nonOtwSelected = selectedDaySchedules.filter(s => !s.is_travel_block && s.status !== 'Perjalanan');
+              const selectedTotalHrs = Math.round(nonOtwSelected.reduce((acc, s) => acc + Math.max(0, (s.effEndMin - s.effStartMin) / 60), 0) * 10) / 10;
+              const selLiveCnt = nonOtwSelected.filter(s => s.status === 'LIVE').length;
+              const selOtherCnt = nonOtwSelected.length - selLiveCnt;
+
+              // Hitung rentang jam kosong presisi di tanggal yang sedang dipilih
+              const selIsPast = selectedDate < realTodayStr;
+              const selIsOff = selectedDaySchedules.some(s => isAllDayOffItem(s));
+              const selectedFreeRanges = [];
+              if (!selIsPast && !selIsOff) {
+                const startFloor = selectedDate === realTodayStr ? Math.min(1440, Math.ceil(wibNow.nowMin / 30) * 30) : 0;
+                const busy = selectedDaySchedules
+                  .map(s => ({ start: Math.max(startFloor, s.effStartMin), end: Math.min(1440, s.effEndMin) }))
+                  .filter(b => b.end > b.start)
+                  .sort((a, b) => a.start - b.start);
+                let curM = startFloor;
+                const fmtM = (m) => m >= 1440 ? '23:59' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+                busy.forEach(b => {
+                  if (b.start - curM >= 60) selectedFreeRanges.push({ start: fmtM(curM), end: fmtM(b.start) });
+                  curM = Math.max(curM, b.end);
+                });
+                if (1440 - curM >= 60) selectedFreeRanges.push({ start: fmtM(curM), end: '23:59' });
+              }
+
+              // Badge status tanggal yang akurat (tidak salah tampil "Terbatas" saat 0 slot / sudah selesai)
+              let pillInfo = dayDensity;
+              if (selIsPast) pillInfo = { text: 'Berlalu', cls: 'st-off' };
+              else if (selIsOff) pillInfo = { text: t.statusOff, cls: 'st-off' };
+              else if (selectedDate === realTodayStr && liveTracker.allDoneToday && availableSlotsForSelectedDate.length === 0) pillInfo = { text: '✓ Selesai', cls: 'st-low' };
+              else if (availableSlotsForSelectedDate.length === 0) pillInfo = { text: t.statusFull, cls: 'st-full' };
+
+              // Label Status Real-Time (WIB Sekarang)
+              let rtLabel = 'Hari Kosong';
+              let rtSub = broadcastMetrics.todayRemainingSlots > 0 ? `${broadcastMetrics.todayRemainingSlots} slot tersedia` : 'Hari hampir usai';
+              let rtColor = '#A7F3D0';
+              if (liveTracker.activeItem) {
+                rtLabel = getSessionCategoryLabel(liveTracker.activeItem);
+                rtSub = `s/d ${liveTracker.activeItem.end_time} WIB`;
+                rtColor = '#6EE7B7';
+              } else if (liveTracker.isDayOffToday) {
+                rtLabel = 'Libur';
+                rtSub = 'Day Off';
+                rtColor = '#FDA4AF';
+              } else if (liveTracker.inBreakBetween) {
+                rtLabel = 'Jeda Sesi';
+                rtSub = `${liveTracker.completedCount}/${liveTracker.totalToday} selesai`;
+                rtColor = '#FDE047';
+              } else if (liveTracker.waitingFirstToday) {
+                rtLabel = 'Persiapan';
+                rtSub = `Mulai ${liveTracker.nextItem.start_time} WIB`;
+                rtColor = '#BAE6FD';
+              } else if (liveTracker.allDoneToday) {
+                rtLabel = 'Selesai';
+                rtSub = `${liveTracker.completedCount}/${liveTracker.totalToday} sesi tuntas`;
+                rtColor = '#6EE7B7';
+              }
+
+              // Info Jadwal Berikutnya (Hari Ini atau Lintas Hari)
+              const nextFuture = broadcastMetrics.nextUpcomingAcrossDays;
+              const nextVal = liveTracker.nextItem
+                ? `${liveTracker.nextItem.start_time} WIB`
+                : (nextFuture ? `${nextFuture.dayLabel} ${nextFuture.item.start_time}` : 'Kosong');
+              const nextSub = liveTracker.nextItem
+                ? (isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem, true))
+                : (nextFuture ? (isAdmin ? nextFuture.item.title : getPrivacySafeBusyLabel(nextFuture.item, true)) : '14 hari ke depan');
+
+              const sessionDetailSub = nonOtwSelected.length === 0
+                ? 'Belum ada agenda'
+                : (selLiveCnt > 0 && selOtherCnt > 0
+                    ? `${selLiveCnt} Live • ${selOtherCnt} lainnya`
+                    : (selLiveCnt > 0 ? `${selLiveCnt} sesi Live` : `${selOtherCnt} agenda`));
+
+              return h('div', { className: 'radar-card' },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                  h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                    h('span', { className: 'radar-dot-wrap' }, h('span', { className: 'radar-dot-core' })),
+                    h('span', { style: { fontSize: '11.5px', fontWeight: 900, letterSpacing: '0.07em', color: '#FDE047' } }, t.radarTitle),
+                    h('span', {
+                      className: 'font-mono',
+                      style: { fontSize: '11.5px', fontWeight: 800, color: '#CBD5E1', background: 'rgba(255,255,255,0.09)', padding: '2px 8px', borderRadius: '999px' }
+                    }, h(LiveClock, { suffix: ' WIB' }))
+                  ),
+                  isAdmin
+                    ? h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                        h('button', { className: 'btn btn-header', onClick: () => exportElementAsPNG('work-agenda-capture', selectedDate) }, `📸 ${t.btnSavePNG}`),
+                        h('button', { className: 'btn btn-emerald', onClick: shareToWhatsApp }, `📲 ${t.btnShareWA}`)
+                      )
+                    : (availableSlotsForSelectedDate.length > 0 && h('button', {
+                        className: 'btn btn-emerald',
+                        onClick: () => {
+                          const firstOpen = availableSlotsForSelectedDate[0];
+                          if (firstOpen) handleOpenCreate(selectedDate, firstOpen.start, firstOpen.end);
+                        }
+                      }, '📲 Booking Slot'))
                 ),
-                h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                  h('button', { className: 'btn btn-header', onClick: () => exportElementAsPNG('work-agenda-capture', selectedDate) }, `📸 ${t.btnSavePNG}`),
-                  h('button', { className: 'btn btn-emerald', onClick: shareToWhatsApp }, `📲 ${t.btnShareWA}`)
+
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2', style: { marginTop: '11px' } },
+                  h('div', null,
+                    h('h2', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '20px' : '26px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 } }, formatPrettyDate(selectedDate, true)),
+                    h('p', { style: { fontSize: '12.5px', color: '#CBD5E1', marginTop: '3px', fontWeight: 600 } },
+                      `${nonOtwSelected.length} ${t.scheduledSessions}${selectedTotalHrs > 0 ? ` (${selectedTotalHrs} Jam)` : ''} • ${availableSlotsForSelectedDate.length} ${t.slotsReady}`
+                    )
+                  ),
+                  h('span', { className: `status-pill-hp ${pillInfo.cls}`, style: { width: 'auto', fontSize: '11.5px', padding: '5px 13px', borderRadius: '999px' } }, pillInfo.text)
+                ),
+
+                h('div', { className: 'radar-kpi-strip' },
+                  h('div', { className: 'radar-kpi-box' },
+                    h('span', { className: 'radar-kpi-lbl' }, 'Sekarang'),
+                    h('span', { className: 'radar-kpi-val', style: { color: rtColor } }, rtLabel),
+                    h('span', { style: { fontSize: '11px', color: '#94A3B8', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, rtSub)
+                  ),
+                  h('div', { className: 'radar-kpi-box' },
+                    h('span', { className: 'radar-kpi-lbl' }, 'Jadwal Tanggal Ini'),
+                    h('span', { className: 'radar-kpi-val' }, `${nonOtwSelected.length} Sesi${selectedTotalHrs > 0 ? ` • ${selectedTotalHrs}j` : ''}`),
+                    h('span', { style: { fontSize: '11px', color: '#94A3B8', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, sessionDetailSub)
+                  ),
+                  h('div', { className: 'radar-kpi-box' },
+                    h('span', { className: 'radar-kpi-lbl' }, 'Slot Kosong'),
+                    h('span', { className: 'radar-kpi-val', style: { color: availableSlotsForSelectedDate.length > 0 ? '#6EE7B7' : '#FDA4AF' } },
+                      selIsPast ? 'Berlalu' : (availableSlotsForSelectedDate.length > 0 ? `${availableSlotsForSelectedDate.length} Slot` : 'Penuh')
+                    ),
+                    h('span', { className: 'font-mono', style: { fontSize: '11px', color: '#94A3B8', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+                      selectedFreeRanges.length > 0 ? `${selectedFreeRanges[0].start}–${selectedFreeRanges[0].end}` : (selIsOff ? 'Day Off' : 'Tidak ada sisa')
+                    )
+                  ),
+                  h('div', { className: 'radar-kpi-box' },
+                    h('span', { className: 'radar-kpi-lbl' }, 'Berikutnya'),
+                    h('span', { className: 'radar-kpi-val', style: { color: '#FDE047' } }, nextVal),
+                    h('span', { style: { fontSize: '11px', color: '#94A3B8', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, nextSub)
+                  )
+                ),
+
+                isAdmin && shortBreakWarnings[selectedDate] && h('div', { style: { marginTop: '10px', fontSize: '12px', background: 'rgba(254,243,199,0.18)', color: '#FDE047', border: '1px solid rgba(253,224,71,0.4)', padding: '6px 12px', borderRadius: '10px', fontWeight: 800, display: 'inline-block' } }, t.shortBreakWarning),
+
+                renderLiveNowBanner(selectedFreeRanges),
+
+                h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginTop: '13px', paddingTop: '11px', borderTop: '1px solid rgba(255,255,255,0.16)' } },
+                  h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                    h('span', { style: { fontSize: '12px', color: '#94A3B8', fontWeight: 800 } }, t.jump),
+                    h('button', { className: 'btn btn-header', style: { padding: '5px 12px', fontSize: '12px' }, onClick: () => jumpToOffset(0) }, t.today),
+                    h('button', { className: 'btn btn-header', style: { padding: '5px 12px', fontSize: '12px' }, onClick: () => jumpToOffset(1) }, t.tomorrow),
+                    h('button', { className: 'btn btn-header', style: { padding: '5px 12px', fontSize: '12px' }, onClick: () => jumpToOffset(2) }, t.dayAfter)
+                  ),
+                  selectedDaySchedules.length > 0 && isAdmin && h('button', {
+                    className: 'btn btn-gold', style: { padding: '5px 12px', fontSize: '12px' },
+                    onClick: () => { setCloneTargetDate(addDaysToDateStr(selectedDate, 1)); setCloneModalOpen(true); }
+                  }, t.btnCloneDay)
                 )
-              ),
-
-              h('div', { className: 'flex flex-wrap items-center justify-between gap-2', style: { marginTop: '12px' } },
-                h('div', null,
-                  h('h2', { className: 'font-display', style: { fontSize: displayMode === 'mobile' ? '22px' : '27px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 } }, formatPrettyDate(selectedDate, true)),
-                  h('p', { style: { fontSize: '13px', color: '#CBD5E1', marginTop: '4px', fontWeight: 600 } },
-                    `${selectedDaySchedules.length} ${t.scheduledSessions} • ${availableSlotsForSelectedDate.length} ${t.slotsReady}`
-                  )
-                ),
-                h('span', { className: `status-pill-hp ${dayDensity.cls}`, style: { width: 'auto', fontSize: '11.5px', padding: '5px 13px', borderRadius: '999px' } }, dayDensity.text)
-              ),
-
-              h('div', { className: 'radar-kpi-strip' },
-                h('div', { className: 'radar-kpi-box' },
-                  h('span', { className: 'radar-kpi-lbl' }, 'Slot Kosong'),
-                  h('span', { className: 'radar-kpi-val', style: { color: availableSlotsForSelectedDate.length > 0 ? '#6EE7B7' : '#FDA4AF' } },
-                    availableSlotsForSelectedDate.length > 0 ? `${availableSlotsForSelectedDate.length} Slot` : 'Penuh'
-                  )
-                ),
-                h('div', { className: 'radar-kpi-box' },
-                  h('span', { className: 'radar-kpi-lbl' }, 'Terjadwal'),
-                  h('span', { className: 'radar-kpi-val' }, `${selectedDaySchedules.length} Sesi`)
-                ),
-                h('div', { className: 'radar-kpi-box' },
-                  h('span', { className: 'radar-kpi-lbl' }, 'Status'),
-                  h('span', { className: 'radar-kpi-val', style: { color: liveTracker.activeItem ? '#FDE047' : '#E2E8F0', fontSize: displayMode === 'mobile' ? '12.5px' : '14.5px' } },
-                    liveTracker.activeItem ? getSessionCategoryLabel(liveTracker.activeItem) : 'Standby'
-                  )
-                )
-              ),
-
-              isAdmin && shortBreakWarnings[selectedDate] && h('div', { style: { marginTop: '10px', fontSize: '12px', background: 'rgba(254,243,199,0.18)', color: '#FDE047', border: '1px solid rgba(253,224,71,0.4)', padding: '6px 12px', borderRadius: '10px', fontWeight: 800, display: 'inline-block' } }, t.shortBreakWarning),
-
-              renderLiveNowBanner(),
-
-              h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { marginTop: '14px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.16)' } },
-                h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                  h('span', { style: { fontSize: '12px', color: '#94A3B8', fontWeight: 800 } }, t.jump),
-                  h('button', { className: 'btn btn-header', style: { padding: '5px 12px', fontSize: '12px' }, onClick: () => jumpToOffset(0) }, t.today),
-                  h('button', { className: 'btn btn-header', style: { padding: '5px 12px', fontSize: '12px' }, onClick: () => jumpToOffset(1) }, t.tomorrow),
-                  h('button', { className: 'btn btn-header', style: { padding: '5px 12px', fontSize: '12px' }, onClick: () => jumpToOffset(2) }, t.dayAfter)
-                ),
-                selectedDaySchedules.length > 0 && isAdmin && h('button', {
-                  className: 'btn btn-gold', style: { padding: '5px 12px', fontSize: '12px' },
-                  onClick: () => { setCloneTargetDate(addDaysToDateStr(selectedDate, 1)); setCloneModalOpen(true); }
-                }, t.btnCloneDay)
-              )
-            ),
+              );
+            })(),
 
             // 2. LAYOUT BERBEDA UNTUK PC (GRID KOTAK 2 KOLOM) VS HP (MEMANJANG)
             displayMode === 'pc'
@@ -6976,13 +7195,13 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                         style: { padding: '9px 14px', fontSize: '13px', background: '#6F4221', color: '#FEF3C7', borderColor: '#D97706' },
                         onClick: () => { setMoellCustomDraft(null); setMoellModalOpen(true); }
                       }, '✨ Share Moell'),
-                      h('button', {
+                      isAdmin && h('button', {
                         type: 'button',
                         className: 'btn btn-emerald',
                         style: { padding: '9px 14px', fontSize: '13px' },
                         onClick: shareSpreadsheetToWA
                       }, `📲 ${t.btnShareRekapWA}`),
-                      h('button', {
+                      isAdmin && h('button', {
                         type: 'button',
                         className: 'btn btn-pink',
                         style: { padding: '9px 14px', fontSize: '13px' },
