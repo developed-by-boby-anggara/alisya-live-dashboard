@@ -210,7 +210,7 @@
       min-width: 100%;
       gap: 14px;
       padding-right: 14px;
-      animation: seamlessMarquee 36s linear infinite;
+      animation: seamlessMarquee 48s linear infinite;
       will-change: transform;
     }
     .exec-ticker:hover .ticker-group { animation-play-state: paused; }
@@ -1243,8 +1243,12 @@
       { id: 'b_sleep', name: 'Istirahat & Tidur', emoji: '😴', color: '#4F46E5' },
       { id: 'b_sakit', name: 'Izin Medis / Sakit', emoji: '🤒', color: '#EF4444' },
       { id: 'b_lainlain', name: 'Agenda Pribadi', emoji: '🌿', color: '#EC4899' },
-      { id: 'b_pribadi', name: 'Libur (Day Off)', emoji: '☕', color: '#EF4444' }
+      { id: 'b_pribadi', name: 'Libur (Day Off)', emoji: '☕', color: '#EF4444' },
+      { id: 'b_meeting_color', name: 'Briefing / Meeting', emoji: '📋', color: '#FACC15' },
+      { id: 'b_event_color', name: 'Event / Kunjungan', emoji: '🎟️', color: '#14B8A6' }
     ];
+
+    const ACTIVITY_COLOR_IDS = ['b_meeting_color', 'b_event_color'];
 
     const ACTIVITY_TYPE_OPTIONS = [
       { value: 'LIVE', label: 'Live Streaming', group: 'work', titlePrefix: 'Live', standaloneTitle: 'Sesi Live Streaming' },
@@ -1601,6 +1605,15 @@ const [pinInputModal, setPinInputModal] = useState(false);
       });
       const [bulkTravelDirection, setBulkTravelDirection] = useState('rt');
       const [showTravelInMatrix, setShowTravelInMatrix] = useState(false);
+      const [matrixLegendFilter, setMatrixLegendFilter] = useState(null);
+      const [newBrandName, setNewBrandName] = useState('');
+      const [newBrandColor, setNewBrandColor] = useState('#93C5FD');
+      const [tabNewBrandName, setTabNewBrandName] = useState('');
+      const [tabNewBrandColor, setTabNewBrandColor] = useState('#93C5FD');
+
+      useEffect(() => {
+        setMatrixLegendFilter(null);
+      }, [currentYear, currentMonth, activeTab]);
 
       const MOMUUNG_SHIFT_PRESETS = {
         '1': { label: 'Shift 1 Mom Uung', start: '06:00', end: '12:00', bg: '#DCFCE7', col: '#14532D' },
@@ -2281,6 +2294,53 @@ const [pinInputModal, setPinInputModal] = useState(false);
       const lastAutoTitleRef = useRef('');
 
       const INTERNAL_CATEGORY_IDS = ['b_konten', 'b_sleep', 'b_sakit', 'b_lainlain', 'b_pribadi'];
+      const getScheduleVisualColors = (item) => {
+        if (!item) return { fill: '#B6D7A8', strip: null, isActivityOverride: false, activityKey: null };
+        const st = String(item.status || '');
+        const tLow = String(item.title || '').toLowerCase();
+        const isTravel = Boolean(item.is_travel_block) || st === 'Perjalanan' || tLow.includes('perjalanan');
+        if (isTravel) {
+          return { fill: travelColor || item.color || '#FDBA74', strip: null, isActivityOverride: false, activityKey: 'travel_otw' };
+        }
+        if (st === 'PENDING') {
+          return { fill: '#F59E0B', strip: null, isActivityOverride: false, activityKey: null };
+        }
+        const isPendingNewBrand = item.brand_id === '__NEW_BRAND__';
+        const brandObj = isPendingNewBrand ? null : brands.find(b => b.id === item.brand_id);
+        const brandCol = isPendingNewBrand
+          ? (newBrandColor || '#93C5FD')
+          : ((brandObj && brandObj.color) || item.custom_color || item.color || '#B6D7A8');
+        const isNamedBrand = isPendingNewBrand || (Boolean(brandObj) && !INTERNAL_CATEGORY_IDS.includes(brandObj.id) && !ACTIVITY_COLOR_IDS.includes(brandObj.id));
+
+        if (st === 'Meeting') {
+          const meetCol = (brands.find(b => b.id === 'b_meeting_color') || {}).color || '#FACC15';
+          return {
+            fill: meetCol,
+            strip: isNamedBrand ? brandCol : null,
+            isActivityOverride: true,
+            activityKey: 'b_meeting_color'
+          };
+        }
+        if (st === 'Event') {
+          const eventCol = (brands.find(b => b.id === 'b_event_color') || {}).color || '#14B8A6';
+          return {
+            fill: eventCol,
+            strip: isNamedBrand ? brandCol : null,
+            isActivityOverride: true,
+            activityKey: 'b_event_color'
+          };
+        }
+        if (st === 'Konten' && isNamedBrand) {
+          const kontenCol = (brands.find(b => b.id === 'b_konten') || {}).color || '#7C3AED';
+          return {
+            fill: kontenCol,
+            strip: brandCol,
+            isActivityOverride: true,
+            activityKey: 'b_konten'
+          };
+        }
+        return { fill: item.color || brandCol, strip: null, isActivityOverride: false, activityKey: null };
+      };
       const BRAND_TO_DEFAULT_STATUS = {
         b_konten: 'Konten',
         b_sleep: 'Tidur',
@@ -2295,12 +2355,19 @@ const [pinInputModal, setPinInputModal] = useState(false);
         'Sakit / Medis': 'b_sakit'
       };
 
-      const buildAutoScheduleTitle = (brandId, statusVal) => {
+      const buildAutoScheduleTitle = (brandId, statusVal, customNameOverride = '') => {
         const act = ACTIVITY_TYPE_OPTIONS.find(a => a.value === statusVal);
         if (!act) return '';
         if (act.group === 'personal') return act.standaloneTitle;
+        if (brandId === '__NEW_BRAND__') {
+          const cleanNew = String(customNameOverride || newBrandName || '').trim();
+          if (cleanNew) {
+            return act.value === 'LIVE' ? `Live ${cleanNew}` : `${act.titlePrefix} — ${cleanNew}`;
+          }
+          return act.standaloneTitle;
+        }
         const brandObj = brands.find(b => b.id === brandId);
-        const isNamedPartner = brandObj && !INTERNAL_CATEGORY_IDS.includes(brandObj.id) && brandObj.id !== 'b_booking_wa';
+        const isNamedPartner = brandObj && !INTERNAL_CATEGORY_IDS.includes(brandObj.id) && !ACTIVITY_COLOR_IDS.includes(brandObj.id) && brandObj.id !== 'b_booking_wa';
         if (isNamedPartner) {
           return act.value === 'LIVE' ? `Live ${brandObj.name}` : `${act.titlePrefix} — ${brandObj.name}`;
         }
@@ -2313,6 +2380,12 @@ const [pinInputModal, setPinInputModal] = useState(false);
       };
 
       const handleFormBrandChange = (nextBrandId) => {
+        let pickedColor = newBrandColor;
+        if (nextBrandId === '__NEW_BRAND__') {
+          pickedColor = pickUnusedBrandColor();
+          setNewBrandColor(pickedColor);
+          setNewBrandName('');
+        }
         setFormData(prev => {
           const prevStatus = prev.status || 'LIVE';
           let nextStatus = prevStatus;
@@ -2321,17 +2394,28 @@ const [pinInputModal, setPinInputModal] = useState(false);
           } else if (['Tidur', 'Me Time', 'OFF', 'Sakit / Medis'].includes(prevStatus)) {
             nextStatus = 'LIVE';
           }
-          const bObj = brands.find(b => b.id === nextBrandId);
-          const autoTitle = buildAutoScheduleTitle(nextBrandId, nextStatus);
+          const bObj = nextBrandId === '__NEW_BRAND__' ? null : brands.find(b => b.id === nextBrandId);
+          const autoTitle = buildAutoScheduleTitle(nextBrandId, nextStatus, '');
           const nextTitle = shouldAutoUpdateTitle(prev.title) ? autoTitle : prev.title;
           if (nextTitle === autoTitle) lastAutoTitleRef.current = autoTitle;
           return {
             ...prev,
             brand_id: nextBrandId,
             status: nextStatus,
-            color: bObj ? bObj.color : prev.color,
+            color: nextBrandId === '__NEW_BRAND__' ? pickedColor : (bObj ? bObj.color : prev.color),
             title: nextTitle
           };
+        });
+      };
+
+      const handleNewBrandNameInput = (val) => {
+        setNewBrandName(val);
+        setFormData(prev => {
+          if (prev.brand_id !== '__NEW_BRAND__') return prev;
+          const autoTitle = buildAutoScheduleTitle('__NEW_BRAND__', prev.status, val);
+          const nextTitle = shouldAutoUpdateTitle(prev.title) ? autoTitle : prev.title;
+          if (nextTitle === autoTitle) lastAutoTitleRef.current = autoTitle;
+          return { ...prev, title: nextTitle };
         });
       };
 
@@ -2346,7 +2430,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
             }
           } else if (['LIVE', 'Meeting', 'Event'].includes(nextStatus)) {
             if (INTERNAL_CATEGORY_IDS.includes(prev.brand_id)) {
-              const firstPartner = brands.find(b => !INTERNAL_CATEGORY_IDS.includes(b.id));
+              const firstPartner = brands.find(b => !INTERNAL_CATEGORY_IDS.includes(b.id) && !ACTIVITY_COLOR_IDS.includes(b.id));
               nextBrandId = firstPartner ? firstPartner.id : 'b_momuung';
             }
           }
@@ -2988,71 +3072,196 @@ const [pinInputModal, setPinInputModal] = useState(false);
       }, [schedules, realTodayStr, nowTime]);
 
     const broadcastMetrics = useMemo(() => {
+        const isTravelItem = (s) => Boolean(s.is_travel_block) || s.status === 'Perjalanan';
+        const isOffOrSick = (s) => s.status === 'OFF' || s.status === 'SAKIT' || s.status === 'Sakit / Medis' || s.brand_id === 'b_sakit';
+        const isSleepItem = (s) => s.status === 'Tidur' || s.brand_id === 'b_sleep' || /tidur|bobo/i.test(String(s.title || ''));
+        const isPersonalOnly = (s) => s.status === 'Me Time' || s.brand_id === 'b_lainlain';
+        const isWorkItem = (s) => s && !isTravelItem(s) && !isOffOrSick(s) && !isSleepItem(s) && !isPersonalOnly(s) && s.status !== 'PENDING';
+        const isNamedBrandId = (bId) => Boolean(bId) && !INTERNAL_CATEGORY_IDS.includes(bId) && !ACTIVITY_COLOR_IDS.includes(bId) && bId !== 'b_booking_wa';
+
+        const getBrandKeyForCount = (s) => {
+          if (!s || !isWorkItem(s)) return null;
+          if (isNamedBrandId(s.brand_id)) return s.brand_id;
+          const customNm = String(s.custom_brand_name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (customNm) return 'custom_' + customNm;
+          return null;
+        };
+
+        const viewY = currentYear;
+        const viewM = currentMonth + 1;
+        const viewMonthPrefix = `${viewY}-${String(viewM).padStart(2, '0')}-`;
+        const viewDaysCount = new Date(viewY, viewM, 0).getDate();
+
         let completedLiveHours = 0;
         let completedLiveSessions = 0;
+        let completedKontenHours = 0;
+        let allTimeLiveHours = 0;
+        let allTimeLiveSessions = 0;
+        let allTimeKontenHours = 0;
+        let allTimeKontenSessions = 0;
+        let allTimeMeetEventSessions = 0;
+        let allTimeWorkSessions = 0;
+        let allTimeWorkHours = 0;
+        const allTimeBrandSet = new Set();
+
         let monthLiveHours = 0;
         let monthLiveSessions = 0;
-        let todayWorkHours = 0;
-        let todayTotalSessions = 0;
+        let monthKontenHours = 0;
+        let monthKontenSessions = 0;
+        let monthMeetEventSessions = 0;
+        let monthWorkHours = 0;
+        let monthWorkSessions = 0;
+        const monthBrandSet = new Set();
+        const monthBusyDates = new Set();
+        const monthOffDates = new Set();
 
-        const [curY, curM] = realTodayStr.split('-').map(Number);
+        let todayWorkHours = 0;
+        let todayWorkSessions = 0;
+        let todayWorkDone = 0;
+
+        const tomorrowStr = addDaysToDateStr(realTodayStr, 1);
+        let tomorrowWorkSessions = 0;
+        let tomorrowWorkHours = 0;
 
         schedules.forEach(s => {
+          if (!s || !s.date) return;
           const dur = calculateDurationHours(s.start_time, s.end_time);
-          const isProductive = s.status !== 'Tidur' && s.brand_id !== 'b_sleep' && s.status !== 'OFF' && s.status !== 'SAKIT' && s.status !== 'Sakit / Medis' && s.brand_id !== 'b_sakit';
+          const work = isWorkItem(s);
+          const isLive = s.status === 'LIVE';
+          const isKonten = s.status === 'Konten' || (s.brand_id === 'b_konten' && work);
+          const isMeetEvent = s.status === 'Meeting' || s.status === 'Event';
+          const bKey = getBrandKeyForCount(s);
 
-          // 1. Hitung total jam kerja & sesi hari ini secara real-time
-          if (s.date === realTodayStr && isProductive) {
+          // 1. Hari Ini & Besok (Sesi Kerja Nyata — tanpa OTW & Tidur)
+          if (s.date === realTodayStr && work) {
             todayWorkHours += dur;
-            todayTotalSessions++;
+            todayWorkSessions++;
+            if (getSessionTimeState(s) === 'done') todayWorkDone++;
+          }
+          if (s.date === tomorrowStr && work) {
+            tomorrowWorkHours += dur;
+            tomorrowWorkSessions++;
           }
 
-          // 2. Hitung akumulasi jam LIVE bulan berjalan & sepanjang waktu
-          if (s.status === 'LIVE') {
-            const [sY, sM] = s.date.split('-').map(Number);
-            if (sY === curY && sM === curM) {
-              monthLiveHours += dur;
-              monthLiveSessions++;
+          // 2. Bulan yang Sedang Dibuka (sinkron dengan monthName & tabel bulanan)
+          if (s.date.startsWith(viewMonthPrefix)) {
+            if (s.status === 'OFF') monthOffDates.add(s.date);
+            if (work) {
+              monthWorkSessions++;
+              monthWorkHours += dur;
+              monthBusyDates.add(s.date);
+              if (bKey) monthBrandSet.add(bKey);
+              if (isLive) { monthLiveHours += dur; monthLiveSessions++; }
+              else if (isKonten) { monthKontenHours += dur; monthKontenSessions++; }
+              else if (isMeetEvent) { monthMeetEventSessions++; }
             }
+          }
+
+          // 3. Rekap Keseluruhan (All-Time)
+          if (work) {
+            allTimeWorkSessions++;
+            allTimeWorkHours += dur;
+            if (bKey) allTimeBrandSet.add(bKey);
             const state = getSessionTimeState(s);
-            if (s.date < realTodayStr || (s.date === realTodayStr && state === 'done')) {
-              completedLiveHours += dur;
-              completedLiveSessions++;
+            const isFinished = s.date < realTodayStr || (s.date === realTodayStr && state === 'done');
+            if (isLive) {
+              allTimeLiveHours += dur;
+              allTimeLiveSessions++;
+              if (isFinished) { completedLiveHours += dur; completedLiveSessions++; }
+            } else if (isKonten) {
+              allTimeKontenHours += dur;
+              allTimeKontenSessions++;
+              if (isFinished) { completedKontenHours += dur; }
+            } else if (isMeetEvent) {
+              allTimeMeetEventSessions++;
             }
           }
         });
 
         todayWorkHours = Math.round(todayWorkHours * 10) / 10;
+        tomorrowWorkHours = Math.round(tomorrowWorkHours * 10) / 10;
         monthLiveHours = Math.round(monthLiveHours * 10) / 10;
-        const totalHours = 480 + Math.round(completedLiveHours);
+        monthKontenHours = Math.round(monthKontenHours * 10) / 10;
+        monthWorkHours = Math.round(monthWorkHours * 10) / 10;
+        allTimeLiveHours = Math.round(allTimeLiveHours * 10) / 10;
+        allTimeKontenHours = Math.round(allTimeKontenHours * 10) / 10;
+        allTimeWorkHours = Math.round(allTimeWorkHours * 10) / 10;
 
-        // 3. Hitung ketersediaan slot 7 hari ke depan secara presisi
-        let totalPrimeSlots = 0, occupiedPrimeSlots = 0;
-        for (let i = 0; i < 7; i++) {
-          const dStr = addDaysToDateStr(realTodayStr, i);
+        const totalHours = 480 + Math.round(completedLiveHours + completedKontenHours);
+        const monthFreeDays = Math.max(0, viewDaysCount - monthBusyDates.size - monthOffDates.size);
+        const monthActiveDays = Math.min(viewDaysCount, monthBusyDates.size + monthOffDates.size);
+        const monthBookedPct = viewDaysCount > 0 ? Math.round((monthActiveDays / viewDaysCount) * 100) : 0;
+
+        const nowMin = wibNow.nowMin;
+        const getCoveringForDay = (dStr) => {
           const prevStr = addDaysToDateStr(dStr, -1);
-          const dayList = [];
+          const list = [];
           schedules.forEach(s => {
-            if (!s) return;
+            if (!s || !s.date) return;
             const st = timeToMinutes(s.start_time);
             const rawEn = timeToMinutes(s.end_time);
             const crosses = rawEn > 0 && rawEn < st;
-            if (s.date === dStr) dayList.push({ ...s, effStartMin: st, effEndMin: rawEn <= st ? 1440 : rawEn });
-            else if (s.date === prevStr && crosses) dayList.push({ ...s, effStartMin: 0, effEndMin: rawEn });
+            if (s.date === dStr) list.push({ ...s, effStartMin: st, effEndMin: rawEn <= st ? 1440 : rawEn });
+            else if (s.date === prevStr && crosses) list.push({ ...s, effStartMin: 0, effEndMin: rawEn });
           });
-          const isDayOff = dayList.some(s => s.status === 'OFF');
-          TIME_SLOTS.forEach(slot => {
-            totalPrimeSlots++;
-            if (isDayOff) {
-              occupiedPrimeSlots++;
-              return;
+          return list;
+        };
+
+        // 4. Sisa slot hari ini, slot besok, 7 hari ke depan, slot kosong terdekat & jadwal berikutnya lintas hari
+        let todayRemainingSlots = 0;
+        let tomorrowFreeSlots = 0;
+        let totalPrimeSlots = 0;
+        let occupiedPrimeSlots = 0;
+        let weekLiveHours = 0;
+        let nearestOpenSlot = null;
+        let nextUpcomingAcrossDays = null;
+
+        for (let i = 0; i < 14; i++) {
+          const dStr = addDaysToDateStr(realTodayStr, i);
+          const dayList = getCoveringForDay(dStr);
+          const isDayOff = dayList.some(isOffOrSick);
+
+          if (!nextUpcomingAcrossDays && i > 0) {
+            const upcomingWork = dayList
+              .filter(s => !s.isOvernightCarry && isWorkItem(s))
+              .sort((a, b) => a.effStartMin - b.effStartMin)[0];
+            if (upcomingWork) {
+              const shortDay = i === 1 ? 'Besok' : (i === 2 ? 'Lusa' : `${getHariNama(dStr)} ${dStr.slice(8, 10)}/${dStr.slice(5, 7)}`);
+              nextUpcomingAcrossDays = { item: upcomingWork, dateStr: dStr, dayLabel: shortDay };
             }
+          }
+
+          if (i < 7) {
+            schedules.forEach(s => {
+              if (s && s.date === dStr && s.status === 'LIVE') {
+                weekLiveHours += calculateDurationHours(s.start_time, s.end_time);
+              }
+            });
+          }
+
+          TIME_SLOTS.forEach(slot => {
             const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
-            const isBusy = dayList.some(s => s.effStartMin < eM && s.effEndMin > sM);
-            if (isBusy) occupiedPrimeSlots++;
+            const isPastSlotToday = (i === 0 && eM <= nowMin);
+            const isBusy = isDayOff || dayList.some(s => s.effStartMin < eM && s.effEndMin > sM);
+
+            if (i === 0 && !isPastSlotToday && !isBusy && sM >= nowMin) {
+              todayRemainingSlots++;
+            }
+            if (i === 1 && !isBusy) {
+              tomorrowFreeSlots++;
+            }
+            if (i < 7 && !isPastSlotToday) {
+              totalPrimeSlots++;
+              if (isBusy) occupiedPrimeSlots++;
+            }
+            if (!nearestOpenSlot && !isBusy && !(i === 0 && sM < nowMin)) {
+              const slotDayLbl = i === 0 ? 'Hari Ini' : (i === 1 ? 'Besok' : `${getHariNama(dStr)} ${dStr.slice(8, 10)}/${dStr.slice(5, 7)}`);
+              nearestOpenSlot = { dateStr: dStr, dayLabel: slotDayLbl, start: slot.start, end: slot.end };
+            }
           });
         }
 
+        weekLiveHours = Math.round(weekLiveHours * 10) / 10;
         const freeSlots = Math.max(0, totalPrimeSlots - occupiedPrimeSlots);
         const bookedPct = totalPrimeSlots > 0 ? Math.round((occupiedPrimeSlots / totalPrimeSlots) * 100) : 0;
 
@@ -3063,15 +3272,41 @@ const [pinInputModal, setPinInputModal] = useState(false);
         return {
           totalHours,
           completedLiveSessions,
+          allTimeLiveHours,
+          allTimeLiveSessions,
+          allTimeKontenHours,
+          allTimeKontenSessions,
+          allTimeMeetEventSessions,
+          allTimeWorkSessions,
+          allTimeWorkHours,
+          allTimeBrandCount: allTimeBrandSet.size,
           monthLiveHours,
           monthLiveSessions,
+          monthKontenHours,
+          monthKontenSessions,
+          monthMeetEventSessions,
+          monthWorkHours,
+          monthWorkSessions,
+          monthBrandCount: monthBrandSet.size,
+          monthFreeDays,
+          monthOffDays: monthOffDates.size,
+          monthBookedPct,
           todayWorkHours,
-          todayTotalSessions,
+          todayTotalSessions: todayWorkSessions,
+          todayWorkDone,
+          todayRemainingSlots,
+          tomorrowStr,
+          tomorrowWorkSessions,
+          tomorrowWorkHours,
+          tomorrowFreeSlots,
+          weekLiveHours,
+          nearestOpenSlot,
+          nextUpcomingAcrossDays,
           freeSlots,
           bookedPct,
           badge
         };
-      }, [schedules, realTodayStr, nowTime]);
+      }, [schedules, realTodayStr, nowTime, currentYear, currentMonth, lang]);
 
       const shortBreakWarnings = useMemo(() => {
         const map = {}, grouped = {};
@@ -4029,7 +4264,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
       };
 
      // 🎨 V2.9: DETEKSI BRAND, PALET WARNA UNIK & AUTO-REGISTER BRAND BARU
-      const NON_PARTNER_BRAND_IDS = ['b_sleep', 'b_sakit', 'b_lainlain', 'b_pribadi', 'b_booking_wa', 'b_konten'];
+      const NON_PARTNER_BRAND_IDS = ['b_sleep', 'b_sakit', 'b_lainlain', 'b_pribadi', 'b_booking_wa', 'b_konten', 'b_meeting_color', 'b_event_color'];
 
       const NEW_BRAND_COLOR_PALETTE = [
         { hex: '#93C5FD', name: 'Sky Blue' },
@@ -4243,16 +4478,18 @@ const [pinInputModal, setPinInputModal] = useState(false);
         }
 
         const adminSlot = smartSlot || { start: slotStart, end: slotEnd };
-        const defaultBrandId = brands[0]?.id || 'b_momuung';
+        const firstValidBrand = brands.find(b => !INTERNAL_CATEGORY_IDS.includes(b.id) && !ACTIVITY_COLOR_IDS.includes(b.id)) || brands[0];
+        const defaultBrandId = firstValidBrand?.id || 'b_momuung';
         const defaultStatus = 'LIVE';
         const initialAutoTitle = buildAutoScheduleTitle(defaultBrandId, defaultStatus);
         lastAutoTitleRef.current = initialAutoTitle;
+        setNewBrandName('');
         setSelectedSchedule(null);
         setRepeatDays(1);
         setFormData({
           id: 'sch_' + Date.now(), date: targetDate, start_time: adminSlot.start, end_time: adminSlot.end,
           title: initialAutoTitle, brand_id: defaultBrandId, status: defaultStatus,
-          color: brands[0]?.color || '#B6D7A8', notes: '', gmv: '',
+          color: firstValidBrand?.color || '#B6D7A8', notes: '', gmv: '',
           checklist: { shoot: false, edit: false, upload: false }
         });
         setModalOpen(true);
@@ -4675,6 +4912,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           return;
         }
         lastAutoTitleRef.current = '';
+        setNewBrandName('');
         setSelectedSchedule(sch);
         setRepeatDays(1);
         setFormData({ ...sch, checklist: sch.checklist || { shoot: false, edit: false, upload: false } });
@@ -4863,7 +5101,7 @@ const [pinInputModal, setPinInputModal] = useState(false);
           b_sakit: 'Izin Medis',
           b_booking_wa: 'Partner WA'
         };
-        const perBrand = brands.map(b => {
+        const perBrand = brands.filter(b => !ACTIVITY_COLOR_IDS.includes(b.id)).map(b => {
           const list = filteredByStatPeriod.filter(s => s.brand_id === b.id && !s.is_travel_block && s.status !== 'Perjalanan');
           const hours = Math.round(list.reduce((acc, it) => acc + calculateDurationHours(it.start_time, it.end_time), 0) * 10) / 10;
           return { name: shortBrandNames[b.id] || b.name, emoji: b.emoji, totalShift: list.length, totalHours: hours, color: b.color };
@@ -5138,9 +5376,48 @@ const formatMinutesWrap = (mins) => {
         const rawEnd = timeToMinutes(formData.end_time);
         const crossesMidnight = rawEnd > 0 && rawEnd < sMin;
         const eMinToday = rawEnd <= sMin ? 1440 : rawEnd;
-        const brandObj = brands.find(b => b.id === formData.brand_id);
         const { effStartMin, effEndMin, isOvernightCarry, ...cleanForm } = formData;
-        const basePayload = { ...cleanForm, color: brandObj?.color || cleanForm.color };
+
+        let resolvedBrandId = cleanForm.brand_id;
+        let resolvedColor = cleanForm.color;
+        let resolvedCustomName = cleanForm.custom_brand_name || '';
+
+        if (resolvedBrandId === '__NEW_BRAND__') {
+          const cleanNewName = String(newBrandName || '').trim();
+          if (!cleanNewName) {
+            notify('Isi nama brand baru terlebih dahulu.');
+            return;
+          }
+          const normNew = cleanNewName.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const existingMatch = brands.find(b => b && !ACTIVITY_COLOR_IDS.includes(b.id) && String(b.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') === normNew);
+          if (existingMatch) {
+            resolvedBrandId = existingMatch.id;
+            resolvedColor = existingMatch.color;
+            resolvedCustomName = existingMatch.name;
+          } else {
+            const createdBrand = {
+              id: 'b_custom_' + Date.now(),
+              name: cleanNewName,
+              emoji: '🏷️',
+              color: newBrandColor || '#93C5FD'
+            };
+            saveBrandsToCloud([...brands, createdBrand]);
+            resolvedBrandId = createdBrand.id;
+            resolvedColor = createdBrand.color;
+            resolvedCustomName = cleanNewName;
+          }
+          setNewBrandName('');
+        } else {
+          const brandObj = brands.find(b => b.id === resolvedBrandId);
+          if (brandObj) resolvedColor = brandObj.color;
+        }
+
+        const basePayload = {
+          ...cleanForm,
+          brand_id: resolvedBrandId,
+          color: resolvedColor,
+          ...(resolvedCustomName ? { custom_brand_name: resolvedCustomName } : {})
+        };
         const trMin = Number(travelMinutes) || 0;
         const legMin = travelDirection === 'rt' ? Math.floor(trMin / 2) : trMin;
         const hasGo = legMin > 0 && (travelDirection === 'go' || travelDirection === 'rt');
@@ -5781,56 +6058,91 @@ const formatMinutesWrap = (mins) => {
           )
         ),
 
-        // 💎 SEAMLESS LIVE COMMAND TICKER (NON-STICKY RIBBON DI BAWAH NAV)
+        // 💎 SEAMLESS LIVE COMMAND TICKER (REAL-TIME HARI INI, BESOK, 7 HARI, BULAN DIPILIH & KESELURUHAN)
         h('div', { className: 'exec-ticker' },
           h('div', { className: 'ticker-viewport' },
             [1, 2].map(loop => {
-              const tomorrowStr = addDaysToDateStr(realTodayStr, 1);
-              const tomorrowSessions = schedules.filter(s => s.date === tomorrowStr && s.status !== 'OFF' && s.status !== 'Tidur' && s.brand_id !== 'b_sleep').length;
-              const tomorrowFree = TIME_SLOTS.filter(slot => {
-                const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
-                return !getSchedulesCoveringDate(tomorrowStr).some(s => s.status === 'OFF' || (s.effStartMin < eM && s.effEndMin > sM));
-              }).length;
+              const todayDonePct = broadcastMetrics.todayTotalSessions > 0
+                ? Math.round((broadcastMetrics.todayWorkDone / broadcastMetrics.todayTotalSessions) * 100)
+                : liveTracker.progressPct;
+              const nextUpFuture = broadcastMetrics.nextUpcomingAcrossDays;
+              const monthSummaryParts = [
+                `${broadcastMetrics.monthLiveHours}j live (${broadcastMetrics.monthLiveSessions} sesi)`,
+                broadcastMetrics.monthKontenSessions > 0 ? `${broadcastMetrics.monthKontenSessions} konten (${broadcastMetrics.monthKontenHours}j)` : null,
+                broadcastMetrics.monthMeetEventSessions > 0 ? `${broadcastMetrics.monthMeetEventSessions} meet/event` : null,
+                broadcastMetrics.monthBrandCount > 0 ? `${broadcastMetrics.monthBrandCount} brand` : null,
+                `${broadcastMetrics.monthFreeDays} hari kosong`
+              ].filter(Boolean).join(' • ');
+
+              const allTimeParts = [
+                `${broadcastMetrics.allTimeWorkSessions} sesi kerja`,
+                `${broadcastMetrics.allTimeLiveHours}j live`,
+                broadcastMetrics.allTimeKontenHours > 0 ? `${broadcastMetrics.allTimeKontenHours}j konten` : null,
+                broadcastMetrics.allTimeBrandCount > 0 ? `${broadcastMetrics.allTimeBrandCount} brand` : null,
+                `Pengalaman ${broadcastMetrics.totalHours}+ jam`
+              ].filter(Boolean).join(' • ');
 
               return h('div', { key: loop, className: 'ticker-group', 'aria-hidden': loop === 2 ? 'true' : undefined },
                 liveTracker.activeItem
                   ? h('span', {
                       className: 'ticker-chip',
                       style: { background: 'rgba(16, 185, 129, 0.22)', color: '#6EE7B7', border: '1px solid #34D399', fontWeight: 900 }
-                    }, `Sedang Berlangsung: ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} WIB • Sisa `, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec }), ')')
+                    }, `● Sedang Berlangsung: ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} WIB • Sisa `, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec }), ')')
                   : liveTracker.nextItem
                     ? h('span', {
                         className: 'ticker-chip',
                         style: { background: 'rgba(245, 158, 11, 0.2)', color: '#FDE047', border: '1px solid #F59E0B', fontWeight: 900 }
-                      }, `Berikutnya: ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} pukul ${liveTracker.nextItem.start_time} WIB (`, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }), ')')
-                    : h('span', {
-                        className: 'ticker-chip',
-                        style: { background: 'rgba(255, 255, 255, 0.1)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.2)' }
-                      }, `Standby — terbuka untuk jadwal live maupun konten`),
+                      }, `Berikutnya Hari Ini: ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} pukul ${liveTracker.nextItem.start_time} WIB (`, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }), ')')
+                    : nextUpFuture
+                      ? h('span', {
+                          className: 'ticker-chip',
+                          style: { background: 'rgba(255, 255, 255, 0.11)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.24)' }
+                        }, `Standby • Jadwal terdekat: ${nextUpFuture.dayLabel} ${nextUpFuture.item.start_time} WIB (${isAdmin ? nextUpFuture.item.title : getPrivacySafeBusyLabel(nextUpFuture.item, true)})`)
+                      : h('span', {
+                          className: 'ticker-chip',
+                          style: { background: 'rgba(255, 255, 255, 0.1)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.2)' }
+                        }, `Standby — terbuka untuk jadwal live maupun konten`),
+
+                isAdmin && pendingBookingsList.length > 0 && h('span', {
+                  className: 'ticker-chip',
+                  onClick: () => setActiveTab('pending'),
+                  style: { background: 'rgba(225, 29, 72, 0.28)', color: '#FECDD3', border: '1px solid #FB7185', fontWeight: 900, cursor: 'pointer' }
+                }, `Antrean WA: ${pendingBookingsList.length} menunggu konfirmasi`),
 
                 h('span', {
                   className: 'ticker-chip',
                   style: { background: 'rgba(245, 158, 11, 0.16)', color: '#FEF3C7', border: '1px solid rgba(251, 191, 36, 0.45)' }
-                }, `Hari Ini: ${liveTracker.completedCount}/${liveTracker.totalToday} sesi (${liveTracker.progressPct}%) • ${broadcastMetrics.todayWorkHours} jam terjadwal`),
+                }, `Hari Ini: ${broadcastMetrics.todayWorkDone}/${broadcastMetrics.todayTotalSessions} sesi kerja (${todayDonePct}%) • ${broadcastMetrics.todayWorkHours}j • ${broadcastMetrics.todayRemainingSlots} slot tersisa`),
 
                 h('span', {
                   className: 'ticker-chip',
                   style: { background: 'rgba(56, 189, 248, 0.18)', color: '#BAE6FD', border: '1px solid rgba(56, 189, 248, 0.45)' }
-                }, `Besok (${getHariNama(tomorrowStr)}): ${tomorrowSessions} sesi terjadwal • ${tomorrowFree} slot kosong`),
+                }, `Besok (${getHariNama(broadcastMetrics.tomorrowStr)}): ${broadcastMetrics.tomorrowWorkSessions} sesi (${broadcastMetrics.tomorrowWorkHours}j) • ${broadcastMetrics.tomorrowFreeSlots} slot kosong`),
+
+                broadcastMetrics.nearestOpenSlot && h('span', {
+                  className: 'ticker-chip',
+                  onClick: () => { setSelectedDate(broadcastMetrics.nearestOpenSlot.dateStr); setActiveTab('agenda'); },
+                  style: { background: 'rgba(16, 185, 129, 0.2)', color: '#A7F3D0', border: '1px solid #34D399', cursor: 'pointer' }
+                }, `Slot Kosong Terdekat: ${broadcastMetrics.nearestOpenSlot.dayLabel} ${broadcastMetrics.nearestOpenSlot.start}–${broadcastMetrics.nearestOpenSlot.end} WIB`),
 
                 h('span', {
                   className: 'ticker-chip',
                   style: {
-                    background: broadcastMetrics.freeSlots <= 28 ? 'rgba(253, 224, 71, 0.18)' : 'rgba(16, 185, 129, 0.2)',
+                    background: broadcastMetrics.freeSlots <= 28 ? 'rgba(253, 224, 71, 0.18)' : 'rgba(16, 185, 129, 0.18)',
                     color: broadcastMetrics.freeSlots <= 28 ? '#FDE047' : '#6EE7B7',
                     border: `1px solid ${broadcastMetrics.freeSlots <= 28 ? '#FACC15' : '#34D399'}`
                   }
-                }, `7 Hari ke Depan: ${broadcastMetrics.freeSlots} slot tersedia (${broadcastMetrics.bookedPct}% terisi)`),
+                }, `7 Hari ke Depan: ${broadcastMetrics.freeSlots} slot tersedia (${broadcastMetrics.bookedPct}% terisi • ${broadcastMetrics.weekLiveHours}j live)`),
 
                 h('span', {
                   className: 'ticker-chip',
-                  style: { background: 'rgba(255, 255, 255, 0.1)', color: '#E2E8F0', border: '1px solid rgba(255,255,255,0.2)' }
-                }, `${monthName}: ${broadcastMetrics.monthLiveHours} jam live (${broadcastMetrics.monthLiveSessions} sesi) • Total pengalaman ${broadcastMetrics.totalHours}+ jam`)
+                  style: { background: 'rgba(168, 85, 247, 0.2)', color: '#E9D5FF', border: '1px solid rgba(192, 132, 252, 0.5)' }
+                }, `${monthName} ${currentYear}: ${monthSummaryParts}`),
+
+                h('span', {
+                  className: 'ticker-chip',
+                  style: { background: 'rgba(255, 255, 255, 0.1)', color: '#E2E8F0', border: '1px solid rgba(255,255,255,0.22)' }
+                }, `Keseluruhan: ${allTimeParts}`)
               );
             })
           )
@@ -6047,10 +6359,13 @@ const formatMinutesWrap = (mins) => {
                           },
                             h('span', { style: { fontSize: '14px', fontWeight: 900 } }, day),
                             h('div', { className: 'flex gap-1', style: { marginTop: '4px', height: '5px' } },
-                              dayShifts.slice(0, 3).map((s, idx) => h('span', {
-                                key: idx,
-                                style: { width: '5px', height: '5px', borderRadius: '999px', background: isSelected ? '#FDE047' : s.color, border: '1px solid rgba(0,0,0,0.15)' }
-                              }))
+                              dayShifts.slice(0, 3).map((s, idx) => {
+                                const dVis = getScheduleVisualColors(s);
+                                return h('span', {
+                                  key: idx,
+                                  style: { width: '5px', height: '5px', borderRadius: '999px', background: isSelected ? '#FDE047' : dVis.fill, border: '1px solid rgba(0,0,0,0.15)' }
+                                });
+                              })
                             )
                           );
                         })
@@ -6093,6 +6408,7 @@ const formatMinutesWrap = (mins) => {
                           const isMobility = !!(item.is_travel_block || item.status === 'Perjalanan');
                           const durLabel = formatDurationLabel(item.start_time, item.end_time);
                           const catLabel = getSessionCategoryLabel(item);
+                          const vis = getScheduleVisualColors(item);
 
                           return h('div', {
                             key: item.id,
@@ -6103,7 +6419,13 @@ const formatMinutesWrap = (mins) => {
                               opacity: timeState === 'done' && !isCurrentlyLive ? 0.78 : 1
                             }
                           },
-                            h('div', { style: { position: 'absolute', left: 0, top: 0, bottom: 0, width: isMobility && !isAdmin ? '5px' : '7px', background: item.color } }),
+                            h('div', {
+                              style: {
+                                position: 'absolute', left: 0, top: 0, bottom: 0,
+                                width: isMobility && !isAdmin ? '5px' : (vis.strip ? '9px' : '7px'),
+                                background: vis.strip ? `linear-gradient(90deg, ${vis.strip} 50%, ${vis.fill} 50%)` : vis.fill
+                              }
+                            }),
                             h('div', { style: { flex: 1, minWidth: 0 } },
                               h('div', { className: 'flex flex-wrap items-center gap-2' },
                                 h('span', { className: 'session-time-badge' }, `🕒 ${item.start_time} – ${item.end_time} WIB`),
@@ -6114,7 +6436,9 @@ const formatMinutesWrap = (mins) => {
                                 !isCurrentlyLive && item.status !== 'PENDING' && timeState === 'upcoming' && h('span', { className: 'session-state-pill st-scheduled' }, `• ${t.badgeUpcoming}`),
                                 h('span', {
                                   style: {
-                                    background: item.color, color: getContrastColor(item.color), border: '1px solid rgba(15,23,42,0.16)',
+                                    background: vis.fill, color: getContrastColor(vis.fill),
+                                    border: '1px solid rgba(15,23,42,0.18)',
+                                    borderLeft: vis.strip ? `5px solid ${vis.strip}` : '1px solid rgba(15,23,42,0.18)',
                                     padding: '3px 10px', borderRadius: '8px', fontSize: '11.5px', fontWeight: 900
                                   }
                                 }, catLabel),
@@ -6213,10 +6537,13 @@ const formatMinutesWrap = (mins) => {
                           h('span', { style: { fontSize: '11.5px', fontWeight: 800, opacity: 0.85 } }, dayName),
                           h('span', { style: { fontSize: '15px', fontWeight: 900, marginTop: '2px' } }, day),
                           h('div', { className: 'flex gap-1', style: { marginTop: '4px', height: '4px' } },
-                            dayShifts.slice(0, 3).map((s, idx) => h('span', {
-                              key: idx,
-                              style: { width: '4px', height: '4px', borderRadius: '999px', background: isSelected ? '#FDE047' : s.color }
-                            }))
+                            dayShifts.slice(0, 3).map((s, idx) => {
+                              const dVis = getScheduleVisualColors(s);
+                              return h('span', {
+                                key: idx,
+                                style: { width: '4px', height: '4px', borderRadius: '999px', background: isSelected ? '#FDE047' : dVis.fill }
+                              });
+                            })
                           )
                         );
                       })
@@ -6258,6 +6585,7 @@ const formatMinutesWrap = (mins) => {
                         const isMobility = !!(item.is_travel_block || item.status === 'Perjalanan');
                         const durLabel = formatDurationLabel(item.start_time, item.end_time);
                         const catLabel = getSessionCategoryLabel(item);
+                        const vis = getScheduleVisualColors(item);
 
                         return h('div', {
                           key: item.id,
@@ -6265,7 +6593,13 @@ const formatMinutesWrap = (mins) => {
                           className: `session-card-item ${isCurrentlyLive ? 'is-active-live' : ''} ${!isAdmin && isMobility ? 'is-mobility-compact' : ''}`,
                           style: { opacity: timeState === 'done' && !isCurrentlyLive ? 0.78 : 1 }
                         },
-                          h('div', { style: { position: 'absolute', left: 0, top: 0, bottom: 0, width: isMobility && !isAdmin ? '5px' : '6px', background: item.color } }),
+                          h('div', {
+                            style: {
+                              position: 'absolute', left: 0, top: 0, bottom: 0,
+                              width: isMobility && !isAdmin ? '5px' : (vis.strip ? '8px' : '6px'),
+                              background: vis.strip ? `linear-gradient(90deg, ${vis.strip} 50%, ${vis.fill} 50%)` : vis.fill
+                            }
+                          }),
                           h('div', { style: { flex: 1, minWidth: 0 } },
                             h('div', { className: 'flex flex-wrap items-center gap-1-5' },
                               h('span', { className: 'session-time-badge', style: { fontSize: '12px', padding: '2.5px 8px' } }, `🕒 ${item.start_time}–${item.end_time}`),
@@ -6276,7 +6610,9 @@ const formatMinutesWrap = (mins) => {
                               !isCurrentlyLive && item.status !== 'PENDING' && timeState === 'upcoming' && h('span', { className: 'session-state-pill st-scheduled', style: { fontSize: '11px' } }, t.badgeUpcoming),
                               h('span', {
                                 style: {
-                                  background: item.color, color: getContrastColor(item.color), border: '1px solid rgba(15,23,42,0.16)',
+                                  background: vis.fill, color: getContrastColor(vis.fill),
+                                  border: '1px solid rgba(15,23,42,0.18)',
+                                  borderLeft: vis.strip ? `4.5px solid ${vis.strip}` : '1px solid rgba(15,23,42,0.18)',
                                   padding: '2px 8px', borderRadius: '7px', fontSize: '11px', fontWeight: 900
                                 }
                               }, catLabel),
@@ -6343,26 +6679,196 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             h('div', { id: 'work-matrix-capture', className: 'matrix-shell', style: { boxShadow: '0 14px 34px rgba(15, 23, 42, 0.09)' } },
               (() => {
                 const monthPrefixStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-`;
-                const monthSchList = schedules.filter(s => s.date && s.date.startsWith(monthPrefixStr) && !s.is_travel_block);
-                const liveSessionsCount = monthSchList.filter(s => s.status === 'LIVE').length;
-                const offDaysCount = monthSchList.filter(s => s.status === 'OFF').length;
-                const busyDatesSet = new Set(monthSchList.filter(s => s.status !== 'OFF' && s.status !== 'Tidur' && s.brand_id !== 'b_sleep').map(s => s.date));
-                const freeDaysCount = Math.max(0, daysInMonth - busyDatesSet.size - offDaysCount);
+                // Kumpulkan HANYA item yang benar-benar tampil di tabel bulan yang sedang dibuka
+                const uniqueVisibleMap = new Map();
+                const visibleOtwIds = new Set();
+                for (let d = 1; d <= daysInMonth; d++) {
+                  const dStr = `${monthPrefixStr}${String(d).padStart(2, '0')}`;
+                  const dayCov = getSchedulesCoveringDate(dStr);
+                  TIME_SLOTS.forEach(slot => {
+                    const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
+                    const rawSlotItems = dayCov.filter(s => s.effStartMin < eM && s.effEndMin > sM);
+                    const workItems = rawSlotItems.filter(s => !s.is_travel_block && s.status !== 'Perjalanan');
+                    const travelItems = rawSlotItems.filter(s => s.is_travel_block || s.status === 'Perjalanan');
+                    const shownItems = showTravelInMatrix
+                      ? [...workItems, ...travelItems]
+                      : (workItems.length > 0 ? workItems : travelItems);
+                    shownItems.forEach(it => {
+                      if (it && it.id && !uniqueVisibleMap.has(it.id)) uniqueVisibleMap.set(it.id, it);
+                      if (it && (it.is_travel_block || it.status === 'Perjalanan')) visibleOtwIds.add(it.id);
+                    });
+                    if (!showTravelInMatrix && workItems.length > 0 && travelItems.length > 0) {
+                      travelItems.forEach(tr => { if (tr && tr.id) visibleOtwIds.add(tr.id); });
+                    }
+                  });
+                }
 
-                const allLegendItems = [
-                  ...brands.map(b => ({
-                    id: b.id,
-                    label: `${b.emoji || ''} ${b.name}`.trim(),
-                    color: b.color,
-                    isTravel: false
-                  })),
-                  {
+                const visibleTableItems = Array.from(uniqueVisibleMap.values());
+                const monthSchList = schedules.filter(s => s && s.date && s.date.startsWith(monthPrefixStr) && !s.is_travel_block && s.status !== 'Perjalanan');
+                const liveItemsMonth = monthSchList.filter(s => s.status === 'LIVE');
+                const liveSessionsCount = liveItemsMonth.length;
+                const liveHoursMonth = Math.round(liveItemsMonth.reduce((acc, s) => acc + calculateDurationHours(s.start_time, s.end_time), 0) * 10) / 10;
+                const kontenMeetItems = monthSchList.filter(s => s.status === 'Konten' || s.brand_id === 'b_konten' || s.status === 'Meeting' || s.status === 'Event');
+                const kontenMeetCount = kontenMeetItems.length;
+                const kontenMeetHours = Math.round(kontenMeetItems.reduce((acc, s) => acc + calculateDurationHours(s.start_time, s.end_time), 0) * 10) / 10;
+                const offDaysSet = new Set(monthSchList.filter(s => s.status === 'OFF').map(s => s.date));
+                const offDaysCount = offDaysSet.size;
+                const busyDatesSet = new Set(monthSchList.filter(s => s.status !== 'OFF' && s.status !== 'Tidur' && s.brand_id !== 'b_sleep' && s.status !== 'PENDING').map(s => s.date));
+                const freeDaysCount = Math.max(0, daysInMonth - busyDatesSet.size - offDaysCount);
+                const monthOccPct = daysInMonth > 0 ? Math.round((Math.min(daysInMonth, busyDatesSet.size + offDaysCount) / daysInMonth) * 100) : 0;
+
+                // Bangun Legenda Dinamis 100% Otomatis dari Isi Tabel Bulan Ini!
+                const legendMap = new Map();
+                const addLegendCount = (entry) => {
+                  const prev = legendMap.get(entry.id);
+                  if (prev) {
+                    prev.count += 1;
+                    prev.hours = Math.round((prev.hours + (entry.hours || 0)) * 10) / 10;
+                  } else {
+                    legendMap.set(entry.id, { ...entry, count: 1, hours: Math.round((entry.hours || 0) * 10) / 10 });
+                  }
+                };
+
+                const activePartnerBrandSet = new Set();
+                visibleTableItems.forEach(it => {
+                  const dur = calculateDurationHours(it.start_time, it.end_time);
+                  const isOtw = Boolean(it.is_travel_block) || it.status === 'Perjalanan';
+                  if (isOtw) {
+                    addLegendCount({
+                      id: 'travel_otw',
+                      label: '🛵 OTW / Perjalanan',
+                      color: travelColor,
+                      isTravel: true,
+                      hasBrandStripHint: false,
+                      order: 90,
+                      hours: dur
+                    });
+                    return;
+                  }
+
+                  if (it.status === 'PENDING') {
+                    const pendingCustomName = isAdmin ? String(it.custom_brand_name || '').trim() : '';
+                    if (isAdmin && pendingCustomName && (it.brand_id === 'b_booking_wa' || !brands.some(b => b.id === it.brand_id))) {
+                      const normP = pendingCustomName.toLowerCase().replace(/[^a-z0-9]/g, '');
+                      addLegendCount({
+                        id: 'custom_' + normP,
+                        label: `⏳ ${pendingCustomName}`,
+                        color: it.custom_color || '#F59E0B',
+                        isTravel: false,
+                        hasBrandStripHint: false,
+                        isPending: true,
+                        order: 85,
+                        hours: dur
+                      });
+                    } else {
+                      addLegendCount({
+                        id: 'pending_wa',
+                        label: '⏳ Menunggu Konfirmasi',
+                        color: '#F59E0B',
+                        isTravel: false,
+                        hasBrandStripHint: false,
+                        isPending: true,
+                        order: 86,
+                        hours: dur
+                      });
+                    }
+                    return;
+                  }
+
+                  const matchedBrand = brands.find(b => b.id === it.brand_id && !ACTIVITY_COLOR_IDS.includes(b.id));
+                  const customName = isAdmin ? String(it.custom_brand_name || '').trim() : '';
+                  const isInternalCat = matchedBrand && INTERNAL_CATEGORY_IDS.includes(matchedBrand.id);
+
+                  if (matchedBrand && matchedBrand.id !== 'b_booking_wa') {
+                    if (!isInternalCat) activePartnerBrandSet.add(matchedBrand.id);
+                    addLegendCount({
+                      id: matchedBrand.id,
+                      label: `${matchedBrand.emoji || '🏷️'} ${matchedBrand.name}`.trim(),
+                      color: matchedBrand.color,
+                      isTravel: false,
+                      hasBrandStripHint: false,
+                      order: isInternalCat ? 50 : 10,
+                      hours: dur
+                    });
+                  } else if (customName) {
+                    const normC = customName.toLowerCase().replace(/[^a-z0-9]/g, '');
+                    activePartnerBrandSet.add('custom_' + normC);
+                    addLegendCount({
+                      id: 'custom_' + normC,
+                      label: `🏷️ ${customName}`,
+                      color: it.custom_color || it.color || '#93C5FD',
+                      isTravel: false,
+                      hasBrandStripHint: false,
+                      order: 15,
+                      hours: dur
+                    });
+                  } else {
+                    const fallbackWa = brands.find(b => b.id === 'b_booking_wa') || { id: 'b_booking_wa', name: 'Partner / Brand Lain', emoji: '🤝', color: '#93C5FD' };
+                    addLegendCount({
+                      id: fallbackWa.id,
+                      label: `${fallbackWa.emoji || '🤝'} ${fallbackWa.name}`.trim(),
+                      color: it.color || fallbackWa.color,
+                      isTravel: false,
+                      hasBrandStripHint: false,
+                      order: 25,
+                      hours: dur
+                    });
+                  }
+
+                  // Tambahkan chip Kegiatan Non-Live (Opsi 3) hanya jika benar-benar ada di tabel bulan ini
+                  const vis = getScheduleVisualColors(it);
+                  if (vis.activityKey === 'b_meeting_color') {
+                    const mBr = brands.find(b => b.id === 'b_meeting_color') || { id: 'b_meeting_color', name: 'Briefing / Meeting', emoji: '📋', color: '#FACC15' };
+                    addLegendCount({
+                      id: 'b_meeting_color',
+                      label: `${mBr.emoji || '📋'} ${mBr.name}`,
+                      color: mBr.color,
+                      isTravel: false,
+                      hasBrandStripHint: true,
+                      order: 70,
+                      hours: dur
+                    });
+                  } else if (vis.activityKey === 'b_event_color') {
+                    const eBr = brands.find(b => b.id === 'b_event_color') || { id: 'b_event_color', name: 'Event / Kunjungan', emoji: '🎟️', color: '#14B8A6' };
+                    addLegendCount({
+                      id: 'b_event_color',
+                      label: `${eBr.emoji || '🎟️'} ${eBr.name}`,
+                      color: eBr.color,
+                      isTravel: false,
+                      hasBrandStripHint: true,
+                      order: 71,
+                      hours: dur
+                    });
+                  } else if (vis.activityKey === 'b_konten' && it.brand_id !== 'b_konten') {
+                    const kBr = brands.find(b => b.id === 'b_konten') || { id: 'b_konten', name: 'Produksi Konten', emoji: '🎬', color: '#7C3AED' };
+                    addLegendCount({
+                      id: 'b_konten',
+                      label: `${kBr.emoji || '🎬'} ${kBr.name}`,
+                      color: kBr.color,
+                      isTravel: false,
+                      hasBrandStripHint: true,
+                      order: 72,
+                      hours: dur
+                    });
+                  }
+                });
+
+                // Jika mode Ringkas menampilkan titik OTW kecil di sel, pastikan chip OTW ikut tampil
+                if (!legendMap.has('travel_otw') && visibleOtwIds.size > 0) {
+                  legendMap.set('travel_otw', {
                     id: 'travel_otw',
                     label: '🛵 OTW / Perjalanan',
                     color: travelColor,
-                    isTravel: true
-                  }
-                ];
+                    isTravel: true,
+                    hasBrandStripHint: false,
+                    order: 90,
+                    count: visibleOtwIds.size,
+                    hours: 0
+                  });
+                }
+
+                const allLegendItems = Array.from(legendMap.values()).sort((a, b) => (a.order - b.order) || (b.count - a.count));
+                const activeBrandsMonthCount = activePartnerBrandSet.size;
 
                 return h('div', {
                   style: {
@@ -6458,112 +6964,171 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     )
                   ),
 
-                  // Baris 2: Strip Statistik Ringkas Bulan Ini
+                  // Baris 2: Strip Statistik Ringkas Bulan Ini (Sinkron Penuh dengan Tabel)
                   h('div', {
                     style: {
                       display: 'grid',
-                      gridTemplateColumns: displayMode === 'mobile' ? 'repeat(3, 1fr)' : 'repeat(3, minmax(160px, 220px))',
+                      gridTemplateColumns: displayMode === 'mobile' ? 'repeat(2, 1fr)' : 'repeat(4, minmax(170px, 1fr))',
                       gap: '8px'
                     }
                   },
                     [
-                      { icon: '🟢', label: 'Sesi Live', val: `${liveSessionsCount} Sesi`, bg: '#ECFDF5', border: '#6EE7B7', col: '#065F46' },
-                      { icon: '✨', label: 'Hari Kosong', val: `${freeDaysCount} Hari`, bg: '#FFFFFF', border: '#FCD34D', col: '#92400E' },
-                      { icon: '☕', label: 'Jadwal OFF', val: `${offDaysCount} Hari`, bg: '#FFF1F2', border: '#FDA4AF', col: '#9F1239' }
+                      { icon: '🟢', label: 'Sesi Live', val: `${liveSessionsCount} sesi • ${liveHoursMonth}j`, bg: '#ECFDF5', border: '#6EE7B7', col: '#065F46' },
+                      { icon: '🎬', label: 'Konten & Meet', val: `${kontenMeetCount} sesi • ${kontenMeetHours}j`, bg: '#F5F3FF', border: '#C4B5FD', col: '#5B21B6' },
+                      { icon: '✨', label: 'Hari Kosong', val: `${freeDaysCount} hari (${monthOccPct}% isi)`, bg: '#FFFFFF', border: '#FCD34D', col: '#92400E' },
+                      { icon: '🏷️', label: 'Brand & Libur', val: `${activeBrandsMonthCount} brand • ${offDaysCount} OFF`, bg: '#FFF1F2', border: '#FDA4AF', col: '#9F1239' }
                     ].map((st, idx) => h('div', {
                       key: idx,
                       style: {
                         background: st.bg,
                         border: `1.5px solid ${st.border}`,
                         borderRadius: '12px',
-                        padding: '7px 12px',
+                        padding: '7px 11px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: '6px'
+                        gap: '6px',
+                        minWidth: 0
                       }
                     },
-                      h('span', { style: { fontSize: displayMode === 'mobile' ? '12px' : '13px', fontWeight: 800, color: st.col } }, `${st.icon} ${st.label}`),
-                      h('span', { className: 'font-mono', style: { fontSize: displayMode === 'mobile' ? '12.5px' : '14px', fontWeight: 900, color: st.col } }, st.val)
+                      h('span', { style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', fontWeight: 800, color: st.col, whiteSpace: 'nowrap' } }, `${st.icon} ${st.label}`),
+                      h('span', { className: 'font-mono', style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', fontWeight: 900, color: st.col, whiteSpace: 'nowrap' } }, st.val)
                     ))
                   ),
 
-                  // Baris 3: Grid Legenda Warna Brand & Perjalanan (5 Kolom di PC / 2 Kolom di HP — Rata & Simetris!)
+                  // Baris 3: Grid Legenda Dinamis (Otomatis Hanya Menampilkan Brand & Kegiatan yang Ada di Tabel Bulan Ini)
                   h('div', {
                     style: {
-                      background: 'rgba(255, 255, 255, 0.72)',
+                      background: 'rgba(255, 255, 255, 0.78)',
                       border: '1.5px solid #E2E8F0',
                       borderRadius: '14px',
                       padding: displayMode === 'mobile' ? '8px' : '10px 12px',
-                      display: 'grid',
-                      gridTemplateColumns: displayMode === 'mobile' ? 'repeat(2, 1fr)' : 'repeat(5, 1fr)',
+                      display: 'flex',
+                      flexDirection: 'column',
                       gap: '7px'
                     }
                   },
-                    allLegendItems.map(item => {
-                      const activeNow = liveTracker.activeItem;
-                      const isActiveTravel = activeNow && (activeNow.is_travel_block || activeNow.status === 'Perjalanan');
-                      const isThisActive = !!activeNow && (
-                        item.isTravel
-                          ? isActiveTravel
-                          : (!isActiveTravel && activeNow.brand_id === item.id)
-                      );
-
-                      return h('div', {
-                        key: item.id,
-                        className: isThisActive ? 'legend-item-active' : '',
-                        style: {
-                          background: item.isTravel ? '#FFF7ED' : '#FFFFFF',
-                          border: `1.5px solid ${item.isTravel ? '#FDBA74' : '#E2E8F0'}`,
-                          borderRadius: '10px',
-                          padding: '6px 9px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '6px',
-                          minWidth: 0,
-                          opacity: activeNow && !isThisActive ? 0.76 : 1,
-                          transition: 'all 0.25s ease'
-                        }
-                      },
-                        h('div', { style: { display: 'flex', alignItems: 'center', gap: '7px', minWidth: 0 } },
-                          h('span', {
-                            style: {
-                              width: '13px',
-                              height: '13px',
-                              borderRadius: '4px',
-                              background: item.color,
-                              border: '1px solid rgba(0,0,0,0.25)',
-                              flexShrink: 0,
-                              boxShadow: isThisActive ? '0 0 8px rgba(16,185,129,0.7)' : 'none'
-                            }
-                          }),
-                          h('span', {
-                            style: {
-                              fontSize: displayMode === 'mobile' ? '12px' : '13px',
-                              fontWeight: isThisActive ? 900 : 800,
-                              color: item.isTravel ? '#9A3412' : '#0F172A',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap'
-                            }
-                          }, item.label)
-                        ),
-                        isThisActive && h('span', {
-                          className: 'font-mono',
+                    h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+                      h('span', { style: { fontSize: '11.5px', fontWeight: 800, color: '#475569' } },
+                        allLegendItems.length > 0
+                          ? `Legenda Aktif ${monthName} (${allLegendItems.length} kategori di tabel • klik untuk sorot)`
+                          : `Legenda ${monthName}`
+                      ),
+                      matrixLegendFilter && h('button', {
+                        type: 'button',
+                        className: 'btn btn-soft',
+                        style: { padding: '3px 9px', fontSize: '11px', borderColor: '#F59E0B', color: '#92400E', background: '#FFFBEB' },
+                        onClick: () => setMatrixLegendFilter(null)
+                      }, '✕ Tampilkan Semua')
+                    ),
+                    allLegendItems.length === 0
+                      ? h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#64748B', padding: '6px 4px' } },
+                          `Belum ada jadwal di tabel ${monthName} ${currentYear}. Warna brand & kegiatan akan muncul otomatis saat jadwal masuk.`
+                        )
+                      : h('div', {
                           style: {
-                            background: '#047857',
-                            color: '#FFFFFF',
-                            fontSize: '12px',
-                            fontWeight: 900,
-                            padding: '2px 6px',
-                            borderRadius: '999px',
-                            flexShrink: 0,
-                            letterSpacing: '0.03em'
+                            display: 'grid',
+                            gridTemplateColumns: displayMode === 'mobile' ? 'repeat(2, 1fr)' : 'repeat(auto-fill, minmax(210px, 1fr))',
+                            gap: '7px'
                           }
-                       }, item.isTravel ? '● OTW' : '● LIVE')
-                      );
-                    })
+                        },
+                          allLegendItems.map(item => {
+                            const activeNow = liveTracker.activeItem;
+                            const isActiveTravel = activeNow && (activeNow.is_travel_block || activeNow.status === 'Perjalanan');
+                            const isThisActive = !!activeNow && (
+                              item.isTravel
+                                ? isActiveTravel
+                                : item.id === 'b_meeting_color'
+                                  ? (!isActiveTravel && activeNow.status === 'Meeting')
+                                  : item.id === 'b_event_color'
+                                    ? (!isActiveTravel && activeNow.status === 'Event')
+                                    : (!isActiveTravel && activeNow.brand_id === item.id)
+                            );
+                            const isFiltered = matrixLegendFilter === item.id;
+                            const isDimmedByFilter = Boolean(matrixLegendFilter) && !isFiltered;
+                            const activeBadgeText = item.isTravel
+                              ? '● OTW'
+                              : item.id === 'b_meeting_color'
+                                ? '● MEET'
+                                : item.id === 'b_event_color'
+                                  ? '● EVENT'
+                                  : '● LIVE';
+
+                            return h('button', {
+                              key: item.id,
+                              type: 'button',
+                              onClick: () => setMatrixLegendFilter(prev => prev === item.id ? null : item.id),
+                              className: isThisActive ? 'legend-item-active' : '',
+                              title: `Klik untuk menyorot ${item.label} di tabel`,
+                              style: {
+                                background: isFiltered ? '#0F172A' : (item.isTravel ? '#FFF7ED' : (item.hasBrandStripHint ? '#FEFCE8' : '#FFFFFF')),
+                                border: `1.5px solid ${isFiltered ? '#F59E0B' : (item.isTravel ? '#FDBA74' : (item.hasBrandStripHint ? '#FDE047' : '#E2E8F0'))}`,
+                                borderRadius: '10px',
+                                padding: '6px 9px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '6px',
+                                minWidth: 0,
+                                textAlign: 'left',
+                                opacity: isDimmedByFilter ? 0.45 : (activeNow && !isThisActive && !isFiltered ? 0.82 : 1),
+                                transition: 'all 0.2s ease'
+                              }
+                            },
+                              h('div', { style: { display: 'flex', alignItems: 'center', gap: '7px', minWidth: 0 } },
+                                h('span', {
+                                  style: {
+                                    width: item.hasBrandStripHint ? '16px' : '13px',
+                                    height: '13px',
+                                    borderRadius: '4px',
+                                    background: item.color,
+                                    border: isFiltered ? '1px solid rgba(255,255,255,0.6)' : '1px solid rgba(0,0,0,0.25)',
+                                    borderLeft: item.hasBrandStripHint ? '4.5px solid #0F172A' : (isFiltered ? '1px solid rgba(255,255,255,0.6)' : '1px solid rgba(0,0,0,0.25)'),
+                                    flexShrink: 0,
+                                    boxShadow: isThisActive ? '0 0 8px rgba(16,185,129,0.7)' : 'none'
+                                  }
+                                }),
+                                h('span', {
+                                  style: {
+                                    fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px',
+                                    fontWeight: isThisActive || isFiltered ? 900 : 800,
+                                    color: isFiltered ? '#FDE047' : (item.isTravel ? '#9A3412' : '#0F172A'),
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap'
+                                  }
+                                }, item.label)
+                              ),
+                              h('div', { className: 'flex items-center gap-1', style: { flexShrink: 0 } },
+                                isThisActive
+                                  ? h('span', {
+                                      className: 'font-mono',
+                                      style: {
+                                        background: '#047857', color: '#FFFFFF', fontSize: '10.5px',
+                                        fontWeight: 900, padding: '2px 6px', borderRadius: '999px', letterSpacing: '0.03em'
+                                      }
+                                    }, activeBadgeText)
+                                  : h('span', {
+                                      className: 'font-mono',
+                                      style: {
+                                        background: isFiltered ? 'rgba(253,224,71,0.2)' : '#F1F5F9',
+                                        color: isFiltered ? '#FDE047' : '#475569',
+                                        fontSize: '10.5px', fontWeight: 800, padding: '1.5px 6px', borderRadius: '999px'
+                                      }
+                                    }, item.hours > 0 ? `${item.count} • ${item.hours}j` : `${item.count}`)
+                              )
+                            );
+                          })
+                        ),
+                    allLegendItems.some(it => it.hasBrandStripHint) && h('div', {
+                      style: {
+                        fontSize: displayMode === 'mobile' ? '11px' : '11.5px',
+                        fontWeight: 700,
+                        color: '#475569',
+                        paddingTop: '2px',
+                        borderTop: '1px dashed #E2E8F0'
+                      }
+                    }, 'Garis warna di sisi kiri kotak Meeting, Event, atau Konten menandakan Brand terkait (berbeda dari kotak solid saat Live).')
                   )
                 );
               })(),
@@ -6636,11 +7201,28 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                               },
                                 slotItems.length > 0 && h('div', { style: { width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '1px', position: 'relative' } },
                                   slotItems.map(item => {
+                                    const vis = getScheduleVisualColors(item);
+                                    const isOtwIt = Boolean(item.is_travel_block) || item.status === 'Perjalanan';
+                                    const customNormIt = String(item.custom_brand_name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                                    const matchFilter = !matrixLegendFilter || (
+                                      matrixLegendFilter === 'travel_otw' ? isOtwIt :
+                                      matrixLegendFilter === 'pending_wa' ? item.status === 'PENDING' :
+                                      matrixLegendFilter === 'b_meeting_color' ? (!isOtwIt && item.status === 'Meeting') :
+                                      matrixLegendFilter === 'b_event_color' ? (!isOtwIt && item.status === 'Event') :
+                                      matrixLegendFilter === 'b_konten' ? (!isOtwIt && (item.brand_id === 'b_konten' || item.status === 'Konten')) :
+                                      matrixLegendFilter.startsWith('custom_') ? (!isOtwIt && ('custom_' + customNormIt) === matrixLegendFilter) :
+                                      (!isOtwIt && item.brand_id === matrixLegendFilter)
+                                    );
                                     return h('div', {
                                       key: item.id,
                                       style: {
                                         width: '100%', flex: 1, minHeight: slotItems.length > 1 ? '8px' : '18px', borderRadius: '3px',
-                                        background: item.color, border: '1px solid rgba(0,0,0,0.25)'
+                                        background: vis.fill,
+                                        border: matrixLegendFilter && matchFilter ? '1.5px solid #0F172A' : '1px solid rgba(0,0,0,0.28)',
+                                        borderLeft: vis.strip ? `5px solid ${vis.strip}` : (matrixLegendFilter && matchFilter ? '1.5px solid #0F172A' : '1px solid rgba(0,0,0,0.25)'),
+                                        boxShadow: vis.strip ? 'inset 1px 0 0 rgba(15,23,42,0.22)' : 'none',
+                                        opacity: matchFilter ? 1 : 0.18,
+                                        transition: 'opacity 0.18s ease'
                                       }
                                     });
                                   }),
@@ -6726,8 +7308,20 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                                 style: { cursor: 'pointer', verticalAlign: 'middle' }
                               },
                               slotItems.map((item, idxItem) => {
-                                  const bgCol = item.color;
-                                  const txtCol = getContrastColor(item.color);
+                                  const vis = getScheduleVisualColors(item);
+                                  const bgCol = vis.fill;
+                                  const txtCol = getContrastColor(bgCol);
+                                  const isOtwIt = Boolean(item.is_travel_block) || item.status === 'Perjalanan';
+                                  const customNormIt = String(item.custom_brand_name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                                  const matchFilter = !matrixLegendFilter || (
+                                    matrixLegendFilter === 'travel_otw' ? isOtwIt :
+                                    matrixLegendFilter === 'pending_wa' ? item.status === 'PENDING' :
+                                    matrixLegendFilter === 'b_meeting_color' ? (!isOtwIt && item.status === 'Meeting') :
+                                    matrixLegendFilter === 'b_event_color' ? (!isOtwIt && item.status === 'Event') :
+                                    matrixLegendFilter === 'b_konten' ? (!isOtwIt && (item.brand_id === 'b_konten' || item.status === 'Konten')) :
+                                    matrixLegendFilter.startsWith('custom_') ? (!isOtwIt && ('custom_' + customNormIt) === matrixLegendFilter) :
+                                    (!isOtwIt && item.brand_id === matrixLegendFilter)
+                                  );
                                   const otwChip = idxItem === 0 && attachedOtw.length > 0
                                     ? attachedOtw.map(ot => `${String(ot.title || '').toLowerCase().includes('pergi') ? 'Pergi' : 'Pulang'} ${ot.start_time}-${ot.end_time}`).join(' • ')
                                     : '';
@@ -6740,7 +7334,11 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                                       background: bgCol, color: txtCol, padding: '5px 7px',
                                       borderRadius: '9px', fontSize: '13px', fontWeight: 900,
                                       marginBottom: idxItem < slotItems.length - 1 ? '4px' : '0',
-                                      border: '1px solid rgba(0,0,0,0.2)'
+                                      border: matrixLegendFilter && matchFilter ? '2px solid #0F172A' : '1px solid rgba(0,0,0,0.22)',
+                                      borderLeft: vis.strip ? `6px solid ${vis.strip}` : (matrixLegendFilter && matchFilter ? '2px solid #0F172A' : '1px solid rgba(0,0,0,0.2)'),
+                                      boxShadow: vis.strip ? 'inset 1px 0 0 rgba(15,23,42,0.18)' : 'none',
+                                      opacity: matchFilter ? 1 : 0.18,
+                                      transition: 'opacity 0.18s ease'
                                     }
                                   },
                                     h('div', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
@@ -7141,8 +7739,44 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               onClick: handleSyncMomUungShiftTimes
             }, '🍼 Update Jam Shift Mom Uung')
           ),
-            brands.map(b => h('div', {
-              key: b.id, className: 'flex items-center justify-between',
+            h('form', {
+              onSubmit: (e) => {
+                e.preventDefault();
+                const nm = tabNewBrandName.trim();
+                if (!nm) return;
+                const norm = nm.toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (brands.some(b => String(b.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') === norm)) {
+                  notify(`Brand "${nm}" sudah terdaftar.`);
+                  return;
+                }
+                const nextBr = { id: 'b_custom_' + Date.now(), name: nm, emoji: '🏷️', color: tabNewBrandColor || '#93C5FD' };
+                saveBrandsToCloud([...brands, nextBr]);
+                setTabNewBrandName('');
+                setTabNewBrandColor(pickUnusedBrandColor());
+                notify(`Brand "${nm}" berhasil ditambahkan.`);
+              },
+              style: {
+                background: '#FAF7F2', border: '1.5px solid #E5DDD0', borderRadius: '14px',
+                padding: '10px 12px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'
+              }
+            },
+              h('input', {
+                type: 'color',
+                value: tabNewBrandColor,
+                onChange: e => setTabNewBrandColor(e.target.value),
+                style: { width: '36px', height: '36px', padding: '2px', cursor: 'pointer', flexShrink: 0 }
+              }),
+              h('input', {
+                type: 'text',
+                placeholder: 'Tambah brand baru (mis. Wardah, Skintific)...',
+                value: tabNewBrandName,
+                onChange: e => setTabNewBrandName(e.target.value),
+                style: { flex: 1, minWidth: '170px' }
+              }),
+              h('button', { type: 'submit', className: 'btn btn-pink' }, '+ Tambah Brand')
+            ),
+            brands.filter(b => !ACTIVITY_COLOR_IDS.includes(b.id)).map(b => h('div', {
+              key: b.id, className: 'flex items-center justify-between gap-2',
               style: { background: '#FFFFFF', padding: '10px 14px', borderRadius: '14px', border: '1.5px solid #E2E8F0' }
             },
               h('div', { className: 'flex items-center gap-2' },
@@ -7151,37 +7785,96 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   onChange: e => {
                     const newColor = e.target.value;
                     saveBrandsToCloud(brands.map(it => it.id === b.id ? { ...it, color: newColor } : it));
-                    saveSchedulesToCloud(schedules.map(s => s.brand_id === b.id ? { ...s, color: newColor } : s));
+                    saveSchedulesToCloud(schedules.map(s => (s.brand_id === b.id && !s.is_travel_block && s.status !== 'Perjalanan') ? { ...s, color: newColor } : s));
                   },
                   style: { width: '36px', height: '36px', padding: '2px', cursor: 'pointer' }
                 }),
                 h('span', { style: { fontSize: '12.5px', fontWeight: 900, color: '#0F172A' } }, `${b.emoji} ${b.name}`)
               ),
-              h('span', { className: 'font-mono', style: { fontSize: '13px', color: '#B45309', fontWeight: 800 } }, b.color)
+              h('div', { className: 'flex items-center gap-2' },
+                h('span', { className: 'font-mono', style: { fontSize: '13px', color: '#B45309', fontWeight: 800 } }, b.color),
+                String(b.id || '').startsWith('b_custom_') && h('button', {
+                  type: 'button',
+                  className: 'btn btn-soft',
+                  style: { padding: '4px 8px', fontSize: '11px', color: '#BE123C', borderColor: '#FDA4AF' },
+                  title: 'Hapus brand custom ini dari daftar',
+                  onClick: () => {
+                    if (!window.confirm(`Hapus brand "${b.name}" dari daftar warna?`)) return;
+                    saveBrandsToCloud(brands.filter(it => it.id !== b.id));
+                    notify(`Brand "${b.name}" dihapus dari daftar.`);
+                  }
+                }, '✕')
+              )
             )),
             h('div', {
-              className: 'flex items-center justify-between',
-              style: { background: '#FFFFFF', padding: '10px 14px', borderRadius: '14px', border: '1.5px dashed #CBD5E1' }
+              style: {
+                marginTop: '6px', paddingTop: '10px', borderTop: '1.5px dashed #CBD5E1',
+                display: 'flex', flexDirection: 'column', gap: '8px'
+              }
             },
-              h('div', { className: 'flex items-center gap-2' },
-                h('input', {
-                  type: 'color',
-                  disabled: !isAdmin,
-                  value: travelColor,
-                  onChange: e => {
-                    const nextCol = e.target.value;
-                    setTravelColor(nextCol);
-                    try { localStorage.setItem('alisya_travel_color', nextCol); } catch (err) {}
-                    if (firebaseDb && isAdmin) firebaseDb.ref('alisya_travel_color').set(nextCol).catch(() => {});
-                    saveSchedulesToCloud(schedules.map(s =>
-                      (s.is_travel_block || s.status === 'Perjalanan') ? { ...s, color: nextCol } : s
-                    ));
-                  },
-                  style: { width: '36px', height: '36px', padding: '2px', cursor: 'pointer' }
-                }),
-                h('span', { style: { fontSize: '12.5px', fontWeight: 900, color: '#0F172A' } }, '🛵 OTW / Perjalanan')
+              h('div', null,
+                h('div', { style: { fontSize: '13px', fontWeight: 900, color: '#0F172A' } }, 'Warna Khusus Kegiatan Non-Live'),
+                h('div', { style: { fontSize: '11.5px', fontWeight: 600, color: '#64748B', marginTop: '2px' } },
+                  'Di tabel jadwal, kotak Meeting / Event memakai warna di bawah dengan garis warna Brand di sisi kiri agar langsung beda dari jadwal Live.'
+                )
               ),
-              h('span', { className: 'font-mono', style: { fontSize: '13px', color: '#B45309', fontWeight: 800 } }, travelColor)
+              brands.filter(b => ACTIVITY_COLOR_IDS.includes(b.id)).map(b => {
+                const sampleMomColor = (brands.find(x => x.id === 'b_momuung') || {}).color || '#B6D7A8';
+                return h('div', {
+                  key: b.id, className: 'flex items-center justify-between gap-2',
+                  style: { background: '#FFFFFF', padding: '10px 14px', borderRadius: '14px', border: '1.5px solid #FDE68A' }
+                },
+                  h('div', { className: 'flex items-center gap-2' },
+                    h('input', {
+                      type: 'color', disabled: !isAdmin, value: b.color,
+                      onChange: e => {
+                        const newColor = e.target.value;
+                        saveBrandsToCloud(brands.map(it => it.id === b.id ? { ...it, color: newColor } : it));
+                      },
+                      style: { width: '36px', height: '36px', padding: '2px', cursor: 'pointer' }
+                    }),
+                    h('div', null,
+                      h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#0F172A' } }, `${b.emoji} ${b.name}`),
+                      h('div', { className: 'flex items-center gap-1-5', style: { marginTop: '3px' } },
+                        h('span', {
+                          style: {
+                            display: 'inline-block', width: '26px', height: '13px', borderRadius: '3px',
+                            background: b.color, border: '1px solid rgba(0,0,0,0.28)',
+                            borderLeft: `5px solid ${sampleMomColor}`,
+                            boxShadow: 'inset 1px 0 0 rgba(15,23,42,0.22)'
+                          }
+                        }),
+                        h('span', { style: { fontSize: '11px', fontWeight: 700, color: '#64748B' } }, 'Contoh tampilan di HP (strip kiri = Brand)')
+                      )
+                    )
+                  ),
+                  h('span', { className: 'font-mono', style: { fontSize: '13px', color: '#B45309', fontWeight: 800 } }, b.color)
+                );
+              }),
+              h('div', {
+                className: 'flex items-center justify-between',
+                style: { background: '#FFFFFF', padding: '10px 14px', borderRadius: '14px', border: '1.5px dashed #CBD5E1' }
+              },
+                h('div', { className: 'flex items-center gap-2' },
+                  h('input', {
+                    type: 'color',
+                    disabled: !isAdmin,
+                    value: travelColor,
+                    onChange: e => {
+                      const nextCol = e.target.value;
+                      setTravelColor(nextCol);
+                      try { localStorage.setItem('alisya_travel_color', nextCol); } catch (err) {}
+                      if (firebaseDb && isAdmin) firebaseDb.ref('alisya_travel_color').set(nextCol).catch(() => {});
+                      saveSchedulesToCloud(schedules.map(s =>
+                        (s.is_travel_block || s.status === 'Perjalanan') ? { ...s, color: nextCol } : s
+                      ));
+                    },
+                    style: { width: '36px', height: '36px', padding: '2px', cursor: 'pointer' }
+                  }),
+                  h('span', { style: { fontSize: '12.5px', fontWeight: 900, color: '#0F172A' } }, '🛵 OTW / Perjalanan')
+                ),
+                h('span', { className: 'font-mono', style: { fontSize: '13px', color: '#B45309', fontWeight: 800 } }, travelColor)
+              )
             )
           ),
 
@@ -8630,9 +9323,10 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     onChange: e => handleFormBrandChange(e.target.value)
                   },
                     h('optgroup', { label: 'Brand & Kolaborasi' },
-                      brands.filter(b => !INTERNAL_CATEGORY_IDS.includes(b.id)).map(b =>
+                      brands.filter(b => !INTERNAL_CATEGORY_IDS.includes(b.id) && !ACTIVITY_COLOR_IDS.includes(b.id)).map(b =>
                         h('option', { key: b.id, value: b.id }, `${b.emoji || '🏷️'} ${b.name}`)
-                      )
+                      ),
+                      h('option', { value: '__NEW_BRAND__' }, '＋ Tambah Brand Baru...')
                     ),
                     h('optgroup', { label: 'Konten & Agenda Pribadi' },
                       brands.filter(b => INTERNAL_CATEGORY_IDS.includes(b.id)).map(b =>
@@ -8663,6 +9357,70 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   )
                 )
               ),
+              formData.brand_id === '__NEW_BRAND__' && h('div', {
+                style: {
+                  background: '#FAF7F2', border: '1.5px solid #F59E0B', borderRadius: '12px',
+                  padding: '9px 11px', display: 'flex', flexDirection: 'column', gap: '7px'
+                }
+              },
+                h('div', { style: { fontSize: '11.5px', fontWeight: 900, color: '#92400E' } }, 'Brand Baru (otomatis tersimpan ke daftar warna & legenda tabel)'),
+                h('div', { className: 'flex items-center gap-2' },
+                  h('input', {
+                    type: 'text', required: true,
+                    placeholder: 'Ketik nama brand baru (mis. Wardah, Skintific)',
+                    value: newBrandName,
+                    onChange: e => handleNewBrandNameInput(e.target.value),
+                    style: { flex: 1 }
+                  }),
+                  h('input', {
+                    type: 'color',
+                    value: newBrandColor,
+                    onChange: e => {
+                      const col = e.target.value;
+                      setNewBrandColor(col);
+                      setFormData(prev => ({ ...prev, color: col }));
+                    },
+                    style: { width: '38px', height: '38px', padding: '2px', cursor: 'pointer', flexShrink: 0 }
+                  })
+                ),
+                h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                  NEW_BRAND_COLOR_PALETTE.map(c => h('button', {
+                    key: c.hex, type: 'button', title: c.name,
+                    onClick: () => { setNewBrandColor(c.hex); setFormData(prev => ({ ...prev, color: c.hex })); },
+                    style: {
+                      width: '20px', height: '20px', borderRadius: '999px', background: c.hex,
+                      border: newBrandColor.toUpperCase() === c.hex.toUpperCase() ? '2.5px solid #0F172A' : '1px solid rgba(0,0,0,0.22)'
+                    }
+                  }))
+                )
+              ),
+              (() => {
+                const pv = getScheduleVisualColors(formData);
+                const pvBrand = formData.brand_id === '__NEW_BRAND__'
+                  ? { name: newBrandName.trim() || 'Brand Baru' }
+                  : brands.find(b => b.id === formData.brand_id);
+                return h('div', {
+                  style: {
+                    background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '11px',
+                    padding: '6px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px'
+                  }
+                },
+                  h('span', { style: { fontSize: '11.5px', fontWeight: 800, color: '#475569' } }, 'Tampilan kotak di Tabel HP:'),
+                  h('div', { className: 'flex items-center gap-2' },
+                    h('span', {
+                      style: {
+                        display: 'inline-block', width: '28px', height: '16px', borderRadius: '4px',
+                        background: pv.fill, border: '1px solid rgba(0,0,0,0.28)',
+                        borderLeft: pv.strip ? `6px solid ${pv.strip}` : '1px solid rgba(0,0,0,0.25)',
+                        boxShadow: pv.strip ? 'inset 1px 0 0 rgba(15,23,42,0.22)' : 'none'
+                      }
+                    }),
+                    h('span', { style: { fontSize: '11.5px', fontWeight: 800, color: '#0F172A' } },
+                      pv.strip ? `${getSessionCategoryLabel(formData)} • strip ${pvBrand ? pvBrand.name : 'Brand'}` : `${getSessionCategoryLabel(formData)} (warna penuh)`
+                    )
+                  )
+                );
+              })(),
               h('div', { style: { display: 'grid', gridTemplateColumns: selectedSchedule ? '1fr' : '1fr 1fr', gap: '8px' } },
                 h('div', null,
                   h('label', { style: { display: 'block', fontSize: '12px', fontWeight: 800, color: '#1E293B', marginBottom: '3px' } }, 'Tanggal'),
