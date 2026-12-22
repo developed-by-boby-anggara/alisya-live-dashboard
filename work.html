@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=6.0, user-scalable=yes, viewport-fit=cover">
   <title>Zy Schedule — Official Work Schedule &amp; Live Availability</title>
   <meta name="theme-color" content="#0B1324">
-  <meta name="ui-build" content="v26-booking-pro" data-ui-build="v26-booking-pro">
+  <meta name="ui-build" content="v26.1-booking-pro" data-ui-build="v26.1-booking-pro">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -995,7 +995,7 @@
         hoursLive: "jam live", hoursProd: "jam konten", hoursSleep: "jam istirahat",
         propTitle: "RINCIAN", barTitle: "PER BRAND",
         kpiNow: "SAAT INI", kpiBooked: "TERJADWAL", kpiOpen: "SLOT KOSONG", kpiNext: "BERIKUTNYA",
-        matLive: "LIVE", matContent: "KONTEN / MEET", matOpenDays: "HARI KOSONG", matBrandsOff: "BRAND / LIBUR",
+        matLive: "LIVE", matContent: "KONTEN / MEET", matOpenDays: "HARI KOSONG", matBrandsOff: "BRAND / LIBUR", matDayOff: "HARI LIBUR",
         travelCompact: "Perjalanan: Ringkas", travelFull: "Perjalanan: Penuh",
         viewFit: "Tampilan: Fit", viewDetail: "Tampilan: Detail", nowBtn: "Sekarang",
         singleDate: "1 Tanggal", dateRange: "Rentang Tanggal", slotCheckTitle: "Cek Ketersediaan Slot",
@@ -1025,7 +1025,7 @@
         hoursLive: "hrs live", hoursProd: "hrs content", hoursSleep: "hrs rest",
         propTitle: "BREAKDOWN", barTitle: "BY BRAND",
         kpiNow: "NOW", kpiBooked: "BOOKED", kpiOpen: "OPEN SLOTS", kpiNext: "NEXT",
-        matLive: "LIVE", matContent: "CONTENT / MEET", matOpenDays: "OPEN DAYS", matBrandsOff: "BRANDS / OFF",
+        matLive: "LIVE", matContent: "CONTENT / MEET", matOpenDays: "OPEN DAYS", matBrandsOff: "BRANDS / OFF", matDayOff: "DAY OFF",
         travelCompact: "Travel: Compact", travelFull: "Travel: Full",
         viewFit: "View: Fit", viewDetail: "View: Detail", nowBtn: "Now",
         singleDate: "Single Date", dateRange: "Date Range", slotCheckTitle: "Slot Availability Check",
@@ -6390,7 +6390,7 @@ const formatMinutesWrap = (mins) => {
                 `${broadcastMetrics.monthLiveHours}j live (${broadcastMetrics.monthLiveSessions} sesi)`,
                 broadcastMetrics.monthKontenSessions > 0 ? `${broadcastMetrics.monthKontenSessions} konten (${broadcastMetrics.monthKontenHours}j)` : null,
                 broadcastMetrics.monthMeetEventSessions > 0 ? `${broadcastMetrics.monthMeetEventSessions} meet/event` : null,
-                broadcastMetrics.monthBrandCount > 0 ? `${broadcastMetrics.monthBrandCount} brand` : null,
+                isAdmin && broadcastMetrics.monthBrandCount > 0 ? `${broadcastMetrics.monthBrandCount} brand` : null,
                 `${broadcastMetrics.monthFreeDays} hari kosong`
               ].filter(Boolean).join(' • ');
 
@@ -6398,7 +6398,7 @@ const formatMinutesWrap = (mins) => {
                 `${broadcastMetrics.allTimeWorkSessions} sesi kerja`,
                 `${broadcastMetrics.allTimeLiveHours}j live`,
                 broadcastMetrics.allTimeKontenHours > 0 ? `${broadcastMetrics.allTimeKontenHours}j konten` : null,
-                broadcastMetrics.allTimeBrandCount > 0 ? `${broadcastMetrics.allTimeBrandCount} brand` : null,
+                isAdmin && broadcastMetrics.allTimeBrandCount > 0 ? `${broadcastMetrics.allTimeBrandCount} brand` : null,
                 `Pengalaman ${broadcastMetrics.totalHours}+ jam`
               ].filter(Boolean).join(' • ');
 
@@ -7326,8 +7326,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     ),
 
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                      isAdmin && h('button', { type: 'button', className: 'btn btn-gold', style: { padding: '8px 13px', fontSize: '12.5px' }, onClick: handleOpenBulkModal }, 'Bulk Input'),
-                      isAdmin && h('button', { type: 'button', className: 'btn', style: { padding: '8px 13px', fontSize: '12.5px', background: '#4C5A6E', color: '#F1F4F8', borderColor: '#3E4C5E' }, onClick: () => { setMoellCustomDraft(null); setMoellModalOpen(true); } }, 'Moell List'),
+                      isAdmin && h('button', { type: 'button', className: 'btn btn-gold', style: { padding: '8px 13px', fontSize: '12.5px' }, onClick: handleOpenBulkModal }, lang === 'en' ? 'Bulk Input' : 'Input Bulanan'),
+                      isAdmin && h('button', { type: 'button', className: 'btn', style: { padding: '8px 13px', fontSize: '12.5px', background: '#4C5A6E', color: '#F1F4F8', borderColor: '#3E4C5E' }, onClick: () => { setMoellCustomDraft(null); setMoellModalOpen(true); } }, lang === 'en' ? 'Moell List' : 'Daftar Moell'),
                       isAdmin && h('button', { type: 'button', className: 'btn btn-emerald', style: { padding: '8px 13px', fontSize: '12.5px' }, onClick: shareSpreadsheetToWA }, t.btnShareRekapWA),
                       isAdmin && h('button', { type: 'button', className: 'btn btn-pink', style: { padding: '8px 13px', fontSize: '12.5px' }, onClick: () => exportElementAsPNG('work-matrix-capture', `${monthName}_${currentYear}`) }, t.btnDownloadTablePNG)
                     )
@@ -7335,28 +7335,52 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 
                   h('div', { style: { display: 'grid', gridTemplateColumns: isCompactPhone ? 'repeat(2, 1fr)' : 'repeat(4, minmax(160px, 1fr))', gap: isCompactPhone ? '6px' : '9px' } },
                     [
-                      { icon: '●', label: t.matLive, val: `${liveSessionsCount} • ${liveHoursMonth}${lang === 'en' ? 'h' : 'j'}`, bg: '#ECFDF5', border: '#86EFAC', accent: '#047857', col: '#065F46' },
-                      { icon: '◆', label: t.matContent, val: `${kontenMeetCount} • ${kontenMeetHours}${lang === 'en' ? 'h' : 'j'}`, bg: '#EEF2FF', border: '#A5B4FC', accent: '#4338CA', col: '#3730A3' },
-                      { icon: '◇', label: t.matOpenDays, val: `${freeDaysCount}${lang === 'en' ? 'd' : ' hr'} (${monthOccPct}%)`, bg: '#F0F9FF', border: '#7DD3FC', accent: '#0369A1', col: '#075985' },
-                      { icon: '▪', label: t.matBrandsOff, val: `${activeBrandsMonthCount} • ${offDaysCount} ${t.statusOff}`, bg: '#FFF1F2', border: '#FDA4AF', accent: '#BE123C', col: '#9F1239' }
+                      {
+                        label: t.matLive,
+                        val: `${liveSessionsCount} ${lang === 'en' ? 'Ses' : 'Sesi'} • ${liveHoursMonth}${lang === 'en' ? 'h' : 'j'}`,
+                        bg: '#ECFDF5', border: '#A7F3D0', dot: '#047857', col: '#065F46'
+                      },
+                      {
+                        label: t.matContent,
+                        val: `${kontenMeetCount} ${lang === 'en' ? 'Ses' : 'Sesi'} • ${kontenMeetHours}${lang === 'en' ? 'h' : 'j'}`,
+                        bg: '#EEF2FF', border: '#C7D2FE', dot: '#4338CA', col: '#3730A3'
+                      },
+                      {
+                        label: t.matOpenDays,
+                        val: `${freeDaysCount} ${lang === 'en' ? 'Days' : 'Hari'} (${monthOccPct}%)`,
+                        bg: '#F0F9FF', border: '#BAE6FD', dot: '#0369A1', col: '#075985'
+                      },
+                      isAdmin
+                        ? {
+                            label: t.matBrandsOff,
+                            val: `${activeBrandsMonthCount} ${lang === 'en' ? 'Brands' : 'Brand'} • ${offDaysCount} ${lang === 'en' ? 'Off' : 'Libur'}`,
+                            bg: '#FFF1F2', border: '#FECDD3', dot: '#BE123C', col: '#9F1239'
+                          }
+                        : {
+                            label: t.matDayOff,
+                            val: offDaysCount > 0 ? `${offDaysCount} ${lang === 'en' ? 'Off' : 'Libur'}` : (lang === 'en' ? 'None' : '0 Libur'),
+                            bg: '#FFF1F2', border: '#FECDD3', dot: '#BE123C', col: '#9F1239'
+                          }
                     ].map((st, idx) => h('div', {
                       key: idx,
                       style: {
                         background: st.bg,
                         border: `1.5px solid ${st.border}`,
-                        borderLeft: `4.5px solid ${st.accent}`,
                         borderRadius: '11px',
-                        padding: displayMode === 'mobile' ? '6px 9px' : '7px 11px',
+                        padding: displayMode === 'mobile' ? '7px 10px' : '8px 12px',
                         display: 'flex',
                         flexDirection: displayMode === 'mobile' ? 'column' : 'row',
                         alignItems: displayMode === 'mobile' ? 'flex-start' : 'center',
                         justifyContent: 'space-between',
-                        gap: displayMode === 'mobile' ? '2px' : '6px',
+                        gap: displayMode === 'mobile' ? '3px' : '8px',
                         minWidth: 0
                       }
                     },
-                      h('span', { style: { fontSize: displayMode === 'mobile' ? '10.5px' : '12px', fontWeight: 800, color: st.col, whiteSpace: 'nowrap' } }, `${st.icon} ${st.label}`),
-                      h('span', { className: 'font-mono', style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', fontWeight: 900, color: st.col, whiteSpace: 'nowrap' } }, st.val)
+                      h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: displayMode === 'mobile' ? '10.5px' : '11.5px', fontWeight: 800, color: st.col, whiteSpace: 'nowrap', letterSpacing: '0.03em' } },
+                        h('span', { style: { width: '7px', height: '7px', borderRadius: '999px', background: st.dot, flexShrink: 0 } }),
+                        st.label
+                      ),
+                      h('span', { className: 'font-mono', style: { fontSize: displayMode === 'mobile' ? '11.5px' : '12.5px', fontWeight: 800, color: st.col, whiteSpace: 'nowrap' } }, st.val)
                     ))
                   ),
 
