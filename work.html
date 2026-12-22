@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=6.0, user-scalable=yes, viewport-fit=cover">
   <title>Zy Schedule — Official Work Schedule &amp; Live Availability</title>
   <meta name="theme-color" content="#0B1324">
-  <meta name="ui-build" content="v25-warm-atelier" data-ui-build="v25-warm-atelier">
+  <meta name="ui-build" content="v26-booking-pro" data-ui-build="v26-booking-pro">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -682,6 +682,89 @@
       .matrix-table-pc thead th.sticky-col-status-pc, .matrix-table-pc td.col-status-pc { left: 120px !important; }
       .status-pill-exec { width: 80px; padding: 4px 6px; font-size: 10px; }
     }
+
+    /* V26: OPEN SLOT ROW WITH CART BUTTON */
+    .avail-slot-row {
+      display: flex; align-items: stretch; gap: 5px; min-width: 0;
+    }
+    .avail-slot-row .avail-slot-btn { flex: 1; min-width: 0; }
+    .avail-cart-btn {
+      width: 36px; flex-shrink: 0; border-radius: 11px;
+      background: #FFFDF9; color: #065F46; border: 1.5px solid #6EE7B7;
+      font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 5px rgba(4, 120, 87, 0.08);
+    }
+    .avail-cart-btn:hover { background: #DCFCE7; border-color: #047857; }
+    .avail-cart-btn.in-cart { background: #047857; color: #FFFFFF; border-color: #065F46; }
+
+    /* V26: FLOATING MULTI-SLOT CART BAR */
+    .cart-float-bar {
+      position: fixed; right: 20px; bottom: 20px; z-index: 55;
+      background: linear-gradient(135deg, #0B1324 0%, #162542 100%);
+      color: #FFFFFF; border: 1.5px solid #F59E0B; border-radius: 16px;
+      padding: 11px 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 16px 36px rgba(11, 19, 36, 0.36);
+      max-width: min(460px, calc(100vw - 24px));
+    }
+    @media (max-width: 699px) {
+      .cart-float-bar {
+        left: 10px; right: 10px; bottom: calc(74px + env(safe-area-inset-bottom));
+        max-width: none; padding: 10px 12px; border-radius: 14px;
+      }
+    }
+
+    /* V26: MOBILE BOTTOM SHEET FOR TABLE DAY PREVIEW */
+    .bottom-sheet-overlay {
+      position: fixed; inset: 0; z-index: 72;
+      background: rgba(11, 19, 36, 0.56); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .bottom-sheet-panel {
+      width: 100%; max-width: 560px; max-height: 84dvh; overflow-y: auto;
+      background:
+        linear-gradient(90deg, #F59E0B 0%, #10B981 55%, #0369A1 100%) top / 100% 4px no-repeat,
+        #FFFDF9;
+      border-radius: 20px 20px 0 0; border-top: 1.5px solid #D5C8B2;
+      padding: 12px 16px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -14px 40px rgba(11, 19, 36, 0.30);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .sheet-drag-handle {
+      width: 40px; height: 4px; border-radius: 999px; background: #C4B79E;
+      margin: 0 auto 2px auto; flex-shrink: 0;
+    }
+
+    /* V26: PARTNER SPECIAL VIEW BANNER (?mode=moell / ?view=open) */
+    .partner-mode-card {
+      background: linear-gradient(180deg, #FFFBF2 0%, #FAF4E8 100%);
+      border: 1.5px solid #D9C49B; border-top: 4px solid #D97706;
+      border-radius: 18px; padding: 16px 18px; margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .partner-day-row {
+      background: #FFFDF9; border: 1.5px solid #E3DACB; border-radius: 13px;
+      padding: 11px 13px; display: flex; flex-direction: column; gap: 8px;
+    }
+
+    /* V26: BOOKING STATUS STEPPER */
+    .status-stepper {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+    }
+    .status-step {
+      background: #F4EFE6; border: 1.5px solid #DCD1BE; border-radius: 11px;
+      padding: 8px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .status-step.is-done {
+      background: #ECFDF5; border-color: #10B981; color: #065F46;
+    }
+    .status-step.is-active {
+      background: #FEF3C7; border-color: #D97706; color: #92400E;
+    }
+    .status-step.is-rejected {
+      background: #FEF2F2; border-color: #EF4444; color: #991B1B;
+    }
+    .nav-actions-rail.mobile-client-bar { grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; }
+
     @media (max-width: 440px) { .modal-2col-stack { grid-template-columns: 1fr !important; } }
   </style>
 </head>
@@ -890,51 +973,63 @@
     const TRANSLATIONS = {
       id: {
         locale: 'id-ID', weekdaysShort: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
-        portalSub: "Live Schedule & Booking • WIB", loginBtn: "Admin", radarTitle: "LIVE STATUS • WIB",
-        availableTitle: "Open Slots", availableSub: "Pilih jam kosong di bawah",
-        allSlotsFilled: "FULL — cek tanggal lain.", slotsReady: "Open",
-        calendarTitle: "Calendar", sessionList: "Schedule",
+        portalSub: "Jadwal Kerja & Booking • WIB", loginBtn: "Admin", lockBtn: "Kunci", radarTitle: "STATUS SAAT INI • WIB",
+        availableTitle: "Slot Kosong", availableSub: "Pilih jam kosong di bawah atau tap + untuk multi-slot",
+        allSlotsFilled: "Penuh — coba cek tanggal lain.", slotsReady: "Kosong",
+        calendarTitle: "Kalender", sessionList: "Jadwal Harian",
         noSchedule: "Belum Ada Jadwal", noScheduleSub: "Semua jam masih kosong.",
-        btnShareWA: "Share WA", btnSavePNG: "PNG", btnShareRekapWA: "Share Open", btnDownloadTablePNG: "PNG",
-        btnAddSch: "+ Add", btnCloneDay: "Copy Day",
-        jump: "Go:", today: "Today", tomorrow: "Besok", dayAfter: "+2 Hari",
-        tabAgenda: "Agenda", tabSpreadsheet: "Schedule", tabKPI: "Analytics", tabList: "List", tabColors: "Colors",
-        btnExportCSV: "CSV", liveNowActive: "NOW:", liveNowIdle: "Available", endsAt: "End", timeLeft: "Left",
-        sessionProgress: "Session", nextUp: "Next:", progressToday: "Today",
-        completed: "Done", scheduledSessions: "Sessions", productiveActs: "Work",
-        colDate: "DATE", colStatus: "STATUS", colDateTime: "DATE \\ TIME", colDayStatus: "STATUS",
-        statusFree: "OPEN", statusLow: "AVAILABLE", statusMed: "LIMITED", statusFull: "FULL", statusFullPC: "FULL", statusOff: "OFF",
-        allRegistered: "All Schedules", searchPlaceholder: "Search...", allCategories: "All Categories", allStatuses: "All Types",
-        badgeFinished: "DONE", badgeUpcoming: "BOOKED", editBtn: "Edit", deleteBtn: "Delete",
-        shortBreakWarning: "Break < 5h antar sesi.",
-        totalLive: "LIVE", takeKonten: "CONTENT", sleepTime: "REST", offDay: "OFF",
-        hoursLive: "hrs live", hoursProd: "hrs content", hoursSleep: "hrs rest",
-        propTitle: "BREAKDOWN", barTitle: "BY BRAND",
-        guideTitle: "Cara Booking", guideStep1: "1. Pilih jam kosong", guideStep2: "2. Isi brand & nomor WA", guideStep3: "3. Kirim & tunggu konfirmasi"
+        btnShareWA: "Bagikan WA", btnSavePNG: "PNG", btnShareRekapWA: "Bagikan Kosong", btnDownloadTablePNG: "Simpan PNG",
+        btnAddSch: "+ Tambah", btnCloneDay: "Salin Hari", bookSlot: "Pesan Slot", bookingGuide: "Panduan", trackStatus: "Cek Status",
+        jump: "Cepat:", today: "Hari Ini", tomorrow: "Besok", dayAfter: "+2 Hari",
+        tabAgenda: "Agenda", tabSpreadsheet: "Jadwal", tabSlotCheck: "Cek Slot", tabKPI: "Analitik", tabList: "Daftar", tabColors: "Warna", tabPending: "Antrean",
+        btnExportCSV: "CSV", liveNowActive: "BERLANGSUNG:", liveNowIdle: "Tersedia", endsAt: "Selesai", timeLeft: "Sisa",
+        sessionProgress: "Progres Sesi", nextUp: "Berikutnya:", progressToday: "Progres Hari Ini",
+        completed: "Selesai", scheduledSessions: "Sesi", productiveActs: "Kerja",
+        colDate: "TANGGAL", colStatus: "STATUS", colDateTime: "TANGGAL \\ JAM", colDayStatus: "STATUS",
+        statusFree: "KOSONG", statusLow: "TERSEDIA", statusMed: "TERBATAS", statusFull: "PENUH", statusFullPC: "PENUH", statusOff: "LIBUR", statusPast: "LEWAT", statusDone: "SELESAI",
+        statusLowShort: "ADA", statusMedShort: "TERBATAS", statusFreeShort: "KOSONG",
+        allRegistered: "Semua Jadwal", searchPlaceholder: "Cari...", allCategories: "Semua Kategori", allStatuses: "Semua Jenis",
+        badgeFinished: "SELESAI", badgeUpcoming: "TERJADWAL", badgePending: "MENUNGGU", editBtn: "Ubah", deleteBtn: "Hapus",
+        shortBreakWarning: "Jeda < 5 jam antar sesi.",
+        totalLive: "LIVE", takeKonten: "KONTEN", sleepTime: "ISTIRAHAT", offDay: "LIBUR",
+        hoursLive: "jam live", hoursProd: "jam konten", hoursSleep: "jam istirahat",
+        propTitle: "RINCIAN", barTitle: "PER BRAND",
+        kpiNow: "SAAT INI", kpiBooked: "TERJADWAL", kpiOpen: "SLOT KOSONG", kpiNext: "BERIKUTNYA",
+        matLive: "LIVE", matContent: "KONTEN / MEET", matOpenDays: "HARI KOSONG", matBrandsOff: "BRAND / LIBUR",
+        travelCompact: "Perjalanan: Ringkas", travelFull: "Perjalanan: Penuh",
+        viewFit: "Tampilan: Fit", viewDetail: "Tampilan: Detail", nowBtn: "Sekarang",
+        singleDate: "1 Tanggal", dateRange: "Rentang Tanggal", slotCheckTitle: "Cek Ketersediaan Slot",
+        guideTitle: "Cara Booking", guideStep1: "1. Pilih jam kosong (bisa lebih dari 1 hari)", guideStep2: "2. Isi brand & nomor WA", guideStep3: "3. Kirim & pantau status via kode booking"
       },
       en: {
         locale: 'en-US', weekdaysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        portalSub: "Live Schedule & Booking • WIB", loginBtn: "Admin", radarTitle: "LIVE STATUS • WIB",
-        availableTitle: "Open Slots", availableSub: "Pick an available slot to book",
+        portalSub: "Live Schedule & Booking • WIB", loginBtn: "Admin", lockBtn: "Lock", radarTitle: "LIVE STATUS • WIB",
+        availableTitle: "Open Slots", availableSub: "Pick an open slot or tap + for multi-slot booking",
         allSlotsFilled: "FULL — check another date.", slotsReady: "Open",
-        calendarTitle: "Calendar", sessionList: "Schedule",
+        calendarTitle: "Calendar", sessionList: "Daily Schedule",
         noSchedule: "No Schedule", noScheduleSub: "All slots are open.",
-        btnShareWA: "Share WA", btnSavePNG: "PNG", btnShareRekapWA: "Share Open", btnDownloadTablePNG: "PNG",
-        btnAddSch: "+ Add", btnCloneDay: "Copy Day",
-        jump: "Go:", today: "Today", tomorrow: "Tomorrow", dayAfter: "+2 Days",
-        tabAgenda: "Agenda", tabSpreadsheet: "Schedule", tabKPI: "Analytics", tabList: "List", tabColors: "Colors",
+        btnShareWA: "Share WA", btnSavePNG: "PNG", btnShareRekapWA: "Share Open", btnDownloadTablePNG: "Save PNG",
+        btnAddSch: "+ Add", btnCloneDay: "Copy Day", bookSlot: "Book Slot", bookingGuide: "Guide", trackStatus: "Track Status",
+        jump: "Jump:", today: "Today", tomorrow: "Tomorrow", dayAfter: "+2 Days",
+        tabAgenda: "Agenda", tabSpreadsheet: "Schedule", tabSlotCheck: "Slot Check", tabKPI: "Analytics", tabList: "List", tabColors: "Colors", tabPending: "Pending",
         btnExportCSV: "CSV", liveNowActive: "NOW:", liveNowIdle: "Available", endsAt: "End", timeLeft: "Left",
-        sessionProgress: "Session", nextUp: "Next:", progressToday: "Today",
+        sessionProgress: "Session Progress", nextUp: "Next:", progressToday: "Today Progress",
         completed: "Done", scheduledSessions: "Sessions", productiveActs: "Work",
         colDate: "DATE", colStatus: "STATUS", colDateTime: "DATE \\ TIME", colDayStatus: "STATUS",
-        statusFree: "OPEN", statusLow: "AVAILABLE", statusMed: "LIMITED", statusFull: "FULL", statusFullPC: "FULL", statusOff: "OFF",
+        statusFree: "OPEN", statusLow: "AVAILABLE", statusMed: "LIMITED", statusFull: "FULL", statusFullPC: "FULL", statusOff: "OFF", statusPast: "PAST", statusDone: "DONE",
+        statusLowShort: "AVAIL", statusMedShort: "LTD", statusFreeShort: "OPEN",
         allRegistered: "All Schedules", searchPlaceholder: "Search...", allCategories: "All Categories", allStatuses: "All Types",
-        badgeFinished: "DONE", badgeUpcoming: "BOOKED", editBtn: "Edit", deleteBtn: "Delete",
+        badgeFinished: "DONE", badgeUpcoming: "BOOKED", badgePending: "PENDING", editBtn: "Edit", deleteBtn: "Delete",
         shortBreakWarning: "Break < 5h between sessions.",
         totalLive: "LIVE", takeKonten: "CONTENT", sleepTime: "REST", offDay: "OFF",
         hoursLive: "hrs live", hoursProd: "hrs content", hoursSleep: "hrs rest",
         propTitle: "BREAKDOWN", barTitle: "BY BRAND",
-        guideTitle: "Booking", guideStep1: "1. Pick date & open slot.", guideStep2: "2. Enter brand & WhatsApp.", guideStep3: "3. Send & await confirmation."
+        kpiNow: "NOW", kpiBooked: "BOOKED", kpiOpen: "OPEN SLOTS", kpiNext: "NEXT",
+        matLive: "LIVE", matContent: "CONTENT / MEET", matOpenDays: "OPEN DAYS", matBrandsOff: "BRANDS / OFF",
+        travelCompact: "Travel: Compact", travelFull: "Travel: Full",
+        viewFit: "View: Fit", viewDetail: "View: Detail", nowBtn: "Now",
+        singleDate: "Single Date", dateRange: "Date Range", slotCheckTitle: "Slot Availability Check",
+        guideTitle: "Booking", guideStep1: "1. Pick open slots (single or multi-day).", guideStep2: "2. Enter brand & WhatsApp.", guideStep3: "3. Submit & track with booking code."
       }
     };
 
@@ -1052,13 +1147,64 @@
       const [brands, setBrands] = useState(REQUIRED_CATEGORIES);
 
 
-      // 📲 DATA KONTAK MANAGER & NAMA HOST (TERHUBUNG FIREBASE CLOUD UNTUK CHAT & BOT WA)
+      // 📲 DATA KONTAK MANAGER, RATE CARD & NAMA HOST (TERHUBUNG FIREBASE CLOUD)
       const DEFAULT_MANAGER_INFO = {
         displayName: 'Zy',
         managerName: 'Zy',
-        managerPhone: '085159810102'
+        managerPhone: '085159810102',
+        bookingRates: {
+          enabled: true,
+          liveHourly: 0,
+          kontenSession: 0,
+          meetingSession: 0,
+          eventSession: 0,
+          note: ''
+        }
       };
       const [portfolioData, setPortfolioData] = useState(DEFAULT_MANAGER_INFO);
+
+      // 🎯 V26: MODE LINK KHUSUS PARTNER (?mode=moell / ?view=open)
+      const [partnerMode, setPartnerMode] = useState(() => {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const m = (sp.get('mode') || '').toLowerCase();
+          const v = (sp.get('view') || '').toLowerCase();
+          if (m === 'moell') return 'moell';
+          if (v === 'open' || m === 'open') return 'open';
+        } catch (e) {}
+        return '';
+      });
+
+      // 📱 V26: BOTTOM SHEET PRATINJAU TANGGAL DI HP
+      const [daySheetDate, setDaySheetDate] = useState(null);
+
+      // 🛒 V26: KERANJANG MULTI-SLOT BOOKING (BISA PILIH BANYAK TANGGAL & JAM SEKALIGUS)
+      const [bookingCart, setBookingCart] = useState([]);
+
+      // 🔎 V26: PELACAK STATUS BOOKING KLIEN (KODE BOOKING PRIVACY-SAFE)
+      const [trackModalOpen, setTrackModalOpen] = useState(() => {
+        try {
+          return Boolean(new URLSearchParams(window.location.search).get('track'));
+        } catch (e) { return false; }
+      });
+      const [trackCodeInput, setTrackCodeInput] = useState(() => {
+        try {
+          return (new URLSearchParams(window.location.search).get('track') || '').toUpperCase();
+        } catch (e) { return ''; }
+      });
+      const [trackLookupResult, setTrackLookupResult] = useState(null);
+      const [trackLookupLoading, setTrackLookupLoading] = useState(false);
+      const [trackLookupError, setTrackLookupError] = useState('');
+      const [recentBookingCodes, setRecentBookingCodes] = useState(() => {
+        try {
+          const raw = localStorage.getItem('alisya_my_booking_codes');
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr.slice(0, 8) : [];
+        } catch (e) { return []; }
+      });
+      const [rateDraft, setRateDraft] = useState({
+        enabled: true, liveHourly: '', kontenSession: '', meetingSession: '', eventSession: '', note: ''
+      });
 
       // ⏳ V14.6-PRO: AUTO-CANCEL SENYAP ANTREAN PENDING (> 7 HARI ATAU TANGGAL/JAM LEWAT, TANPA CHAT WA)
       const PENDING_EXPIRE_DAYS = 7;
@@ -2225,15 +2371,70 @@ const [pinInputModal, setPinInputModal] = useState(false);
             setBrands(REQUIRED_CATEGORIES);
           }
         });
+        const parseIdrNum = (v) => {
+          if (typeof v === 'number' && isFinite(v)) return Math.max(0, Math.round(v));
+          const str = String(v || '').trim();
+          if (!str) return 0;
+          const mJt = str.match(/([0-9]+[.,]?[0-9]*)\s*(jt|juta|m)/i);
+          if (mJt) return Math.round(parseFloat(mJt[1].replace(',', '.')) * 1000000);
+          const mRb = str.match(/([0-9]+[.,]?[0-9]*)\s*(rb|ribu|k)/i);
+          if (mRb) return Math.round(parseFloat(mRb[1].replace(',', '.')) * 1000);
+          const digits = str.replace(/[^0-9]/g, '');
+          return digits ? Number(digits) : 0;
+        };
+        const extractRatesFromPortfolio = (val) => {
+          const explicit = (val && val.bookingRates && typeof val.bookingRates === 'object') ? val.bookingRates : {};
+          let liveHourly = parseIdrNum(explicit.liveHourly);
+          let kontenSession = parseIdrNum(explicit.kontenSession);
+          let meetingSession = parseIdrNum(explicit.meetingSession);
+          let eventSession = parseIdrNum(explicit.eventSession);
+          const pkgPools = []
+            .concat(Array.isArray(val?.packages) ? val.packages : [])
+            .concat(Array.isArray(val?.rateCard) ? val.rateCard : [])
+            .concat(Array.isArray(val?.services) ? val.services : []);
+          pkgPools.forEach(p => {
+            if (!p || typeof p !== 'object') return;
+            const titleLow = `${p.title || p.name || p.label || ''} ${p.category || ''}`.toLowerCase();
+            const priceVal = parseIdrNum(p.price || p.rate || p.amount || p.fee);
+            if (!priceVal) return;
+            if (!liveHourly && /live/.test(titleLow)) {
+              const hrMatch = String(p.duration || p.unit || p.title || '').match(/(\d+)\s*(jam|hr|hour)/i);
+              const hrs = hrMatch ? Math.max(1, Number(hrMatch[1])) : 1;
+              liveHourly = Math.round(priceVal / hrs);
+            } else if (!kontenSession && /(konten|video|reels|tiktok|affiliate|shoot)/.test(titleLow)) {
+              kontenSession = priceVal;
+            } else if (!meetingSession && /(meet|brief)/.test(titleLow)) {
+              meetingSession = priceVal;
+            } else if (!eventSession && /(event|visit|kunjung|offline)/.test(titleLow)) {
+              eventSession = priceVal;
+            }
+          });
+          return {
+            enabled: explicit.enabled !== false,
+            liveHourly, kontenSession, meetingSession, eventSession,
+            note: explicit.note || ''
+          };
+        };
+
         const refPortfolio = firebaseDb.ref('alisya_portfolio_v1');
         refPortfolio.on('value', snap => {
           const val = snap.val();
           if (val && typeof val === 'object') {
+            const parsedRates = extractRatesFromPortfolio(val);
             setPortfolioData(prev => ({
               displayName: 'Zy',
               managerName: val.managerName || prev.managerName,
-              managerPhone: val.managerPhone || prev.managerPhone
+              managerPhone: val.managerPhone || prev.managerPhone,
+              bookingRates: parsedRates
             }));
+            setRateDraft({
+              enabled: parsedRates.enabled !== false,
+              liveHourly: parsedRates.liveHourly ? String(parsedRates.liveHourly) : '',
+              kontenSession: parsedRates.kontenSession ? String(parsedRates.kontenSession) : '',
+              meetingSession: parsedRates.meetingSession ? String(parsedRates.meetingSession) : '',
+              eventSession: parsedRates.eventSession ? String(parsedRates.eventSession) : '',
+              note: parsedRates.note || ''
+            });
           }
         });
 
@@ -2447,7 +2648,8 @@ const [pinInputModal, setPinInputModal] = useState(false);
         const hasModal = Boolean(
           pinInputModal || rejectModalItem || modalOpen || bookingModalOpen ||
           bulkModalOpen || cloneModalOpen || reminderLogModalOpen ||
-          accessLogModalOpen || openSlotsModalOpen || moellModalOpen || guideModalOpen
+          accessLogModalOpen || openSlotsModalOpen || moellModalOpen || guideModalOpen ||
+          daySheetDate || trackModalOpen
         );
         if (!hasModal) return;
         const onKeyEsc = (e) => {
@@ -2456,6 +2658,8 @@ const [pinInputModal, setPinInputModal] = useState(false);
           if (rejectModalItem) { setRejectModalItem(null); return; }
           if (modalOpen) { setModalOpen(false); setConfirmDeleteSchId(''); return; }
           if (bookingModalOpen) { setBookingModalOpen(false); return; }
+          if (trackModalOpen) { setTrackModalOpen(false); return; }
+          if (daySheetDate) { setDaySheetDate(null); return; }
           if (bulkModalOpen) { setBulkModalOpen(false); return; }
           if (cloneModalOpen) { setCloneModalOpen(false); return; }
           if (reminderLogModalOpen) { setReminderLogModalOpen(false); return; }
@@ -2469,7 +2673,8 @@ const [pinInputModal, setPinInputModal] = useState(false);
       }, [
         pinInputModal, rejectModalItem, modalOpen, bookingModalOpen,
         bulkModalOpen, cloneModalOpen, reminderLogModalOpen,
-        accessLogModalOpen, openSlotsModalOpen, moellModalOpen, guideModalOpen
+        accessLogModalOpen, openSlotsModalOpen, moellModalOpen, guideModalOpen,
+        daySheetDate, trackModalOpen
       ]);
 
       const detectDeviceSummary = () => {
@@ -3036,17 +3241,17 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
       const getDayScheduleDensity = (dateStr, isCompact = false) => {
         const dayShifts = getSchedulesCoveringDate(dateStr);
-        if (dayShifts.length === 0) return { text: 'OPEN', cls: 'st-free' };
-        if (dayShifts.some(s => isAllDayOffItem(s))) return { text: 'OFF', cls: 'st-off' };
+        if (dayShifts.length === 0) return { text: isCompact ? t.statusFreeShort : t.statusFree, cls: 'st-free' };
+        if (dayShifts.some(s => isAllDayOffItem(s))) return { text: t.statusOff, cls: 'st-off' };
         let prodHours = 0;
         dayShifts.forEach(s => {
           if (s.status === 'PENDING' || s.status === 'Tidur' || s.brand_id === 'b_sleep' || s.is_travel_block || s.status === 'Perjalanan') return;
           prodHours += Math.round(((s.effEndMin - s.effStartMin) / 60) * 10) / 10;
         });
-        if (prodHours >= 10) return { text: 'FULL', cls: 'st-full' };
-        if (prodHours >= 6) return { text: isCompact ? 'LTD' : 'LIMITED', cls: 'st-med' };
-        if (prodHours > 0) return { text: isCompact ? 'AVAIL' : 'AVAILABLE', cls: 'st-low' };
-        return { text: 'OPEN', cls: 'st-free' };
+        if (prodHours >= 10) return { text: t.statusFull, cls: 'st-full' };
+        if (prodHours >= 6) return { text: isCompact ? t.statusMedShort : t.statusMed, cls: 'st-med' };
+        if (prodHours > 0) return { text: isCompact ? t.statusLowShort : t.statusLow, cls: 'st-low' };
+        return { text: isCompact ? t.statusFreeShort : t.statusFree, cls: 'st-free' };
       };
 
       // =====================================================================
@@ -3166,40 +3371,42 @@ const [pinInputModal, setPinInputModal] = useState(false);
       };
 
       const getSessionCategoryLabel = (sch) => {
-        if (!sch) return 'Booked';
+        const isEn = lang === 'en';
+        if (!sch) return isEn ? 'Booked' : 'Terjadwal';
         const st = String(sch.status || '');
         const tLow = String(sch.title || '').toLowerCase();
-        if (sch.is_travel_block || st === 'Perjalanan' || tLow.includes('perjalanan')) return 'Travel';
+        if (sch.is_travel_block || st === 'Perjalanan' || tLow.includes('perjalanan')) return isEn ? 'Travel' : 'Perjalanan';
         if (st === 'LIVE') return 'Live';
-        if (st === 'Konten' || sch.brand_id === 'b_konten') return 'Content';
+        if (st === 'Konten' || sch.brand_id === 'b_konten') return isEn ? 'Content' : 'Konten';
         if (st === 'Meeting') return 'Meeting';
         if (st === 'Event') return 'Event';
-        if (st === 'Tidur' || sch.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo')) return 'Rest';
-        if (st === 'Agenda Keluar') return isAdmin ? 'Outing' : 'Unavailable';
-        if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return isAdmin ? 'Personal' : 'Unavailable';
-        if (st === 'OFF') return 'Day Off';
-        if (st === 'Dokter / Periksa') return isAdmin ? 'Doctor' : 'Unavailable';
-        if (st === 'Sakit' || st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit') return isAdmin ? 'Sick' : 'Unavailable';
-        if (st === 'PENDING') return 'Pending';
-        return st || 'Booked';
+        if (st === 'Tidur' || sch.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo')) return isEn ? 'Rest' : 'Istirahat';
+        if (st === 'Agenda Keluar') return isAdmin ? (isEn ? 'Outing' : 'Agenda Keluar') : (isEn ? 'Unavailable' : 'Tidak Tersedia');
+        if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return isAdmin ? (isEn ? 'Personal' : 'Pribadi') : (isEn ? 'Unavailable' : 'Tidak Tersedia');
+        if (st === 'OFF') return isEn ? 'Day Off' : 'Libur';
+        if (st === 'Dokter / Periksa') return isAdmin ? (isEn ? 'Doctor' : 'Dokter') : (isEn ? 'Unavailable' : 'Tidak Tersedia');
+        if (st === 'Sakit' || st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit') return isAdmin ? (isEn ? 'Sick' : 'Sakit') : (isEn ? 'Unavailable' : 'Tidak Tersedia');
+        if (st === 'PENDING') return isEn ? 'Pending' : 'Menunggu';
+        return st || (isEn ? 'Booked' : 'Terjadwal');
       };
 
       const getPrivacySafeBusyLabel = (sch, compact = false) => {
-        if (!sch) return 'Booked';
-        if (isAdmin) return sch.title || 'Booked';
+        const isEn = lang === 'en';
+        if (!sch) return isEn ? 'Booked' : 'Terjadwal';
+        if (isAdmin) return sch.title || (isEn ? 'Booked' : 'Terjadwal');
         const st = String(sch.status || '');
         const tLow = String(sch.title || '').toLowerCase();
-        if (sch.is_travel_block || st === 'Perjalanan' || tLow.includes('perjalanan')) return 'Travel';
-        if (st === 'OFF') return compact ? 'OFF' : 'Day Off';
-        if (st === 'Dokter / Periksa' || st === 'Sakit' || st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit' || st === 'Agenda Keluar') return 'Unavailable';
-        if (st === 'PENDING') return 'Pending';
+        if (sch.is_travel_block || st === 'Perjalanan' || tLow.includes('perjalanan')) return compact ? (isEn ? 'Buffer' : 'Jeda') : (isEn ? 'Buffer / Transit' : 'Jeda Persiapan');
+        if (st === 'OFF') return compact ? (isEn ? 'OFF' : 'Libur') : (isEn ? 'Day Off' : 'Libur (Day Off)');
+        if (st === 'Dokter / Periksa' || st === 'Sakit' || st === 'SAKIT' || st === 'Sakit / Medis' || sch.brand_id === 'b_sakit' || st === 'Agenda Keluar') return isEn ? 'Unavailable' : 'Tidak Tersedia';
+        if (st === 'PENDING') return isEn ? 'Pending' : 'Menunggu';
         if (st === 'LIVE') return 'Live';
-        if (st === 'Konten' || sch.brand_id === 'b_konten') return 'Content';
+        if (st === 'Konten' || sch.brand_id === 'b_konten') return isEn ? 'Content' : 'Konten';
         if (st === 'Meeting') return 'Meeting';
         if (st === 'Event') return 'Event';
-        if (st === 'Tidur' || sch.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo')) return 'Rest';
-        if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return 'Personal';
-        return 'Booked';
+        if (st === 'Tidur' || sch.brand_id === 'b_sleep' || tLow.includes('tidur') || tLow.includes('bobo')) return isEn ? 'Rest' : 'Istirahat';
+        if (st === 'Me Time' || sch.brand_id === 'b_lainlain') return isEn ? 'Personal' : 'Pribadi';
+        return isEn ? 'Booked' : 'Terjadwal';
       };
 
       const getPartnerSessionCaption = (sch) => {
@@ -4069,6 +4276,329 @@ const [pinInputModal, setPinInputModal] = useState(false);
         window.open(url, '_blank', 'noopener,noreferrer');
       };
 
+
+      // =====================================================================
+      // 🚀 V26: KERANJANG MULTI-SLOT, ESTIMASI TARIF, LINK KHUSUS & CEK STATUS
+      // =====================================================================
+      const makeSlotKey = (dateStr, st, en) => `${dateStr}|${st}|${en}`;
+      const isSlotInCart = (dateStr, st, en) => bookingCart.some(c => c.key === makeSlotKey(dateStr, st, en));
+
+      const toggleSlotInCart = (dateStr, st, en) => {
+        const key = makeSlotKey(dateStr, st, en);
+        const exists = bookingCart.some(c => c.key === key);
+        if (exists) {
+          setBookingCart(prev => prev.filter(c => c.key !== key));
+          notify(lang === 'en' ? `Removed ${st}–${en} from booking list.` : `Slot ${st}–${en} dihapus dari daftar.`);
+          return;
+        }
+        const chk = analyzeDesiredSlotRealtime(dateStr, st, en);
+        if (chk.status !== 'available' && chk.status !== 'tight') {
+          notify(`⛔ ${chk.message}`);
+          return;
+        }
+        setBookingCart(prev => [...prev, { key, date: dateStr, start_time: st, end_time: en }]
+          .sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time)));
+        notify(lang === 'en' ? `Added ${formatPrettyDate(dateStr, false)} (${st}–${en}) to cart.` : `Ditambahkan ke keranjang: ${formatPrettyDate(dateStr, false)} (${st}–${en})`);
+      };
+
+      const generateBookingCode = () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let suf = '';
+        for (let i = 0; i < 4; i++) suf += chars[Math.floor(Math.random() * chars.length)];
+        return `ZY-${suf}`;
+      };
+
+      const saveLocalBookingRecord = (record) => {
+        if (!record || !record.code) return;
+        try {
+          const prevCodesRaw = localStorage.getItem('alisya_my_booking_codes');
+          const prevCodes = prevCodesRaw ? JSON.parse(prevCodesRaw) : [];
+          const nextCodes = [record.code, ...(Array.isArray(prevCodes) ? prevCodes.filter(c => c !== record.code) : [])].slice(0, 8);
+          localStorage.setItem('alisya_my_booking_codes', JSON.stringify(nextCodes));
+          setRecentBookingCodes(nextCodes);
+
+          const mapRaw = localStorage.getItem('alisya_my_booking_records');
+          const mapObj = mapRaw ? JSON.parse(mapRaw) : {};
+          mapObj[record.code] = record;
+          localStorage.setItem('alisya_my_booking_records', JSON.stringify(mapObj));
+        } catch (e) {}
+      };
+
+      const syncBookingStatusCloud = async (code, patchOrBuilder) => {
+        if (!code || !firebaseDb) return;
+        const cleanCode = String(code).trim().toUpperCase();
+        if (!cleanCode) return;
+        try {
+          const ref = firebaseDb.ref(`alisya_booking_status/${cleanCode}`);
+          if (typeof patchOrBuilder === 'function') {
+            const snap = await ref.once('value');
+            const cur = snap.val();
+            const next = patchOrBuilder(cur);
+            if (next) await ref.set(next);
+          } else {
+            await ref.set(patchOrBuilder);
+          }
+        } catch (e) {}
+      };
+
+      const lookupBookingStatus = async (rawCode) => {
+        const cleanCode = String(rawCode || trackCodeInput || '').trim().toUpperCase();
+        if (!cleanCode) {
+          setTrackLookupError(lang === 'en' ? 'Enter your booking code first.' : 'Masukkan kode booking dulu.');
+          setTrackLookupResult(null);
+          return;
+        }
+        setTrackCodeInput(cleanCode);
+        setTrackLookupLoading(true);
+        setTrackLookupError('');
+        let found = null;
+
+        if (firebaseDb) {
+          try {
+            const snap = await firebaseDb.ref(`alisya_booking_status/${cleanCode}`).once('value');
+            if (snap.exists()) found = snap.val();
+          } catch (e) {}
+        }
+
+        // Fallback dari jadwal aktif / localStorage jika node status belum tersedia
+        const matchedSchedules = schedules.filter(s => s && String(s.booking_code || '').toUpperCase() === cleanCode);
+        if (!found && matchedSchedules.length > 0) {
+          const allConf = matchedSchedules.every(s => s.status !== 'PENDING');
+          const anyPaid = matchedSchedules.some(s => s.payment_status === 'PAID');
+          const anyDp = matchedSchedules.some(s => s.payment_status === 'DP_PAID');
+          found = {
+            code: cleanCode,
+            brandLabel: matchedSchedules[0].custom_brand_name || 'Partner',
+            collabType: matchedSchedules[0].collab_type || 'Live Streaming',
+            status: allConf ? 'CONFIRMED' : 'PENDING',
+            paymentStatus: anyPaid ? 'PAID' : (anyDp ? 'DP_PAID' : 'UNPAID'),
+            slots: matchedSchedules.map(s => ({
+              id: s.id, date: s.date, start_time: s.start_time, end_time: s.end_time,
+              state: s.status === 'PENDING' ? 'PENDING' : 'CONFIRMED', rejectReason: ''
+            })),
+            updatedAtTs: Date.now()
+          };
+        }
+        if (!found) {
+          try {
+            const mapRaw = localStorage.getItem('alisya_my_booking_records');
+            const mapObj = mapRaw ? JSON.parse(mapRaw) : {};
+            if (mapObj && mapObj[cleanCode]) found = mapObj[cleanCode];
+          } catch (e) {}
+        }
+
+        setTrackLookupLoading(false);
+        if (found) {
+          setTrackLookupResult(found);
+        } else {
+          setTrackLookupResult(null);
+          setTrackLookupError(lang === 'en'
+            ? `Code "${cleanCode}" was not found. Check your WhatsApp receipt or contact Manager.`
+            : `Kode "${cleanCode}" tidak ditemukan. Cek kembali kode di balasan WA atau hubungi Manager.`);
+        }
+      };
+
+      useEffect(() => {
+        try {
+          const codeParam = (new URLSearchParams(window.location.search).get('track') || '').trim().toUpperCase();
+          if (codeParam) lookupBookingStatus(codeParam);
+        } catch (e) {}
+      }, []);
+
+      // 💰 V26: ESTIMASI HARGA OTOMATIS (GROUNDED DARI RATE CARD / FIREBASE)
+      const calculateBookingEstimate = (slotsList, collabTypeStr) => {
+        const rates = portfolioData.bookingRates || {};
+        if (rates.enabled === false) return { visible: false };
+        const totalHours = Math.round(slotsList.reduce((acc, s) => acc + calculateDurationHours(s.start_time, s.end_time), 0) * 10) / 10;
+        const slotCount = slotsList.length;
+        const low = String(collabTypeStr || '').toLowerCase();
+
+        let unitRate = 0;
+        let mode = 'session'; // 'hour' | 'session'
+        let unitLabel = lang === 'en' ? 'session' : 'sesi';
+
+        if (low.includes('live')) {
+          unitRate = Number(rates.liveHourly) || 0;
+          mode = 'hour';
+          unitLabel = lang === 'en' ? 'hr' : 'jam';
+        } else if (low.includes('konten') || low.includes('video') || low.includes('shoot')) {
+          unitRate = Number(rates.kontenSession) || 0;
+        } else if (low.includes('meet') || low.includes('brief')) {
+          unitRate = Number(rates.meetingSession) || 0;
+        } else if (low.includes('event') || low.includes('kunjung') || low.includes('visit')) {
+          unitRate = Number(rates.eventSession) || 0;
+        }
+
+        const qty = mode === 'hour' ? totalHours : slotCount;
+        const totalPrice = unitRate > 0 ? Math.round(unitRate * qty) : 0;
+        return {
+          visible: true,
+          hasRate: unitRate > 0,
+          unitRate,
+          mode,
+          unitLabel,
+          qty,
+          totalHours,
+          slotCount,
+          totalPrice,
+          note: rates.note || ''
+        };
+      };
+
+      const handleSaveBookingRates = (e) => {
+        e.preventDefault();
+        if (!isAdmin || !firebaseDb) return;
+        const cleanNum = (v) => Math.max(0, Number(String(v || '').replace(/[^0-9]/g, '')) || 0);
+        const payload = {
+          enabled: rateDraft.enabled !== false,
+          liveHourly: cleanNum(rateDraft.liveHourly),
+          kontenSession: cleanNum(rateDraft.kontenSession),
+          meetingSession: cleanNum(rateDraft.meetingSession),
+          eventSession: cleanNum(rateDraft.eventSession),
+          note: String(rateDraft.note || '').trim()
+        };
+        firebaseDb.ref('alisya_portfolio_v1/bookingRates').set(payload)
+          .then(() => notify('Tarif estimasi booking berhasil disimpan.'))
+          .catch(() => notify('⚠️ Gagal menyimpan tarif ke server.'));
+      };
+
+      // 🔗 V26: DIREKTORI SLOT KOSONG KHUSUS PARTNER (?mode=moell / ?view=open)
+      const partnerOpenDaysList = useMemo(() => {
+        if (!partnerMode) return [];
+        const isMoellMode = partnerMode === 'moell';
+        const winStart = isMoellMode ? 360 : 420; // Moell 06:00, Open umum 07:00
+        const winEnd = isMoellMode ? 1440 : 1380;
+        const bufMin = 60;
+        const minRest24Mins = 360; // 6 jam untuk Moell
+        const nowMin = wibNow.nowMin;
+
+        const toSlotHHMM = (m) => {
+          const cl = Math.max(0, Math.min(1440, Math.round(m)));
+          if (cl === 1440) return '23:59';
+          return `${String(Math.floor(cl / 60)).padStart(2, '0')}:${String(cl % 60).padStart(2, '0')}`;
+        };
+        const isSleepS = (s) => s.status === 'Tidur' || s.brand_id === 'b_sleep' || /tidur|bobo/i.test(String(s.title || ''));
+        const isTravelS = (s) => Boolean(s.is_travel_block) || s.status === 'Perjalanan' || /perjalanan/i.test(String(s.title || ''));
+        const mergeIv = (arr) => {
+          const sorted = arr.filter(x => x.end > x.start).sort((a, b) => a.start - b.start);
+          const out = [];
+          sorted.forEach(iv => {
+            if (out.length === 0 || iv.start > out[out.length - 1].end) out.push({ start: iv.start, end: iv.end });
+            else out[out.length - 1].end = Math.max(out[out.length - 1].end, iv.end);
+          });
+          return out;
+        };
+
+        const wpNow = getWibParts(nowTime);
+        const curLast = new Date(wpNow.year, wpNow.month, 0).getDate();
+        const endOfThisMonth = `${wpNow.year}-${String(wpNow.month).padStart(2, '0')}-${String(curLast).padStart(2, '0')}`;
+        const minHorizon = addDaysToDateStr(realTodayStr, 13);
+        const endDateLimit = endOfThisMonth > minHorizon ? endOfThisMonth : minHorizon;
+
+        const outDays = [];
+        let curD = realTodayStr;
+        let guard = 0;
+        while (curD <= endDateLimit && guard < 35) {
+          guard++;
+          const dStr = curD;
+          curD = addDaysToDateStr(curD, 1);
+          const dayItems = getSchedulesCoveringDate(dStr);
+          if (dayItems.some(s => isAllDayOffItem(s))) continue;
+
+          if (isMoellMode) {
+            const hasMoellToday = schedules.some(s => s && s.date === dStr && !isAllDayOffItem(s) && !isSleepS(s) && !isTravelS(s) && (s.brand_id === 'b_moell' || /moel/i.test(String(s.title || ''))));
+            if (hasMoellToday) continue;
+          }
+
+          const prevD = addDaysToDateStr(dStr, -1);
+          const nextD = addDaysToDateStr(dStr, 1);
+          const rel = [];
+          schedules.forEach(s => {
+            if (!s || !s.date || (s.date !== prevD && s.date !== dStr && s.date !== nextD) || isAllDayOffItem(s)) return;
+            const sM = timeToMinutes(s.start_time);
+            const rawE = timeToMinutes(s.end_time);
+            const endLoc = rawE <= sM ? (rawE === 0 ? 1440 : rawE + 1440) : rawE;
+            const off = s.date === prevD ? -1440 : (s.date === nextD ? 1440 : 0);
+            rel.push({ ...s, absStart: sM + off, absEnd: endLoc + off, _sl: isSleepS(s), _tr: isTravelS(s) });
+          });
+
+          const trRel = rel.filter(x => x._tr);
+          const work24 = [];
+          const blocked = [];
+          rel.forEach(it => {
+            let eS = it.absStart, eE = it.absEnd;
+            if (isMoellMode && !it._tr && !it._sl && (it.brand_id === 'b_momuung' || /mom uung/i.test(String(it.title || '')))) {
+              const hasPre = trRel.some(tr => Math.abs(tr.absEnd - it.absStart) <= 5);
+              const hasPost = trRel.some(tr => Math.abs(tr.absStart - it.absEnd) <= 5);
+              if (!hasPre) eS -= 60;
+              if (!hasPost) eE += 60;
+            }
+            if (!it._sl) {
+              const wS = Math.max(0, eS), wE = Math.min(1440, eE);
+              if (wE > wS) work24.push({ start: wS, end: wE });
+            }
+            const pad = it._sl ? 0 : bufMin;
+            const bS = Math.max(winStart, eS - pad), bE = Math.min(winEnd, eE + pad);
+            if (bE > bS) blocked.push({ start: bS, end: bE });
+          });
+
+          if (isMoellMode) {
+            const occ24 = mergeIv(work24).reduce((s, iv) => s + (iv.end - iv.start), 0);
+            if ((1440 - occ24) < minRest24Mins || (1440 - occ24 - 120) < minRest24Mins) continue;
+          }
+
+          const mergedB = mergeIv(blocked);
+          let curM = dStr === realTodayStr ? Math.max(winStart, Math.ceil(nowMin / 60) * 60) : winStart;
+          const free2h = [];
+          const pushChunks = (a, b) => {
+            let c = a;
+            while (c + 120 <= b) {
+              free2h.push({ start: toSlotHHMM(c), end: toSlotHHMM(c + 120) });
+              c += 120;
+            }
+          };
+          mergedB.forEach(b => {
+            if (b.start - curM >= 120) pushChunks(curM, b.start);
+            curM = Math.max(curM, b.end);
+          });
+          if (winEnd - curM >= 120) pushChunks(curM, winEnd);
+
+          if (free2h.length > 0) {
+            outDays.push({ date: dStr, dayName: getHariNama(dStr), slots: free2h });
+          }
+        }
+        return outDays;
+      }, [partnerMode, schedules, realTodayStr, nowTime, lang]);
+
+      const copyPartnerSpecialLink = (modeKey) => {
+        const base = `${window.location.origin}${window.location.pathname}`;
+        const url = modeKey === 'moell' ? `${base}?mode=moell` : `${base}?view=open`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url)
+            .then(() => notify(`🔗 Link khusus (${modeKey === 'moell' ? 'Moell' : 'Slot Kosong'}) berhasil disalin!`))
+            .catch(() => notify(`Link: ${url}`));
+        } else {
+          notify(`Link: ${url}`);
+        }
+      };
+
+      const openBookingForPartnerSlot = (dateStr, st, en, forceBrandId = null) => {
+        const targetBrand = forceBrandId || (partnerMode === 'moell' ? 'b_moell' : 'AUTO');
+        const chosenBr = partnerBrandOptions.find(b => b.id === targetBrand);
+        setBookingData({
+          date: dateStr,
+          start_time: st,
+          end_time: en,
+          brand_id: targetBrand,
+          customColor: pickUnusedBrandColor(),
+          clientName: chosenBr ? chosenBr.name : '',
+          clientPhone: '',
+          collabType: 'Live Streaming',
+          notes: ''
+        });
+        setBookingModalOpen(true);
+      };
+
       // 🚀 V2.12: Buka Modal Booking WA (Hanya Mengizinkan Slot yang Benar-Benar Kosong)
       const handleOpenCreate = (dateStr = null, slotStart = '10:00', slotEnd = '12:00') => {
         const targetDate = dateStr || selectedDate;
@@ -4079,15 +4609,17 @@ const [pinInputModal, setPinInputModal] = useState(false);
             notify('Semua slot di tanggal ini sudah terisi atau libur. Silakan pilih tanggal lain.');
             return;
           }
+          const isMoellPreset = partnerMode === 'moell';
+          const moellBr = isMoellPreset ? partnerBrandOptions.find(b => b.id === 'b_moell') : null;
           setBookingData({
             date: targetDate,
             start_time: smartSlot.start,
             end_time: smartSlot.end,
-            brand_id: 'AUTO',
+            brand_id: isMoellPreset ? 'b_moell' : 'AUTO',
             customColor: pickUnusedBrandColor(),
-            clientName: '',
+            clientName: moellBr ? moellBr.name : '',
             clientPhone: '',
-            collabType: 'Live Streaming Session',
+            collabType: 'Live Streaming',
             notes: ''
           });
           setBookingModalOpen(true);
@@ -4231,11 +4763,19 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
       const handleSendBookingWA = async (e) => {
         e.preventDefault();
-        if (currentBookingConflict) {
-          notify(`Tidak dapat mem-booking! Slot ${bookingData.start_time}-${bookingData.end_time} tidak tersedia (${currentBookingConflict.isPastError ? currentBookingConflict.title : getPrivacySafeBusyLabel(currentBookingConflict)}).`);
-          return;
+        const targetSlots = bookingCart.length > 0
+          ? [...bookingCart]
+          : [{ key: makeSlotKey(bookingData.date, bookingData.start_time, bookingData.end_time), date: bookingData.date, start_time: bookingData.start_time, end_time: bookingData.end_time }];
+
+        // Validasi semua slot (baik 1 slot maupun multi-slot keranjang)
+        for (const sl of targetSlots) {
+          const chk = analyzeDesiredSlotRealtime(sl.date, sl.start_time, sl.end_time);
+          if (chk.status !== 'available' && chk.status !== 'tight') {
+            notify(`⛔ Slot ${formatPrettyDate(sl.date, false)} (${sl.start_time}–${sl.end_time}) tidak tersedia: ${chk.message}`);
+            return;
+          }
         }
-        const hari = getHariNama(bookingData.date);
+
         const brandText = bookingData.clientName.trim() || 'Brand / Partner';
         const noteText = bookingData.notes.trim() || '-';
         const explicitChoice = bookingData.brand_id && bookingData.brand_id !== 'AUTO' ? bookingData.brand_id : 'AUTO';
@@ -4253,47 +4793,91 @@ const [pinInputModal, setPinInputModal] = useState(false);
           return;
         }
 
+        const bookingCode = generateBookingCode();
         const pendingCreatedTs = Date.now();
-        const pendingItem = {
-          id: 'sch_pending_' + pendingCreatedTs,
-          createdAtTs: pendingCreatedTs,
-          date: bookingData.date,
-          start_time: bookingData.start_time,
-          end_time: bookingData.end_time,
-          title: `[WAITING] ${brandText} — ${bookingData.collabType}`,
-          brand_id: resolved.brand_id,
-          brand_locked: explicitChoice !== 'AUTO',
-          custom_brand_name: brandText,
-          client_phone: phoneClean,
-          skip_client_wa: !!contactPolicy.skipPhone,
-          custom_color: resolved.isExternalWA ? resolved.color : null,
-          register_as_new_brand: resolved.isExternalWA,
-          status: 'PENDING',
-          color: '#F59E0B',
-          is_wa_booking: true,
-          collab_type: bookingData.collabType,
-          notes: `Pengajuan WA (${brandText}): ${noteText}`,
-          gmv: '',
-          checklist: { shoot: false, edit: false, upload: false }
-        };
+        const savedSlots = [];
 
-        const atomRes = await appendPendingBookingAtomic(pendingItem);
-        if (!atomRes.ok) {
-          notify(`⛔ ${atomRes.reason || 'Slot tidak tersedia.'}`);
-          return;
+        for (let idx = 0; idx < targetSlots.length; idx++) {
+          const sl = targetSlots[idx];
+          const pendingItem = {
+            id: `sch_pending_${pendingCreatedTs}_${idx}`,
+            booking_code: bookingCode,
+            createdAtTs: pendingCreatedTs,
+            date: sl.date,
+            start_time: sl.start_time,
+            end_time: sl.end_time,
+            title: `[WAITING] ${brandText} — ${bookingData.collabType}`,
+            brand_id: resolved.brand_id,
+            brand_locked: explicitChoice !== 'AUTO',
+            custom_brand_name: brandText,
+            client_phone: phoneClean,
+            skip_client_wa: !!contactPolicy.skipPhone,
+            custom_color: resolved.isExternalWA ? resolved.color : null,
+            register_as_new_brand: resolved.isExternalWA,
+            status: 'PENDING',
+            color: '#F59E0B',
+            is_wa_booking: true,
+            collab_type: bookingData.collabType,
+            notes: `[Kode: ${bookingCode}] Pengajuan WA (${brandText}): ${noteText}`,
+            gmv: '',
+            checklist: { shoot: false, edit: false, upload: false }
+          };
+          const atomRes = await appendPendingBookingAtomic(pendingItem);
+          if (!atomRes.ok) {
+            notify(`⛔ Gagal mengunci slot ${sl.date} (${sl.start_time}–${sl.end_time}): ${atomRes.reason || 'Sudah diambil.'}`);
+            if (savedSlots.length === 0) return;
+            break;
+          }
+          savedSlots.push({
+            id: pendingItem.id,
+            date: sl.date,
+            start_time: sl.start_time,
+            end_time: sl.end_time,
+            state: 'PENDING',
+            rejectReason: ''
+          });
         }
+
+        const estInfo = calculateBookingEstimate(savedSlots, bookingData.collabType);
+        const statusRecord = {
+          code: bookingCode,
+          brandLabel: brandText,
+          collabType: bookingData.collabType,
+          status: 'PENDING',
+          paymentStatus: 'UNPAID',
+          estimatedTotal: estInfo.hasRate ? estInfo.totalPrice : 0,
+          slots: savedSlots,
+          createdAtTs: pendingCreatedTs,
+          updatedAtTs: pendingCreatedTs
+        };
+        saveLocalBookingRecord(statusRecord);
+        await syncBookingStatusCloud(bookingCode, statusRecord);
+
+        setBookingCart([]);
         setBookingModalOpen(false);
+        setTrackCodeInput(bookingCode);
+        setTrackLookupResult(statusRecord);
+        setTrackLookupError('');
+        setTrackModalOpen(true);
+
         setBotSending(true);
-        notify('Mengirim pengajuan jadwal...');
+        notify(`Mengirim pengajuan (${savedSlots.length} slot • Kode ${bookingCode})...`);
+
+        const slotsBulletText = savedSlots.map((sl, i) =>
+          `${savedSlots.length > 1 ? `  ${i + 1}. ` : '• '}*${getHariNama(sl.date)}, ${sl.date}* (${sl.start_time} – ${sl.end_time} WIB)`
+        ).join('\n');
+        const estLine = estInfo.hasRate ? `• *Estimasi Tarif :* Rp ${estInfo.totalPrice.toLocaleString('id-ID')} (${estInfo.qty} ${estInfo.unitLabel})\n` : '';
+        const trackUrl = `${window.location.origin}${window.location.pathname}?track=${bookingCode}`;
 
         const adminMsg =
-          `*BOOKING BARU — ZY SCHEDULE*\n` +
+          `*BOOKING BARU (${savedSlots.length} SLOT) — ZY SCHEDULE*\n` +
           `────────────────────────\n` +
+          `• *Kode Booking :* *${bookingCode}*\n` +
           `• *Brand / PIC :* ${brandText}${contactPolicy.pic ? ` (${contactPolicy.pic})` : ''}\n` +
           `• *No. WA Brand :* ${contactPolicy.skipPhone ? 'Tidak perlu WA (Mom Uung)' : (phoneClean || '-')}\n` +
-          `• *Hari & Tanggal :* ${hari}, ${bookingData.date}\n` +
-          `• *Slot Waktu :* ${bookingData.start_time} – ${bookingData.end_time} WIB\n` +
+          `• *Jadwal Diajukan :*\n${slotsBulletText}\n` +
           `• *Jenis Sesi :* ${bookingData.collabType}\n` +
+          estLine +
           `• *Catatan :* ${noteText}\n` +
           `────────────────────────\n` +
           `Silakan login Admin di Portal Jadwal untuk ACC atau Tolak pengajuan ini.`;
@@ -4302,12 +4886,13 @@ const [pinInputModal, setPinInputModal] = useState(false);
           `*PENGAJUAN BOOKING DITERIMA — ZY SCHEDULE*\n` +
           `────────────────────────\n` +
           `Halo ${contactPolicy.pic ? `*${contactPolicy.pic}* (${brandText})` : `tim *${brandText}*`},\n` +
-          `Terima kasih, pengajuan jadwal Anda sudah kami terima dan slot sementara kami tahan sambil menunggu konfirmasi:\n\n` +
-          `• *Hari & Tanggal :* ${hari}, ${bookingData.date}\n` +
-          `• *Slot Waktu :* ${bookingData.start_time} – ${bookingData.end_time} WIB\n` +
+          `Pengajuan jadwal Anda sudah kami terima dan slot sementara kami tahan sambil menunggu konfirmasi:\n\n` +
+          `• *Kode Booking :* *${bookingCode}*\n` +
+          `• *Jadwal (${savedSlots.length} Slot) :*\n${slotsBulletText}\n` +
           `• *Jenis Sesi :* ${bookingData.collabType}\n` +
+          estLine +
           `────────────────────────\n` +
-          `Kami akan segera mengabarkan kembali lewat WhatsApp setelah jadwal dikonfirmasi.\n` +
+          `Pantau status pengajuan secara real-time di sini:\n${trackUrl}\n\n` +
           `Kontak Manager (${portfolioData.managerName}): wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}`;
 
         const resAdmin = await broadcastToAdminRecipients(adminMsg);
@@ -4317,11 +4902,9 @@ const [pinInputModal, setPinInputModal] = useState(false);
         setBotSending(false);
 
         if (resAdmin.ok) {
-          notify(contactPolicy.skipPhone
-            ? `✅ Booking Mom Uung tersimpan & terkirim ke ${resAdmin.sentCount} nomor Admin/Manager!`
-            : `✅ Booking tersimpan & terkirim ke ${resAdmin.sentCount} nomor Admin/Manager + WA Brand!`);
+          notify(`✅ Booking ${bookingCode} (${savedSlots.length} slot) tersimpan & terkirim!`);
         } else {
-          notify('Mengalihkan ke WhatsApp...');
+          notify(`✅ Kode ${bookingCode} tersimpan! Membuka WhatsApp...`);
           openManualWaFallback(portfolioData.managerPhone || MANAGER_WA_NUMBER, adminMsg);
         }
       };
@@ -4393,6 +4976,24 @@ const [pinInputModal, setPinInputModal] = useState(false);
         } : s);
         saveSchedulesToCloud(updated);
         if (firebaseDb && isAdmin) firebaseDb.ref(`alisya_public_holds/${item.id}`).remove().catch(() => {});
+        if (item.booking_code) {
+          syncBookingStatusCloud(item.booking_code, (cur) => {
+            const base = cur && typeof cur === 'object' ? cur : {
+              code: item.booking_code,
+              brandLabel: brandNameGuess,
+              collabType: item.collab_type || 'Live Streaming',
+              paymentStatus: item.payment_status || 'UNPAID',
+              slots: [{ id: item.id, date: item.date, start_time: item.start_time, end_time: item.end_time, state: 'CONFIRMED', rejectReason: '' }],
+              createdAtTs: item.createdAtTs || Date.now()
+            };
+            const nextSlots = (Array.isArray(base.slots) ? base.slots : []).map(sl =>
+              sl.id === item.id ? { ...sl, state: 'CONFIRMED', rejectReason: '' } : sl
+            );
+            const allConf = nextSlots.length > 0 && nextSlots.every(sl => sl.state === 'CONFIRMED');
+            const anyConf = nextSlots.some(sl => sl.state === 'CONFIRMED');
+            return { ...base, status: allConf ? 'CONFIRMED' : (anyConf ? 'PARTIAL' : 'PENDING'), slots: nextSlots, updatedAtTs: Date.now() };
+          });
+        }
 
         if (contactPolicy.skipPhone || !targetClientPhone) {
           notify(`✅ Booking "${cleanTitle}" di-ACC -> ${finalBrandLabel} [${resolved.status}]!`);
@@ -4482,6 +5083,24 @@ const [pinInputModal, setPinInputModal] = useState(false);
 
         saveSchedulesToCloud(schedules.filter(s => s.id !== item.id));
         if (firebaseDb && isAdmin) firebaseDb.ref(`alisya_public_holds/${item.id}`).remove().catch(() => {});
+        if (item.booking_code) {
+          syncBookingStatusCloud(item.booking_code, (cur) => {
+            const base = cur && typeof cur === 'object' ? cur : {
+              code: item.booking_code,
+              brandLabel: brandNameGuess,
+              collabType: item.collab_type || 'Live Streaming',
+              paymentStatus: 'UNPAID',
+              slots: [{ id: item.id, date: item.date, start_time: item.start_time, end_time: item.end_time, state: 'REJECTED', rejectReason: reasonFinal }],
+              createdAtTs: item.createdAtTs || Date.now()
+            };
+            const nextSlots = (Array.isArray(base.slots) ? base.slots : []).map(sl =>
+              sl.id === item.id ? { ...sl, state: 'REJECTED', rejectReason: reasonFinal } : sl
+            );
+            const allRej = nextSlots.length > 0 && nextSlots.every(sl => sl.state === 'REJECTED');
+            const anyConf = nextSlots.some(sl => sl.state === 'CONFIRMED');
+            return { ...base, status: allRej ? 'REJECTED' : (anyConf ? 'PARTIAL' : 'PENDING'), slots: nextSlots, updatedAtTs: Date.now() };
+          });
+        }
         setRejectModalItem(null);
 
         if (!sendBotMessage || (policy.skipPhone && !formatWaPhone(rejectPhone))) {
@@ -5232,6 +5851,16 @@ const formatMinutesWrap = (mins) => {
             .map(s => s.id === selectedSchedule.id ? basePayload : s);
           const extraTravel = buildSafeTravelBlocks(basePayload.date, selectedSchedule.id, withoutOldTravel);
           saveSchedulesToCloud([...withoutOldTravel, ...extraTravel]);
+          if (basePayload.booking_code) {
+            syncBookingStatusCloud(basePayload.booking_code, (cur) => {
+              if (!cur || typeof cur !== 'object') return cur;
+              return {
+                ...cur,
+                paymentStatus: basePayload.payment_status || cur.paymentStatus || 'UNPAID',
+                updatedAtTs: Date.now()
+              };
+            });
+          }
           notify('Jadwal berhasil diperbarui.');
         } else {
           const newItems = [];
@@ -5685,8 +6314,8 @@ const formatMinutesWrap = (mins) => {
                         try { localStorage.setItem('alisya_schedules_cache', JSON.stringify(safeSch)); } catch (e) {}
                         notify('Admin locked.');
                       },
-                      title: 'Lock Admin'
-                    }, 'Lock')
+                      title: t.lockBtn
+                    }, t.lockBtn)
                   : h('button', {
                       className: `btn ${pendingBookingsList.length > 0 ? 'nav-pill-alert' : 'btn-gold'}`,
                       onClick: () => setPinInputModal(true)
@@ -5703,11 +6332,11 @@ const formatMinutesWrap = (mins) => {
                   : [
                       { id: 'agenda', icon: '📅', label: t.tabAgenda },
                       { id: 'calendar', icon: '🗓️', label: t.tabSpreadsheet },
-                      { id: 'simulator', icon: '🔎', label: 'Slot Check' },
+                      { id: 'simulator', icon: '🔎', label: t.tabSlotCheck },
                       ...(isAdmin ? [
                         { id: 'colors', icon: '🎨', label: t.tabColors },
                         { id: 'kpi', icon: '📈', label: t.tabKPI },
-                        { id: 'pending', icon: pendingBookingsList.length > 0 ? '🔔' : '⏳', label: `Pending (${pendingBookingsList.length})` }
+                        { id: 'pending', icon: pendingBookingsList.length > 0 ? '🔔' : '⏳', label: `${t.tabPending} (${pendingBookingsList.length})` }
                       ] : [])
                     ]
                 ).map(tb => {
@@ -5721,22 +6350,28 @@ const formatMinutesWrap = (mins) => {
               ),
 
               h('div', { className: `nav-actions-rail ${isCompactPhone && !isAdmin ? 'mobile-client-bar' : ''}` },
-                isAdmin && h('button', { type: 'button', className: 'btn btn-gold', onClick: () => { setMoellCustomDraft(null); setMoellModalOpen(true); } }, 'Moell List'),
-                isAdmin && h('button', { className: 'btn btn-soft', onClick: () => setOpenSlotsModalOpen(true) }, 'Open Slots'),
-                h('button', { className: 'btn btn-soft', onClick: () => setGuideModalOpen(true) }, 'Booking Guide'),
+                isAdmin && h('button', { type: 'button', className: 'btn btn-gold', onClick: () => { setMoellCustomDraft(null); setMoellModalOpen(true); } }, lang === 'en' ? 'Moell List' : 'Daftar Moell'),
+                isAdmin && h('button', { className: 'btn btn-soft', onClick: () => setOpenSlotsModalOpen(true) }, t.availableTitle),
+                !isAdmin && h('button', { className: 'btn btn-soft', onClick: () => setTrackModalOpen(true) }, `🔎 ${t.trackStatus}`),
+                h('button', { className: 'btn btn-soft', onClick: () => setGuideModalOpen(true) }, t.bookingGuide),
                 isAdmin && h('button', { className: 'btn btn-soft', onClick: exportCSV }, t.btnExportCSV),
-                isAdmin && h('button', { className: 'btn btn-gold', onClick: handleOpenBulkModal }, 'Bulk Input'),
+                isAdmin && h('button', { className: 'btn btn-gold', onClick: handleOpenBulkModal }, lang === 'en' ? 'Bulk Input' : 'Input Bulanan'),
                 isAdmin && bulkUndoSnapshot && h('button', { type: 'button', className: 'btn btn-soft', style: { borderColor: 'rgba(255,255,255,0.26)', color: '#E6EDF2' }, onClick: handleUndoLastBulk }, '↺ Undo'),
-                isAdmin && h('button', { type: 'button', className: `btn ${departureReminderCfg.enabled ? 'btn-emerald' : 'btn-soft'}`, onClick: () => setReminderLogModalOpen(true) }, departureReminderCfg.enabled ? 'Reminders: ON' : 'Reminders: OFF'),
-                isAdmin && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setAccessLogModalOpen(true) }, `Logs (${accessLogs.length})`),
+                isAdmin && h('button', { type: 'button', className: `btn ${departureReminderCfg.enabled ? 'btn-emerald' : 'btn-soft'}`, onClick: () => setReminderLogModalOpen(true) }, departureReminderCfg.enabled ? (lang === 'en' ? 'Reminders: ON' : 'Pengingat: ON') : (lang === 'en' ? 'Reminders: OFF' : 'Pengingat: OFF')),
+                isAdmin && h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setAccessLogModalOpen(true) }, `${lang === 'en' ? 'Logs' : 'Log'} (${accessLogs.length})`),
                 !isAdmin && h('button', {
-                  className: 'btn btn-emerald', disabled: availableSlotsForSelectedDate.length === 0,
+                  className: 'btn btn-emerald', disabled: availableSlotsForSelectedDate.length === 0 && bookingCart.length === 0,
                   onClick: () => {
+                    if (bookingCart.length > 0) {
+                      const firstC = bookingCart[0];
+                      openBookingForPartnerSlot(firstC.date, firstC.start_time, firstC.end_time);
+                      return;
+                    }
                     const firstOpen = availableSlotsForSelectedDate[0];
                     if (firstOpen) handleOpenCreate(selectedDate, firstOpen.start, firstOpen.end);
-                    else notify('FULL — pilih tanggal lain.');
+                    else notify(t.allSlotsFilled);
                   }
-                }, availableSlotsForSelectedDate.length === 0 ? 'FULL' : 'Book Slot'),
+                }, bookingCart.length > 0 ? `${t.bookSlot} (${bookingCart.length})` : (availableSlotsForSelectedDate.length === 0 ? t.statusFull : t.bookSlot)),
                 isAdmin && h('button', { className: 'btn btn-emerald', onClick: () => handleOpenCreate(selectedDate) }, t.btnAddSch)
               )
             )
@@ -5769,18 +6404,18 @@ const formatMinutesWrap = (mins) => {
 
               return h('div', { key: loop, className: 'ticker-group', 'aria-hidden': loop === 2 ? 'true' : undefined },
                 liveTracker.activeItem
-                  ? h('span', { className: 'ticker-chip font-mono', style: { background: '#064E3B', color: '#ECFDF5', border: '1px solid #10B981', fontWeight: 700 } }, `● NOW: ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} • `, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec, prefix: '-' }), ')')
+                  ? h('span', { className: 'ticker-chip font-mono', style: { background: '#064E3B', color: '#ECFDF5', border: '1px solid #10B981', fontWeight: 700 } }, `● ${t.liveNowActive} ${isAdmin ? liveTracker.activeItem.title : getPrivacySafeBusyLabel(liveTracker.activeItem)} (${liveTracker.activeItem.start_time}–${liveTracker.activeItem.end_time} • `, h(LiveCountdown, { targetSec: liveTracker.activeItem.endSec, prefix: '-' }), ')')
                   : liveTracker.nextItem
-                    ? h('span', { className: 'ticker-chip font-mono', style: { background: '#451A03', color: '#FEF3C7', border: '1px solid #F59E0B', fontWeight: 700 } }, `NEXT: ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} ${liveTracker.nextItem.start_time} WIB (`, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }), ')')
+                    ? h('span', { className: 'ticker-chip font-mono', style: { background: '#451A03', color: '#FEF3C7', border: '1px solid #F59E0B', fontWeight: 700 } }, `${t.nextUp} ${isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem)} ${liveTracker.nextItem.start_time} WIB (`, h(LiveCountdown, { targetSec: liveTracker.nextItem.startSec, prefix: '-' }), ')')
                     : nextUpFuture
-                      ? h('span', { className: 'ticker-chip font-mono', style: { background: '#172554', color: '#E0F2FE', border: '1px solid #38BDF8' } }, `${liveTracker.allDoneToday ? 'TODAY: DONE' : (liveTracker.isDayOffToday ? 'TODAY: OFF' : 'TODAY: OPEN')} • NEXT: ${nextUpFuture.dayLabel} ${nextUpFuture.item.start_time} (${isAdmin ? nextUpFuture.item.title : getPrivacySafeBusyLabel(nextUpFuture.item, true)})`)
-                      : h('span', { className: 'ticker-chip font-mono', style: { background: '#172554', color: '#E0F2FE', border: '1px solid #38BDF8' } }, liveTracker.allDoneToday ? 'TODAY: DONE' : (liveTracker.isDayOffToday ? 'TODAY: OFF' : `TODAY: ${broadcastMetrics.todayRemainingSlots} OPEN`)),
+                      ? h('span', { className: 'ticker-chip font-mono', style: { background: '#172554', color: '#E0F2FE', border: '1px solid #38BDF8' } }, `${t.today.toUpperCase()}: ${liveTracker.allDoneToday ? t.statusDone : (liveTracker.isDayOffToday ? t.statusOff : t.statusFree)} • ${t.nextUp} ${nextUpFuture.dayLabel} ${nextUpFuture.item.start_time}`)
+                      : h('span', { className: 'ticker-chip font-mono', style: { background: '#172554', color: '#E0F2FE', border: '1px solid #38BDF8' } }, `${t.today.toUpperCase()}: ${liveTracker.allDoneToday ? t.statusDone : (liveTracker.isDayOffToday ? t.statusOff : `${broadcastMetrics.todayRemainingSlots} ${t.slotsReady}`)}`),
 
-                isAdmin && pendingBookingsList.length > 0 && h('span', { className: 'ticker-chip', onClick: () => setActiveTab('pending'), style: { background: '#991B1B', color: '#FFFFFF', border: '1px solid #FCA5A5', fontWeight: 700, cursor: 'pointer' } }, `PENDING: ${pendingBookingsList.length}`),
-                h('span', { className: 'ticker-chip font-mono', style: { background: '#162440', color: '#F1F5F9', border: '1px solid #334155' } }, `TODAY ${broadcastMetrics.todayWorkDone}/${broadcastMetrics.todayTotalSessions} (${todayDonePct}%) • ${broadcastMetrics.todayRemainingSlots} OPEN`),
-                h('span', { className: 'ticker-chip font-mono', style: { background: '#162440', color: '#E2E8F0', border: '1px solid #334155' } }, `TOMORROW: ${broadcastMetrics.tomorrowWorkSessions} sessions • ${broadcastMetrics.tomorrowFreeSlots} OPEN`),
-                broadcastMetrics.nearestOpenSlot && h('span', { className: 'ticker-chip font-mono', onClick: () => { setSelectedDate(broadcastMetrics.nearestOpenSlot.dateStr); setActiveTab('agenda'); }, style: { background: '#064E3B', color: '#D1FAE5', border: '1px solid #10B981', cursor: 'pointer' } }, `NEXT OPEN: ${broadcastMetrics.nearestOpenSlot.dayLabel} ${broadcastMetrics.nearestOpenSlot.start}–${broadcastMetrics.nearestOpenSlot.end}`),
-                h('span', { className: 'ticker-chip font-mono', style: { background: '#2A1D08', color: '#FDE68A', border: '1px solid #D97706' } }, `7D: ${broadcastMetrics.freeSlots} OPEN (${broadcastMetrics.bookedPct}% booked)`),
+                isAdmin && pendingBookingsList.length > 0 && h('span', { className: 'ticker-chip', onClick: () => setActiveTab('pending'), style: { background: '#991B1B', color: '#FFFFFF', border: '1px solid #FCA5A5', fontWeight: 700, cursor: 'pointer' } }, `${t.tabPending.toUpperCase()}: ${pendingBookingsList.length}`),
+                h('span', { className: 'ticker-chip font-mono', style: { background: '#162440', color: '#F1F5F9', border: '1px solid #334155' } }, `${t.today.toUpperCase()} ${broadcastMetrics.todayWorkDone}/${broadcastMetrics.todayTotalSessions} (${todayDonePct}%) • ${broadcastMetrics.todayRemainingSlots} ${t.slotsReady}`),
+                h('span', { className: 'ticker-chip font-mono', style: { background: '#162440', color: '#E2E8F0', border: '1px solid #334155' } }, `${t.tomorrow.toUpperCase()}: ${broadcastMetrics.tomorrowWorkSessions} ${t.scheduledSessions} • ${broadcastMetrics.tomorrowFreeSlots} ${t.slotsReady}`),
+                broadcastMetrics.nearestOpenSlot && h('span', { className: 'ticker-chip font-mono', onClick: () => { setSelectedDate(broadcastMetrics.nearestOpenSlot.dateStr); setActiveTab('agenda'); }, style: { background: '#064E3B', color: '#D1FAE5', border: '1px solid #10B981', cursor: 'pointer' } }, `${lang === 'en' ? 'NEXT OPEN' : 'KOSONG TERDEKAT'}: ${broadcastMetrics.nearestOpenSlot.dayLabel} ${broadcastMetrics.nearestOpenSlot.start}–${broadcastMetrics.nearestOpenSlot.end}`),
+                h('span', { className: 'ticker-chip font-mono', style: { background: '#2A1D08', color: '#FDE68A', border: '1px solid #D97706' } }, `${lang === 'en' ? '7D' : '7 HARI'}: ${broadcastMetrics.freeSlots} ${t.slotsReady} (${broadcastMetrics.bookedPct}% ${lang === 'en' ? 'booked' : 'terisi'})`),
                 h('span', { className: 'ticker-chip font-mono', style: { background: '#172544', color: '#F8FAFC', border: '1px solid #3B5284' } }, `${monthName.toUpperCase()} ${currentYear}: ${monthSummaryParts}`),
                 h('span', { className: 'ticker-chip font-mono', style: { background: '#162440', color: '#FDE68A', border: '1px solid #475569' } }, `TOTAL: ${allTimeParts}`)
               );
@@ -5873,6 +6508,66 @@ const formatMinutesWrap = (mins) => {
             )
           ),
 
+
+          // 🎯 V26: TAMPILAN KHUSUS LINK PARTNER (?mode=moell / ?view=open)
+          partnerMode && h('div', { className: 'partner-mode-card' },
+            h('div', { className: 'flex items-start justify-between flex-wrap gap-2', style: { marginBottom: '12px' } },
+              h('div', null,
+                h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                  h('span', { style: { background: '#0F172A', color: '#FEF3C7', border: '1px solid #D97706', padding: '3px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 800, letterSpacing: '0.04em' } },
+                    partnerMode === 'moell' ? '✨ LINK KHUSUS MOELL' : '🟢 SLOT KOSONG TERSEDIA'
+                  ),
+                  h('span', { style: { fontSize: '12px', fontWeight: 700, color: '#475569' } },
+                    partnerMode === 'moell'
+                      ? '06:00–24:00 WIB • Slot 2 jam • Jeda istirahat ±1 jam'
+                      : (lang === 'en' ? 'Tap any open slot to book or tap + for multiple dates' : 'Klik jam kosong untuk langsung pesan, atau tap + untuk pilih banyak tanggal')
+                  )
+                ),
+                h('h2', { className: 'font-display', style: { fontSize: isCompactPhone ? '23px' : '28px', fontWeight: 700, fontStyle: 'italic', color: '#0F172A', marginTop: '5px', lineHeight: 1.1 } },
+                  partnerMode === 'moell' ? 'Jadwal Kosong Khusus Moell' : (lang === 'en' ? 'Available Open Time Slots' : 'Daftar Slot Kosong Real-Time')
+                )
+              ),
+              h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+                h('button', {
+                  type: 'button', className: 'btn btn-soft',
+                  onClick: () => setPartnerMode('')
+                }, lang === 'en' ? 'Normal View' : 'Tampilan Normal')
+              )
+            ),
+            partnerOpenDaysList.length === 0
+              ? h('div', { style: { background: '#FFFDF9', border: '1.5px dashed #D2C5AE', borderRadius: '13px', padding: '18px', textAlign: 'center', fontSize: '13px', fontWeight: 700, color: '#475569' } },
+                  lang === 'en' ? 'All slots in this period are currently full.' : 'Seluruh slot pada periode ini sudah terisi penuh.'
+                )
+              : h('div', { style: { display: 'grid', gridTemplateColumns: isCompactPhone ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: '10px', maxHeight: '420px', overflowY: 'auto', paddingRight: '2px' } },
+                  partnerOpenDaysList.map(dayObj => h('div', { key: dayObj.date, className: 'partner-day-row' },
+                    h('div', { className: 'flex items-center justify-between gap-2' },
+                      h('span', { style: { fontSize: '13.5px', fontWeight: 900, color: '#0F172A' } }, `${dayObj.dayName}, ${formatPrettyDate(dayObj.date, false)}`),
+                      h('span', { className: 'font-mono', style: { fontSize: '11px', fontWeight: 800, background: '#ECFDF5', color: '#065F46', border: '1px solid #86EFAC', padding: '2px 8px', borderRadius: '999px' } }, `${dayObj.slots.length} ${t.slotsReady}`)
+                    ),
+                    h('div', { className: 'flex flex-wrap gap-1-5' },
+                      dayObj.slots.map(sl => {
+                        const inC = isSlotInCart(dayObj.date, sl.start, sl.end);
+                        return h('div', { key: `${dayObj.date}_${sl.start}`, className: 'flex items-center gap-1' },
+                          h('button', {
+                            type: 'button',
+                            className: 'btn font-mono',
+                            style: { padding: '5px 10px', fontSize: '12px', background: '#ECFDF5', color: '#065F46', borderColor: '#6EE7B7' },
+                            onClick: () => openBookingForPartnerSlot(dayObj.date, sl.start, sl.end, partnerMode === 'moell' ? 'b_moell' : null)
+                          }, `${sl.start}–${sl.end}`),
+                          !isAdmin && h('button', {
+                            type: 'button',
+                            title: inC ? 'Hapus dari keranjang' : 'Tambah ke keranjang multi-slot',
+                            className: `avail-cart-btn ${inC ? 'in-cart' : ''}`,
+                            style: { width: '28px', height: '28px', borderRadius: '8px', fontSize: '13px' },
+                            onClick: () => toggleSlotInCart(dayObj.date, sl.start, sl.end)
+                          }, inC ? '✓' : '+')
+                        );
+                      })
+                    )
+                  ))
+                )
+          ),
+
           // =================================================================
           // TAB 1: AGENDA HARIAN (PC = GRID KOTAK 2 KOLOM | HP = STRIP 1 BARIS)
           activeTab === 'agenda' && h('div', { id: 'work-agenda-capture', style: { display: 'flex', flexDirection: 'column', gap: '18px' } },
@@ -5902,28 +6597,29 @@ const formatMinutesWrap = (mins) => {
                 if (1440 - curM >= 60) selectedFreeRanges.push({ start: fmtM(curM), end: '23:59' });
               }
 
-              // Badge status tanggal yang akurat (tidak salah tampil "Terbatas" saat 0 slot / sudah selesai)
+              // Badge status tanggal yang akurat (konsisten ID/EN)
               let pillInfo = dayDensity;
-              if (selIsPast) pillInfo = { text: 'PAST', cls: 'st-off' };
-              else if (selIsOff) pillInfo = { text: 'OFF', cls: 'st-off' };
-              else if (selectedDate === realTodayStr && liveTracker.allDoneToday && availableSlotsForSelectedDate.length === 0) pillInfo = { text: 'DONE', cls: 'st-low' };
-              else if (availableSlotsForSelectedDate.length === 0) pillInfo = { text: 'FULL', cls: 'st-full' };
+              if (selIsPast) pillInfo = { text: t.statusPast, cls: 'st-off' };
+              else if (selIsOff) pillInfo = { text: t.statusOff, cls: 'st-off' };
+              else if (selectedDate === realTodayStr && liveTracker.allDoneToday && availableSlotsForSelectedDate.length === 0) pillInfo = { text: t.statusDone, cls: 'st-low' };
+              else if (availableSlotsForSelectedDate.length === 0) pillInfo = { text: t.statusFull, cls: 'st-full' };
 
               // Label Status Real-Time (WIB Sekarang)
-              let rtLabel = 'OPEN';
-              let rtSub = broadcastMetrics.todayRemainingSlots > 0 ? `${broadcastMetrics.todayRemainingSlots} slots free` : 'End of day';
+              const isEn = lang === 'en';
+              let rtLabel = t.statusFree;
+              let rtSub = broadcastMetrics.todayRemainingSlots > 0 ? `${broadcastMetrics.todayRemainingSlots} ${isEn ? 'slots free' : 'slot kosong'}` : (isEn ? 'End of day' : 'Akhir hari');
               let rtColor = '#BAE6FD';
-              if (liveTracker.activeItem) { rtLabel = getSessionCategoryLabel(liveTracker.activeItem).toUpperCase(); rtSub = `until ${liveTracker.activeItem.end_time} WIB`; rtColor = '#6EE7B7'; }
-              else if (liveTracker.isDayOffToday) { rtLabel = 'DAY OFF'; rtSub = 'No sessions'; rtColor = '#FBCFE8'; }
-              else if (liveTracker.inBreakBetween) { rtLabel = 'BREAK'; rtSub = `${liveTracker.completedCount}/${liveTracker.totalToday} done`; rtColor = '#FDE68A'; }
-              else if (liveTracker.waitingFirstToday) { rtLabel = 'UPCOMING'; rtSub = `starts ${liveTracker.nextItem.start_time} WIB`; rtColor = '#94A3B8'; }
-              else if (liveTracker.allDoneToday) { rtLabel = 'DONE'; rtSub = `${liveTracker.completedCount}/${liveTracker.totalToday} completed`; rtColor = '#6EE7B7'; }
+              if (liveTracker.activeItem) { rtLabel = getSessionCategoryLabel(liveTracker.activeItem).toUpperCase(); rtSub = `${isEn ? 'until' : 's/d'} ${liveTracker.activeItem.end_time} WIB`; rtColor = '#6EE7B7'; }
+              else if (liveTracker.isDayOffToday) { rtLabel = t.statusOff; rtSub = isEn ? 'No sessions' : 'Tidak ada sesi'; rtColor = '#FBCFE8'; }
+              else if (liveTracker.inBreakBetween) { rtLabel = isEn ? 'BREAK' : 'JEDA'; rtSub = `${liveTracker.completedCount}/${liveTracker.totalToday} ${t.completed.toLowerCase()}`; rtColor = '#FDE68A'; }
+              else if (liveTracker.waitingFirstToday) { rtLabel = isEn ? 'UPCOMING' : 'MENUNGGU'; rtSub = `${isEn ? 'starts' : 'mulai'} ${liveTracker.nextItem.start_time} WIB`; rtColor = '#94A3B8'; }
+              else if (liveTracker.allDoneToday) { rtLabel = t.statusDone; rtSub = `${liveTracker.completedCount}/${liveTracker.totalToday} ${t.completed.toLowerCase()}`; rtColor = '#6EE7B7'; }
 
               // Info Jadwal Berikutnya (Hari Ini atau Lintas Hari)
               const nextFuture = broadcastMetrics.nextUpcomingAcrossDays;
               const nextVal = liveTracker.nextItem
                 ? `${liveTracker.nextItem.start_time} WIB`
-                : (nextFuture ? `${nextFuture.dayLabel} ${nextFuture.item.start_time}` : 'NONE');
+                : (nextFuture ? `${nextFuture.dayLabel} ${nextFuture.item.start_time}` : (isEn ? 'NONE' : 'KOSONG'));
               const nextSub = liveTracker.nextItem
                 ? (isAdmin ? liveTracker.nextItem.title : getPrivacySafeBusyLabel(liveTracker.nextItem, true))
                 : (nextFuture ? (isAdmin ? nextFuture.item.title : getPrivacySafeBusyLabel(nextFuture.item, true)) : '14 hari ke depan');
@@ -5970,26 +6666,26 @@ const formatMinutesWrap = (mins) => {
 
                 h('div', { className: 'radar-kpi-strip' },
                   h('div', { className: 'radar-kpi-box' },
-                    h('span', { className: 'radar-kpi-lbl' }, 'NOW'),
+                    h('span', { className: 'radar-kpi-lbl' }, t.kpiNow),
                     h('span', { className: 'radar-kpi-val', style: { color: rtColor } }, rtLabel),
                     h('span', { style: { fontSize: '11px', color: '#E2E8F0', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, rtSub)
                   ),
                   h('div', { className: 'radar-kpi-box' },
-                    h('span', { className: 'radar-kpi-lbl' }, 'BOOKED'),
-                    h('span', { className: 'radar-kpi-val' }, `${nonOtwSelected.length} Sesi${selectedTotalHrs > 0 ? ` • ${selectedTotalHrs}j` : ''}`),
+                    h('span', { className: 'radar-kpi-lbl' }, t.kpiBooked),
+                    h('span', { className: 'radar-kpi-val' }, `${nonOtwSelected.length} ${t.scheduledSessions}${selectedTotalHrs > 0 ? ` • ${selectedTotalHrs}${isEn ? 'h' : 'j'}` : ''}`),
                     h('span', { style: { fontSize: '11px', color: '#E2E8F0', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, sessionDetailSub)
                   ),
                   h('div', { className: 'radar-kpi-box' },
-                    h('span', { className: 'radar-kpi-lbl' }, 'OPEN SLOTS'),
+                    h('span', { className: 'radar-kpi-lbl' }, t.kpiOpen),
                     h('span', { className: 'radar-kpi-val', style: { color: availableSlotsForSelectedDate.length > 0 ? '#6EE7B7' : '#FDA4AF' } },
-                      selIsPast ? 'PAST' : (availableSlotsForSelectedDate.length > 0 ? `${availableSlotsForSelectedDate.length} Open` : 'FULL')
+                      selIsPast ? t.statusPast : (availableSlotsForSelectedDate.length > 0 ? `${availableSlotsForSelectedDate.length} ${t.slotsReady}` : t.statusFull)
                     ),
                     h('span', { className: 'font-mono', style: { fontSize: '11px', color: '#E2E8F0', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
-                      selectedFreeRanges.length > 0 ? `${selectedFreeRanges[0].start}–${selectedFreeRanges[0].end}` : (selIsOff ? 'OFF' : 'FULL')
+                      selectedFreeRanges.length > 0 ? `${selectedFreeRanges[0].start}–${selectedFreeRanges[0].end}` : (selIsOff ? t.statusOff : t.statusFull)
                     )
                   ),
                   h('div', { className: 'radar-kpi-box' },
-                    h('span', { className: 'radar-kpi-lbl' }, 'NEXT'),
+                    h('span', { className: 'radar-kpi-lbl' }, t.kpiNext),
                     h('span', { className: 'radar-kpi-val', style: { color: '#FDE68A' } }, nextVal),
                     h('span', { style: { fontSize: '11px', color: '#E2E8F0', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, nextSub)
                   )
@@ -6030,15 +6726,25 @@ const formatMinutesWrap = (mins) => {
                       availableSlotsForSelectedDate.length === 0
                         ? h('div', { style: { fontSize: '13px', color: '#743542', fontWeight: 700, padding: '12px', textAlign: 'center', background: '#F5ECEE', borderRadius: '12px', border: '1px solid #DEC3C8' } }, t.allSlotsFilled)
                         : h('div', { className: 'avail-slots-grid' },
-                            availableSlotsForSelectedDate.map(slot => h('button', {
-                              key: slot.label,
-                              type: 'button',
-                              onClick: () => handleOpenCreate(selectedDate, slot.start, slot.end),
-                              className: 'avail-slot-btn'
-                            },
-                              h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, `${slot.start}–${slot.end}`),
-                              h('span', { className: 'avail-slot-pill' }, isAdmin ? '+ Tambah' : 'Booking')
-                            ))
+                            availableSlotsForSelectedDate.map(slot => {
+                              const inCart = isSlotInCart(selectedDate, slot.start, slot.end);
+                              return h('div', { key: slot.label, className: 'avail-slot-row' },
+                                h('button', {
+                                  type: 'button',
+                                  onClick: () => handleOpenCreate(selectedDate, slot.start, slot.end),
+                                  className: 'avail-slot-btn'
+                                },
+                                  h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, `${slot.start}–${slot.end}`),
+                                  h('span', { className: 'avail-slot-pill' }, isAdmin ? t.btnAddSch : (lang === 'en' ? 'Book' : 'Pesan'))
+                                ),
+                                !isAdmin && h('button', {
+                                  type: 'button',
+                                  title: inCart ? 'Hapus dari keranjang multi-slot' : 'Tambah ke keranjang multi-slot',
+                                  className: `avail-cart-btn ${inCart ? 'in-cart' : ''}`,
+                                  onClick: () => toggleSlotInCart(selectedDate, slot.start, slot.end)
+                                }, inCart ? '✓' : '+')
+                              );
+                            })
                           )
                     ),
 
@@ -6095,10 +6801,10 @@ const formatMinutesWrap = (mins) => {
                       h('div', { className: 'flex items-center gap-2 flex-wrap' },
                         h('span', { className: 'font-display', style: { fontSize: '23px', fontWeight: 700, fontStyle: 'italic', color: '#0F172A', lineHeight: 1 } }, t.sessionList),
                         h('span', { style: { fontSize: '12px', fontWeight: 700, background: '#FFFFFF', color: '#334155', border: '1px solid #D5C8B2', padding: '3px 10px', borderRadius: '999px' } }, formatPrettyDate(selectedDate, false)),
-                        h('span', { style: { fontSize: '11.5px', fontWeight: 800, background: '#0F172A', color: '#FEF3C7', border: '1px solid #D97706', padding: '3px 10px', borderRadius: '999px' } }, `${selectedDaySchedules.length} Sesi`)
+                        h('span', { style: { fontSize: '11.5px', fontWeight: 800, background: '#0F172A', color: '#FEF3C7', border: '1px solid #D97706', padding: '3px 10px', borderRadius: '999px' } }, `${(isAdmin ? selectedDaySchedules : selectedDaySchedules.filter(s => !s.is_travel_block && s.status !== 'Perjalanan')).length} ${t.scheduledSessions}`)
                       ),
                       h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                        isAdmin && h('button', { className: 'btn btn-soft', onClick: handleOpenBulkModal }, 'Input Bulanan'),
+                        isAdmin && h('button', { className: 'btn btn-soft', onClick: handleOpenBulkModal }, lang === 'en' ? 'Bulk Input' : 'Input Bulanan'),
                         isAdmin
                           ? h('button', { className: 'btn btn-pink', onClick: () => handleOpenCreate(selectedDate) }, t.btnAddSch)
                           : h('button', {
@@ -6108,16 +6814,16 @@ const formatMinutesWrap = (mins) => {
                                 const firstOpen = availableSlotsForSelectedDate[0];
                                 if (firstOpen) handleOpenCreate(selectedDate, firstOpen.start, firstOpen.end);
                               }
-                            }, availableSlotsForSelectedDate.length === 0 ? 'FULL' : 'Book Slot')
+                            }, availableSlotsForSelectedDate.length === 0 ? t.statusFull : t.bookSlot)
                       )
                     ),
-                    selectedDaySchedules.length === 0
+                    (isAdmin ? selectedDaySchedules : selectedDaySchedules.filter(s => !s.is_travel_block && s.status !== 'Perjalanan')).length === 0
                       ? h('div', { className: 'exec-card', style: { textAlign: 'center', padding: '48px 20px' } },
                           h('div', { style: { fontSize: '36px', marginBottom: '8px' } }, '✨'),
                           h('div', { style: { fontSize: '16px', fontWeight: 900, color: '#0F172A' } }, t.noSchedule),
                           h('p', { style: { fontSize: '13px', color: '#475569', marginTop: '6px' } }, t.noScheduleSub)
                         )
-                      : selectedDaySchedules.map(item => {
+                      : (isAdmin ? selectedDaySchedules : selectedDaySchedules.filter(s => !s.is_travel_block && s.status !== 'Perjalanan')).map(item => {
                           const brand = brands.find(b => b.id === item.brand_id);
                           const isCurrentlyLive = liveTracker.activeItem && liveTracker.activeItem.id === item.id;
                           const timeState = getSessionTimeState(item);
@@ -6280,23 +6986,34 @@ const formatMinutesWrap = (mins) => {
                     availableSlotsForSelectedDate.length === 0
                       ? h('div', { style: { fontSize: '12.5px', color: '#743542', fontWeight: 700, background: '#F5ECEE', padding: '9px', borderRadius: '10px', textAlign: 'center' } }, t.allSlotsFilled)
                       : h('div', { className: 'cal-strip-hp no-scrollbar' },
-                          availableSlotsForSelectedDate.map(slot => h('button', {
-                            key: slot.label,
-                            onClick: () => handleOpenCreate(selectedDate, slot.start, slot.end),
-                            className: 'btn font-mono',
-                            style: { flexShrink: 0, background: '#ECFDF5', color: '#065F46', borderColor: '#6EE7B7', fontWeight: 700 }
-                          }, `${isAdmin ? '+' : '📲'} ${slot.start}–${slot.end}`))
+                          availableSlotsForSelectedDate.map(slot => {
+                            const inCart = isSlotInCart(selectedDate, slot.start, slot.end);
+                            return h('div', { key: slot.label, className: 'flex items-center gap-1', style: { flexShrink: 0 } },
+                              h('button', {
+                                type: 'button',
+                                onClick: () => handleOpenCreate(selectedDate, slot.start, slot.end),
+                                className: 'btn font-mono',
+                                style: { flexShrink: 0, background: '#ECFDF5', color: '#065F46', borderColor: '#6EE7B7', fontWeight: 700 }
+                              }, `${isAdmin ? '+' : '📲'} ${slot.start}–${slot.end}`),
+                              !isAdmin && h('button', {
+                                type: 'button',
+                                className: `avail-cart-btn ${inCart ? 'in-cart' : ''}`,
+                                style: { width: '32px', height: '32px', borderRadius: '9px' },
+                                onClick: () => toggleSlotInCart(selectedDate, slot.start, slot.end)
+                              }, inCart ? '✓' : '+')
+                            );
+                          })
                         )
                   ),
 
                   // Daftar Sesi Harian (HP)
-                  selectedDaySchedules.length === 0
+                  (isAdmin ? selectedDaySchedules : selectedDaySchedules.filter(s => !s.is_travel_block && s.status !== 'Perjalanan')).length === 0
                     ? h('div', { className: 'exec-card', style: { textAlign: 'center', padding: '32px 16px' } },
                         h('div', { style: { fontSize: '34px', marginBottom: '6px' } }, '✨'),
                         h('div', { style: { fontSize: '15px', fontWeight: 900, color: '#0F172A' } }, t.noSchedule),
                         h('p', { style: { fontSize: '12.5px', color: '#475569', marginTop: '4px' } }, t.noScheduleSub)
                       )
-                    : selectedDaySchedules.map(item => {
+                    : (isAdmin ? selectedDaySchedules : selectedDaySchedules.filter(s => !s.is_travel_block && s.status !== 'Perjalanan')).map(item => {
                         const brand = brands.find(b => b.id === item.brand_id);
                         const isCurrentlyLive = liveTracker.activeItem && liveTracker.activeItem.id === item.id;
                         const timeState = getSessionTimeState(item);
@@ -6603,9 +7320,9 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       h('button', {
                         type: 'button', className: 'btn btn-live-focus', style: { padding: '7.5px 12px', fontSize: '12px' },
                         onClick: () => scrollMatrixToNow(true)
-                      }, h('span', { className: 'radar-dot-wrap', style: { width: '8px', height: '8px' } }, h('span', { className: 'radar-dot-core', style: { width: '6.5px', height: '6.5px' } })), `Now · ${liveClockString.slice(0, 5)}`),
-                      h('button', { type: 'button', className: `btn ${showTravelInMatrix ? 'btn-pink' : 'btn-soft'}`, style: { padding: '7.5px 11px', fontSize: '12px' }, onClick: () => setShowTravelInMatrix(v => !v) }, showTravelInMatrix ? 'Travel: Full' : 'Travel: Compact'),
-                      isCompactPhone && h('button', { type: 'button', className: `btn ${mobileMatrixMode === 'detail' ? 'btn-pink' : 'btn-soft'}`, style: { padding: '7.5px 11px', fontSize: '12px' }, onClick: () => setMobileMatrixMode(m => m === 'fit' ? 'detail' : 'fit') }, mobileMatrixMode === 'fit' ? 'View: Fit' : 'View: Detail')
+                      }, h('span', { className: 'radar-dot-wrap', style: { width: '8px', height: '8px' } }, h('span', { className: 'radar-dot-core', style: { width: '6.5px', height: '6.5px' } })), `${t.nowBtn} · ${liveClockString.slice(0, 5)}`),
+                      h('button', { type: 'button', className: `btn ${showTravelInMatrix ? 'btn-pink' : 'btn-soft'}`, style: { padding: '7.5px 11px', fontSize: '12px' }, onClick: () => setShowTravelInMatrix(v => !v) }, showTravelInMatrix ? t.travelFull : t.travelCompact),
+                      isCompactPhone && h('button', { type: 'button', className: `btn ${mobileMatrixMode === 'detail' ? 'btn-pink' : 'btn-soft'}`, style: { padding: '7.5px 11px', fontSize: '12px' }, onClick: () => setMobileMatrixMode(m => m === 'fit' ? 'detail' : 'fit') }, mobileMatrixMode === 'fit' ? t.viewFit : t.viewDetail)
                     ),
 
                     h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
@@ -6618,10 +7335,10 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
 
                   h('div', { style: { display: 'grid', gridTemplateColumns: isCompactPhone ? 'repeat(2, 1fr)' : 'repeat(4, minmax(160px, 1fr))', gap: isCompactPhone ? '6px' : '9px' } },
                     [
-                      { icon: '●', label: 'LIVE', val: `${liveSessionsCount} • ${liveHoursMonth}h`, bg: '#ECFDF5', border: '#86EFAC', accent: '#047857', col: '#065F46' },
-                      { icon: '◆', label: 'CONTENT / MEET', val: `${kontenMeetCount} • ${kontenMeetHours}h`, bg: '#EEF2FF', border: '#A5B4FC', accent: '#4338CA', col: '#3730A3' },
-                      { icon: '◇', label: 'OPEN DAYS', val: `${freeDaysCount}d (${monthOccPct}%)`, bg: '#F0F9FF', border: '#7DD3FC', accent: '#0369A1', col: '#075985' },
-                      { icon: '▪', label: 'BRANDS / OFF', val: `${activeBrandsMonthCount} • ${offDaysCount} OFF`, bg: '#FFF1F2', border: '#FDA4AF', accent: '#BE123C', col: '#9F1239' }
+                      { icon: '●', label: t.matLive, val: `${liveSessionsCount} • ${liveHoursMonth}${lang === 'en' ? 'h' : 'j'}`, bg: '#ECFDF5', border: '#86EFAC', accent: '#047857', col: '#065F46' },
+                      { icon: '◆', label: t.matContent, val: `${kontenMeetCount} • ${kontenMeetHours}${lang === 'en' ? 'h' : 'j'}`, bg: '#EEF2FF', border: '#A5B4FC', accent: '#4338CA', col: '#3730A3' },
+                      { icon: '◇', label: t.matOpenDays, val: `${freeDaysCount}${lang === 'en' ? 'd' : ' hr'} (${monthOccPct}%)`, bg: '#F0F9FF', border: '#7DD3FC', accent: '#0369A1', col: '#075985' },
+                      { icon: '▪', label: t.matBrandsOff, val: `${activeBrandsMonthCount} • ${offDaysCount} ${t.statusOff}`, bg: '#FFF1F2', border: '#FDA4AF', accent: '#BE123C', col: '#9F1239' }
                     ].map((st, idx) => h('div', {
                       key: idx,
                       style: {
@@ -6794,7 +7511,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                           const isToday = dateStr === realTodayStr;
                           const density = getDayScheduleDensity(dateStr, true);
                           return h('tr', { key: day, id: `matrix-row-${dateStr}`, className: isToday ? 'row-today-glow' : '' },
-                            h('td', { className: 'col-date-hp', onClick: () => { setSelectedDate(dateStr); setActiveTab('agenda'); } },
+                            h('td', { className: 'col-date-hp', onClick: () => setDaySheetDate(dateStr) },
                               h('div', { className: 'flex items-center', style: { gap: '2px' } },
                                 isToday && h('span', { className: 'radar-dot-wrap', style: { width: '5px', height: '5px' } }, h('span', { className: 'radar-dot-core', style: { width: '5px', height: '5px' } })),
                                 h('span', { style: { fontSize: '9px', fontWeight: 900, color: '#0F172A', minWidth: '12px', textAlign: 'right' } }, day),
@@ -6815,7 +7532,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                               return h('td', {
                                 key: slot.label,
                                 className: `${isCurrentSlot ? 'active-time-col-cell' : ''} ${isIntersection ? 'live-now-intersection' : ''} ${isIntersection && matrixFlashKey > 0 ? 'matrix-flash-beacon' : ''}`,
-                                onClick: () => primaryItem ? (isAdmin ? handleOpenEdit(primaryItem) : notify(`${primaryItem.start_time}–${primaryItem.end_time} WIB • ${getPrivacySafeBusyLabel(primaryItem, true)}`)) : handleOpenCreate(dateStr, slot.start, slot.end)
+                                onClick: () => setDaySheetDate(dateStr)
                               },
                                 isCurrentSlot && currentActiveSlot && h('div', { className: 'live-time-needle', style: { left: `${currentActiveSlot.pct}%`, width: '1.5px' } }),
                                 slotItems.length > 0 && h('div', { style: { width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '1px', position: 'relative', zIndex: 5 } },
@@ -6855,8 +7572,8 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                       ),
                       h('thead', null,
                         h('tr', null,
-                          h('th', { className: 'sticky-col-pc', style: { textAlign: 'left', paddingLeft: '12px' } }, 'DATE'),
-                          h('th', { className: 'sticky-col-status-pc' }, 'STATUS'),
+                          h('th', { className: 'sticky-col-pc', style: { textAlign: 'left', paddingLeft: '12px' } }, t.colDate),
+                          h('th', { className: 'sticky-col-status-pc' }, t.colStatus),
                           TIME_SLOTS.map(slot => {
                             const isCurrentSlot = slot.label === currentActiveSlotLabel;
                             return h('th', { key: slot.label, id: `matrix-col-${slot.label}`, className: `font-mono ${isCurrentSlot ? 'active-time-col-header' : ''}`, style: { position: 'sticky', top: 0 } },
@@ -6952,21 +7669,21 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
             // 1. Panel Input Filter
             h('div', { className: 'exec-card' },
               h('div', { className: 'flex items-center justify-between flex-wrap gap-2', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px', marginBottom: '12px' } },
-                h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#0F172A' } }, 'Slot Check'),
+                h('h3', { style: { fontSize: '16px', fontWeight: 900, color: '#0F172A' } }, t.slotCheckTitle),
                 h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
-                  h('div', { className: 'flex items-center gap-1', style: { background: '#F1F5F9', padding: '4px', borderRadius: '12px', border: '1px solid #CBD5E1' } },
+                  h('div', { className: 'flex items-center gap-1', style: { background: '#F3EDE1', padding: '4px', borderRadius: '12px', border: '1px solid #D5C8B2' } },
                     h('button', {
                       type: 'button',
                       onClick: () => setSimMode('single'),
                       className: 'btn',
-                      style: { padding: '5px 10px', background: simMode === 'single' ? '#0F172A' : 'transparent', color: simMode === 'single' ? '#E6EDF2' : '#334155' }
-                    }, 'Single Date'),
+                      style: { padding: '5px 10px', background: simMode === 'single' ? '#0F172A' : 'transparent', color: simMode === 'single' ? '#FEF3C7' : '#334155' }
+                    }, t.singleDate),
                     h('button', {
                       type: 'button',
                       onClick: () => setSimMode('range'),
                       className: 'btn',
-                      style: { padding: '5px 10px', background: simMode === 'range' ? '#0F172A' : 'transparent', color: simMode === 'range' ? '#E6EDF2' : '#334155' }
-                    }, 'Date Range')
+                      style: { padding: '5px 10px', background: simMode === 'range' ? '#0F172A' : 'transparent', color: simMode === 'range' ? '#FEF3C7' : '#334155' }
+                    }, t.dateRange)
                   ),
                   simStartDate && h('button', {
                     type: 'button',
@@ -7427,7 +8144,55 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 ),
                 h('span', { className: 'font-mono', style: { fontSize: '13px', color: '#3E4D60', fontWeight: 800 } }, travelColor)
               )
+            ),
+            // 💰 V26: PENGATURAN TARIF ESTIMASI BOOKING (TERHUBUNG KE FORM BOOKING KLIEN)
+            h('form', {
+              onSubmit: handleSaveBookingRates,
+              style: {
+                marginTop: '12px', paddingTop: '14px', borderTop: '1.5px solid #DDD2BE',
+                display: 'flex', flexDirection: 'column', gap: '10px'
+              }
+            },
+              h('div', { className: 'flex items-center justify-between flex-wrap gap-2' },
+                h('div', null,
+                  h('div', { style: { fontSize: '14.5px', fontWeight: 900, color: '#0F172A' } }, '💰 Tarif Estimasi Form Booking'),
+                  h('div', { style: { fontSize: '12px', color: '#475569', fontWeight: 600 } }, 'Otomatis tampil di form booking saat klien memilih durasi & jenis sesi (kosongkan = sesuai Rate Card).')
+                ),
+                h('label', { className: 'flex items-center gap-1-5', style: { fontSize: '12px', fontWeight: 800, color: '#065F46', cursor: 'pointer' } },
+                  h('input', {
+                    type: 'checkbox',
+                    checked: rateDraft.enabled !== false,
+                    onChange: e => setRateDraft(prev => ({ ...prev, enabled: e.target.checked }))
+                  }),
+                  'Tampilkan di Form'
+                )
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: isCompactPhone ? '1fr' : '1fr 1fr', gap: '8px' } },
+                [
+                  { k: 'liveHourly', lbl: 'Live Streaming (Rp / Jam)' },
+                  { k: 'kontenSession', lbl: 'Shooting & Konten (Rp / Sesi)' },
+                  { k: 'meetingSession', lbl: 'Briefing / Meeting (Rp / Sesi)' },
+                  { k: 'eventSession', lbl: 'Event / Kunjungan (Rp / Sesi)' }
+                ].map(f => h('div', { key: f.k },
+                  h('label', { style: { display: 'block', fontSize: '11.5px', fontWeight: 800, color: '#334155', marginBottom: '3px' } }, f.lbl),
+                  h('input', {
+                    type: 'number', min: 0, step: 10000, placeholder: 'Misal: 250000',
+                    value: rateDraft[f.k],
+                    onChange: e => setRateDraft(prev => ({ ...prev, [f.k]: e.target.value })),
+                    style: { width: '100%' }
+                  })
+                ))
+              ),
+              h('input', {
+                type: 'text',
+                placeholder: 'Catatan tarif opsional (misal: Belum termasuk transport luar kota)',
+                value: rateDraft.note,
+                onChange: e => setRateDraft(prev => ({ ...prev, note: e.target.value })),
+                style: { width: '100%' }
+              }),
+              h('button', { type: 'submit', className: 'btn btn-emerald', style: { padding: '9px 14px' } }, 'Simpan Tarif Estimasi')
             )
+
           ),
 
           // =================================================================
@@ -7480,6 +8245,7 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                     h('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' } },
                       h('div', { className: 'flex items-center gap-2 flex-wrap' },
                         h('span', { style: { background: '#F2EBDB', color: '#2C4359', border: '1px solid #D3C3A0', fontSize: '12px', fontWeight: 900, padding: '2px 8px', borderRadius: '8px' } }, `#${idx + 1}`),
+                        item.booking_code && h('span', { className: 'font-mono', style: { background: '#0F172A', color: '#FEF3C7', border: '1px solid #D97706', fontSize: '11.5px', fontWeight: 800, padding: '2px 8px', borderRadius: '8px' } }, item.booking_code),
                         h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#3E4D60' } }, `🗓️ ${getHariNama(item.date)}, ${item.date}`),
                         h('span', { className: 'font-mono', style: { background: '#F1F5F9', color: '#0F172A', border: '1px solid #CBD5E1', padding: '2px 8px', borderRadius: '8px', fontSize: '13px', fontWeight: 900 } }, `⏰ ${item.start_time} - ${item.end_time} WIB`),
                         h('span', {
@@ -7582,11 +8348,11 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           style: { gridTemplateColumns: isAdmin ? 'repeat(5, 1fr)' : 'repeat(4, 1fr)' }
         },
           [
-            { id: 'agenda', icon: '📅', label: lang === 'en' ? 'Agenda' : 'Agenda' },
-            { id: 'calendar', icon: '🗓️', label: 'Schedule' },
-            { id: 'simulator', icon: '🔎', label: 'Slot Check' },
+            { id: 'agenda', icon: '📅', label: t.tabAgenda },
+            { id: 'calendar', icon: '🗓️', label: t.tabSpreadsheet },
+            { id: 'simulator', icon: '🔎', label: t.tabSlotCheck },
             ...(isAdmin
-              ? [{ id: 'pending', icon: pendingBookingsList.length > 0 ? '🔔' : '⏳', label: pendingBookingsList.length > 0 ? `Pending (${pendingBookingsList.length})` : 'Pending' }]
+              ? [{ id: 'pending', icon: pendingBookingsList.length > 0 ? '🔔' : '⏳', label: pendingBookingsList.length > 0 ? `${t.tabPending} (${pendingBookingsList.length})` : t.tabPending }]
               : [])
           ].map(tb => h('button', {
             key: tb.id,
@@ -7607,6 +8373,246 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
           )
         ),
                // =================================================================
+
+        // 🛒 V26: FLOATING BAR KERANJANG MULTI-SLOT
+        !isAdmin && bookingCart.length > 0 && !bookingModalOpen && h('div', { className: 'cart-float-bar' },
+          h('div', { style: { minWidth: 0 } },
+            h('div', { style: { fontSize: '13px', fontWeight: 800, color: '#FEF3C7' } },
+              `🛒 ${bookingCart.length} Slot Dipilih (${Math.round(bookingCart.reduce((a, s) => a + calculateDurationHours(s.start_time, s.end_time), 0) * 10) / 10} Jam)`
+            ),
+            h('div', { style: { fontSize: '11px', color: '#CBD5E1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+              bookingCart.map(s => `${formatPrettyDate(s.date, false)} ${s.start_time}`).join(' • ')
+            )
+          ),
+          h('div', { className: 'flex items-center gap-1-5', style: { flexShrink: 0 } },
+            h('button', {
+              type: 'button', className: 'btn btn-header', style: { padding: '6px 9px', fontSize: '11.5px' },
+              onClick: () => setBookingCart([])
+            }, '✕'),
+            h('button', {
+              type: 'button', className: 'btn btn-emerald', style: { padding: '7px 12px', fontSize: '12px' },
+              onClick: () => {
+                const firstC = bookingCart[0];
+                openBookingForPartnerSlot(firstC.date, firstC.start_time, firstC.end_time);
+              }
+            }, lang === 'en' ? 'Checkout →' : 'Lanjut →')
+          )
+        ),
+
+        // 📱 V26: BOTTOM SHEET RINGKASAN TANGGAL (TAP TABEL HP)
+        daySheetDate && (() => {
+          const sheetRaw = getSchedulesCoveringDate(daySheetDate);
+          const sheetVisible = isAdmin ? sheetRaw : sheetRaw.filter(s => !s.is_travel_block && s.status !== 'Perjalanan');
+          const sheetDensity = getDayScheduleDensity(daySheetDate, false);
+          const sheetIsPast = daySheetDate < realTodayStr;
+          const sheetIsOff = sheetRaw.some(s => isAllDayOffItem(s));
+          const nowM = wibNow.nowMin;
+          const sheetOpenSlots = (sheetIsPast || sheetIsOff)
+            ? []
+            : TIME_SLOTS.filter(slot => {
+                const sM = timeToMinutes(slot.start), eM = timeToMinutes(slot.end);
+                if (daySheetDate === realTodayStr && sM < nowM) return false;
+                return !sheetRaw.some(s => s.effStartMin < eM && s.effEndMin > sM);
+              });
+
+          return h('div', { className: 'bottom-sheet-overlay', onClick: () => setDaySheetDate(null) },
+            h('div', { className: 'bottom-sheet-panel', onClick: e => e.stopPropagation() },
+              h('div', { className: 'sheet-drag-handle' }),
+              h('div', { className: 'flex items-start justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'font-display', style: { fontSize: '23px', fontWeight: 700, fontStyle: 'italic', color: '#0F172A', lineHeight: 1.1 } }, formatPrettyDate(daySheetDate, true)),
+                  h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#475569', marginTop: '3px' } },
+                    `${sheetVisible.length} ${t.scheduledSessions} • ${sheetOpenSlots.length} ${t.slotsReady}`
+                  )
+                ),
+                h('div', { className: 'flex items-center gap-1-5' },
+                  h('span', { className: `status-pill-exec ${sheetDensity.cls}`, style: { width: 'auto', padding: '4px 10px' } }, sheetDensity.text),
+                  h('button', { type: 'button', className: 'btn btn-soft', style: { padding: '5px 9px' }, onClick: () => setDaySheetDate(null) }, '✕')
+                )
+              ),
+
+              // Slot Kosong Cepat di Tanggal Ini
+              h('div', { style: { background: '#ECFDF5', border: '1.5px solid #86EFAC', borderRadius: '13px', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '8px' } },
+                h('div', { style: { fontSize: '12.5px', fontWeight: 900, color: '#065F46' } }, `🟢 ${t.availableTitle} (${sheetOpenSlots.length})`),
+                sheetOpenSlots.length === 0
+                  ? h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#743542' } }, t.allSlotsFilled)
+                  : h('div', { className: 'flex flex-wrap gap-1-5' },
+                      sheetOpenSlots.map(slot => {
+                        const inC = isSlotInCart(daySheetDate, slot.start, slot.end);
+                        return h('div', { key: slot.label, className: 'flex items-center gap-1' },
+                          h('button', {
+                            type: 'button',
+                            className: 'btn font-mono',
+                            style: { padding: '5px 10px', fontSize: '12px', background: '#FFFFFF', color: '#065F46', borderColor: '#6EE7B7' },
+                            onClick: () => { setDaySheetDate(null); handleOpenCreate(daySheetDate, slot.start, slot.end); }
+                          }, `${slot.start}–${slot.end}`),
+                          !isAdmin && h('button', {
+                            type: 'button',
+                            className: `avail-cart-btn ${inC ? 'in-cart' : ''}`,
+                            style: { width: '28px', height: '28px', borderRadius: '8px', fontSize: '13px' },
+                            onClick: () => toggleSlotInCart(daySheetDate, slot.start, slot.end)
+                          }, inC ? '✓' : '+')
+                        );
+                      })
+                    )
+              ),
+
+              // Daftar Jadwal Terisi di Tanggal Ini
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '7px' } },
+                h('div', { style: { fontSize: '12px', fontWeight: 900, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em' } },
+                  lang === 'en' ? 'Scheduled Sessions' : 'Jadwal Terisi'
+                ),
+                sheetVisible.length === 0
+                  ? h('div', { style: { background: '#FAF6EE', border: '1px solid #DDD2BE', borderRadius: '11px', padding: '10px 12px', fontSize: '12.5px', fontWeight: 700, color: '#475569' } }, t.noScheduleSub)
+                  : sheetVisible.map(item => {
+                      const vis = getScheduleVisualColors(item);
+                      return h('div', {
+                        key: item.id,
+                        onClick: () => { if (isAdmin) { setDaySheetDate(null); handleOpenEdit(item); } },
+                        style: {
+                          background: '#FAF6EE', border: '1.5px solid #DDD2BE', borderLeft: `5px solid ${vis.fill}`,
+                          borderRadius: '11px', padding: '8px 11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px',
+                          cursor: isAdmin ? 'pointer' : 'default'
+                        }
+                      },
+                        h('div', { style: { minWidth: 0 } },
+                          h('div', { className: 'font-mono', style: { fontSize: '11.5px', fontWeight: 800, color: '#334155' } }, `${item.start_time} – ${item.end_time} WIB`),
+                          h('div', { style: { fontSize: '13.5px', fontWeight: 800, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+                            isAdmin ? item.title : getPrivacySafeBusyLabel(item)
+                          )
+                        ),
+                        h('span', { style: { background: vis.fill, color: getContrastColor(vis.fill), padding: '2.5px 8px', borderRadius: '7px', fontSize: '11px', fontWeight: 800, flexShrink: 0 } }, getSessionCategoryLabel(item))
+                      );
+                    })
+              ),
+
+              h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: '8px', marginTop: '2px' } },
+                h('button', {
+                  type: 'button', className: 'btn btn-soft', style: { padding: '10px' },
+                  onClick: () => { setSelectedDate(daySheetDate); setDaySheetDate(null); setActiveTab('agenda'); }
+                }, lang === 'en' ? 'Open Agenda' : 'Lihat Agenda'),
+                h('button', {
+                  type: 'button', className: 'btn btn-emerald', style: { padding: '10px' },
+                  disabled: !isAdmin && sheetOpenSlots.length === 0,
+                  onClick: () => {
+                    const targetD = daySheetDate;
+                    const firstSl = sheetOpenSlots[0];
+                    setDaySheetDate(null);
+                    if (isAdmin) handleOpenCreate(targetD);
+                    else if (firstSl) handleOpenCreate(targetD, firstSl.start, firstSl.end);
+                  }
+                }, isAdmin ? t.btnAddSch : (sheetOpenSlots.length === 0 ? t.statusFull : t.bookSlot))
+              )
+            )
+          );
+        })(),
+
+        // 🔎 V26: MODAL CEK STATUS PENGAJUAN BOOKING KLIEN
+        trackModalOpen && h('div', { className: 'modal-overlay', onClick: () => setTrackModalOpen(false) },
+          h('div', { className: 'modal-box', onClick: e => e.stopPropagation(), style: { maxWidth: '520px', display: 'flex', flexDirection: 'column', gap: '12px' } },
+            h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #DDD2BE', paddingBottom: '10px' } },
+              h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#0F172A' } }, `🔎 ${t.trackStatus}`),
+              h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setTrackModalOpen(false) }, '✕')
+            ),
+
+            h('form', {
+              onSubmit: (e) => { e.preventDefault(); lookupBookingStatus(trackCodeInput); },
+              className: 'flex gap-2'
+            },
+              h('input', {
+                type: 'text',
+                className: 'font-mono',
+                placeholder: 'Contoh: ZY-7K4M',
+                value: trackCodeInput,
+                onChange: e => setTrackCodeInput(e.target.value.toUpperCase()),
+                style: { flex: 1, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 800 }
+              }),
+              h('button', { type: 'submit', className: 'btn btn-pink', disabled: trackLookupLoading }, trackLookupLoading ? '...' : (lang === 'en' ? 'Check' : 'Cek'))
+            ),
+
+            recentBookingCodes.length > 0 && h('div', { className: 'flex items-center gap-1-5 flex-wrap' },
+              h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: '#475569' } }, lang === 'en' ? 'Recent:' : 'Terakhir:'),
+              recentBookingCodes.map(cd => h('button', {
+                key: cd, type: 'button',
+                className: 'btn btn-soft font-mono',
+                style: { padding: '3px 9px', fontSize: '11.5px' },
+                onClick: () => lookupBookingStatus(cd)
+              }, cd))
+            ),
+
+            trackLookupError && h('div', { style: { background: '#FEF2F2', border: '1.5px solid #FCA5A5', color: '#991B1B', borderRadius: '11px', padding: '10px 12px', fontSize: '12.5px', fontWeight: 700 } }, trackLookupError),
+
+            trackLookupResult && (() => {
+              const r = trackLookupResult;
+              const isRej = r.status === 'REJECTED';
+              const isConf = r.status === 'CONFIRMED' || r.status === 'PARTIAL';
+              const isDp = r.paymentStatus === 'DP_PAID' || r.paymentStatus === 'PAID';
+              const isPaid = r.paymentStatus === 'PAID';
+              const steps = [
+                { num: '1', lbl: 'Masuk', cls: 'is-done' },
+                { num: '2', lbl: isRej ? 'Ditolak' : 'Disetujui', cls: isRej ? 'is-rejected' : (isConf ? 'is-done' : 'is-active') },
+                { num: '3', lbl: 'DP Masuk', cls: isRej ? '' : (isDp ? 'is-done' : (isConf ? 'is-active' : '')) },
+                { num: '4', lbl: 'Lunas', cls: isRej ? '' : (isPaid ? 'is-done' : '') }
+              ];
+
+              return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
+                h('div', { style: { background: '#FAF6EE', border: '1.5px solid #DCCAA6', borderRadius: '13px', padding: '11px 13px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' } },
+                  h('div', null,
+                    h('div', { className: 'font-mono', style: { fontSize: '17px', fontWeight: 900, color: '#0F172A', letterSpacing: '0.06em' } }, r.code),
+                    h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#475569' } }, `${r.brandLabel || 'Partner'} • ${r.collabType || 'Live Streaming'}`)
+                  ),
+                  h('button', {
+                    type: 'button', className: 'btn btn-soft', style: { padding: '5px 10px', fontSize: '11.5px' },
+                    onClick: () => {
+                      if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(r.code).then(() => notify(`Kode ${r.code} disalin.`)).catch(() => {});
+                      }
+                    }
+                  }, 'Salin Kode')
+                ),
+
+                h('div', { className: 'status-stepper' },
+                  steps.map(st => h('div', { key: st.num, className: `status-step ${st.cls}` },
+                    h('span', { className: 'font-mono', style: { fontSize: '12px', fontWeight: 900 } }, st.cls === 'is-done' ? '✓' : (st.cls === 'is-rejected' ? '✕' : st.num)),
+                    h('span', { style: { fontSize: '11px', fontWeight: 800 } }, st.lbl)
+                  ))
+                ),
+
+                Array.isArray(r.slots) && r.slots.length > 0 && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+                  r.slots.map((sl, i) => {
+                    const pillStyle = sl.state === 'CONFIRMED'
+                      ? { background: '#D1FAE5', color: '#065F46', border: '1px solid #10B981' }
+                      : sl.state === 'REJECTED'
+                        ? { background: '#FEE2E2', color: '#991B1B', border: '1px solid #EF4444' }
+                        : { background: '#FEF3C7', color: '#92400E', border: '1px solid #F59E0B' };
+                    const stateLbl = sl.state === 'CONFIRMED' ? 'Disetujui' : (sl.state === 'REJECTED' ? 'Ditolak' : 'Menunggu');
+                    return h('div', {
+                      key: sl.id || i,
+                      style: { background: '#FFFDF9', border: '1.5px solid #DDD2BE', borderRadius: '11px', padding: '8px 11px', display: 'flex', flexDirection: 'column', gap: '4px' }
+                    },
+                      h('div', { className: 'flex items-center justify-between gap-2' },
+                        h('span', { className: 'font-mono', style: { fontSize: '12.5px', fontWeight: 800, color: '#0F172A' } }, `${formatPrettyDate(sl.date, false)} • ${sl.start_time}–${sl.end_time} WIB`),
+                        h('span', { style: { ...pillStyle, padding: '2px 8px', borderRadius: '999px', fontSize: '10.5px', fontWeight: 800 } }, stateLbl)
+                      ),
+                      sl.rejectReason && h('div', { style: { fontSize: '11.5px', color: '#991B1B', fontWeight: 600 } }, `Alasan: ${sl.rejectReason}`)
+                    );
+                  })
+                ),
+
+                Number(r.estimatedTotal) > 0 && h('div', { className: 'font-mono', style: { background: '#ECFDF5', border: '1px solid #86EFAC', color: '#065F46', borderRadius: '10px', padding: '8px 11px', fontSize: '12.5px', fontWeight: 800 } },
+                  `Estimasi Total: Rp ${Number(r.estimatedTotal).toLocaleString('id-ID')}`
+                ),
+
+                h('a', {
+                  href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}?text=${encodeURIComponent(`Halo Kak ${portfolioData.managerName}, saya ingin konfirmasi pengajuan booking dengan kode *${r.code}*.`)}`,
+                  target: '_blank', rel: 'noopener noreferrer',
+                  className: 'pf-wa-ask-mgr-btn'
+                }, `Hubungi Manager (${portfolioData.managerName}) via WA`)
+              );
+            })()
+          )
+        ),
+
         // ❌ V2.12: MODAL ALASAN PENOLAKAN & KIRIM OTOMATIS VIA BOT WA
         // =================================================================
         rejectModalItem && h('div', { className: 'modal-overlay' },
@@ -7789,17 +8795,23 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               style: { width: '100%', fontSize: '12.5px', lineHeight: 1.5, background: '#EEF3FC', color: '#141E38' }
             }),
 
-            h('div', { style: { display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: isCompactPhone ? '1fr' : '1.2fr 1.1fr 1fr', gap: '8px' } },
               h('button', {
                 type: 'button',
                 className: 'btn btn-emerald',
-                style: { padding: '11px', fontSize: '13.5px' },
+                style: { padding: '10px', fontSize: '13px' },
                 onClick: handleCopyMoellText
-              }, 'Copy Text'),
+              }, 'Salin Teks'),
+              h('button', {
+                type: 'button',
+                className: 'btn btn-gold',
+                style: { padding: '10px', fontSize: '12.5px' },
+                onClick: () => copyPartnerSpecialLink('moell')
+              }, '🔗 Salin Link Moell'),
               h('button', {
                 type: 'button',
                 className: 'btn btn-soft',
-                style: { padding: '11px', fontSize: '13px' },
+                style: { padding: '10px', fontSize: '13px' },
                 onClick: () => window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(activeMoellText)}`, '_blank', 'noopener,noreferrer')
               }, '📲 Buka WA')
             )
@@ -7866,19 +8878,25 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
               style: { width: '100%', fontSize: '12.5px', lineHeight: 1.45, background: '#EEF3FC', color: '#141E38' }
             }),
 
-            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: isCompactPhone ? '1fr' : '1fr 1.1fr 1.2fr', gap: '8px' } },
               h('button', {
                 type: 'button',
                 className: 'btn btn-soft',
                 style: { padding: '10px', fontSize: '13px' },
                 onClick: handleCopyOpenSlots
-              }, 'Copy Text'),
+              }, lang === 'en' ? 'Copy Text' : 'Salin Teks'),
+              h('button', {
+                type: 'button',
+                className: 'btn btn-gold',
+                style: { padding: '10px', fontSize: '12.5px' },
+                onClick: () => copyPartnerSpecialLink('open')
+              }, lang === 'en' ? '🔗 Copy Open Link' : '🔗 Salin Link Slot'),
               h('button', {
                 type: 'button',
                 className: 'btn btn-emerald',
                 style: { padding: '10px', fontSize: '13px' },
                 onClick: () => window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(generatedOpenSlotsText)}`, '_blank', 'noopener,noreferrer')
-              }, '📲 Kirim ke WhatsApp')
+              }, '📲 Kirim ke WA')
             )
           )
         ),
@@ -7925,8 +8943,42 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
         bookingModalOpen && h('div', { className: 'modal-overlay' },
           h('div', { className: 'modal-box', style: { display: 'flex', flexDirection: 'column', gap: '11px' } },
             h('div', { className: 'flex items-center justify-between', style: { borderBottom: '1.5px solid #E2E8F0', paddingBottom: '10px' } },
-              h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#0F172A' } }, 'Book Slot'),
+              h('h3', { style: { fontSize: '16.5px', fontWeight: 900, color: '#0F172A' } }, bookingCart.length > 0 ? `${t.bookSlot} (${bookingCart.length} Slot)` : t.bookSlot),
               h('button', { className: 'btn btn-soft', onClick: () => setBookingModalOpen(false) }, '✕')
+            ),
+
+            // 🛒 V26: DAFTAR MULTI-SLOT YANG DIPILIH (KERANJANG)
+            bookingCart.length > 0 && h('div', {
+              style: {
+                background: '#FAF5EC', border: '1.5px solid #DCCAA6', borderRadius: '13px',
+                padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '7px'
+              }
+            },
+              h('div', { className: 'flex items-center justify-between gap-2' },
+                h('span', { style: { fontSize: '12px', fontWeight: 900, color: '#0F172A' } }, `🛒 Daftar Slot Pilihan (${bookingCart.length})`),
+                h('button', {
+                  type: 'button', className: 'btn btn-soft', style: { padding: '3px 8px', fontSize: '11px' },
+                  onClick: () => setBookingCart([])
+                }, 'Kosongkan')
+              ),
+              h('div', { className: 'flex flex-wrap gap-1-5' },
+                bookingCart.map(sl => h('span', {
+                  key: sl.key,
+                  className: 'font-mono',
+                  style: {
+                    display: 'inline-flex', alignItems: 'center', gap: '6px',
+                    background: '#ECFDF5', color: '#065F46', border: '1px solid #6EE7B7',
+                    padding: '4px 9px', borderRadius: '9px', fontSize: '11.5px', fontWeight: 800
+                  }
+                },
+                  `${formatPrettyDate(sl.date, false)} • ${sl.start_time}–${sl.end_time}`,
+                  h('button', {
+                    type: 'button',
+                    onClick: () => setBookingCart(prev => prev.filter(x => x.key !== sl.key)),
+                    style: { background: 'transparent', border: 'none', color: '#991B1B', fontWeight: 900, padding: '0 2px', fontSize: '12px' }
+                  }, '✕')
+                ))
+              )
             ),
 
             // Kotak Info & Pemilih Tanggal Real-Time (Bisa Ganti Tanggal Langsung di Modal)
@@ -8164,6 +9216,16 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 );
               })(),
 
+              !currentBookingConflict && h('button', {
+                type: 'button',
+                className: 'btn btn-gold',
+                style: { width: '100%', padding: '8px 12px', fontSize: '12px' },
+                onClick: () => toggleSlotInCart(bookingData.date, bookingData.start_time, bookingData.end_time)
+              }, isSlotInCart(bookingData.date, bookingData.start_time, bookingData.end_time)
+                ? `✓ Slot ${formatPrettyDate(bookingData.date, false)} (${bookingData.start_time}–${bookingData.end_time}) sudah di daftar`
+                : `+ Tambah ${formatPrettyDate(bookingData.date, false)} (${bookingData.start_time}–${bookingData.end_time}) untuk Booking Multi-Hari`
+              ),
+
               h('div', null,
                 h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Jenis Kegiatan'),
                 h('select', {
@@ -8174,6 +9236,37 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                   ['Live Streaming', 'Shooting & Konten Video (TikTok/Shopee)', 'Briefing / Meeting', 'Event / Kunjungan Brand'].map(tp => h('option', { key: tp, value: tp }, tp))
                 )
               ),
+
+              // 💰 V26: ESTIMASI BIAYA OTOMATIS DARI RATE CARD
+              (() => {
+                const activeList = bookingCart.length > 0
+                  ? bookingCart
+                  : [{ date: bookingData.date, start_time: bookingData.start_time, end_time: bookingData.end_time }];
+                const est = calculateBookingEstimate(activeList, bookingData.collabType);
+                if (!est.visible) return null;
+                return h('div', {
+                  style: {
+                    background: 'linear-gradient(135deg, #FFFBF0 0%, #F5ECDC 100%)',
+                    border: '1.5px solid #DCCAA6', borderRadius: '12px', padding: '10px 12px',
+                    display: 'flex', flexDirection: 'column', gap: '4px'
+                  }
+                },
+                  h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
+                    h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#334155' } },
+                      `Estimasi (${est.slotCount} Slot • ${est.totalHours} Jam)`
+                    ),
+                    est.hasRate
+                      ? h('span', { className: 'font-mono', style: { fontSize: '15px', fontWeight: 900, color: '#047857' } }, `Rp ${est.totalPrice.toLocaleString('id-ID')}`)
+                      : h('a', {
+                          href: './portofolio.html', target: '_blank', rel: 'noopener noreferrer',
+                          style: { fontSize: '12px', fontWeight: 800, color: '#B45309', textDecoration: 'underline' }
+                        }, 'Lihat Paket di Rate Card ↗')
+                  ),
+                  est.hasRate && h('div', { style: { fontSize: '11.5px', color: '#475569', fontWeight: 600 } },
+                    `${est.qty} ${est.unitLabel} × Rp ${est.unitRate.toLocaleString('id-ID')}${est.note ? ` • ${est.note}` : ''}`
+                  )
+                );
+              })(),
 
               h('div', null,
                 h('label', { style: { display: 'block', fontSize: '12.5px', fontWeight: 800, color: '#1E293B', marginBottom: '4px' } }, 'Catatan Tambahan (Opsional)'),
@@ -8190,10 +9283,12 @@ activeTab === 'calendar' && h('div', { style: { display: 'flex', flexDirection: 
                 h('button', { type: 'button', className: 'btn btn-soft', onClick: () => setBookingModalOpen(false) }, 'Batal'),
                 h('button', {
                   type: 'submit',
-                  disabled: !!currentBookingConflict,
+                  disabled: bookingCart.length === 0 && !!currentBookingConflict,
                   className: 'btn btn-emerald',
                   style: { padding: '11px 16px', fontSize: '13.5px' }
-                }, currentBookingConflict ? 'Jam Sudah Terisi' : 'Book Slot')
+                }, bookingCart.length > 0
+                  ? `Kirim Booking (${bookingCart.length} Slot)`
+                  : (currentBookingConflict ? 'Jam Sudah Terisi' : t.bookSlot))
               ),
               h('a', {
                 href: `https://wa.me/${formatWaPhone(portfolioData.managerPhone) || MANAGER_WA_NUMBER}?text=${encodeURIComponent(`Halo Kak ${portfolioData.managerName}, saya ingin bertanya mengenai ketersediaan jadwal ${portfolioData.displayName} pada ${getHariNama(bookingData.date)}, ${bookingData.date} (${bookingData.start_time}–${bookingData.end_time} WIB).`)}`,
